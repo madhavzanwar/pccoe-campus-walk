@@ -7,7 +7,7 @@ export {ease,clamp};
 let kits;
 export const loadAthletes=TL=>kits||=(async()=>{const D=await(await fetch('athletes.json')).json();return Promise.all(D.map(async(d,i)=>{
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(dec(d.pos,Int16Array),4));g.setAttribute('normal',new THREE.BufferAttribute(dec(d.nor,Int8Array),4,true));g.setAttribute('uv',new THREE.BufferAttribute(dec(d.uv,Uint16Array),2,true));g.setIndex(new THREE.BufferAttribute(dec(d.idx,Uint16Array),1));
-  const si=dec(d.si,Uint8Array),sw=dec(d.sw,Uint8Array),n=si.length/4,part=new Float32Array(n),N=d.names,top=N.map(q=>/Spine|Clavicle|UpperArm|Neck/.test(q)?1:/Pelvis|Thigh/.test(q)?2:/Calf|Foot|Toe/.test(q)?3:0);
+  const si=dec(d.si,Uint8Array),sw=dec(d.sw,Uint8Array),n=si.length/4,part=new Float32Array(n),N=d.names,top=N.map(q=>/Spine|Clavicle|UpperArm|Neck/.test(q)||i>2&&i!==5&&/Forearm/.test(q)?1:/Pelvis|Thigh/.test(q)||i>2&&/Calf/.test(q)?2:/Calf|Foot|Toe/.test(q)?3:0);
   for(let v=0;v<n;v++){const t=[0,0,0,0];for(let c=0;c<4;c++)t[top[si[v*4+c]]]+=sw[v*4+c];part[v]=t.indexOf(Math.max(...t))}
   g.setAttribute('bi',new THREE.BufferAttribute(si,4));g.setAttribute('bw',new THREE.BufferAttribute(sw,4,true));g.setAttribute('part',new THREE.BufferAttribute(part,1));
   const h=dec(d.anim,Uint16Array),a=new Float32Array(h.length);for(let q=0;q<h.length;q++)a[q]=THREE.DataUtils.fromHalfFloat(h[q]);
