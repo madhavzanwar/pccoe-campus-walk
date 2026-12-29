@@ -1,6 +1,7 @@
 # python3 shot.py '<views json>'   GAME=<folder of the game>  OUT=<folder for pictures>
 import sys,json,os
-GAME=os.path.abspath(os.environ.get('GAME','../game'));OUT=os.path.abspath(os.environ.get('OUT','/home/claude'))
+HERE=os.path.dirname(os.path.abspath(__file__));NM=os.environ.get('NODE_MODULES',os.path.join(HERE,'../node_modules'))
+GAME=os.path.abspath(os.environ.get('GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'../game')));OUT=os.path.abspath(os.environ.get('OUT','.'))
 from playwright.sync_api import sync_playwright
 import http.server,threading,functools
 H=functools.partial(http.server.SimpleHTTPRequestHandler,directory=GAME)
@@ -11,8 +12,8 @@ srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),Q);threading.Thread(target=s
 views=json.loads(sys.argv[1])
 def rt(r):
   u=r.request.url.split('three@0.180.0/')
-  if 'n8ao@' in r.request.url:r.fulfill(path='/home/claude/tex/n8/package/dist/N8AO.js',content_type='text/javascript')
-  elif len(u)>1:r.fulfill(path='/home/claude/tex/package/'+u[1],content_type='text/javascript')
+  if 'n8ao@' in r.request.url:r.fulfill(path=NM+'/n8ao/dist/N8AO.js',content_type='text/javascript')
+  elif len(u)>1:r.fulfill(path=NM+'/three/'+u[1],content_type='text/javascript')
   else:r.abort()
 with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
@@ -22,7 +23,7 @@ with sync_playwright() as p:
   g.evaluate("__g.stop();__g.R.setAnimationLoop&&0")
   for i,v in enumerate(views):
     if v=="start":pass
-    elif "js" in v:print("->",g.evaluate(v["js"] if not v["js"].startswith("@") else open("/home/claude/"+v["js"][1:]).read()))
+    elif "js" in v:print("->",g.evaluate(v["js"] if not v["js"].startswith("@") else open(os.path.join(HERE,v["js"][1:])).read()))
     else:
       g.evaluate("""v=>{if(!document.getElementById('start').hidden)document.getElementById('play').click();if(v.t!=null)__g.setTime(v.t);if(v.q!=null)__g.setQ(v.q);if(v.m)__g.mode(v.m);Object.assign(__g.me,{x:v.x,y:v.y});if(v.h)__g.me.h=v.h;__g.me.yaw=Math.atan2(-(v.X-v.x),v.Y-v.y);__g.me.pitch=v.p||0}""",v)
     g.wait_for_timeout(v.get('w',4000) if v!='start' else 4000)
