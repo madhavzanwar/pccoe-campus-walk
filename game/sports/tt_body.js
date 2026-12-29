@@ -61,7 +61,7 @@ export class Player{
   feet(dt){const a=this.a,w=ease(this.stance*2-.3),legs=['RF','LF'];if(w<=0){a.RF=a.LF=null;this.foot[0]=this.foot[1]=null;return}
     const sp=Math.hypot(this.vx,this.vy),F=this.foot,mov=F.findIndex(q=>q&&q.t<1);
     for(let i=0;i<2;i++){const o=i?1:-1,wide=.13+this.side*.62*this.stance,fw=i?.03:-.09*this.stance,ld=.13,c=Math.cos(a.f),s=Math.sin(a.f),ix=a.x-s*wide*o+c*fw,iy=a.y+c*wide*o+s*fw;let q=F[i];
-      if(!q){const j=a.joint(i?'L Foot':'R Foot');q=F[i]={x:j.x,y:-j.z,t:1,ax:0,ay:0,bx:0,by:0,d:.16}}
+      if(!q){const j=a.joint(i?'L Foot':'R Foot');const old=Math.hypot(ix-j.x,iy+j.z)>.4;/* the body was just put here: do not drag the feet from the old place */q=F[i]={x:old?ix:j.x,y:old?iy:-j.z,t:1,ax:0,ay:0,bx:0,by:0,d:.16}}
       const e=Math.hypot(ix-q.x,iy-q.y),n=F[1-i],far=e>.42;
       if(q.t>=1&&e>.075+(sp<.15?.03:0)&&(!n||n.t>=1||far&&n.t>.5)&&(mov<0||far)&&(i?!(F[0]&&F[0].t>=1&&Math.hypot(a.x+s*wide+c*-.09-F[0].x,a.y-c*wide+s*-.09-F[0].y)>e+.02):true)){q.t=0;q.ax=q.x;q.ay=q.y;q.d=clamp(.2-sp*.03,.1,.2);q.lift=clamp(.03+e*.12,.03,.09)}
       if(q.t<1){q.t=Math.min(1,q.t+dt/q.d);const k=ease(q.t),rem=(1-q.t)*q.d+ld*.5;q.bx=ix+this.vx*rem;q.by=iy+this.vy*rem;q.x=q.ax+(q.bx-q.ax)*k;q.y=q.ay+(q.by-q.ay)*k}
