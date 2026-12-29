@@ -79,30 +79,15 @@ export function buildCampus(scene,mats){
   {const q=[[-29.7,-24.75],[26.85,42.35]],u=[.645,.764],v=[.764,-.645],h=by('long').h+.9;for(const s of[-1,1])for(let k=0;k<44;k++){const A=(t,o,z)=>[q[0][0]+(q[1][0]-q[0][0])*t+v[0]*o*s,q[0][1]+(q[1][1]-q[0][1])*t+v[1]*o*s,z];props.quad(A(k/44,8.2,h),A((k+1)/44,8.2,h),A((k+1)/44,0,h+1.7),A(k/44,0,h+1.7),[v[0]*s*.2,v[1]*s*.2,.98],k%2?'#c3c8ca':'#b2b8bb')}for(const[t,s]of[[0,-1],[1,1]]){const A=(o,z)=>[q[t][0]+v[0]*o,q[t][1]+v[1]*o,z];props.quad(A(-8.2,h),A(8.2,h),A(0,h+1.7),A(0,h+1.7),[u[0]*s,u[1]*s,0],C.white)}}
   // frames that hold the roof name boards
   for(const[id,e,n0,gap,h,H]of[['mid',1,-.35,2.7,11.6,3.5],['boys',2,.3,2.5,47,3.4]]){const[a,b]=edge(by(id).p,e),l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[(b[1]-a[1])/l,-(b[0]-a[0])/l];for(let k=0;k<9;k++){const f=.5+(k-4)*gap/l;props.box(a[0]+(b[0]-a[0])*f+n[0]*n0,a[1]+(b[1]-a[1])*f+n[1]*n0,h,[1,0],.08,.08,H,'#6d7377')}}
-  canteen(scene,by('central'),props,mats);
+  deck(by('central'),props);
   add(props.mesh(mats.paint));add(solar.mesh(mats.solar));
 }
 
-// Open level under the Architecture college: pillars, canteen, stationery shop. Menu and prices are made up.
+// Open level under the Architecture college: only the shell is here. Everything inside is in canteen.js.
 export const INSIDE=[];
-function canteen(scene,b,B,mats){const p=b.p,H=b.base,u=[.652,.758],v=[.758,-.652],P=(s,t)=>[p[0][0]+u[0]*s+v[0]*t,p[0][1]+u[1]*s+v[1]*t],ok=(s,t,r=.5)=>[[r,0],[-r,0],[0,r],[0,-r]].every(d=>inside(P(s,t)[0]+d[0],P(s,t)[1]+d[1],p)),solid=(s,t,L,D)=>{INSIDE.push([P(s-L/2,t),P(s+L/2,t)]);if(D>1)for(const o of[-D/2,D/2])INSIDE.push([P(s-L/2,t+o),P(s+L/2,t+o)])};
-  B.flat(ccw(p),.13,'#8e9291');B.flat(ccw(p),H,'#e8e5da',[],true);
-  let z=0;p.forEach((a,i)=>{const e=p[(i+1)%p.length],l=Math.hypot(e[0]-a[0],e[1]-a[1]),w=[(e[0]-a[0])/l,(e[1]-a[1])/l];B.box((a[0]+e[0])/2,(a[1]+e[1])/2,H-.7,w,l,.35,.75,'#1c6a99',true);const n=Math.max(1,Math.round(l/5.6));for(let k=0;k<n;k++){const x=a[0]+w[0]*l*k/n,y=a[1]+w[1]*l*k/n;B.box(x,y,0,w,.6,.6,H-.6,z++%2?C.blue:C.orange);INSIDE.push([[x-.3,y],[x+.3,y]])}});
-  for(let s=7;s<58;s+=7)for(let t=6;t<36;t+=7)if(ok(s,t,1)){B.box(...P(s,t),0,u,.55,.55,H,'#efe9da');B.box(...P(s,t),0,u,.6,.6,1.1,C.orange);solid(s,t,.6,.6)}
-  for(let t=4;t<33;t+=5.5)for(let s=2;s<30;s+=2)if(ok(s,t)&&ok(s+2,t))B.box(...P(s+1,t),H-.45,u,2,.12,.12,'#b5322a',true);
-  const lamp=new Batch();for(let s=5;s<56;s+=6)for(let t=3.2;t<34;t+=6.5)if(ok(s,t,1.2))lamp.box(...P(s,t),H-.12,u,1.5,.2,.08,'#fffbe9',true);scene.add(lamp.mesh(new mats.paint.constructor({emissive:'#fff3d6',emissiveIntensity:1.4,vertexColors:true}),false));
-  const put=(m,s,t,h)=>{const q=P(s,t);m.position.set(q[0],h,-q[1]);m.rotation.y=Math.atan2(u[0],-u[1]);scene.add(m)};
-  // coffee kiosk and vending machine
-  B.box(...P(8.5,10.5),.13,u,3.4,3,2.5,'#6b432a');B.box(...P(8.5,10.5),2.6,u,4,3.6,.25,'#8a5a36');B.box(...P(10.3,10.5),1,u,.5,2.6,.1,'#d9c9a8');put(sign('',2.6,.6,{bg:'#a32a22',ink:'#fff',lines:['COFFEE']}),10.24,10.5,2.2);solid(8.5,10.5,3.4,3);B.box(...P(8.3,13.4),.13,u,.8,.9,1.9,'#d6d9db');B.box(...P(8.72,13.4),.9,u,.04,.7,.9,'#22303a');solid(8.3,13.4,.8,.9);
-  // food counter with striped front, long black menu
-  const cs=6.2,ct=22;for(let k=0;k<20;k++)B.box(...P(cs,ct-4.75+k*.5),.13,v,.5,.7,1,k%2?'#f4f4f2':'#17181a');B.box(...P(cs,ct),1.13,v,10.2,.85,.07,'#c9cdcf');B.box(...P(cs-2.6,ct),.13,v,10.6,.25,H-.2,'#efe9da');put(sign('',9.6,1.2,{bg:'#121315',ink:'#f1e7cf',lines:['TEA 12   COFFEE 18   VADA PAV 20   POHA 25   UPMA 25','MISAL PAV 50   IDLI 35   DOSA 55   SANDWICH 45   THALI 80']}),cs-2.44,ct,2.6);B.box(...P(cs-1.7,ct+4.4),.13,v,.9,.8,1.9,'#b3231c');B.box(...P(cs-1.27,ct+4.4),.4,v,.7,.05,1.5,'#cfe1ea');INSIDE.push([P(cs,ct-5),P(cs,ct+5)],[P(cs-2.6,ct-5.3),P(cs-2.6,ct+5.3)]);
-  // tables and red chairs
-  for(let s=12.2;s<29;s+=4.2)for(let t=9;t<31;t+=4.4){if(!ok(s,t,2.2)||[7,14,21,28].some(a=>[6,13,20,27].some(e=>Math.hypot(a-s,e-t)<1.5)))continue;B.box(...P(s,t),.84,u,1.5,.9,.05,'#f3f3f0');B.box(...P(s,t),.13,u,.1,.1,.72,'#4a4f53');solid(s,t,1.4,.6);for(const[a,o]of[[-.4,-.85],[.4,-.85],[-.4,.85],[.4,.85]]){B.box(...P(s+a,t+o),.55,u,.42,.42,.05,'#c4281f');B.box(...P(s+a,t+o*1.23),.58,u,.42,.05,.5,'#c4281f');for(const[x,y]of[[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]])B.box(...P(s+a+x,t+o+y),.13,u,.04,.04,.44,'#33373a')}}
-  // stationery and xerox shop
-  B.box(...P(31.5,3),.13,u,5,.25,2.9,'#efe9da');B.box(...P(31.5,5.2),.13,u,5,.6,1.05,'#5b2d82');B.box(...P(31.5,5.2),1.18,u,5.2,.8,.06,'#f2c61d');for(let k=0;k<3;k++){B.box(...P(31.5,3.4),.9+k*.65,u,4.6,.45,.05,'#a98a5c');for(let q=0;q<14;q++)B.box(...P(29.4+q*.32,3.4),.95+k*.65,u,.24,.3,.25+((q*7+k)%4)*.07,['#c4281f','#2563EB','#f2c61d','#2f6b4f','#eeeeee'][(q+k*2)%5])}INSIDE.push([P(29,5.2),P(34,5.2)],[P(29,3),P(34,3)]);{const m=sign('',5,.7,{bg:'#f2c61d',ink:'#5b2d82',lines:['STATIONERY & XEROX']}),q=P(31.5,5.55);m.position.set(q[0],2.95,-q[1]);m.rotation.y=Math.atan2(v[0],-v[1]);scene.add(m)}
-  // stairs core
-  B.box(...P(40,5),0,u,6,5,H,'#e6dfcd');B.box(...P(40,7.55),.13,u,2,.1,2.4,'#2b3a44');solid(40,5,6,5)}
-export const CAN=[15.5,-22];
+function deck(b,B){const p=b.p,H=b.base;B.flat(ccw(p),.12,'#7d8a87');B.flat(ccw(p),H,'#e8e5da',[],true);
+  let z=0;p.forEach((a,i)=>{const e=p[(i+1)%p.length],l=Math.hypot(e[0]-a[0],e[1]-a[1]),w=[(e[0]-a[0])/l,(e[1]-a[1])/l];B.box((a[0]+e[0])/2,(a[1]+e[1])/2,H-.7,w,l,.35,.75,'#1c6a99',true);const n=Math.max(1,Math.round(l/5.6));for(let k=0;k<n;k++){const x=a[0]+w[0]*l*k/n,y=a[1]+w[1]*l*k/n;B.box(x,y,0,w,.6,.6,H-.6,z++%2?C.blue:C.orange);INSIDE.push([[x-.3,y],[x+.3,y]])}})}
+export const CAN=[3.5,-33.3];
 
 // guided tour: [building, side to look at, words, distance]
 export const TOUR=[['office',3,'Admin and IT building, just inside Gate 1. Admission and office work happens here.',46],['ground',[-20,-83],'The green ground, the heart of the campus. Students play football here.',70],['mech',6,'Mechanical and Civil. Two dark glass towers and a long orange band.',50],['hostel3',9,'The new Computer Science building. Eight floors, the newest on campus.',56],['central',9,'S. B. Patil College of Architecture and Design. The canteen is under it. You can walk in!',58],['academic',25,'Academic Building: Applied Science, E&TC and Computer. Look for the round blue stair towers.',46],['long',2,'The Polytechnic long block.',50],['mid',1,'Polytechnic middle block, with its red name board on the roof.',44],['sports',3,'Central sports complex, with a curved striped roof.',46],['sbp',2,'S. B. Patil Institute of Management, facing the sports ground.',58],['hostel',7,'PCET girls hostel, with orange frames around the windows.',50],['boys',2,'Boys hostel, the tallest building on campus.',78]];
