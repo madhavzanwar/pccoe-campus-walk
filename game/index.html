@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCCOE campus walk</title>
+<meta name="claude:search" content="A 3D campus game in the browser: walk, ride a scooter or fly a drone around the PCCOE engineering college campus in Nigdi, Pune. Visit every building to collect stamps, sit in the canteen, watch fest night, take a guided tour, or race the class bell. Several buildings have doors that open to inside spaces such as a library, sports hall and mess. Third draft with yellow and blue college buildings, trees, a green ground and a red playground.">
+<style>
+:root{color-scheme:light;--bg:#F5F5F0;--ink:#16202e;--soft:#526073;--blue:#2563EB;--line:#d8d8cf}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:600 15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--blue)}button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true],button.go{background:var(--blue);color:#fff;border-color:var(--blue)}
+[hidden]{display:none!important}
+#start{position:fixed;inset:0;z-index:5;display:grid;align-content:end;justify-items:start;padding:clamp(16px,4vw,44px)}
+#card{background:var(--bg);border-radius:14px;padding:clamp(18px,3vw,30px);width:min(480px,100%);max-height:100%;overflow:auto}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+#card p{margin:0 0 14px;color:var(--soft)}#card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 18px;font-size:15px}
+dt{font-weight:600}dd{margin:0;color:var(--soft)}
+#bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:10px}#bar i{display:block;height:100%;width:0;background:var(--blue)}
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none}#hud button,#map{pointer-events:auto}
+#where{position:absolute;left:16px;top:16px;background:var(--bg);border-radius:10px;padding:10px 14px;max-width:min(360px,calc(100% - 180px))}
+#where b{display:block;font-size:18px;line-height:1.2}#where span{font-size:14px;color:var(--soft)}
+#side{position:absolute;right:16px;top:16px;display:grid;gap:8px;width:148px}#side button{font-size:13px;padding:0 8px}
+#map{width:148px;height:200px;border-radius:10px;background:var(--bg);cursor:pointer}
+#tools{position:absolute;left:0;right:0;bottom:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 16px}
+#msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:var(--blue);color:#fff;font-weight:600;border-radius:10px;padding:12px 18px;text-align:center;max-width:calc(100% - 32px)}
+#door{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);font-size:17px;min-height:48px;padding:0 22px;white-space:nowrap}
+@media(max-width:620px){#door{bottom:190px;font-size:14px}}
+#cap{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);background:var(--bg);border-radius:10px;padding:12px 18px;width:min(560px,calc(100% - 32px));font-size:17px;text-align:center}
+#stick{position:absolute;left:22px;bottom:120px;width:116px;height:116px;border-radius:50%;border:3px solid var(--bg);pointer-events:auto;touch-action:none;display:none}
+#stick i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:var(--bg)}
+@media(pointer:coarse){#door{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);font-size:17px;min-height:48px;padding:0 22px;white-space:nowrap}
+@media(max-width:620px){#door{bottom:190px;font-size:14px}}
+#cap{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);background:var(--bg);border-radius:10px;padding:12px 18px;width:min(560px,calc(100% - 32px));font-size:17px;text-align:center}
+#stick{display:block}}
+@media(max-width:620px){#side{width:104px}#side button{font-size:12px;padding:0 4px}#map{width:104px;height:140px}#where{max-width:calc(100% - 140px)}button{padding:0 11px;font-size:14px}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+</head><body>
+<canvas id="c" tabindex="0" aria-label="3D view of the campus"></canvas>
+<div id="start"><div id="card"><h1>PCCOE campus walk</h1>
+<p>Third draft. Building shapes come from the open map. Colours, floors and signs come from the college's own photos and campus videos. Some parts are still guesses. This is an unofficial student project.</p>
+<dl><dt>Move</dt><dd>W A S D or arrow keys, Shift to go faster</dd><dt>Look</dt><dd>Drag with the mouse or finger</dd><dt>Drone</dt><dd>Space goes up, C goes down</dd><dt>Doors</dt><dd>Walk to an entrance and press E, or tap the blue button</dd><dt>Goal</dt><dd>Visit every building to collect its stamp</dd></dl>
+<div id="bar"><i></i></div><button id="play" class="go" disabled>Loading campus…</button><p style="margin:14px 0 0;font-size:13px">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Surfaces: Poly Haven (CC0).</p></div></div>
+<div id="hud" hidden>
+<div id="where"><b id="pl">Gate 3</b><span id="st"></span></div>
+<div id="side"><canvas id="map" width="296" height="400" role="img" aria-label="Campus map. Click a building to go there."></canvas><button id="time">Time: morning</button><button id="snd" aria-pressed="false">Sound: off</button><button id="qual">Graphics: high</button></div>
+<button id="door" class="go" hidden></button><div id="cap" role="status" hidden></div><div id="msg" role="status" hidden></div><div id="stick"><i></i></div>
+<div id="tools">
+<button id="walk" aria-pressed="true">Walk</button><button id="ride" aria-pressed="false">Scooter</button><button id="fly" aria-pressed="false">Drone</button>
+<button id="tour">Guided tour</button><button id="eat">Canteen</button><button id="fest" aria-pressed="false">Fest night</button><button id="bell">Race the bell</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module" src="game.js"></script>
+</body></html>
