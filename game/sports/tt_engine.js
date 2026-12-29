@@ -19,7 +19,7 @@ const copy=(a,b)=>{a.x=b.x;a.y=b.y;a.z=b.z;a.vx=b.vx;a.vy=b.vy;a.vz=b.vz;a.sx=b.
 export const LEVELS={
   easy:{speed:6,error:1.7,reactDelay:.3,aggression:.12,spin:.1,spinRead:.3,k:1.0,name:'Easy'},
   medium:{speed:10,error:.88,reactDelay:.2,aggression:.42,spin:.4,spinRead:.6,k:1.22,name:'Medium'},
-  hard:{speed:12.5,error:.72,reactDelay:.13,aggression:.52,spin:.55,spinRead:.8,k:1.32,name:'Hard'},
+  hard:{speed:11.6,error:.86,reactDelay:.15,aggression:.48,spin:.5,spinRead:.72,k:1.3,name:'Hard'},
   club:{speed:9.5,error:1.15,reactDelay:.17,aggression:.6,spin:.5,spinRead:.6,k:1.42,name:'Club'}};
 // ai = [settings of side 1 or null for a person, settings of side 2]
 export function createMatch({ai=[null,LEVELS.medium],winScore=11,winBy=2,rng=Math.random,firstServer=1}={}){
@@ -36,7 +36,7 @@ export function createMatch({ai=[null,LEVELS.medium],winScore=11,winBy=2,rng=Mat
     return bn}
   function plan(p){const bn=look(p),c=ai[p-1];s.plan=null;if(bn<0||!c)return;
     const pref=DEPTH.HOME+(c.aggression>.5?-.2:.5);let best=-1,bs=1e9;
-    for(let i=bn+18;i<path.n;i++){if(!path.ok[i])continue;const z=path.z[i],y=path.y[i];if(z<DEPTH.MIN||z>DEPTH.MAX||z<7.3&&y<.75)continue;
+    for(let i=bn+18;i<path.n;i++){if(!path.ok[i])continue;const z=path.z[i],y=path.y[i];if(z<4.9||z>DEPTH.MAX||z<7.3&&y<.75)continue;
       const e=Math.abs(z-pref)*(z<pref?1.1:.7)+(y<.9?(.9-y)*2.2:y>2.9?(y-2.9)*1.2:0);if(e<bs){bs=e;best=i}}
     if(best<0)return;const t=best*STEP,pd=s.paddles[p-1];
     // the computer reads the spin only partly: the curve it did not see becomes its mistake

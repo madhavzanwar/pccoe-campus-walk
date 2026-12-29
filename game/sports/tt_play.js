@@ -3,15 +3,15 @@
 import * as THREE from 'three';
 import {Rally,SX,SY,SZ,TOP,R} from './tt_rally.js';
 import {LEVELS,clamp} from './tt_engine.js';
-import {V,ease} from './tt_body.js';
-const HELP={easy:{safe:.8,reach:2.7,err:.12,pull:.65},medium:{safe:.45,reach:2.0,err:.26,pull:.4},hard:{safe:.2,reach:1.8,err:.3,pull:.26}};
+import {V,ease,sweet} from './tt_body.js';
+const HELP={easy:{safe:.8,reach:2.7,err:.12,pull:.65},medium:{safe:.45,reach:2.0,err:.26,pull:.4},hard:{safe:.38,reach:1.9,err:.26,pull:.32}};
 const CSS=`.ttp button{pointer-events:auto}.ttp .bt{position:absolute;bottom:22px;touch-action:none}#game .ttp .bt button{position:absolute;border-radius:50%;padding:0;min-height:0;border:0;color:#fff;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 2px 10px #0004;opacity:.93}.ttp .sc{top:14px}.ttp .nt{top:84px;max-width:calc(100% - 24px)}@media(max-width:620px){.ttp .sc{top:72px}.ttp .nt{top:136px}}`;
 // strokes from a key or a button: forward speed of the bat, how long a press stays good (seconds)
 const SHOT={hit:1.75,smash:3.2,cut:-1.2},HOLD=.36;
 export function makePlay(ctx,{x,y,CX,CY,me,opp,sound,onScore,group}){
   const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1,40),new THREE.MeshBasicMaterial({color:'#ffd23c',transparent:true,opacity:.95,depthTest:false,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));ring.visible=false;ring.renderOrder=6;group?.add(ring);
   const X=CX+x,Yc=CY+y,{cam,cv,key,ui}=ctx,ray=new THREE.Raycaster(),plane=new THREE.Plane(V(0,1,0),-1.0),ref=new THREE.PerspectiveCamera(),q=V(),hold=V(),pt={x:0,y:-.45,seen:false},hist=[],pad={l:0,r:0};
-  let r=null,lv='easy',fov0=68,view=1,touch=false,drag=null,bx=.2,bz=1.62,vx=0,vz=0,by=1.02,since=9,contact=9,kb=false,sw=0,swk='hit',el={},now0=0,over=false,camP=V(),camL=V(),tx=.2,tz=1.62,fh=true,fhk=1,cd=9;
+  let r=null,lv='easy',fov0=68,view=1,touch=false,drag=null,bx=.2,bz=1.62,vx=0,vz=0,by=1.02,there=true,since=9,contact=9,kb=false,sw=0,swk='hit',el={},now0=0,over=false,camP=V(),camL=V(),tx=.2,tz=1.62,fh=true,fhk=1,cd=9;
   const mk=(t,c,txt,p)=>{const e=document.createElement(t);if(c)e.style.cssText=c;if(txt!=null)e.textContent=txt;p?.append(e);return e};
   const card='background:var(--bg);border-radius:12px;padding:12px 18px;color:var(--ink);text-align:center;';
   const panel=(title,text,list)=>{el.p?.remove();const p=el.p=mk('div',card+'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100% - 32px));pointer-events:auto',null,ui);mk('div','font-weight:700;font-size:22px;line-height:1.2;margin-bottom:6px',title,p);mk('div','color:var(--soft);margin-bottom:12px;font-size:15px',text,p);const row=mk('div','display:flex;gap:8px;flex-wrap:wrap;justify-content:center',null,p);for(const[l,f,go]of list){const b=mk('button','flex:1 1 100px',l,row);if(go)b.className='go';b.onclick=()=>{f();cv.focus()}}};
@@ -28,7 +28,7 @@ export function makePlay(ctx,{x,y,CX,CY,me,opp,sound,onScore,group}){
   const kd=e=>{if(e.repeat)return;const c=e.code,k=key;if(el.p){if(!over&&/^(Digit|Numpad)[123]$/.test(c))begin(['easy','medium','hard'][+c.at(-1)-1]);else if(over&&c==='Enter'&&e.target.tagName!=='BUTTON')begin(lv);return}
     if(c==='Space'){kb=true;act(k.KeyW||k.ArrowUp||k.ShiftLeft||k.ShiftRight?'smash':k.KeyS||k.ArrowDown?'cut':'hit')}else if(c==='KeyK'){kb=true;act('smash')}else if(c==='KeyL'){kb=true;act('cut')}else if(c==='KeyC')view^=1};
   function start(){fov0=cam.fov;me.visible=true;me.noHead=view===0;r=new Rally({x:X,y:Yc,sides:[[me],[opp]],level:LEVELS.easy,sound,human:true,wallN:CY+8,wallS:CY-8,wallE:CX+15,lane:[2.3,-9,9]});r.human=r.P[0][0];r.human.max=3.2;r.human.want=1;r.human.up=view===0;
-    r.man=()=>({x:(bx-0)/SX,z:clamp(bz/SZ,4.6,9.2),reach:rk>.8?HELP[lv].reach*1.3:.001,swing});r.humanToss=()=>V(X+clamp(bx,-.6,.6),TOP+.2,-Yc+1.62);
+    r.man=()=>({x:(bx-0)/SX,z:clamp(bz/SZ,4.6,9.2),reach:rk>.8&&there?HELP[lv].reach*1.3:.001,swing});r.humanToss=()=>V(X+clamp(bx,-.6,.6),TOP+.2,-Yc+1.62);
     r.humanServe=()=>{const p=srv==='smash'?1:srv==='cut'?.1:clamp(.35+Math.max(0,vz)/4,0,1),s=clamp(vx+dirKey()*2,-3,3);return{tx:clamp(s*1.1+(Math.random()-.5)*1.6,-3.1,3.1),depth:.5+p*.32,spin:clamp(s*.22,-.6,.6),ts:srv==='cut'?-.4:p>.5?.3:0,pace:p}};
     r.onpoint=e=>{show();onScore?.(...r.m.state.scores);const mine=e.a===1;note(mine?'Your point':{net:'In the net',out:'Out',twice:'Missed',missed:'Missed',serve:'Serve fault'}[e.b]||'Missed');sound(mine?'win':'lose',.4)};
     r.onover=e=>{over=true;const s=r.m.state.scores;setTimeout(()=>{if(r&&over){panel(e.a===1?`You won ${s[0]} : ${s[1]}`:`You lost ${s[0]} : ${s[1]}`,`Longest rally: ${r.m.state.bestRally} hits`,[['Play again',()=>begin(lv),1],['Change level',()=>{over=false;choose()}]]);pads()}},900)};
@@ -64,7 +64,8 @@ export function makePlay(ctx,{x,y,CX,CY,me,opp,sound,onScore,group}){
     ring.visible=!!c&&near&&t<1.1&&lv!=='hard';if(ring.visible){ring.position.set(X+c.x*SX,TOP+R+(c.y-.22)*SY,-Yc+c.z*SZ);ring.quaternion.copy(cam.quaternion);ring.scale.setScalar(.05+Math.max(0,t-.12)*.32);ring.material.color.set(t<HOLD-.04?'#4dff72':'#ffd23c')}
     const mode=el.p&&!over?'pause':0;if(mode==='pause'&&r.st!=='pause')r.st='pause';else if(!mode&&r.st==='pause'){r.st='wait'}
     // body follows the bat
-    const rel=bx-(r.human.a.x-X);if(fh?rel<-.02:rel>.08)fh=!fh;fhk+=((fh?1:0)-fhk)*Math.min(1,dt*11);gx+=((near&&t<.45?bx+(c.x*SX-bx)*.7:bx)-gx)*Math.min(1,dt*14);r.human.go(X+gx*.6-.17,Yc-Math.max(1.8,bz+.5),Math.PI/2);r.human.want=1;
+    const rel=bx-(r.human.a.x-X);if(fh?rel<-.02:rel>.08)fh=!fh;fhk+=((fh?1:0)-fhk)*Math.min(1,dt*11);gx+=((near&&t<.45?bx+(c.x*SX-bx)*.7:bx)-gx)*Math.min(1,dt*14);{// the feet start as soon as it is clear where the ball comes, as far as the bat is going there too, and arrive just before the ball
+      const go=c&&t<.8&&Math.abs(c.x*SX-bx)<1.1;r.human.go(X+(go?bx+(c.x*SX-bx)*.8:gx)*.6-.17,Yc-Math.max(1.8,bz+.5),Math.PI/2,go&&t>.06?now+t:0)}r.human.want=1;
     // the bat itself: rests at the pointer, comes to the ball in the last moment, follows through after the hit
     since+=dt;const serveT=r.st==='toss'&&r.server()===r.human?r.tT-(now-r.t0):9;let ax=X+bx,ah=1.0,az=-Yc+bz,k=0,push=0,lift=0;
     if(serveT<9){t=serveT;k=ease(1-clamp(serveT/.3));q.copy(r.servePt);push=serveT>0?Math.sin(clamp(serveT/.4)*Math.PI)*.2:0;contact=now+serveT}
@@ -74,6 +75,8 @@ export function makePlay(ctx,{x,y,CX,CY,me,opp,sound,onScore,group}){
     const n=V((r.ball.x-X)*0-bx*.25,-.12-f*.25,-1).normalize(),back=n.clone().negate(),d=V(.86,.18+f*.5,-.42-f*.3).lerp(V(-.84,.24+f*.4,-.4-f*.3),1-fhk).normalize(),pn=n.lerp(back,1-fhk);if(pn.lengthSq()<.05)pn.set(fh?.5:-.5,0,0);
     // while changing between forehand and backhand turn over the top, not through the body
     if(fhk>.02&&fhk<.98){d.y+=Math.sin(fhk*Math.PI)*.9;d.normalize();pn.x+=Math.sin(fhk*Math.PI)*-.9;pn.normalize()}
+    // a hit counts only when the real bat is at the ball: if the arm is still too short, the ball is not touched yet
+    there=serveT<9||sweet(r.human.bat,q).distanceTo(hold)<.075;
     r.human.manual={at:hold,d,n:pn,tw:(fh?-.12:.12)+f*.2*(fh?1:-1)};
     const h0=r.stats.hits,ph=s.rallyHits;r.update(dt,now);show2(dt);if(r.st==='rally'&&s.rallyHits!==ph&&s.lastHitter===1||serveT<9&&r.st==='rally'){since=0;const b=s.ball;lastHit.copy(serveT<9?r.servePt:r.world(b.x,b.y,b.z));sw=0}
     // eye
