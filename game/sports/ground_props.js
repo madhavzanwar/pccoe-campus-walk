@@ -8,11 +8,11 @@ import {Y0} from './ground_move.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),TAU=Math.PI*2;
 // map area painted by the wear picture
 export const AREA=[45,64,105,160],PX=14;
-const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
+const canvas=(w,h,rf=false)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',rf?{willReadFrequently:true}:undefined)]};
 let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},rr=(a,b)=>a+rnd()*(b-a);
 export const frame=(c,a)=>{const u=[Math.cos(a),Math.sin(a)],n=[-u[1],u[0]];return(s,t)=>[c[0]+u[0]*s+n[0]*t,c[1]+u[1]*s+n[1]*t]};
 export function surface(ctx,group,wear,dark,pitch,off){
-  const[x0,y0,x1,y1]=AREA,[c,g]=canvas((x1-x0)*PX,(y1-y0)*PX),X=x=>(x-x0)*PX,Y=y=>(y1-y)*PX;g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='lighter';
+  const[x0,y0,x1,y1]=AREA,[c,g]=canvas((x1-x0)*PX,(y1-y0)*PX,true),X=x=>(x-x0)*PX,Y=y=>(y1-y)*PX;g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='lighter';
   const blob=(x,y,r,col,a)=>{const q=g.createRadialGradient(X(x),Y(y),0,X(x),Y(y),r*PX);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(.5,`rgba(${col},${a*.55})`);q.addColorStop(1,`rgba(${col},0)`);g.fillStyle=q;g.fillRect(X(x)-r*PX,Y(y)-r*PX,r*2*PX,r*2*PX)};
   // red = bare earth, green = feet marks and darker damp earth
   for(const w of wear){const[f,L,D,e,a,red]=w,rgb=red?'255,0,255':'255,0,0',n=Math.ceil(L*D/1.6);for(let i=0;i<n;i++){const s=rr(-.5,.5)*L,t=rr(-.5,.5)*D,q=f(s,t),ed=Math.min(1,Math.min(L/2-Math.abs(s),D/2-Math.abs(t))/e+.25);blob(q[0],q[1],rr(1.1,2.3),rgb,a*ed)}}
@@ -36,7 +36,7 @@ diffuseColor.rgb*=gc;
   // look.js gives the ground its soft patches and the rain look
   ground(mat,1,.12);const m=new THREE.Mesh(geo,mat);m.position.y=Y0-.012;m.receiveShadow=true;m.name='wide ground';group.add(m);
   // dry grass that stands up near the walker
-  const[mc,mg]=canvas(256,410);mg.fillStyle='#000';mg.fillRect(0,0,256,410);const src=g.getImageData(0,0,c.width,c.height).data,im=mg.getImageData(0,0,256,410);const ins=ctx.inside;for(let j=0;j<410;j++)for(let i=0;i<256;i++){const x=x0+(i+.5)/256*(x1-x0),y=y1-(j+.5)/410*(y1-y0),k=((y1-y)*PX|0)*c.width*4+((x-x0)*PX|0)*4,on=ins(x,y,RED)&&src[k]<88&&y<137&&!off(x,y);im.data[(j*256+i)*4]=on?255:0;im.data[(j*256+i)*4+1]=on&&src[k]<30?180:0}mg.putImageData(im,0,0);const mt=new THREE.CanvasTexture(mc);mt.generateMipmaps=false;mt.minFilter=THREE.LinearFilter;
+  const[mc,mg]=canvas(256,410,true);mg.fillStyle='#000';mg.fillRect(0,0,256,410);const src=g.getImageData(0,0,c.width,c.height).data,im=mg.getImageData(0,0,256,410);const ins=ctx.inside;for(let j=0;j<410;j++)for(let i=0;i<256;i++){const x=x0+(i+.5)/256*(x1-x0),y=y1-(j+.5)/410*(y1-y0),k=((y1-y)*PX|0)*c.width*4+((x-x0)*PX|0)*4,on=ins(x,y,RED)&&src[k]<88&&y<137&&!off(x,y);im.data[(j*256+i)*4]=on?255:0;im.data[(j*256+i)*4+1]=on&&src[k]<30?180:0}mg.putImageData(im,0,0);const mt=new THREE.CanvasTexture(mc);mt.generateMipmaps=false;mt.minFilter=THREE.LinearFilter;
   const b=grassPatch(mt,28,7,AREA),mats=new Set();b.traverse(q=>q.material&&mats.add(q.material));const [m0]=mats,old=m0.onBeforeCompile,dryM=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:1,depthWrite:false});b.traverse(q=>{if(q.material)q.material=dryM});
   // every blade is lit like the ground under it (both sides), so no side of it can turn black
   dryM.onBeforeCompile=s=>{old(s);s.vertexShader=s.vertexShader.replace('(.045+.05*off.w)','(.022+.03*off.w)').replace('vec3(w.x-tl.x,.05,w.y-tl.y)','vec3(w.x-tl.x,.07,w.y-tl.y)');s.fragmentShader=s.fragmentShader.replace(/diffuseColor\.rgb=mix\(vec3\(\.035.*?;/,'diffuseColor.rgb=mix(vec3(.26,.21,.09),mix(vec3(.42,.35,.15),vec3(.6,.48,.26),step(.55,vH)),vK)*(1.-uWet*.3);').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')};dryM.customProgramCacheKey=()=>'dryblades';b.name='dry blades';group.add(b);return{mesh:m,blades:b}}
