@@ -1,4 +1,5 @@
 # HANDOVER: continue from here
+**Work is now shared. WORK_SPLIT.md says who does what and wins over the steps below.**
 You are taking over my 3D game of the PCCOE campus from another Claude. Repo: https://github.com/madhavzanwar/pccoe-campus-walk
 1. Pull everything: `git fetch --all`. `main` works. Five unfinished parts are on their own branches: s-canteen, s-badminton, s-tabletennis, s-football, s-ground.
 2. Read docs/handover/BUILD_RULES.md, docs/handover/VIDEO_NOTES.md, docs/FACTS.md, docs/TASKS.md.
