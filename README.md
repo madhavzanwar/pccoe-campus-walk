@@ -1,7 +1,7 @@
 # PCCOE campus walk
 An unofficial 3D game of the PCCOE campus (Nigdi, Pune), made by a student. Runs in the browser with Three.js. No build step.
 
-Walk, ride a scooter or fly a drone, go inside 15 rooms, and press V to see your own character. Sports you can watch and play are being added now.
+Walk, ride a scooter or fly a drone, go inside 14 rooms, and press V to see your own character. Sports you can watch and play are being added now.
 
 Play on your computer: `cd game && python3 -m http.server 8000`, then open http://localhost:8000
 
