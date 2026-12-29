@@ -160,7 +160,7 @@ rail(.9,38,13.9,38);rail(14.6,37.6,19.7,33.9);rail(19.75,33.4,19.75,27.6);bench(
  block(10.95,zf+.1,19,zb);seg(8.4,19.25,11,19.25);seg(19,17,19,27.1);
  // front: grey frame, rolled shutter, signs
  for(const x of[x0-.05,15,x1+.05])box('G',x,F,zf+.05,.14,2.55,.16,'#59646c');box('P',15,2.66,zf+.1,7.7,.34,.34,'#65717a');for(let k=0;k<6;k++)box('P',15,2.68+k*.053,zf-.075,7.6,.02,.012,'#87939b');rbox('P',15,2.3,zf+.24,7.4,.3,.26,'#7d8a93',.1);
- const s1=pic(3.7,.62,200,(g,w,h)=>{fill(g,'#5b2d82',0,0,w,h);for(let i=0;i<16;i++)circ(g,rnd()*w,rnd()*h,.05+rnd()*.12,'rgba(230,120,220,.16)');fill(g,'#e7a3dd',0,0,w,.02);fill(g,'#e7a3dd',0,h-.02,w,.02);txt(g,'STATIONERY & PRINTING',w/2,h*.53,.27,'#ffffff','center',800,3.4)}),s2=pic(3.7,.62,200,(g,w,h)=>{const q=g.createLinearGradient(0,0,w,0);q.addColorStop(0,'#1c62c9');q.addColorStop(1,'#1aa0dd');g.fillStyle=q;g.fillRect(0,0,w,h);txt(g,'XEROX',.2,h*.53,.4,'#ffe14a','left',900);txt(g,'Copies, prints, binding,',1.95,h*.34,.14,'#fff');txt(g,'lamination, project work',1.95,h*.66,.14,'#fff')});
+ const s1=pic(3.7,.62,200,(g,w,h)=>{fill(g,'#5b2d82',0,0,w,h);for(let i=0;i<16;i++)circ(g,rnd()*w,rnd()*h,.05+rnd()*.12,'rgba(230,120,220,.16)');fill(g,'#e7a3dd',0,0,w,.02);fill(g,'#e7a3dd',0,h-.02,w,.02);txt(g,'SADGURUKRUPA STORES',w/2,h*.53,.27,'#ffffff','center',800,3.4)}),s2=pic(3.7,.62,200,(g,w,h)=>{const q=g.createLinearGradient(0,0,w,0);q.addColorStop(0,'#1c62c9');q.addColorStop(1,'#1aa0dd');g.fillStyle=q;g.fillRect(0,0,w,h);txt(g,'TRUPTI XEROX',.15,h*.53,.25,'#ffe14a','left',900,1.65);txt(g,'Copies, prints, binding,',1.95,h*.34,.14,'#fff');txt(g,'lamination, project work',1.95,h*.66,.14,'#fff')});
  box('G',13.1,3.0,zf-.02,3.8,.66,.12,'#2c3036');box('G',16.9,3.0,zf-.02,3.8,.66,.12,'#2c3036');show('EB',s1,13.1,3.33,zf-.085,PI);show('EB',s2,16.9,3.33,zf-.085,PI);
  const bl=pic(.9,.3,220,(g,w,h)=>{fill(g,'#1f4fae',0,0,w,h);txt(g,'CALCULATORS',w/2,h/2,.12,'#fff','center',800,.82)});box('G',11.1,2.62,16.5,.06,.32,.92,'#1f4fae');show('EB',bl,11.065,2.78,16.5,-PI/2);show('EB',bl,11.135,2.78,16.5,PI/2);
  // stationery: glass counter with yellow poster front, full shelves
@@ -359,5 +359,18 @@ const update=(dt,now)=>{fr++;setLight();const c=ctx.cam.position,mx=c.x-O[0],my=
  if(ctx.quality()===0)mirror();else rU.kR.value=0};
 live.visible=all.visible=false;setLight();
 const shown={get visible(){return live.visible},set visible(v){if(v===live.visible)return;live.visible=all.visible=v;if(!v){rU.kR.value=0;for(const l of lamps)l.intensity=0}}};
-return{c:toMap(26,15),range:62,live:shown,update,play:[],test:{WK,ST,HOLD,act,step,poseW,walkS,statS,toMap,atC,LP}}
+// Practice purchases only: no real money, prices or personal details.
+const shop=(x,z,label,items)=>{const [mx,my]=toMap(x,z);return{x:mx,y:my,r:2,label,
+ start(){
+  const panel=document.createElement('section');
+  panel.setAttribute('aria-label',label);
+  Object.assign(panel.style,{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(360px,calc(100% - 32px))',boxSizing:'border-box',padding:'22px',borderRadius:'14px',background:'#f5f5f0',color:'#16202e',pointerEvents:'auto'});
+  const title=document.createElement('h2');title.textContent=label;title.style.marginTop='0';panel.append(title);
+  const note=document.createElement('p');note.textContent='Pretend food only. This menu is a guess; no money is used.';panel.append(note);
+  const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Choose something.';
+  for(const item of items){const button=document.createElement('button');button.textContent='Buy '+item;button.style.margin='4px';button.onclick=()=>{status.textContent=item+' collected. Enjoy!';ctx.say(item+' collected — pretend purchase.',3)};panel.append(button)}
+  panel.append(status);const close=document.createElement('button');close.textContent='Back to campus';close.onclick=()=>ctx.endMatch();panel.append(close);ctx.ui.append(panel);panel.querySelector('button').focus();
+ },update(){},stop(){ctx.cv.focus()}}};
+const play=[shop(7.2,17.4,'Coffee shop',['coffee','Maggi','pasta','puff']),shop(9.25,17.2,'Vending machine',['snack','water']),shop(46.7,12.8,'Food counter',['meal','snack'])];
+return{c:toMap(26,15),range:62,live:shown,update,play,test:{WK,ST,HOLD,act,step,poseW,walkS,statS,toMap,atC,LP}}
 }
