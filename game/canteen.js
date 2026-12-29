@@ -368,7 +368,7 @@ const shop=(x,z,label,items)=>{const [mx,my]=toMap(x,z);return{x:mx,y:my,r:2,lab
   const title=document.createElement('h2');title.textContent=label;title.style.marginTop='0';panel.append(title);
   const note=document.createElement('p');note.textContent='Pretend food only. This menu is a guess; no money is used.';panel.append(note);
   const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Choose something.';
-  for(const item of items){const button=document.createElement('button');button.textContent='Buy '+item;button.style.margin='4px';button.onclick=()=>{status.textContent=item+' collected. Enjoy!';ctx.say(item+' collected — pretend purchase.',3)};panel.append(button)}
+  for(const item of items){const button=document.createElement('button');button.textContent='Buy '+item;button.style.margin='4px';button.onclick=()=>{status.textContent=item+' collected. Enjoy!';ctx.say(item+' collected — pretend purchase.',3);const ev=item==='coffee'?'coffee':label==='Food counter'?'food':null;if(ev)dispatchEvent(new CustomEvent('campus',{detail:ev}))};panel.append(button)}
   panel.append(status);const close=document.createElement('button');close.textContent='Back to campus';close.onclick=()=>ctx.endMatch();panel.append(close);ctx.ui.append(panel);panel.querySelector('button').focus();
  },update(){},stop(){ctx.cv.focus()}}};
 const play=[shop(7.2,17.4,'Coffee shop',['coffee','Maggi','pasta','puff']),shop(9.25,17.2,'Vending machine',['snack','water']),shop(46.7,12.8,'Food counter',['meal','snack'])];

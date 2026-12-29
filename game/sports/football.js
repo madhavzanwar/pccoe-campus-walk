@@ -424,13 +424,14 @@ export async function build(ctx){
   ctx.scene.add(markings(ctx,fr,H+.004));const goals=[-1,1].map(s=>new Goal(ctx,fr,s,H)),A=wy(-1,1),Z=wy(10,-1);
   ctx.scene.add(kitBags([['bag',-2.6,A-.75,.5,'#2b3f66'],['bag',-2.05,A-.62,1.4,'#7b2326'],['bag',-1.35,A-.95,2.7,'#3b4148',1],['bag',-8.4,A-.6,-.3,'#4c6a43'],['bag',10.6,Z+.7,2.9,'#26282c'],['bag',11.3,Z+.62,3.4,'#8a5a1f'],['bottle',-3.1,A-.8,0,'#b9d6de'],['bottle',-.75,A-.7,1,'#c4dde3',1],['bottle',-1.75,A-1.15,0,'#4c86b8'],['bottle',10.1,Z+.95,.6,'#b9d6de'],['bottle',1.9,A-.55,2,'#dfe7e6']],fr,H));
   const spare=bm.clone();{const[X,Y]=fr.to(-3.7,A-.9);spare.position.set(X,H+R,-Y);spare.rotation.set(1,2,.4)}ctx.scene.add(spare,live);
-  const spin=new THREE.Quaternion(),ax=V(),me={x:0,y:0,vx:0,vy:0,on:false};let left=0,half=0;
+  const spin=new THREE.Quaternion(),ax=V(),me={x:0,y:0,vx:0,vy:0,on:false};let left=0,half=0,goalsSeen=0;
   const update=dt=>{dt=Math.min(dt,.05);
     // the visitor, if he walks on the grass
     const M=ctx.me,[X,Y]=fr.un(M.x,M.y),on=M.mode!=='fly'&&Math.abs(X)<HL+6&&Math.abs(Y)<HW+4.6;if(on){const f=Math.min(1,dt*12),vx=me.on&&dt?(X-me.x)/dt:0,vy=me.on&&dt?(Y-me.y)/dt:0,ok=hyp(vx,vy)<14;me.vx+=((ok?vx:0)-me.vx)*f;me.vy+=((ok?vy:0)-me.vy)*f;me.x=X;me.y=Y;m.me=me}else m.me=null;me.on=on;m.wet=ctx.time()===3?1:0;
     left+=dt;const b=m.b;let n=0;while(left>1e-4&&n++<4){const h=Math.min(left,1/60);m.step(h);left-=h;if(b.hitNet){goals[b.hitNet.s>0?1:0].hit(b.hitNet);b.hitNet=null}}
+    const totalGoals=m.stat.goal[0]+m.stat.goal[1];if(totalGoals>goalsSeen){goalsSeen=totalGoals;if(ctx.cam.position.distanceTo(bm.position)<90)dispatchEvent(new CustomEvent('campus',{detail:'football-goal'}))}
     view.update(dt);view.w(b.x,b.y,b.z,bm.position);
     {const w=hyp(b.sx,b.sy,b.sz);if(w>.05){const c=Math.cos(fr.a),s=Math.sin(fr.a),x=b.sx*c-b.sy*s,y=b.sx*s+b.sy*c;ax.set(x/w,b.sz/w,-y/w);spin.setFromAxisAngle(ax,w*dt);bm.quaternion.premultiply(spin)}}
     for(const g of goals)g.update(dt);if((half+=dt)>.03){crowd(half);half=0}};
-  update(.001);crowd(.03);
+  update(.001);goalsSeen=m.stat.goal[0]+m.stat.goal[1];crowd(.03);
   return{c:fr.c,range:150,live,update,m,view,goals,fr,fans}}
