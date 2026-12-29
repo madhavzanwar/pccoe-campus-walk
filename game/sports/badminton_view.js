@@ -39,7 +39,7 @@ const STANCE={RF:[.2,-.06,-.22],LF:[-.2,.06,.22]};// right, forward, turned out
 const LEGS=['RF','LF'];
 export class Look{
   // one player: a = Athlete, c = {X,Y} middle of the court on the map
-  constructor(a,c){this.a=a;this.c=c;this.P=Float64Array.from(READY);this.S=new Float64Array(14);this.feet={RF:{x:0,z:0,yaw:0,u:1,lift:0,tip:0},LF:{x:0,z:0,yaw:0,u:1,lift:0,tip:0}};this.init=false;this.pw=1;this.f=null;this.cr=.08;this.sp=0;a.R={p:V(),w:1,aim:V(0,1,0),face:V(1,0,0),pole:V()};a.L={p:V(),w:1,pole:V()};a.RF={p:V(),w:1};a.LF={p:V(),w:1};a.side=a.lean=a.twist=0;this.lk=0;this.pt=0;this.root=V();this.sv=V();this.sx=null}
+  constructor(a,c){this.a=a;this.c=c;this.P=Float64Array.from(READY);this.S=new Float64Array(14);this.feet={RF:{x:0,z:0,yaw:0,u:1,lift:0,tip:0},LF:{x:0,z:0,yaw:0,u:1,lift:0,tip:0}};this.init=false;this.pw=1;this.f=null;this.cr=.08;this.sp=0;a.R={p:V(),w:1,aim:V(0,1,0),face:V(1,0,0),pole:V()};a.L={p:V(),w:1,pole:V()};a.RF={p:V(),w:0};a.LF={p:V(),w:0};a.R.w=a.L.w=0;a.side=a.lean=a.twist=0;this.lk=0;this.pt=0;this.root=V();this.sv=V();this.sx=null}
   // t = time to show, dt = since the last picture, look = shuttle place in the 3D world or null
   pre(p,m,t,dt,look){const a=this.a,c=this.c,ex=t-m.t,x=p.x+p.vx*ex,z=p.z+p.vz*ex,sp=Math.hypot(p.vx,p.vz),S=p.stroke,E=k=>1-Math.exp(-k*dt);
     // which way the body looks
@@ -77,7 +77,7 @@ export class Look{
     const ch=P[1]*pw,sh=own(.2*Math.cos(ch)+Math.sin(a.side)*.45,1.43-a.crouch-(1-Math.cos(a.lean))*.45+air,.2*Math.sin(ch)+Math.sin(a.lean)*.45,SH),d=D0.subVectors(wr,sh),L=d.length(),root=this.root;let up=0;root.set(0,0,0);if(meet>0&&L>.5&&S&&!S.miss){const e=(L-.5)*meet/L;root.set(d.x*e,0,d.z*e);up=d.y*e;const rl=Math.hypot(root.x,root.z);if(rl>.5)root.multiplyScalar(.5/rl)}
     if(up<0)a.crouch=Math.min(.55,a.crouch-up);else if(up>0){const q=Math.min(up,a.crouch*.9);a.crouch-=q;up-=q}const h=air+Math.max(0,up);
     a.x=O.x+root.x;a.y=-(O.z+root.z);a.h=FLOOR+h;a.f=wrap(f+P[0]*pw);a.twist=(P[1]-P[0])*pw;
-    a.R.p.copy(wr);a.R.aim.copy(yh);a.R.face.copy(pal).negate();a.R.pole.set(0,0,0).addScaledVector(Rv,el[0]).addScaledVector(UP,el[1]).addScaledVector(F,el[2]);a.R.w=pw;
+    a.R.p.copy(wr);{const K=a.kit,q=K.cx??=-T0.subVectors(K.J[K.b['R Hand']],K.J[K.b['R Forearm']]).normalize().y;a.R.aim.copy(yh).multiplyScalar(Math.sqrt(1-q*q)).addScaledVector(xh,q)}a.R.face.copy(pal).negate();a.R.pole.set(0,0,0).addScaledVector(Rv,el[0]).addScaledVector(UP,el[1]).addScaledVector(F,el[2]);a.R.w=pw;
     own(P[11],P[12]-Math.max(0,a.crouch-.1),P[13],a.L.p).add(root);a.L.p.y+=h*.6;a.L.pole.set(0,0,0).addScaledVector(Rv,-.6).addScaledVector(UP,-.7).addScaledVector(F,-.3);a.L.w=pw*.95;
     // free hand holds the shuttle, then lets it go just before the serve
     this.sx=null;if(m.hold===p&&S&&S.serve&&!S.done){const B=S.kind==='serveB',r=B?-.035:-.25,s=this.sv.set(c.X+S.at.z,FLOOR+S.at.y,-c.Y-S.at.x);if(tau>r){if(!B)s.y+=4.905*(.0625-(tau+.25)*(tau+.25))+.0;this.sx=s}else{const k=ease((t-S.t0)/.22);if(!B)s.y+=.306;a.L.p.lerp(D0.copy(s).addScaledVector(F,-.05).addScaledVector(Rv,-.045).setY(s.y+.055),k);a.L.w=1;this.k=k;this.sx=s}}
@@ -87,7 +87,7 @@ export class Look{
     let lk=0,pi=-a.lean*.5;if(look){const ex=look.x-a.x,ez=look.z+a.y,ang=wrap(Math.atan2(-ez,ex)-a.f-a.twist);lk=abs(ang)>2.2?0:clamp(ang,-1.1,1.1);pi=clamp(-Math.atan2(look.y-FLOOR-1.6,Math.max(.6,Math.hypot(ex,ez)))-a.lean*.8,-.8,.5)}const g=E(walk?4:11);this.lk+=(lk-this.lk)*g;this.pt+=(pi-this.pt)*g;a.look=this.lk;a.pitch=this.pt;
     this.step(p,O,F,Rv,sp,dt,tau,S,lunge,h,pw,a.f,root)}
   // footwork: each foot stays where it is until the body has moved, then takes a quick step
-  step(p,O,F,Rv,sp,dt,tau,S,lunge,air,pw,yaw,root){const a=this.a,q=this.feet,ank=a.kit.ank??=a.kit.J[a.kit.b['R Foot']].y,vx=p.vz,vz=-p.vx,fx=Math.cos(yaw),fz=-Math.sin(yaw),rx=Math.sin(yaw),rz=Math.cos(yaw),wide=S&&!S.serve?1.35:1.12;
+  step(p,O,F,Rv,sp,dt,tau,S,lunge,air,pw,yaw,root){const a=this.a,q=this.feet,ank=a.kit.ank??=a.joint('R Foot').y-a.h,vx=p.vz,vz=-p.vx,fx=Math.cos(yaw),fz=-Math.sin(yaw),rx=Math.sin(yaw),rz=Math.cos(yaw),wide=S&&!S.serve?1.35:1.12;
     const want=(n,la)=>{const o=STANCE[n],r=o[0]*wide,f=o[1]*wide,T=T0.copy(O);if(lunge>0)n==='RF'?T.addScaledVector(Rv,.16).addScaledVector(F,.2+lunge*.42):T.addScaledVector(Rv,-.16).addScaledVector(F,-.28*lunge);else{T.x+=rx*r+fx*f;T.z+=rz*r+fz*f}T.x+=vx*la+root.x*.8;T.z+=vz*la+root.z*.8;return T};
     if(!this.init||pw<.02){for(const n of LEGS){const T=want(n,0),g=q[n];g.x=T.x;g.z=T.z;g.yaw=yaw+STANCE[n][2];g.u=1;g.lift=g.tip=0}this.init=true}
     const fly=air>.045;
