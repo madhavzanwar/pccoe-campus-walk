@@ -24,6 +24,7 @@ Test: `python3 tools/shot.py '["start"]'` saves pictures. It needs Playwright, C
 Canteen queue check: `python3 tools/shot.py '[{"js":"@canteen_test.js"}]'` runs six simulated minutes and checks that both queues serve students without invalid positions. Coffee, snack and meal buttons use pretend purchases; the menu and room sizes are guesses. No real money is used.
 
 ## Credits
+Table tennis rules and ball flight: PingPong-3D by ibra-kdbra (MIT, text in game/sports/licenses/pingpong-MIT.txt).
 Map data: OpenStreetMap contributors (ODbL). Skies and surfaces: Poly Haven and ambientCG (CC0). People and their movements: Microsoft Rocketbox (MIT). Soft shadows: n8ao (CC0). 3D engine: Three.js (MIT).
 Badminton uses ideas and code from pickleball_1226 by panther37027 (MIT), badminton_simulation by 2537885597 (MIT) and DeepSeek-Badminton3D by epcdiy (MIT). Their licences are in `game/sports/licenses`.
 Not an official college project.
