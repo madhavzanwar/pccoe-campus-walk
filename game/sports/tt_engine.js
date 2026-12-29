@@ -18,8 +18,8 @@ const copy=(a,b)=>{a.x=b.x;a.y=b.y;a.z=b.z;a.vx=b.vx;a.vy=b.vy;a.vz=b.vz;a.sx=b.
 // Computer player numbers, same meaning as in PingPong-3D (speed, error, reactDelay, aggression, spin, spinRead)
 export const LEVELS={
   easy:{speed:6,error:1.7,reactDelay:.3,aggression:.12,spin:.1,spinRead:.3,k:1.0,name:'Easy'},
-  medium:{speed:8.5,error:1.15,reactDelay:.24,aggression:.36,spin:.35,spinRead:.5,k:1.18,name:'Medium'},
-  hard:{speed:13,error:.62,reactDelay:.12,aggression:.6,spin:.6,spinRead:.85,k:1.36,name:'Hard'},
+  medium:{speed:10,error:.88,reactDelay:.2,aggression:.42,spin:.4,spinRead:.6,k:1.22,name:'Medium'},
+  hard:{speed:12.5,error:.72,reactDelay:.13,aggression:.52,spin:.55,spinRead:.8,k:1.32,name:'Hard'},
   club:{speed:9.5,error:1.15,reactDelay:.17,aggression:.6,spin:.5,spinRead:.6,k:1.42,name:'Club'}};
 // ai = [settings of side 1 or null for a person, settings of side 2]
 export function createMatch({ai=[null,LEVELS.medium],winScore=11,winBy=2,rng=Math.random,firstServer=1}={}){

@@ -75,7 +75,7 @@ export class Player{
     this.stance=toward(this.stance,this.want,dt*3.2);const s=ease(this.stance);
     a.clip=this.want||s>.3?'idle':this.talk?'talk':'idle';a.clip2='walk';const wm=clamp(vv/.55)*(1-s);a.mix+=(wm-a.mix)*Math.min(1,dt*9);a.rate=a.mix>.05?clamp(vv/1.012,.35,1.7):1;
     this.bend=toward(this.bend,this.wBend,dt*2.6);const bn=ease(this.bend),S=this.st,low=S?clamp((1.02-S.at.y+.05)*1.2,0,.3):0;
-    a.crouch+=((.17*s+low*s+.44*bn+(s>.5?Math.sin(now*7+this.fidget)*.006:0))-a.crouch)*Math.min(1,dt*14);a.lean+=((.36*s+low*.6*s+.95*bn)-a.lean)*Math.min(1,dt*12);a.side+=((clamp(-(this.vx*-Math.sin(a.f)+this.vy*Math.cos(a.f))*.045,-.16,.16)*s)-a.side)*Math.min(1,dt*8);
+    a.crouch+=((.17*s+low*s+.44*bn+(s>.5?Math.sin(now*7+this.fidget)*.006:0))-a.crouch)*Math.min(1,dt*14);a.lean+=(((this.up?.02:.36)*s+low*.6*s+.95*bn)-a.lean)*Math.min(1,dt*12);a.side+=((clamp(-(this.vx*-Math.sin(a.f)+this.vy*Math.cos(a.f))*.045,-.16,.16)*s)-a.side)*Math.min(1,dt*8);
     if(this.bend>.05&&this.stance<.5&&!walk)this.legs=1;else if(this.stance>.5||walk)this.legs=0;
     if(this.legs){const k=this.stance;this.stance=.65*Math.min(1,this.bend*3);this.feet(dt);this.stance=k}else this.feet(dt);
     this.poseBat(now,dt);
