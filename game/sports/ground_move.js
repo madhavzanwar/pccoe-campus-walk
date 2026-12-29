@@ -23,7 +23,7 @@ export const stopAct=a=>{if(a.act)settle(a)};
 export const chestOff=(a,s)=>{const M=a.M,k=a.kit,b=k.b;t1.copy(k.J[b[s+' Hand']]).applyMatrix4(M[b[s+' Hand']]);t2.copy(k.J[b[s+' UpperArm']]).applyMatrix4(M[b[s+' UpperArm']]);return t1.sub(t2).applyAxisAngle(UP,-((a.hy||0)+a.twist)).clone()};
 const EZ={in:x=>x*x,out:x=>1-(1-x)*(1-x),lin:x=>x,io:ease,hit:x=>x*x*x*.6+x*.4};
 const seg=(K,now,t0)=>{let i=0;while(i<K.length&&K[i][0]<=now)i++;const b=K[Math.min(i,K.length-1)],a=i?K[i-1]:null;if(i>=K.length)return[a,a,1];const T0=a?a[0]:t0,k=clamp((now-T0)/Math.max(.001,b[0]-T0));return[a,b,(EZ[b[2]]||ease)(k)]};
-const arr=v=>v.isVector3?v:V(...v);
+const arr=v=>typeof v==='function'?v():v.isVector3?v:V(...v);
 export function drive(a,dt,now){if(dt<1e-5)return;
   // ---- where to
   const g=a.go;let dx=0,dy=0,d=0,sp=0;

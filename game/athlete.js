@@ -60,8 +60,9 @@ if(sk||vPart<.5&&mx>.3)diffuseColor.rgb*=vSkin.rgb;else if(KIT2&&vPart>.5&&vPart
         if(T.face){const e=p.J[b[q+' Forearm']],x=V().subVectors(p.J[hk],e).normalize().transformDirection(M[hk]),y=V(0,-1,0).transformDirection(M[hk]),z=V().crossVectors(x,y).multiplyScalar(-sg).normalize(),g=T.face.clone().transformDirection(inv);g.addScaledVector(y,-g.dot(y));if(g.lengthSq()>1e-4){g.normalize();let an=Math.atan2(V().crossVectors(z,g).dot(y),z.dot(g));q1.setFromAxisAngle(y,an*T.w);this.spin(M,[hk],w,q1)}}}}
      let o=a.i*n*12;const z=a.visible?1:0;for(let k=0;k<n;k++){const e=M[k].elements;for(let r=0;r<3;r++)for(let c=0;c<4;c++)tx[o++]=e[c*4+r]*z}
      s.m.setMatrixAt(a.i,a.W)}t.needsUpdate=true;s.m.instanceMatrix.needsUpdate=true;
-     // one ball round the group, so that a group you cannot see is not drawn
-     let x=0,y=0,h=0,R=0;for(const a of l){x+=a.x;y+=a.y;h+=a.h}x/=l.length;y/=l.length;h/=l.length;for(const a of l)R=Math.max(R,Math.hypot(a.x-x,a.y-y,a.h-h));s.m.boundingSphere.center.set(x,h+.9,-y);s.m.boundingSphere.radius=R+1.7}}
+     this.ball(s)}}
+  // one ball round the group, so that a group you cannot see is not drawn
+  ball(s){const l=s.l;let x=0,y=0,h=0,R=0;for(const a of l){x+=a.x;y+=a.y;h+=a.h}x/=l.length;y/=l.length;h/=l.length;for(const a of l)R=Math.max(R,Math.hypot(a.x-x,a.y-y,a.h-h));s.m.boundingSphere.center.set(x,h+.9,-y);s.m.boundingSphere.radius=R+1.7}
 }
 // Racket, bat or bare hand strokes. Call swing(a,opts) when a stroke is planned, then stroke(a,now) every frame BEFORE squad.update.
 // opts: at = world point where the ball or shuttle is met, when = time it is met, dir = way the ball goes after it (Vector3), len = fist to hitting point (racket .52, table tennis bat .1, bare hand .08),
