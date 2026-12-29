@@ -50,7 +50,7 @@ const tmp={x:0,y:0,z:0},tb={x:0,z:0};
 let pid=0;
 export class Match{
   // teams: [[level...],[level...]], human: true when team 0 player 0 is the person playing
-  constructor({teams=[['medium'],['medium']],human=false,to=11,cap=15,seed=1,fast=human,score}={}){this.R=rng(seed);this.t=0;this.human=human;this.to=to;this.cap=cap;this.fast=fast;this.doubles=teams[0].length>1;this.W=this.doubles?HW:SW;this.score=score||[0,0];this.games=[0,0];this.serving=this.R()<.5?0:1;this.fl=null;this.hold=null;this.phase='set';this.pt=0;this.ev=[];this.shots=0;this.last=null;this.stats={rallies:0,shots:0,net:0,out:0,winner:0,serveFault:0,len:[],gap:[]};
+  constructor({teams=[['medium'],['medium']],human=false,to=11,cap=Infinity,seed=1,fast=human,score}={}){this.R=rng(seed);this.t=0;this.human=human;this.to=to;this.cap=cap;this.fast=fast;this.doubles=teams[0].length>1;this.W=this.doubles?HW:SW;this.score=score||[0,0];this.games=[0,0];this.serving=this.R()<.5?0:1;this.fl=null;this.hold=null;this.phase='set';this.pt=0;this.ev=[];this.shots=0;this.last=null;this.stats={rallies:0,shots:0,net:0,out:0,winner:0,serveFault:0,len:[],gap:[]};
     this.p=teams.flatMap((T,i)=>T.map((l,j)=>({id:pid++,i:i*T.length+j,team:i,s:i?-1:1,L:{...LEVELS[l]},level:l,x:0,z:(i?-1:1)*4,vx:0,vz:0,mode:'play',stroke:null,plan:null,re:0,hop:-9,goal:null,way:[],pick:null,grab:null,face:null,me:human&&i===0&&j===0})));
     this.team=i=>this.p.filter(q=>q.team===i);this.pos=[[0,this.doubles?1:0],[0,this.doubles?1:0]].map((a,i)=>a.map(j=>this.team(i)[j]));this.begin(true)}
   emit(type,o={}){this.ev.push({type,t:this.t,...o})}
@@ -91,9 +91,10 @@ export class Match{
       case'push':to={x:X(.9),z:-s*R.in(4.2,5.4)};o={el:4,step:2,cap:19,clear:.12};break}
     const f=solve(at,to,o),v=f.v;
     // small human errors in direction, speed and height of the shot, bigger when stretched
-    const e=(S.q||1)*(1+(S.press||0)*(S.shot==='net'?.6:1.4)),da=R.g(L.dir*RAD)*e,dv=1+R.g(L.spd)*e,de=R.g(L.el*RAD)*e*(S.shot==='net'?.55:S.shot==='short'?.7:S.shot==='clear'||S.shot==='lift'||S.shot==='high'?1.2:.75);
+    // people get tired: from the 10th shot of a rally on, mistakes grow little by little
+    const tired=1+Math.max(0,this.shots-9)*.16,e=(S.q||1)*Math.min(1.8,.85+tired*.15)*(1+(S.press||0)*(S.shot==='net'?.6:1.4)),da=R.g(L.dir*RAD)*e,dv=1+R.g(L.spd)*e,de=R.g(L.el*RAD)*e*(S.shot==='net'?.55:S.shot==='short'?.7:S.shot==='clear'||S.shot==='lift'||S.shot==='high'?1.2:.75);
     const c=Math.cos(da),n=Math.sin(da),h=hyp(v.x,v.z),nh=Math.max(.2,h*Math.cos(de)-v.y*Math.sin(de)),ny=v.y*Math.cos(de)+h*Math.sin(de),ux=v.x/h,uz=v.z/h;let V={x:(ux*c-uz*n)*nh*dv,y:ny*dv,z:(uz*c+ux*n)*nh*dv};
-    if(!mine&&!S.serve&&R()<L.slip*(1+(S.press||0))){R()<.5?V.y-=1.2+R()*1.5:V={x:V.x*1.05,y:V.y*1.15+.6,z:V.z*(1.2+R()*.15)}}
+    if(!mine&&!S.serve&&R()<L.slip*tired*(1+(S.press||0))){R()<.5?V.y-=1.2+R()*1.5:V={x:V.x*1.05,y:V.y*1.15+.6,z:V.z*(1.2+R()*.15)}}
     this.launch(at,V,T,p,S)}
   launch(at,V,T,p,S){const t=T,F=new Flight(at,V,t);F.by=p;F.shot=S.shot;F.serve=!!S.serve;F.ghost=F.net?new Flight(at,V,t,false):F;this.fl=F;this.hold=null;S.dir=V;this.shots++;this.last=p;this.netSeen=false;if(this.phase!=='rally'){this.phase='rally';this.pt=0}
     this.emit('hit',{p,shot:S.shot,speed:hyp(V.x,V.y,V.z),at,kind:S.kind,grade:S.grade});p.plan=null;p.hint=null;

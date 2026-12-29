@@ -74,7 +74,7 @@ export class Look{
     C0.crossVectors(pal,tip);const cT=Math.cos(TILT),sT=Math.sin(TILT),yh=Y0.copy(tip).multiplyScalar(cT).addScaledVector(C0,-sT),xh=Z0.copy(tip).multiplyScalar(sT).addScaledVector(C0,cT);
     const wr=own(P[2],P[3],P[4],T2).addScaledVector(tip,-LEN).addScaledVector(xh,-.082).addScaledVector(pal,-.03);
     // if the arm is too short, the whole body goes a bit nearer
-    const ch=P[1]*pw,sh=own(.2*Math.cos(ch)+Math.sin(a.side)*.45,1.43-a.crouch-(1-Math.cos(a.lean))*.45+air,.2*Math.sin(ch)+Math.sin(a.lean)*.45,SH),d=D0.subVectors(wr,sh),L=d.length(),root=this.root;let up=0;root.set(0,0,0);if(meet>0&&L>.5&&S&&!S.miss){const e=(L-.5)*meet/L;root.set(d.x*e,0,d.z*e);up=d.y*e;const rl=Math.hypot(root.x,root.z);if(rl>.5)root.multiplyScalar(.5/rl)}
+    const ch=P[1]*pw,sh=own(.2*Math.cos(ch)+Math.sin(a.side)*.45,1.43-a.crouch-(1-Math.cos(a.lean))*.45+air,.2*Math.sin(ch)+Math.sin(a.lean)*.45,SH),d=D0.subVectors(wr,sh),L=d.length(),root=this.root;let up=0;root.set(0,0,0);if(meet>0&&L>.45&&S&&!S.miss){const e=(L-.45)*meet/L;root.set(d.x*e,0,d.z*e);up=d.y*e;const rl=Math.hypot(root.x,root.z);if(rl>.5)root.multiplyScalar(.5/rl)}
     if(up<0)a.crouch=Math.min(.55,a.crouch-up);else if(up>0){const q=Math.min(up,a.crouch*.9);a.crouch-=q;up-=q}const h=air+Math.max(0,up);
     a.x=O.x+root.x;a.y=-(O.z+root.z);a.h=FLOOR+h;a.f=wrap(f+P[0]*pw);a.twist=(P[1]-P[0])*pw;
     a.R.p.copy(wr);{const K=a.kit,q=K.cx??=-T0.subVectors(K.J[K.b['R Hand']],K.J[K.b['R Forearm']]).normalize().y;a.R.aim.copy(yh).multiplyScalar(Math.sqrt(1-q*q)).addScaledVector(xh,q)}a.R.face.copy(pal).negate();a.R.pole.set(0,0,0).addScaledVector(Rv,el[0]).addScaledVector(UP,el[1]).addScaledVector(F,el[2]);a.R.w=pw;
