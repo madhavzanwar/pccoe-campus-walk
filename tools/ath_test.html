@@ -1,0 +1,15 @@
+<!DOCTYPE html><body style="margin:0;background:#9ab"><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';import{loadAthletes,Squad,Athlete,swing,stroke}from'./athlete.js';
+const R=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});R.setSize(1500,900);R.shadowMap.enabled=true;R.toneMapping=THREE.ACESFilmicToneMapping;const s=new THREE.Scene();s.background=new THREE.Color('#9fb6c4');const cam=new THREE.PerspectiveCamera(30,1500/900,.1,100);
+s.add(new THREE.HemisphereLight('#fff','#998',2));const L=new THREE.DirectionalLight('#fff',3);L.position.set(-4,8,6);L.castShadow=true;L.shadow.camera.left=-9;L.shadow.camera.right=9;L.shadow.camera.top=9;L.shadow.camera.bottom=-9;L.shadow.mapSize.set(2048,2048);s.add(L);const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,40).rotateX(-1.5708),new THREE.MeshStandardMaterial({color:'#7a9a6a'}));fl.receiveShadow=true;s.add(fl);
+const P=await loadAthletes(new THREE.TextureLoader());const list=[];const mk=(k,i,o)=>list.push(new Athlete({k,x:-6+i%8*1.7,y:-(i/8|0)*-2.6,h:0,f:-Math.PI/2+.5,t:.3,tone:.6,...o}));
+['idle','walk','run','fast','jog','crouch','sit','stretch'].forEach((q,i)=>mk(i%7,i,{clip:q,shirt:['#1c5fae','#c4281f',null,'#e6b02c'][i%4],shorts:i%2?'#222222':null}));
+const T=['over','over','over','fore','back','under','net','fore'];T.forEach((q,i)=>mk([0,2,1,5,3,2,1,4][i],8+i,{clip:'idle',crouch:.12,shirt:'#1c5fae',shorts:'#22262b'}));
+const sq=new Squad(P,list);s.add(sq.g);const props=[];list.slice(8).forEach((a,i)=>{const F=new THREE.Vector3(Math.cos(a.f),0,-Math.sin(a.f)),Lf=new THREE.Vector3(-Math.sin(a.f),0,-Math.cos(a.f)),h={over:2.45,fore:1.2,back:1.2,under:.6,net:1.45}[T[i]],sd={over:-.25,fore:-.8,back:.6,under:-.4,net:-.2}[T[i]];const at=new THREE.Vector3(a.x,h,-a.y).addScaledVector(F,.55).addScaledVector(Lf,sd);swing(a,{at,when:0,dir:F,kind:T[i]});stroke(a,[-.2,0,.12,0,0,0,0,-.2][i]);
+ const g=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.45),new THREE.MeshStandardMaterial({color:'#222'}));b.position.y=.2;const h2=new THREE.Mesh(new THREE.TorusGeometry(.11,.01,8,24),new THREE.MeshStandardMaterial({color:'#c22'}));h2.position.y=.52;g.add(b,h2);g.matrixAutoUpdate=false;s.add(g);props.push([a,g]);const m=new THREE.Mesh(new THREE.SphereGeometry(.03),new THREE.MeshBasicMaterial({color:'#ff0'}));m.position.copy(at);s.add(m)});
+sq.update(0);for(const[a,g]of props)g.matrix.copy(a.hand('R'));
+cam.position.set(0,3.2,15);cam.lookAt(0,1,0);R.render(s,cam);window.done=1;
+window.close2=i=>{const a=list[i];cam.position.set(a.x+1,1.7,-a.y+3.2);cam.lookAt(a.x,1.1,-a.y);R.render(s,cam)};
+</script>
