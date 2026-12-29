@@ -4,7 +4,7 @@
 | Badminton | s-badminton | Claude | [ ] |
 | Volleyball, then merge the whole wide ground | s-ground | Claude | [ ] |
 | Canteen | s-canteen | Codex | [x] |
-| Football | s-football | Codex | [ ] |
+| Football | s-football | Codex | [x] |
 | Gym, table tennis, carrom | s-tabletennis | Codex | [ ] |
 | Cricket and kabaddi improvements | new branch, after s-ground is merged | Codex | [ ] |
 | Screens and menus | new branch | Codex | [ ] |
