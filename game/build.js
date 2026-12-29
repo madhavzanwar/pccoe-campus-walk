@@ -5,7 +5,7 @@ export const C={cream:'#ece5d2',white:'#e9e9e4',yellow:'#ee9f1c',blue:'#1c6a99',
 const tmp={};export const col=h=>tmp[h]||(tmp[h]=new THREE.Color(h));
 let seed=7;export const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 export class Batch{
-  constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.i=[]}
+  constructor(win){if(win){this.w=[];this.sd=[]}this.p=[];this.n=[];this.u=[];this.c=[];this.i=[]}
   // four corners in map space [x,y,h]; n is the way the face should look
   quad(a,b,c,d,n,color){
     const A=[a[0],a[2],-a[1]],B=[b[0],b[2],-b[1]],D=[c[0],c[2],-c[1]],E=[d[0],d[2],-d[1]],N=[n[0],n[2],-n[1]],k=this.p.length/3,q=col(color);
@@ -13,6 +13,7 @@ export class Batch{
     const s=(uy*vz-uz*vy)*N[0]+(uz*vx-ux*vz)*N[1]+(ux*vy-uy*vx)*N[2];
     for(const P of[A,B,D,E]){this.p.push(...P);this.n.push(...N);this.c.push(q.r,q.g,q.b);
       if(Math.abs(N[1])>.7)this.u.push(P[0],P[2]);else this.u.push(P[0]*N[2]-P[2]*N[0],P[1])}
+    if(this.w){const W=Math.hypot(ux,uy,uz),H=Math.hypot(E[0]-A[0],E[1]-A[1],E[2]-A[2]),z=Math.floor(rnd()*97);this.w.push(0,0,W,H,1,0,W,H,1,1,W,H,0,1,W,H);this.sd.push(z,z,z,z)}
     s>0?this.i.push(k,k+1,k+2,k,k+2,k+3):this.i.push(k,k+2,k+1,k,k+3,k+2)}
   // box: centre x,y, base height h, direction u, length L, depth D, height H
   box(x,y,h,u,L,D,H,color,bottom){const n=[u[1],-u[0]],l=L/2,d=D/2,P=(a,b,z)=>[x+u[0]*a+n[0]*b,y+u[1]*a+n[1]*b,z];
@@ -26,7 +27,7 @@ export class Batch{
   flat(poly,h,color,holes=[],down=false){const v=q=>q.map(p=>new THREE.Vector2(p[0],p[1])),all=[...poly,...holes.flat()],q=col(color),k=this.p.length/3;
     for(const p of all){this.p.push(p[0],h,-p[1]);this.n.push(0,down?-1:1,0);this.c.push(q.r,q.g,q.b);this.u.push(p[0],-p[1])}
     for(const t of THREE.ShapeUtils.triangulateShape(v(poly),holes.map(v))){const[a,b,c]=t.map(i=>all[i]),s=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);this.i.push(...((s>0)!==down?t:[t[0],t[2],t[1]]).map(i=>i+k))}}
-  mesh(mat,shadow=true){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.setIndex(this.i);
+  mesh(mat,shadow=true){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));if(this.w){g.setAttribute('aw',new THREE.Float32BufferAttribute(this.w,4));g.setAttribute('asd',new THREE.Float32BufferAttribute(this.sd,1))}g.setIndex(this.i);
     const m=new THREE.Mesh(g,mat);m.castShadow=shadow;m.receiveShadow=true;return m}
 }
 export const ccw=p=>{let a=0;p.forEach((q,i)=>{const r=p[(i+1)%p.length];a+=q[0]*r[1]-r[0]*q[1]});return a<0?[...p].reverse():p};
@@ -65,7 +66,7 @@ export function building(S,poly,o,per={}){const p=ccw(poly),H=o.floors*o.fh,cut=
 }
 export function sign(text,w,h,{bg='#f4f2ea',ink='#b3261e',lines=[text],font='700',clear=false}={}){const c=document.createElement('canvas'),k=Math.min(110,2048/w);c.width=w*k;c.height=h*k;const g=c.getContext('2d');if(!clear){g.fillStyle=bg;g.fillRect(0,0,c.width,c.height)}g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';const lh=c.height/lines.length;
   lines.forEach((t,i)=>{let s=lh*.72;g.font=`${font} ${s}px Inter,Arial,sans-serif`;const m=g.measureText(t).width;if(m>c.width*.94)s*=c.width*.94/m;g.font=`${font} ${s}px Inter,Arial,sans-serif`;g.fillText(t,c.width/2,lh*(i+.54))});
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.7,transparent:clear,alphaTest:clear?.4:0}))}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,color:'#d2d2cf',envMapIntensity:.5,roughness:1,transparent:clear,alphaTest:clear?.4:0}))}
 // put a sign on wall a→b, at fraction f, height h, distance d in front
 export function hang(m,a,b,f,h,d){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[(b[1]-a[1])/L,-(b[0]-a[0])/L];m.position.set(a[0]+(b[0]-a[0])*f+n[0]*d,h,-(a[1]+(b[1]-a[1])*f+n[1]*d));m.rotation.y=Math.atan2(n[0],-n[1]);return m}
 
