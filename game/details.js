@@ -77,7 +77,7 @@ export const ROOMS=[
 {id:'lrdc',name:'LRDC hall',at:['mech',6,.27,5],w:20,d:26,h:5,wall:'#c9a57a',floor:'#7b3a34',note:'Maroon chairs and a red stage wall'},
 {id:'admin',name:'Admin office',at:['office',3,.5,7.6],w:22,d:13,h:3.6,wall:'#9fd4d0',floor:'#d8d4c8',note:'Aqua walls'},
 {id:'sport',name:'Badminton hall',at:['sports',3,.5,4.6],w:38,d:26,h:8,wall:'#2f7fd0',floor:'#c9a26a',note:'Four courts. Walk up to a free court to play',own:1},
-{id:'gym',name:'Hostel top floor: gym and table tennis',at:['boys',2,.5,5.4],w:30,d:16,h:3.6,wall:'#f0ece0',floor:'#8d9294',note:'Gym, table tennis and carrom',own:1},
+{id:'gym',name:'Hostel top floor: gym and table tennis',at:['boys',2,.5,5.4],w:30,d:16,h:3.4,wall:'#f0ece0',floor:'#8d9294',note:'Gym, table tennis and carrom',own:1},
 {id:'mess',name:'Boys mess and lobby',at:['boys',2,.5,5.4],w:32,d:18,h:3.8,wall:'#f0e8d2',floor:'#bdbab0',note:'Steel tables with fixed stools'},
 {id:'cs',name:'Computer Science study hall',at:['hostel3',9,.52,5.6],w:26,d:16,h:3.6,wall:'#f3f3ef',floor:'#e2dfd6',note:'Long white tables, frosted glass doors'},
 {id:'sem',name:'Seminar hall, Building 9',at:['mech',6,.27,5],w:18,d:24,h:4.6,wall:'#f3efe4',floor:'#c9c4b6',note:'Brown wood stage wall and gold curtains'},
