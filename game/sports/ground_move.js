@@ -69,6 +69,7 @@ export function drive(a,dt,now){if(dt<1e-5)return;
   for(const c in tl)a.base[c]+=(tl[c]-a.base[c])*Math.min(1,dt*7);
   if(A&&now>=A.end)settle(a);
   for(const c of CH){const K=a.act?.keys[c];if(K){const[p,n,k]=seg(K,now,A.t0);a[c]=lerp(p?p[1]:A.st[c],n[1],k)}else a[c]=a.base[c]}
+  if(a.crouch>0&&!a.tilt)a.crouch*=fw;/* running legs are not planted, so the hips stay up */
   if(a.jump)a.up=(a.up||0)+a.jump;
   // ---- arms
   for(const s of SD){const K=a.act?.keys[s],Q=a.arm[s],out=a['T'+s]||(a['T'+s]={o:V(),p:V(),w:0,k:0,aim:V(),face:V(),pole:V()});a[s]=out;out.aw=undefined;
