@@ -21,6 +21,8 @@ Play on your computer: `cd game && python3 -m http.server 8000`, then open http:
 
 Test: `python3 tools/shot.py '["start"]'` saves pictures. It needs Playwright, Chrome, and three@0.180.0 and n8ao@2.1.2 from npm; run `npm i three@0.180.0 n8ao@2.1.2` in this folder first. `tools/robot.js` tries to walk through walls and must report 0.
 
+Canteen queue check: `python3 tools/shot.py '[{"js":"@canteen_test.js"}]'` runs six simulated minutes and checks that both queues serve students without invalid positions. Coffee, snack and meal buttons use pretend purchases; the menu and room sizes are guesses. No real money is used.
+
 ## Credits
 Map data: OpenStreetMap contributors (ODbL). Skies and surfaces: Poly Haven and ambientCG (CC0). People and their movements: Microsoft Rocketbox (MIT). Soft shadows: n8ao (CC0). 3D engine: Three.js (MIT).
 Not an official college project.
