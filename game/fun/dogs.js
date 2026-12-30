@@ -50,7 +50,7 @@ function shape(B){const{h,L,g,c,pale,dark,fluff=0}=B,S=B.id==='shepherd',seg=flu
   // legs hang down -y from their joint
   const w=B.leg,l=LEG(B),limb=(len,r0,r1,col,f=0)=>tube([[0,0,0,r0],[0,-len*.5,0,(r0+r1)/2*1.02],[0,-len,0,r1]],col,9,f);
   for(const k of['FL','FR','BL','BR']){const back=k[0]==='B',q=l[k[0]];
-    T[k+'a']=[limb(q[0],w*(back?1.9:1.5),w*1.05,(v,u)=>S&&back&&v.y>-q[0]*.45?dark:c,fluff)];
+    T[k+'a']=[limb(q[0],w*(back?1.55:1.3),w*1.02,(v,u)=>S&&back&&v.y>-q[0]*.45?dark:c,fluff)];
     T[k+'b']=[limb(q[1],w*1.05,w*.72,S?pale:c,fluff*.6)];
     T[k+'c']=[limb(q[2],w*.74,w*.68,S?pale:c)];
     T[k+'p']=[tube([[-w*.3,0,0,w*.72,w*.95],[w*.9,-w*.12,0,w*.62,w*.9]],B.id==='desi'||S?pale:c,9)]}
@@ -85,7 +85,7 @@ export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=
   const ik=(ax,ay,bx,by,l1,l2,bend)=>{let dx=bx-ax,dy=by-ay;const d=clamp(hypot(dx,dy),abs(l1-l2)+.004,l1+l2-.001),base=atan2(dx,-dy),a=base+bend*acos(clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1)),kx=ax+sin(a)*l1,ky=ay-cos(a)*l1,ex=ax+sin(base)*d,ey=ay-cos(base)*d;return[a,kx,ky,atan2(ex-kx,-(ey-ky)),ex,ey]};
   const PH={walk:{BL:0,FL:.25,BR:.5,FR:.75},run:{BL:0,BR:.12,FL:.5,FR:.62}};
   function draw(d){const B=d.B,{h,L,g,leg:w}=B,l=LEG(B),run=d.v>3.2,moving=d.v>.08,cyc=h*(run?4:1.5),duty=run?.35:.62,S=moving?min(cyc*duty,h*(run?.85:.6)):0,ph=d.s/cyc,sit=d.sit,lie=d.lie,up=1-max(sit,lie),t=d.t;
-    const bob=moving?run?sin(ph*2*PI)*h*.05:abs(sin(ph*2*PI))*h*.018:sin(t*2.3)*h*.004,pitch=(moving&&run?cos(ph*2*PI)*.09:0)+sit*.55,hy=h*.7;
+    const bob=moving?run?sin(ph*2*PI)*h*.05:abs(sin(ph*2*PI))*h*.018:sin(t*2.3)*h*.004,pitch=(moving&&run?cos(ph*2*PI)*.09:0)+sit*.55,hy=h*.77;
     // the body middle: standing, sitting (rear down) or lying
     const ca=cos(pitch),sa=sin(pitch),cy=hy*up+sit*(h*.26+sa*L*.4)+lie*(g*.95)+bob,at=(x,y)=>[x*ca-y*sa,cy+x*sa+y*ca];
     M('body',0,cy,0,pitch);
@@ -158,13 +158,13 @@ export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=
     const moved=hypot(d.x-x0,d.y-y0)/max(dt,1e-3);d.v+=(moved-d.v)*min(1,dt*10);if(d.v<.05)d.v=0;else{sit=0;lie=0}
     const k=min(1,dt*5);d.sit+=(sit-d.sit)*k;d.lie+=(lie-d.lie)*k;d.wag=wag}
   let fx=0,fy=0,hidden=false;
-  function life(dt){const g=G();if(!g)return;if(!dogs){const H=homes();dogs=BREEDS.map((B,n)=>({B,n,home:H[n],x:H[n][0],y:H[n][1],f:random()*6,st:'rest',how:['sit','lie','stand','sit'][n],wait:4+random()*6,t:n*3,s:0,v:0,sit:0,lie:0,wag:0,hop:0,friend:0,cool:0,bark:0,bark2:0,look:0,say:n}))}
+  function life(dt,all){const g=G();if(!g)return;if(!dogs){const H=homes();dogs=BREEDS.map((B,n)=>({B,n,home:H[n],x:H[n][0],y:H[n][1],f:random()*6,st:'rest',how:['sit','lie','stand','sit'][n],wait:4+random()*6,t:n*3,s:0,v:0,sit:0,lie:0,wag:0,hop:0,friend:0,cool:0,bark:0,bark2:0,look:0,say:n}))}
     const f=ctx.sfx;if(f&&sfx!==f){sfx=f;f.add('dog woof',sr=>voice(sr,.2,330,210,.5,.3));f.add('dog yelp',sr=>{const a=voice(sr,.2,820,1100,.1,.25),o=new Float32Array(a.length*2.4|0);o.set(a);o.set(a,a.length*1.25|0);return o})}
     const out=playing(g);if(!out){for(const d of dogs)if(d.st==='chase'||d.st==='yelp'){stop(d,g.room?'room':'off')}timeEl.hidden=feedBtn.hidden=true;return}
     if(talking()){feedBtn.hidden=true;return}T+=dt;
     // where the player went, one point a metre: a dog that cannot see the player follows these
     const chasing=dogs.some(d=>d.st==='chase');if(!chasing){base+=crumbs.length;crumbs.length=0;crumbs.push([me.x,me.y])}else if(hypot(me.x-fx,me.y-fy)>1){crumbs.push([me.x,me.y]);if(crumbs.length>600){crumbs.shift();base++}}if(!chasing||hypot(me.x-fx,me.y-fy)>1){fx=me.x;fy=me.y}
-    for(const d of dogs){if(d.st!=='chase'&&d.st!=='yelp'&&far(d)>110)continue;/* far away: frozen */one(d,dt,g)}
+    for(const d of dogs){if(d.st!=='chase'&&d.st!=='yelp'&&!all&&far(d)>110)continue;/* far away: frozen */one(d,dt,g)}
     const c=dogs.filter(d=>d.st==='chase');timeEl.hidden=!c.length;if(c.length)timeEl.textContent=`${c.length>1?c.length+' dogs':'Dog'} chasing you: ${ceil(max(...c.map(d=>d.left)))} s`;
     feedBtn.hidden=me.mode==='fly'||!near()}
   function show(){const g=G();mesh.visible=!!g&&!g.room&&!g.match&&!!dogs&&!$('hud').classList.contains('touring');if(!mesh.visible)return;let any=false;for(const d of dogs){if(far(d)<90){draw(d);d.drawn=true;any=true}else if(d.drawn!==false){gone(d);d.drawn=false;any=true}}if(any){P.needsUpdate=N.needsUpdate=true}}
