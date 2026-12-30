@@ -3,16 +3,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PCCOE campus walk</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563EB'/><text x='16' y='22' text-anchor='middle' font-size='18' font-family='sans-serif' font-weight='700' fill='white'>P</text></svg>">
-<meta name="claude:search" content="A 3D campus game in the browser: walk, ride a scooter or fly a drone around the PCCOE engineering college campus in Nigdi, Pune. Visit every building to collect stamps, sit in the canteen, play badminton and table tennis, take a guided tour, or race the class bell. Several buildings have doors that open to inside spaces such as a library, sports hall and mess. Fifth draft with yellow and blue college buildings, trees, a green ground and a red playground.">
+<meta name="description" content="Walk, ride a scooter or fly a drone around the campus in your browser. Collect stamps, do funny jobs, play badminton, table tennis and carrom, alone or with a friend.">
+<meta property="og:type" content="website"><meta property="og:title" content="PCCOE campus walk, a free 3D game"><meta property="og:description" content="Walk, ride a scooter or fly a drone around the campus in your browser. Collect stamps, do funny jobs, play badminton, table tennis and carrom, alone or with a friend."><meta property="og:url" content="https://pccoe-campus-walk.madhavzanwar13.workers.dev/"><meta property="og:image" content="https://pccoe-campus-walk.madhavzanwar13.workers.dev/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2563EB">
 <link rel="stylesheet" href="ui/ui.css"><link rel="stylesheet" href="ui/friends.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
 </head><body>
 <canvas id="c" tabindex="0" aria-label="3D view of the campus"></canvas>
 <div id="start"><div id="card"><h1>PCCOE campus walk</h1>
-<p>Walk, ride or fly around the campus. Find all 13 buildings.</p>
+<p>Walk, ride or fly around the campus. Collect all 23 stamps.</p>
 <label for="name">Your name in the game</label><input id="name" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Nickname"><small>Use a nickname, not your real name or roll number.</small>
 <div id="bar"><i></i></div><button id="play" class="go" disabled>Loading campus…</button><p id="slow" role="status" hidden></p>
-<details><summary>About this game</summary><p style="margin:6px 0 0">Skies and surfaces: Poly Haven and ambientCG (CC0). People: Microsoft Rocketbox (MIT). Unofficial student project, still a draft. Building shapes come from the open map. Colours, floors and signs come from the college's own photos and campus videos. Some parts are still guesses.</p></details>
+<details><summary>About this game</summary><p style="margin:6px 0 0">Skies and surfaces: Poly Haven and ambientCG (CC0). People: Microsoft Rocketbox (MIT). Unofficial student project, not made by the college. Building shapes come from the open map. Colours, floors and signs come from the college's own photos and campus videos. Some parts are still guesses.</p></details>
 <p class="cred" style="margin-bottom:0">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p></div><section id="dress" aria-label="Choose your character" hidden></section></div>
 <div id="hud" hidden>
 <div id="where"><b id="pl">Gate 3</b><span id="st"></span></div>
