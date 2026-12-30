@@ -8,7 +8,9 @@
 | Gym, table tennis, carrom (moved to Claude on 29 December, the owner asked) | s-tabletennis | Claude | [x] |
 | Cricket and kabaddi improvements (moved to Claude on 30 December, the owner asked) | cricket, kabaddi | Claude | [ ] |
 | Screens and menus | ui-screens | Codex | [x] |
-| Playing with friends: ideas, then ask the owner | new branch | Codex | [ ] |
+| Play badminton and table tennis with a friend, room code (moved to Claude A on 30 December, the owner asked) | a-friends-tt, a-friends-badminton | Claude A | [ ] |
+| Hostel door and lift, signboards, map name for the gym | a-signs | Claude A | [ ] |
+| Campus sounds | a-sounds | Claude A | [ ] |
 
 Before every merge: pull main, keep both sides' changes, test, push. Never force push.
 Prompts: docs/PROMPT_CLAUDE.md and docs/PROMPT_CODEX.md
