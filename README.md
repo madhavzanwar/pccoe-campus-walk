@@ -15,6 +15,7 @@ Play on your computer: `cd game && python3 -m http.server 8000`, then open http:
 | `game/campus.js` | every building, sign, tour text |
 | `game/details.js` | small details and inside rooms |
 | `game/canteen.js`, `game/sports/` | canteen and sports, one file each (being built) |
+| `game/sound.js`, `game/sounds/` | everything you hear; where each recording comes from |
 | `docs/FACTS.md` | what is known about each place and how sure we are |
 | `docs/TASKS.md` | who is doing what, and the rules |
 | `docs/MULTIPLAYER.md` | ideas for playing together |
@@ -29,4 +30,5 @@ Map data: OpenStreetMap contributors (ODbL). Skies and surfaces: Poly Haven and 
 Playing with a friend: PeerJS 1.5.5 (MIT) and its small parts, texts in `game/net/vendor/peerjs-LICENSES.txt`. The two browsers find each other through the free public PeerJS server (the address is one line in `game/net/room.js`).
 
 Badminton uses ideas and code from pickleball_1226 by panther37027 (MIT), badminton_simulation by 2537885597 (MIT) and DeepSeek-Badminton3D by epcdiy (MIT). Their licences are in `game/sports/licenses`.
+Sounds: CC0 recordings by Kenney, Joseph Sardin and people on OpenGameArt and Freesound, listed one by one in game/sounds/CREDITS.md. Check them with `python3 tools/sound_test.py`.
 Not an official college project.
