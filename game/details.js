@@ -53,8 +53,8 @@ export function addDetails({scene,pr,ln,solids,M,RED}){
   // Girls hostel walk, hostel 2 number
   {const s=side('hostel',7);for(let k=0;k<s.l/.8;k++)for(let j=0;j<3;j++)if((k+j)%2)ln.box(...s.P(0,k*.8+.4,1+j*.8),.045,s.u,.76,.76,.004,j%2?'#8d8f90':'#a5503c');for(let k=0;k<5;k++)pot(...s.P(.1+k*.2,0,.9));const t=side('tower',1);wallSign(t,.5,2.75,2.45,.9,.7,{bg:C.blue,ink:'#e0392b',lines:['10']})}
   // Boys hostel: brown podium with balcony and round tables, diamond paving, white railing, planter
-  for(const i of[2,0]){const s=side('boys',i),L=s.l-2;box(...s.P(.5,0,2),3.7,s.u,L,4,.45,'#7a4a33',true);for(let k=0;k<=12;k++)if(k!==6)box(...s.P(.5,-L/2+.4+k*(L-.8)/12,3.6),0,s.u,.5,.5,3.7,'#7a4a33');box(...s.P(.5,0,.4),0,s.u,L,.1,3.7,'#3b3f42');rail([s.P(.5,-L/2+.2,3.8),s.P(.5,L/2-.2,3.8)],4.15);for(let k=0;k<7;k++){const q=s.P(.5,-L/2+4+k*(L-8)/6,2.2);pr.cyl(...q,4.15,.05,.72,'#777777',6);pr.cyl(...q,4.87,.55,.05,'#efefec',16)}for(let k=0;k<L/2.4;k++){const q=s.P(.5,-L/2+1.2+k*2.4,6);for(const r of[.785,-.785]){const v=[s.u[0]*Math.cos(r)-s.u[1]*Math.sin(r),s.u[0]*Math.sin(r)+s.u[1]*Math.cos(r)];ln.box(...q,.045,v,3,.14,.004,'#9c3b30')}}}
-  {const s=side('boys',0);rail([s.P(.02,0,8.2),s.P(.98,0,8.2)],0);const t=side('boys',2),q=t.P(.5,0,9);pr.cyl(...q,0,1.7,.55,'#a9a79f',20);pr.cyl(...q,.55,1.5,.04,'#5d4632',20);solids.push([[q[0]-1.3,q[1]],[q[0]+1.3,q[1]]]);for(let k=0;k<8;k++)pot(q[0]+Math.cos(k*.785)*1,q[1]+Math.sin(k*.785)*1,.9)}
+  for(const i of[0]){const s=side('boys',i),L=s.l-2;box(...s.P(.5,0,2),3.7,s.u,L,4,.45,'#7a4a33',true);for(let k=0;k<=12;k++)if(k!==6)box(...s.P(.5,-L/2+.4+k*(L-.8)/12,3.6),0,s.u,.5,.5,3.7,'#7a4a33');box(...s.P(.5,0,.4),0,s.u,L,.1,3.7,'#3b3f42');rail([s.P(.5,-L/2+.2,3.8),s.P(.5,L/2-.2,3.8)],4.15);for(let k=0;k<7;k++){const q=s.P(.5,-L/2+4+k*(L-8)/6,2.2);pr.cyl(...q,4.15,.05,.72,'#777777',6);pr.cyl(...q,4.87,.55,.05,'#efefec',16)}for(let k=0;k<L/2.4;k++){const q=s.P(.5,-L/2+1.2+k*2.4,6);for(const r of[.785,-.785]){const v=[s.u[0]*Math.cos(r)-s.u[1]*Math.sin(r),s.u[0]*Math.sin(r)+s.u[1]*Math.cos(r)];ln.box(...q,.045,v,3,.14,.004,'#9c3b30')}}}
+  {const s=side('boys',0);rail([s.P(.02,0,8.2),s.P(.5,-5,8.2)],0);rail([s.P(.5,5,8.2),s.P(.98,0,8.2)],0);const q=s.P(.5,-12,9.6);pr.cyl(...q,0,1.7,.55,'#a9a79f',20);pr.cyl(...q,.55,1.5,.04,'#5d4632',20);solids.push([[q[0]-1.3,q[1]],[q[0]+1.3,q[1]]]);for(let k=0;k<8;k++)pot(q[0]+Math.cos(k*.785)*1,q[1]+Math.sin(k*.785)*1,.9)}
   // Raised terrace with four steps in front of the Architecture college
   {const s=side('central',9);for(let k=0;k<4;k++)box(...s.P(.5,0,2.6+k*.36),0,s.u,s.l-3,5.2+k*.72,.52-k*.13,k%2?'#b3aea1':'#bfbaad');
    // drinking water point beside it
@@ -66,7 +66,7 @@ export function addDetails({scene,pr,ln,solids,M,RED}){
     cooler=(q,u,n)=>{box(...q,0,u,.9,.55,1.25,'#b8c0c4',true);box(q[0]+n[0]*.29,q[1]+n[1]*.29,.62,u,.78,.03,.12,'#2f3a40');for(const k of[-.25,0,.25])box(q[0]+u[0]*k+n[0]*.33,q[1]+u[1]*k+n[1]*.33,.78,u,.04,.1,.05,'#e6eaec');box(q[0]+n[0]*.4,q[1]+n[1]*.4,.55,u,.8,.25,.04,'#9aa3a7')},
     notice=(q,u,n,t)=>{for(const k of[-.85,.85])box(q[0]+u[0]*k,q[1]+u[1]*k,0,u,.09,.09,2.1,'#7a4a33');box(...q,.95,u,1.7,.1,1.15,'#9a6238');box(q[0]+n[0]*.055,q[1]+n[1]*.055,1.03,u,1.55,.02,.86,'#a3452c');for(let k=0;k<6;k++)box(q[0]+u[0]*(-.55+(k%3)*.5)+n[0]*.07,q[1]+u[1]*(-.55+(k%3)*.5)+n[1]*.07,1.08+(k>2)*.42,u,.32,.01,.34,k%4?'#f6f5f0':'#dce7f2');board([q[0]+n[0]*.07,q[1]+n[1]*.07],2,n,1.5,.17,{bg:'#a81e2c',ink:'#ffffff',lines:[t]})};
   for(const[id,i,f,k,o,t]of[['mech',6,.27,8,3,'MECHANICAL'],['central',1,.5,6.6,2.6,'ARCHITECTURE'],['sbp',2,.62,0,2.6,'MANAGEMENT'],['hostel3',9,.75,0,3,'COMPUTER SCIENCE'],['academic',29,.5,8,3,'NOTICE BOARD']]){const s=side(id,i);notice(s.P(f,k,o),s.u,s.n,t);bin(s.P(f,k+2,o),s.u);solids.push([s.P(f,k-.8,o),s.P(f,k+2.5,o)])}
-  for(const[id,i,f,k,o]of[['academic',25,.7,0,.5],['sports',3,.72,0,2.9],['boys',2,.82,0,.7],['mech',6,.9,0,.5]]){const s=side(id,i);cooler(s.P(f,k,o),s.u,s.n)}
+  for(const[id,i,f,k,o]of[['academic',25,.7,0,.5],['sports',3,.72,0,2.9],['boys',0,.82,0,.7],['mech',6,.9,0,.5]]){const s=side(id,i);cooler(s.P(f,k,o),s.u,s.n)}
   // Raised concrete platform by the flag (guess)
   box(-29.5,-54.5,0,[.647,.762],7,4,.75,'#b9b5a8');solids.push([[-31.8,-57.2],[-27.2,-51.8]]);
   // red plastic barriers by the road fork
@@ -83,8 +83,8 @@ export const ROOMS=[
 {id:'lrdc',name:'LRDC hall',at:['mech',6,.27,5],w:20,d:26,h:5,wall:'#c9a57a',floor:'#7b3a34',note:'Maroon chairs and a red stage wall'},
 {id:'admin',name:'Admin office',at:['office',3,.5,5],w:24,d:13,h:3.6,wall:'#efe2c2',floor:'#5c6562',note:'Cream corridor with service windows, teal office behind'},
 {id:'sport',name:'Badminton hall',at:['sports',3,.5,4.6],w:20.5,d:40,h:7.4,wall:'#4f9ad6',floor:'#d9b98c',note:'Four courts. The first one is free, walk up to it to play',own:1},
-{id:'gym',name:'Gym and table tennis (boys hostel top floor)',pick:'Gym and table tennis (lift to top floor)',exit:'Take the lift down (E)',at:['boys',2,.5,6.2],w:30,d:16,h:3.4,wall:'#f0ece0',floor:'#8d9294',note:'Gym, table tennis and carrom',own:1},
-{id:'mess',name:'Boys mess and lobby',at:['boys',2,.5,6.2],w:32,d:18,h:3.8,wall:'#f0e8d2',floor:'#bdbab0',note:'Steel tables with fixed stools'},
+{id:'gym',name:'Gym and table tennis (boys hostel top floor)',pick:'Gym and table tennis (lift to top floor)',exit:'Take the lift down (E)',at:['boys',0,.5,6.2],w:30,d:16,h:3.4,wall:'#f0ece0',floor:'#8d9294',note:'Gym, table tennis and carrom',own:1},
+{id:'mess',name:'Boys mess and lobby',at:['boys',0,.5,6.2],w:32,d:18,h:3.8,wall:'#f0e8d2',floor:'#bdbab0',note:'Steel tables with fixed stools'},
 {id:'cs',name:'Computer Science study hall',at:['hostel3',9,.52,5.6],w:26,d:16,h:3.6,wall:'#f3f3ef',floor:'#e2dfd6',note:'Long white tables, frosted glass doors'},
 {id:'sem',name:'Seminar hall, Building 9',at:['mech',6,.27,5],w:18,d:24,h:4.6,wall:'#f3efe4',floor:'#c9c4b6',note:'Brown wood stage wall and gold curtains'},
 {id:'bat',name:'Battery lab 9413LA',at:['mech',6,.27,5],w:16,d:12,h:3.5,wall:'#efe3c2',floor:'#eceae4',note:'Electric scooter, black benches, fast charger'},

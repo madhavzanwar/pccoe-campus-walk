@@ -19,6 +19,8 @@ Waiting on branches:
 | `dogs` | four dogs (game/fun/dogs.js) and a test script | written, tests not finished |
 | `cs-parking` | second underground parking, way up in the gap, door into the building | first version tested, the last extension NOT finished |
 
+UPDATE, 30 December 20:40: fun-coins, carrom, jobs, mess and dogs ARE IN MAIN, and every place that takes or gives coins is tested (tools/coins_all_test.js, "bad" must stay empty). Only `cs-parking` is still waiting, then the part READY TO LAUNCH.
+
 ==================== HOW TO JOIN, ONE BY ONE ====================
 Order: fun-coins and carrom (if not in main yet), then jobs, mess, dogs, cs-parking. For each:
 a) `git checkout main && git pull`, make a test branch, merge the part.

@@ -37,7 +37,7 @@ Funny things, Claude A is working on them again since 30 December 18:35. Rules: 
 | Coins, things to unlock, campus dog, notice boards | fun-coins | [x] |
 | Front of the Architecture building: benches with three square tents, coffee counter moved left, blue truck removed | arch-front | [x] |
 | Money system, more tasks and checkpoints, energy, wallet | fun-coins | [x] |
-| Four dogs that chase | dogs | [ ] written, needs testing and joining: docs/PROMPT_FINISH.md |
-| Boys hostel door on the Gate 4 side, mess life, thali, chai | mess | [ ] written, needs testing and joining: docs/PROMPT_FINISH.md |
+| Four dogs that chase | dogs | [x] |
+| Boys hostel door on the Gate 4 side, mess life, thali, chai | mess | [x] |
 | Jobs to earn coins, 18 funny scenes and awards | jobs | [x] |
 | Prices in the canteen, guard in place of the ATM, students in the study hall | jobs | [x] |
