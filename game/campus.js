@@ -28,7 +28,7 @@ export const LIST=[
 {id:'sbp',name:'S. B. Patil Institute of Management',sure:true,p:H1,o:{floors:6,fh:3.5,band:[C.cream,1.6],ledge:C.white,bay:3},
  per:{2:{bay:4.2,ww:3.5,wh:2.1,sill:1,margin:4.6,ac:0,frame:'#6b6f70',pil:[[0,4,C.orange,.5,1.4],[1,4,C.orange,.5,1.4]],towers:[{at:.5,w:7.5,up:1}]},3:{pil:many(4,C.blue,1)}}},
 {id:'hostel',name:'PCET girls hostel',sure:true,p:H0,o:{floors:6,fh:3.4,c:C.white,cap:C.white,bay:3,ww:1.5,box:C.orange,band:[C.white,.4]},per:{5:{pil:many(5,C.blue,.8)},7:{pil:many(4,C.blue,.8)},6:{pil:ends(C.blue)}}},
-{id:'boys',name:'Boys hostel',sure:true,p:[[39.1,173.1],[95.4,187.6],[99.3,174.7],[43.1,159.9]],o:{floors:15,fh:2.95,c:C.white,cap:C.white,bay:3.2,ww:1.5,ledge:C.white},per:{0:{pil:many(10,'#84766a',.9,.5)},2:{pil:[...many(10,'#84766a',.9,.5).filter(q=>Math.abs(q[0]-.5)>.06),[.5,9,C.white,.6,3.4]]}}},
+{id:'boys',name:'Boys hostel',sure:true,p:[[39.1,173.1],[95.4,187.6],[99.3,174.7],[43.1,159.9]],o:{floors:15,fh:2.95,c:C.white,cap:C.white,bay:3.2,ww:1.5,ledge:C.white},per:{2:{pil:many(10,'#84766a',.9,.5)},0:{pil:[...many(10,'#84766a',.9,.5).filter(q=>Math.abs(q[0]-.5)>.06),[.5,9,C.white,.6,3.4]]}}},
 {id:'sports',name:'Central sports complex',sure:true,p:[[61.5,42.7],[97.1,37.6],[100,58.3],[64.4,63.3]],o:{floors:2,fh:4.6,c:C.white,cap:C.white,pil:many(8,C.blue,.6,.4),bay:4.4,ww:3,wh:1.6,sill:2.2,roof:C.bright},per:{3:{pil:ends(C.blue,.8),towers:[{at:.5,w:12,c:'#5b4a3e',up:-2.2,d:.35,from:4,y0:4.4,louvre:true}]}}},
 {id:'util',name:'Service room',sure:true,p:[[45.5,-81.2],[51.7,-81.9],[53.3,-67.3],[47.1,-66.6]],o:{floors:1,fh:3.6,c:C.white,band:[C.white,.3]}}];
 export const centre=p=>p.reduce((a,q)=>[a[0]+q[0]/p.length,a[1]+q[1]/p.length],[0,0]);
@@ -64,7 +64,6 @@ export function buildCampus(scene,mats){
   S('boys',0,.5,49.2,.4,T(20,2.4,'#c22a1c','PCET INSTITUTES'));
   S('hostel',7,.5,4.3,.95,B1(4,.7,'#e9ece6','#a87d18','PCET GIRLS HOSTEL'));
   S('tower',1,.5,3.5,2.45,B1(4.4,.6,'#1f7a5a','#fff','CANTEEN'));S('tower',1,.5,4.2,2.45,B1(4.4,.55,'#8fc4dc','#17324a',"GIRLS' HOSTEL NO. 2"));
-  S('boys',0,.42,4.6,2.95,B1(4,.7,'#177a78','#fff','Boys Hostel'));S('boys',0,.58,4.6,2.95,B1(4,.7,'#177a78','#fff','Boys Mess'));
   S('sports',3,.5,9.9,.5,B1(15,1.3,'#146c74','#fff','PCET CENTRAL SPORTS COMPLEX'));
   S('mech',6,.27,3.25,3.45,T(1,.6,'#c22a1c','9'));S('academic',29,.5,4.75,2.55,T(1,.55,'#ffffff','6'));S('office',3,.5,4.8,6.45,T(1,.6,'#ffffff','5'));S('mech',6,.465,3.75,.62,B1(4.6,1,'#1f7a4a','#fff','MECHANICAL - WING A   CIVIL - WING B'));
   // three players on the sports gable
@@ -72,7 +71,7 @@ export function buildCampus(scene,mats){
   // porches and steps
   const porch=(id,i,f,w,d,h,color)=>{const[a,b]=edge(by(id).p,i),l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l],n=[u[1],-u[0]],P=(s,o)=>[a[0]+u[0]*(l*f+s)+n[0]*o,a[1]+u[1]*(l*f+s)+n[1]*o];
     props.box(...P(0,d/2),h,u,w,d,.7,color,true);for(const s of[-w/2+.4,w/2-.4])props.box(...P(s,d-.4),0,u,.5,.5,h,C.cream);for(let k=0;k<3;k++)props.box(...P(0,d/2+.4-k*.35),k*.15,u,w,d-k*.35,.15,'#a8a294');props.box(...P(0,.1),.45,u,w*.55,.3,2.6,'#2b3a44');for(let k=0;k<=4;k++)props.box(...P(-w*.275+w*.55*k/4,.27),.45,u,.08,.08,2.6,C.frame)};
-  porch('mech',6,.27,7,3.4,3.6,C.cream);porch('sbp',2,.5,10,3.4,3.6,C.blue);porch('hostel3',9,.52,9,3.6,3.9,'#175a6e');porch('tower',1,.5,8,2.4,3.1,C.blue);porch('hostel',7,.5,4.6,.9,3.6,C.blue);porch('boys',0,.5,16,2.9,3.4,'#7a4a33');porch('sports',3,.5,12,3,3.1,'#3fa3dc');porch('long',2,.5,6,2,3.2,C.blue);porch('mid',1,.5,6,2,3.2,C.blue);porch('poly',3,.5,7,2.6,3.2,C.blue);
+  porch('mech',6,.27,7,3.4,3.6,C.cream);porch('sbp',2,.5,10,3.4,3.6,C.blue);porch('hostel3',9,.52,9,3.6,3.9,'#175a6e');porch('tower',1,.5,8,2.4,3.1,C.blue);porch('hostel',7,.5,4.6,.9,3.6,C.blue);porch('sports',3,.5,12,3,3.1,'#3fa3dc');porch('long',2,.5,6,2,3.2,C.blue);porch('mid',1,.5,6,2,3.2,C.blue);porch('poly',3,.5,7,2.6,3.2,C.blue);
   // deep porch of the admin building: striped columns, wooden ceiling
   {const[a,b]=edge(by('office').p,3),l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l],n=[u[1],-u[0]],P=(s,o)=>[a[0]+u[0]*(l/2+s)+n[0]*o,a[1]+u[1]*(l/2+s)+n[1]*o];props.box(...P(0,3.2),4.3,u,18,6.4,1,C.blue,true);props.box(...P(0,3.2),4.22,u,17,6,.08,'#8a5a36',true);for(const s of[-8,-3,3,8]){const q=P(s,5.8);props.cyl(...q,0,.42,4.3,C.white,16);for(let k=0;k<8;k++){const t=k*.785;props.box(q[0]+Math.cos(t)*.42,q[1]+Math.sin(t)*.42,.3,[Math.cos(t),Math.sin(t)],.05,.1,3.8,C.orange)}}for(let k=0;k<3;k++)props.box(...P(0,3.4-k*.25),k*.1,u,18,6.8-k*.5,.1,'#b7b0a0');props.box(...P(0,1.75),.3,u,7,.2,3,'#24333d');for(let k=0;k<=6;k++)props.box(...P(-3.5+k*7/6,1.9),.3,u,.08,.1,3,C.frame)}
   // long block: pitched metal roof
