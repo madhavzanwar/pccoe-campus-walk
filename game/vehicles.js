@@ -284,7 +284,7 @@ export const KIND=KINDS,studio=single;
 export const cockpit=color=>{const g=new Shape();bars(g,0);g.skin([[.7,.295,.475,.2],[.8,.295,.455,.185],[.89,.32,.43,.14],[.94,.345,.42,.08]],paint,16,{ax:'y'});
   // your hands: palm, four fingers round the grip, thumb, sleeve
   const C=K('#9a6a4b',.75),B=K('#c9d3e2',.85),[x,y,z]=GRIP;for(const s of[-1,1]){g.ball(x-.03,y+.012,s*z,.045,.03,.046,C,12,7);for(let i=0;i<4;i++){const w=s*(z-.033+i*.022);g.bar([[x-.035,y+.032,w],[x+.006,y+.036,w],[x+.03,y+.014,w],[x+.024,y-.012,w],[x+.004,y-.024,w]],[.0115,.0115,.011,.0105,.009],C,8)}g.bar([[x-.035,y,s*(z-.035)],[x-.012,y-.022,s*(z-.055)],[x+.012,y-.024,s*(z-.06)]],[.013,.012,.01],C,8);g.bar([[x-.05,y+.008,s*z],[x-.11,y-.02,s*(z+.012)]],[.029,.031],C,10);g.bar([[x-.1,y-.016,s*(z+.01)],[x-.2,y-.07,s*(z+.03)],[x-.42,y-.2,s*(z+.06)]],[.04,.045,.055],B,12)}
-  const m=single(g.done(),color),o=new THREE.Group();m.rotation.y=PI/2;m.position.set(0,-1.42,-.27);o.add(m);return o};
+  const m=single(g.done(),color),o=new THREE.Group();m.rotation.y=PI/2;m.position.set(0,-1.37,-.37);o.add(m);return o};
 // ---------- the old blue car ----------
 // Small low car that has not moved for years: dull patchy blue, thick dust, bird marks, soft tyres, fallen leaves. Its look is a guess.
 export function oldCar(scene,x,y,a){const art={...ART.old,size:1024},g=car(0,OLD,{...art,face:[938,2*art.h*art.v-90,84,1024]}),old=new THREE.Group();g.bar([[-1.5,.24,.34],[-1.77,.235,.34]],.024,steel,8);
@@ -296,10 +296,10 @@ export function oldCar(scene,x,y,a){const art={...ART.old,size:1024},g=car(0,OLD
   geo.setAttribute('color',new THREE.BufferAttribute(f,3));geo.computeBoundingSphere();for(const n of['look','axle'])geo.deleteAttribute(n);
   // picture: the car, then sun-bleached paint, dust, rain marks, rust and birds
   const mk=()=>{const c=document.createElement('canvas');c.width=c.height=1024;const q=c.getContext('2d',{willReadFrequently:true});q.fillStyle='#fff';q.fillRect(0,0,1024,1024);return q},q=mk(),I=mk();carArt(q,I,OLD,art,'old');
-  const d=q.getImageData(0,0,1024,1024),m0=I.getImageData(0,0,1024,1024).data,B=[66,102,146],px=d.data;for(let i=0;i<px.length;i+=4)if(m0[i]>99&&(i>>2)!==1024*1003+1008)for(let k=0;k<3;k++)px[i+k]=px[i+k]*B[k]/255;q.putImageData(d,0,0);
+  const d=q.getImageData(0,0,1024,1024),m0=I.getImageData(0,0,1024,1024).data,B=[84,114,148],px=d.data;for(let i=0;i<px.length;i+=4)if(m0[i]>99&&(i>>2)!==1024*1003+1008)for(let k=0;k<3;k++)px[i+k]=px[i+k]*B[k]/255;q.putImageData(d,0,0);
   const S0=art.h*art.v,dust=(X,Y,r,c,al)=>{const e=q.createRadialGradient(X,Y,0,X,Y,r);e.addColorStop(0,`rgba(${c},${al})`);e.addColorStop(1,`rgba(${c},0)`);q.fillStyle=e;q.fillRect(X-r,Y-r,2*r,2*r)},fade=(y0,y1,c,a0,a1)=>{const e=q.createLinearGradient(0,y0,0,y1);e.addColorStop(0,`rgba(${c},${a0})`);e.addColorStop(1,`rgba(${c},${a1})`);q.fillStyle=e;q.fillRect(0,Math.min(y0,y1),1024,Math.abs(y1-y0))};
   for(let k=0;k<60;k++)dust(rnd()*1024,rnd()*1024,30+rnd()*110,rnd()<.6?'150,172,190':'60,84,120',.2);
-  q.fillStyle='rgba(158,142,114,.27)';q.fillRect(0,0,1024,1024);q.fillStyle='rgba(168,150,120,.44)';q.fillRect(0,t0,1024,1024-t0);// dust everywhere, more on top
+  q.fillStyle='rgba(160,145,118,.36)';q.fillRect(0,0,1024,1024);q.fillStyle='rgba(168,150,120,.44)';q.fillRect(0,t0,1024,1024-t0);// dust everywhere, more on top
   for(const y of[S0,2*S0]){fade(y-.1*art.v,y-.62*art.v,'112,88,60',.85,0);fade(y-S0+.3*art.v,y-S0+.62*art.v,'170,152,122',.4,.05)}
   wheelArt(q,I,'steel',938,2*S0-90,84);q.fillStyle='rgba(120,98,68,.4)';q.fillRect(936,2*S0-92,88,88);
   for(let k=0;k<90;k++)dust(rnd()*1024,rnd()<.45?t0+rnd()*(1024-t0):rnd()*t0,14+rnd()*60,'166,144,110',.3);
@@ -314,7 +314,7 @@ export function oldCar(scene,x,y,a){const art={...ART.old,size:1024},g=car(0,OLD
   const leaf=(X,Y,Z,nx,ny,nz)=>{O.position.set(X,Y,Z);O.up.set(0,1,0);n.set(nx,ny,nz);O.quaternion.setFromUnitVectors(Vp.set(0,1,0),n);O.rotateY(rnd()*6.283);O.rotateX((rnd()-.5)*.35);O.scale.setScalar(.75+rnd()*.7);O.updateMatrix();const k=lp.length/3,co=pick(yel),b=.7+rnd()*.4;for(const p of[[-.055,.006,0],[-.02,.012,.026],[-.02,.012,-.026],[.025,.014,.022],[.025,.014,-.022],[.06,.004,0],[-.02,.003,0],[.025,.004,0]]){v.set(...p).applyMatrix4(O.matrix);lp.push(v.x,v.y,v.z);lc.push(co.r*b,co.g*b,co.b*b)}li.push(k,k+1,k+6,k,k+6,k+2,k+1,k+3,k+7,k+1,k+7,k+6,k+6,k+7,k+4,k+6,k+4,k+2,k+3,k+5,k+7,k+7,k+5,k+4)};
   const drop=(X,Z)=>{ray.set(v.set(X,3,Z).clone(),down);const h=ray.intersectObject(m,false)[0];if(h&&h.face.normal.y>.35)leaf(X,h.point.y+.004,Z,h.face.normal.x,h.face.normal.y,h.face.normal.z)};
   for(let k=0;k<110;k++)drop(-1.65+rnd()*3.3,(rnd()-.5)*1.45);for(let k=0;k<30;k++)drop(.55+rnd()*.2,(rnd()-.5)*1.25);for(let k=0;k<14;k++)drop(-1.45+rnd()*.3,(rnd()-.5)*1.2);// wipers and rear screen foot collect most
-  for(let k=0;k<210;k++){const w=pick([[1.12,.8],[1.12,-.8],[-1.1,.8],[-1.1,-.8],[0,.85],[0,-.85]]),s=Math.sign(w[1]);leaf(w[0]+(rnd()-.5)*(w[0]?.8:2),.022+rnd()*.012,w[1]+s*rnd()*rnd()*.6-s*.08,0,1,0)}
+  for(let k=0;k<330;k++){const w=pick([[1.12,.8],[1.12,-.8],[-1.1,.8],[-1.1,-.8],[0,.85],[0,-.85]]),s=Math.sign(w[1]);leaf(w[0]+(rnd()-.5)*(w[0]?.8:2),.022+rnd()*.012,w[1]+s*rnd()*rnd()*1.1-s*.08,0,1,0)}
   const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));lg.setAttribute('color',new THREE.Float32BufferAttribute(lc,3));lg.setIndex(li);lg.computeVertexNormals();const lm=new THREE.Mesh(lg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide}));lm.receiveShadow=true;old.add(lm);
   old.position.set(x,.02,-y);old.rotation.y=a;old.name='old blue car';scene.add(old);
   // walls round it for the walker
