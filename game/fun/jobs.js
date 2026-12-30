@@ -10,8 +10,9 @@ import {GUARD2,HUSH} from '../places.js';
 import {inLake} from '../talav_plan.js';
 const {hypot,sin,cos,atan2,min,max,round,ceil,PI,random}=Math,campus=d=>dispatchEvent(new CustomEvent('campus',{detail:d}));
 const css=`#jobbtn{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);z-index:8;min-height:48px;padding:10px 18px;border-radius:24px;font-weight:700;pointer-events:auto;white-space:nowrap;max-width:94vw}
-#jobline{position:absolute;left:50%;top:80px;transform:translateX(-50%);z-index:4;background:#f6f6f1;color:#16202e;border-radius:10px;padding:6px 12px;font:700 14px/1.35 Inter,system-ui,sans-serif;text-align:center;white-space:pre-line;pointer-events:none;max-width:60vw}
-@media(max-width:820px){#jobline{top:auto;bottom:208px;max-width:70vw}}`;
+#jobline{position:absolute;right:16px;bottom:72px;z-index:4;background:#f6f6f1;color:#16202e;border-radius:10px;padding:6px 12px;font:700 14px/1.35 Inter,system-ui,sans-serif;text-align:center;white-space:pre-line;pointer-events:none;max-width:280px}
+@media(pointer:coarse){#jobline{right:70px}}@media(max-height:480px){#jobline{bottom:60px;max-width:200px}}
+@media(max-width:820px) and (min-height:481px){#jobline{right:auto;left:50%;transform:translateX(-50%);bottom:208px;max-width:70vw}}`;
 
 export async function build(ctx){
   const{scene,solids,blocks,inside,me,ROAD,ROOMS,say}=ctx,doc=document,root=new THREE.Group();scene.add(root);doc.head.append(el('style',{},css));

@@ -17,11 +17,11 @@ export const VLOGGER=[
  'Breaking news guys: hot water has come! Oh. It has gone.'];
 export const VLOG_NEAR=['Guys look, a real viewer! Say hi!','Guys, a special guest! Our budget is zero, so come free!','Look guys, it is a fan! ...You are a fan, right?'];
 export const VLOG_TALK={name:'Campus vlogger',text:'You are LIVE, bro! Three people are watching. Say something for the channel!',
- options:[['Say hi','"Hi"? Beautiful. My mom sent a heart. Now we are viral in one full house!'],
+ options:[['Say hi','"Hi"? Beautiful. My old school bench sent a heart. Now we are viral in one full house!'],
   ['Do a dance','Guys, WHAT a dance! The wifi stopped just to watch. Wait, I will also do my step!'],
   ['Run away','Guys, the guest is running! Very natural acting. This will be the thumbnail!']],
  ok:'OK, bye!'};
-export const LIVE=['3 watching (one is mom)','4 watching (mom told dad)','2 watching (both are me)','3 watching (one is mom)','5 watching (wrong button)'];
+export const LIVE=['3 watching (one is the watchman)','4 watching (canteen told mess)','2 watching (both are me)','3 watching (one is a dog)','5 watching (wrong button)'];
 export const TEACHER=[
  'Why are you roaming here and there? Go and study!',
  'Is this a garden? Show me your attendance!',
@@ -47,7 +47,7 @@ export const TEACHER_END=['OK go! I have a class now. I think.','Enough. My shoe
 export const MESS=[
  'Card, card, card...','I am watching your plate.','Second roti needs second card.','Eat slowly. I am also counting slowly.',
  'Smelling the dal is also half a meal.','No card? Then only look at the paneer.','I will write your name. Spelling later.','Where you go, my register goes.',
- 'Do not run, the floor is wet and I am old school.','That chair is for card holders. That one also.','Beta, even my own mother shows me the card.','Extra papad? Extra card!',
+ 'Do not run, the floor is wet and I am old school.','That chair is for card holders. That one also.','Beta, even the principal shows me the card.','Extra papad? Extra card!',
  'I do not sleep. The register does not sleep.','Achar is free. Looking at the achar is free. Touching it is not.'];
 export const MESS_BYE='Tomorrow bring the card!';
 export const MESS_TALK={name:'Mess Wale Bhaiya',text:'Mess card?',

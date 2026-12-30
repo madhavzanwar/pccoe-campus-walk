@@ -38,14 +38,14 @@ export async function build(ctx){
   const arrive=(where,fn)=>{let was=false;tick.push(()=>{const is=where();if(is&&!was&&quiet()){was=true;fn()}else if(!is)was=false})};
   // paid and counted already when ordered, so nothing can be lost: this is only the waiting
   let timer=null;addEventListener('ordered',e=>{if(e.detail.label!=='Food counter'||timer)return;
-    const text=el('div',{}),skip=el('button',{type:'button'},FIVE.skip),card=el('div',{id:'fivemin',role:'status'},text,skip);card.style.cssText='position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:50;background:#f6f6f1;color:#16202e;border-radius:14px;padding:12px 18px;text-align:center;font:700 18px/1.5 Inter,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35);pointer-events:auto';document.body.append(card);
+    const text=el('div',{}),skip=el('button',{type:'button'},FIVE.skip),card=el('div',{id:'fivemin',role:'status'},text,skip);/* at the bottom, or in the bottom right corner on a wide screen, so that the counter title and prices stay free */card.style.cssText=(innerWidth<760?'left:50%;transform:translateX(-50%);white-space:nowrap;':'right:12px;')+'position:fixed;bottom:12px;z-index:50;background:#f6f6f1;color:#16202e;border-radius:14px;padding:12px 18px;text-align:center;font:700 18px/1.5 Inter,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35);pointer-events:auto';document.body.append(card);
     const steps=[...[5,4,3,2,1].map(n=>`${FIVE.wait}: ${n}`),`${FIVE.again} 5`,...[4,3,2,1].map(n=>`${FIVE.wait}: ${n}`)];let i=0;
     const end=()=>{clearInterval(timer);timer=null;card.remove();say(FIVE.done,4)};skip.onclick=end;text.textContent=steps[0];timer=setInterval(()=>{if(++i<steps.length)text.textContent=steps[i];else end()},700)});
   let shh=0;tick.push(dt=>{shh-=dt;const r=room();if(!r||r.id!=='lib'&&r.id!=='cs'||me.v<4.5||shh>0||!quiet())return;shh=6;
     voice(who(r.id,[me.x,me.y+4]),SHH,2.5,'shh');say(SHH,2);sound('shh',wave(1.3,t=>(random()*2-1)*.75*min(1,t*14)*min(1,(1.3-t)*3)),1);
     if(!matchMedia('(prefers-reduced-motion:reduce)').matches)cv.animate([0,-9,8,-6,5,-3,0].map(x=>({transform:`translate(${x}px,${x/2}px)`})),{duration:500})});
   let q=0;arrive(()=>inRoom('phy')&&near(spot('phy',0,2),4.5),()=>{const[text,answers]=VIVA[q++%VIVA.length];ask({name:'Viva!',text,options:[...answers.map(t=>({t,go(){ask({name:'Viva',text:VIVA_END})}})),{t:VIVA_RUN}]})});
-  let was=null;tick.push(()=>{const id=room()?.id||null;if(id==='gym'&&was!=='gym'){say(LIFT,4.5);for(let k=0;k<3;k++)ctx.beep(880,k*.3,.18,.12,'square')}was=id});
+  let was=null;tick.push(()=>{const id=room()?.id||null;if(id==='gym'&&was!=='gym'&&!G().match){say(LIFT,4.5);for(let k=0;k<3;k++)ctx.beep(880,k*.3,.18,.12,'square')}was=id});
   // one time in three, never twice in a row; nothing is charged
   let out=false;addEventListener('ordering',e=>{if(e.detail.id!=='chips')return;if(!out&&random()<1/3){out=true;e.preventDefault();G().outOf=CHIPS;say(CHIPS,3)}else out=false});
   // two friends who are already sitting in the canteen, near the coffee kiosk

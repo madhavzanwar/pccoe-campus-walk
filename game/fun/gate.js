@@ -42,6 +42,8 @@ export const clear=(x,y)=>Math.hypot(x-SH[0],y-SH[1])<7.5||Math.hypot(x-S(0,-6)[
 const css=`#idcard{position:fixed;left:50%;top:18%;z-index:40;width:min(330px,86vw);transform:translateX(-50%) rotate(-4deg);background:#fdfcf4;color:#16202e;border-radius:14px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.45);font:600 14px/1.35 Inter,system-ui,sans-serif;pointer-events:none}
 #idcard h3{margin:0 0 10px;font-size:15px;text-align:center}#idcard .r{display:flex;gap:12px}#idcard .f{flex:none;width:84px;height:100px;border-radius:6px;overflow:hidden;background:#9fc0d8}#idcard .f i{display:block;width:100%;height:100%;filter:blur(5px);background:radial-gradient(ellipse 22px 27px at 58% 44%,#b98058 98%,#0000),radial-gradient(ellipse 27px 28px at 57% 33%,#1d1512 98%,#0000),radial-gradient(ellipse 44px 34px at 55% 100%,#7c94bd 98%,#0000)}
 #idcard b{display:block;font-size:18px;overflow-wrap:anywhere}#idcard em{display:block;margin-top:10px;text-align:center;font:800 21px/1.1 Inter,system-ui,sans-serif;color:#d11f1f;transform:rotate(-3deg)}
+@media(max-width:820px) and (min-height:481px){#idcard{top:300px;left:calc(50% - 30px);width:min(300px,76vw)}}
+@media(max-height:480px) and (min-width:700px){#idcard{top:120px;left:calc(50% + 110px);width:280px}}
 #visor{position:fixed;left:-6%;right:-6%;top:0;height:9vh;z-index:1;pointer-events:none;background:radial-gradient(ellipse 58% 100% at 50% 100%,rgba(20,22,26,0) 88%,rgba(20,22,26,.55) 91%,#121418 97%)}`;
 
 export async function build(ctx){
