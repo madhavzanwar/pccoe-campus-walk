@@ -17,9 +17,9 @@ export function bounceBall(b){
 const copy=(a,b)=>{a.x=b.x;a.y=b.y;a.z=b.z;a.vx=b.vx;a.vy=b.vy;a.vz=b.vz;a.sx=b.sx;a.ts=b.ts;return a};
 // Computer player numbers, same meaning as in PingPong-3D (speed, error, reactDelay, aggression, spin, spinRead)
 export const LEVELS={
-  easy:{speed:6,error:1.7,reactDelay:.3,aggression:.12,spin:.1,spinRead:.3,k:1.0,name:'Easy'},
-  medium:{speed:10,error:.88,reactDelay:.2,aggression:.42,spin:.4,spinRead:.6,k:1.22,name:'Medium'},
-  hard:{speed:11.6,error:.86,reactDelay:.15,aggression:.48,spin:.5,spinRead:.72,k:1.3,name:'Hard'},
+  easy:{speed:7.3,error:1.25,reactDelay:.3,aggression:.12,spin:.1,spinRead:.3,k:1.0,name:'Easy'},
+  medium:{speed:12.6,error:.56,reactDelay:.2,aggression:.46,spin:.4,spinRead:.6,k:1.22,name:'Medium'},
+  hard:{speed:15,error:.5,reactDelay:.15,aggression:.7,spin:.5,spinRead:.72,k:1.36,name:'Hard'},
   club:{speed:9.5,error:1.15,reactDelay:.17,aggression:.6,spin:.5,spinRead:.6,k:1.42,name:'Club'}};
 // ai = [settings of side 1 or null for a person, settings of side 2]
 export function createMatch({ai=[null,LEVELS.medium],winScore=11,winBy=2,rng=Math.random,firstServer=1}={}){

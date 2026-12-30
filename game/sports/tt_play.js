@@ -4,10 +4,11 @@ import * as THREE from 'three';
 import {Rally,SX,SY,SZ,TOP,R} from './tt_rally.js';
 import {LEVELS,clamp} from './tt_engine.js';
 import {V,ease,sweet} from './tt_body.js';
-const HELP={easy:{safe:.8,reach:2.7,err:.12,pull:.65},medium:{safe:.45,reach:2.0,err:.26,pull:.4},hard:{safe:.38,reach:1.9,err:.26,pull:.32}};
+// How much the game helps you. late = how much a badly timed press spoils the ball. A ball you only push back without a press counts as very badly timed.
+export const HELP={easy:{safe:.7,reach:2.5,err:.3,pull:.6,late:.3},medium:{safe:.45,reach:2.0,err:.48,pull:.4,late:.35},hard:{safe:.38,reach:1.8,err:.48,pull:.3,late:.6}};
 const CSS=`.ttp button{pointer-events:auto}.ttp .bt{position:absolute;bottom:22px;touch-action:none}#game .ttp .bt button{position:absolute;border-radius:50%;padding:0;min-height:0;border:0;color:#fff;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 2px 10px #0004;opacity:.93}.ttp .sc{top:14px}.ttp .nt{top:84px;max-width:calc(100% - 24px)}@media(max-width:620px){.ttp .sc{top:72px}.ttp .nt{top:136px}}`;
 // strokes from a key or a button: forward speed of the bat, how long a press stays good (seconds)
-const SHOT={hit:1.75,smash:3.2,cut:-1.2},HOLD=.36;
+const SHOT={hit:1.75,smash:3.2,cut:-1.2},HOLD=.36,BEST=.16;   // BEST: a press this long before the ball is perfect
 export function makePlay(ctx,{x,y,CX,CY,me,opp,sound,onScore,group}){
   const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1,40),new THREE.MeshBasicMaterial({color:'#ffd23c',transparent:true,opacity:.95,depthTest:false,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));ring.visible=false;ring.renderOrder=6;group?.add(ring);
   const X=CX+x,Yc=CY+y,{cam,cv,key,ui}=ctx,ray=new THREE.Raycaster(),plane=new THREE.Plane(V(0,1,0),-1.0),ref=new THREE.PerspectiveCamera(),q=V(),hold=V(),pt={x:0,y:-.45,seen:false},hist=[],pad={l:0,r:0};
@@ -22,12 +23,12 @@ export function makePlay(ctx,{x,y,CX,CY,me,opp,sound,onScore,group}){
   const pads=()=>{for(const b of el.bt||[])b.hidden=!touch||!!el.p;if(touch&&el.h)el.h.hidden=true;pad.l=pad.r=0};
   const note=(t,s=1.1)=>{el.n.textContent=t;el.n.hidden=!t;el.nt=s};
   const serve=()=>{if(over||!r||el.p)return;if(r.st==='wait'&&r.held===r.human)r.wantServe=true};
-  const act=k=>{if(over||!r||el.p)return;if(r.st==='wait'&&r.held===r.human){serve();srv=k}else if(r.st==='rally'||r.st==='toss'){sw=HOLD;swk=k}};let srv='hit';
+  const act=k=>{if(over||!r||el.p)return;if(r.st==='wait'&&r.held===r.human){serve();srv=k}else if(r.st==='rally'||r.st==='toss'){if(now0-prs>.4){prs=now0;sw=HOLD}/* hammering the key does not help: the first press counts */swk=k}};let srv='hit',prs=-9;const timing=()=>sw>0?clamp((Math.abs(now0-prs-BEST)-.05)/.15,0,1):vz>.5&&!kb&&!touch?0:1.4;
   const move=e=>{if(e.pointerType==='touch'){if(drag&&drag.id===e.pointerId){tx=clamp(tx+(e.clientX-drag.x)/Math.min(innerWidth,520)*2.7,-1.1,1.15);drag.x=e.clientX}return}pt.x=e.clientX/innerWidth*2-1;pt.y=1-e.clientY/innerHeight*2;pt.seen=true;if(Math.hypot(e.movementX||0,e.movementY||0)>1||!kb)kb=false},
     down=e=>{if(e.pointerType==='touch'){if(!drag)drag={id:e.pointerId,x:e.clientX};return}move(e);act(e.button===2?'smash':'hit')},up=e=>{if(drag?.id===e.pointerId)drag=null},menu=e=>e.preventDefault(),finger=e=>{if(e.pointerType==='touch'&&!touch){touch=true;if(el.p&&!over)choose();else pads()}};
   const kd=e=>{if(e.repeat)return;const c=e.code,k=key;if(el.p){if(!over&&/^(Digit|Numpad)[123]$/.test(c))begin(['easy','medium','hard'][+c.at(-1)-1]);else if(over&&c==='Enter'&&e.target.tagName!=='BUTTON')begin(lv);return}
     if(c==='Space'){kb=true;act(k.KeyW||k.ArrowUp||k.ShiftLeft||k.ShiftRight?'smash':k.KeyS||k.ArrowDown?'cut':'hit')}else if(c==='KeyK'){kb=true;act('smash')}else if(c==='KeyL'){kb=true;act('cut')}else if(c==='KeyC')view^=1};
-  function start(){fov0=cam.fov;me.visible=true;me.noHead=view===0;r=new Rally({x:X,y:Yc,sides:[[me],[opp]],level:LEVELS.easy,sound,human:true,wallN:CY+8,wallS:CY-8,wallE:CX+15,lane:[2.3,-9,9]});r.human=r.P[0][0];r.human.max=3.2;r.human.want=1;r.human.up=view===0;
+  function start(){prs=-9;fov0=cam.fov;me.visible=true;me.noHead=view===0;r=new Rally({x:X,y:Yc,sides:[[me],[opp]],level:LEVELS.easy,sound,human:true,wallN:CY+8,wallS:CY-8,wallE:CX+15,lane:[2.3,-9,9]});r.human=r.P[0][0];r.human.max=3.2;r.human.want=1;r.human.up=view===0;
     r.man=()=>({x:(bx-0)/SX,z:clamp(bz/SZ,4.6,9.2),reach:rk>.8&&there?HELP[lv].reach*1.3:.001,swing});r.humanToss=()=>V(X+clamp(bx,-.6,.6),TOP+.2,-Yc+1.62);
     r.humanServe=()=>{const p=srv==='smash'?1:srv==='cut'?.1:clamp(.35+Math.max(0,vz)/4,0,1),s=clamp(vx+dirKey()*2,-3,3);return{tx:clamp(s*1.1+(Math.random()-.5)*1.6,-3.1,3.1),depth:.5+p*.32,spin:clamp(s*.22,-.6,.6),ts:srv==='cut'?-.4:p>.5?.3:0,pace:p}};
     r.onpoint=e=>{show();onScore?.(...r.m.state.scores);const mine=e.a===1;note(mine?'Your point':{net:'In the net',out:'Out',twice:'Missed',missed:'Missed',serve:'Serve fault'}[e.b]||'Missed');sound(mine?'win':'lose',.4)};
@@ -44,8 +45,8 @@ export function makePlay(ctx,{x,y,CX,CY,me,opp,sound,onScore,group}){
     for(const[k,t,x0,y0,d,c]of[['hit','Hit',76,80,96,'#2563EB'],['smash','Smash',90,0,74,'#b3261e'],['cut','Slice',0,60,74,'#8a5a14']]){const b=pb(Rr,t,t,x0,y0,d,c);b.onpointerdown=e=>{e.preventDefault();act(k)};if(k==='hit')el.hit=b}
     cv.addEventListener('pointermove',move);cv.addEventListener('pointerdown',down);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',menu);addEventListener('pointerdown',finger,true);addEventListener('keydown',kd);cv.style.cursor='crosshair';hist.length=0;by=1.02;bx=tx=.2;bz=tz=1.62;since=9;sw=0;kb=true;pt.seen=false;r.st='pause';el.s.hidden=true;camP.set(0,0,0);choose();show();tip(9)}
   // what your swing does to the ball
-  function swing(st){const b=r.m.state.ball,h=HELP[lv],p=clamp((vz-.35)/2.7,0,1),side=clamp(vx,-3.2,3.2),cut=vz<-.55,high=b.y>2.1;
-    return{aim:cut?.1:.22-p*(high?1.1:.72),power:p*(high?1:.72)*(1-.45*st),tech:cut?1:p>.55&&!high?2:0,targetX:clamp(b.x*.3+side*1.35+(b.x-bx/SX)*.35,-3.4,3.4),spin:Math.abs(side)>1.3?clamp(side*.22,-.6,.6):0,error:h.err*(1+p*.8)+(sw>0||!kb&&!touch?0:.12)+.5*st*st*(1-h.safe*.6),safe:h.safe}}
+  function swing(st){const b=r.m.state.ball,h=HELP[lv],tm=timing(),p=clamp((vz-.35)/2.7,0,1)*Math.max(0,1-.4*tm),side=clamp(vx,-3.2,3.2),cut=vz<-.55,high=b.y>2.1;
+    return{aim:cut?.1:.22-p*(high?1.1:.72),power:p*(high?1:.72)*(1-.45*st),tech:cut?1:p>.55&&!high?2:0,targetX:clamp(b.x*.3+side*1.35+(b.x-bx/SX)*.35,-3.4,3.4),spin:Math.abs(side)>1.3?clamp(side*.22,-.6,.6):0,error:h.err*(1+p*.8)+h.late*tm+.5*st*st*(1-h.safe*.6),safe:h.safe*(1-.5*tm)}}
   let vk=0,rk=0,gx=.2;const dirKey=()=>clamp((key.ArrowRight||key.KeyD?1:0)-(key.ArrowLeft||key.KeyA?1:0)+pad.r-pad.l,-1,1);
   function update(dt,now){now0=now;if(!r)return;const asp=innerWidth/innerHeight;
     // where should the bat be? pointer position on a flat plane at bat height, seen from a fixed eye
