@@ -10,6 +10,7 @@ const VIVA_END='Correct. But not the answer I wanted.',VIVA_RUN='Run away';
 const LIFT='Beep beep. Overload. Please remove your backlogs.';
 const MOM={name:'Mom is calling',text:'Did you eat?',answers:['Yes, I ate','Not yet','I am eating right now'],decline:'Cut the call',end:'You did not eat.'};
 const CHIPS='Out of chips. Please take emotional support.';
+const SPLIT=['Bro, GPay is not opening.','One tea. Five and five. Where is your five?','I will send it tonight. Which tonight, I will not say.'];
 //LISTS
 // ---------- end of the words ----------
 
@@ -39,5 +40,8 @@ export async function build(ctx){
     ask({name:MOM.name,text:MOM.text,options:[...MOM.answers.map(t=>({t,go(){ask({name:'Mom',text:MOM.end})}})),{t:MOM.decline}]})});
   // one time in three, never twice in a row; nothing is charged
   let out=false;addEventListener('ordering',e=>{if(e.detail.id!=='chips')return;if(!out&&random()<1/3){out=true;e.preventDefault();G().outOf=CHIPS;say(CHIPS,3)}else out=false});
+  // two friends who are already sitting in the canteen, near the coffee kiosk
+  let line=0,gap=0;tick.push(dt=>{gap-=dt;if(gap>0||!outside())return;const c=G().mods.find(m=>m.test?.ST);if(!c)return;const k=c.test.toMap(5,4),sat=c.test.ST.filter(a=>hypot(a.x-k[0],a.y-k[1])<9).sort((a,b)=>hypot(a.x-k[0],a.y-k[1])-hypot(b.x-k[0],b.y-k[1]));
+    const p=sat.find(a=>near([a.x,a.y],7));if(!p)return;const two=[p,sat.find(a=>a!==p&&hypot(a.x-p.x,a.y-p.y)<2.5)||p];const a=two[line%2];voice([a.x,a.y],SPLIT[line++%SPLIT.length],3.5,'split',1.6);gap=4});
 //JOKES
   return{always:true,c:[0,0],test:{spot},update(dt){for(const f of tick)f(dt)}}}
