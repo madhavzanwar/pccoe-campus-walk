@@ -27,3 +27,12 @@ They were cut, levelled and joined into sounds.mp3 by tools/make_sounds.py. Most
 | racket 4 | freesound.org/s/418533 (seen) | 14FPanskaBubik_Lukas |
 
 Everything else (wind, leaves, engine, drone, hums, chant, whistle, horn, bell, bat, stumps, volleyball, table tennis, carrom, squeaks) is made in code in sound.js.
+
+## The train (train.mp3)
+Three real recordings, all Creative Commons 0 (free for any use, seen on each page on 31 December 2026). Cut and evened out by tools/make_train_sound.py.
+
+| Name in train.js | Recording | By |
+|---|---|---|
+| joints | freesound.org/s/474977, Train Track Joints Slow (Loop) | KayleRustone |
+| roll | freesound.org/s/455774, freight train pass by medium speed heavy rail clacking | kyles |
+| horn | freesound.org/s/799291, Locomotive Train Horn | thet00nedl00n |

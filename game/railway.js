@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import {Batch} from './build.js';
 import {cells,lens} from './speed.js';
+import {TRAIN} from './sounds/train.js';
 const RAIL=6.15,BASE=5.55,GAP=2.7,GAUGE=1.676,STEP=2,SLOPE=1.5,HEAR=180;
 const RAW=[[-637.9,677.6],[-598.1,609.1],[-363.1,151],[-349.1,128.8],[-319.5,83.3],[-285.2,30.5],[-248,-17.4],[-209,-61.6],[-170.4,-103.3],[-126.9,-144.3],[-75.9,-188.8],[42.7,-290.8],[69.2,-313.8],[253.9,-472.3],[461.5,-650.8],[485.8,-671.9],[532.4,-710.2],[576.2,-743.4],[625.9,-776.4],[675.3,-808.1]];
 const walk=(q,d)=>{const o=[q[0]];let r=d;for(let i=0;i<q.length-1;i++){const a=q[i],b=q[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);while(r<=l){o.push([a[0]+(b[0]-a[0])*r/l,a[1]+(b[1]-a[1])*r/l]);r+=d}r-=l}return o};
@@ -164,58 +165,31 @@ function line(ctx){const{scene,M,rnd,TL}=ctx,far=[],top=[],put=(m,a,b,up)=>{m.re
   return{sleepers,show(cam,room,busy=null){for(const[s,e,p,L]of lamps){const v=!room&&Math.hypot(cam.position.x-p[0],cam.position.z+p[1])<420;for(const l of L)l.visible=v;if(!v)continue;const k=busy?busy(s,e):2;for(let i=0;i<3;i++)L[i].material.color.set(i===k?['#ff2413','#ffb21c','#25ff8a'][i]:'#1d1f22')}
     const high=cam.position.y>RAIL-.3&&!room;for(const[m,x,y]of sleepers)m.visible=high&&Math.hypot(cam.position.x-x,cam.position.z+y)<(ctx.quality()===2?110:190);for(const m of top)m.visible=high||!room&&near(cam.position.x,-cam.position.z)[0]<40}}}
 
-// ---- sound, made in code. Works with a live or an offline sound context; t is the time in that context.
-export class TrainSound{constructor(ac,out){const n=(sec,f)=>{const b=ac.createBuffer(1,Math.round(sec*ac.sampleRate),ac.sampleRate),d=b.getChannelData(0);f(d,ac.sampleRate);return b};let q=3;const R=()=>{q=(q*16807)%2147483647;return q/1073741823.5-1};
-    this.ac=ac;this.roll=n(4,d=>{let a=0,b=0;for(let i=0;i<d.length;i++){const w=R();a=a*.992+w*.008;b=b*.9+w*.1;d[i]=a*7+b*.5}const m=4000;for(let i=0;i<m;i++){const k=i/m;d[i]=d[i]*k+d[d.length-m+i]*(1-k)}});
-    // one wheel over one rail joint: hard steel knock, twin rail ring, bolster thump and ballast sub-thump
-    const hit=(f,len,lo)=>n(.26,(d,r)=>{let l=0;for(let i=0;i<d.length;i++){const t=i/r,w=R();l=l*.72+w*.28;const at=Math.min(1,t/.0009);d[i]=at*(l*1.05*Math.exp(-t/.011)+Math.sin(6.2832*f*t)*.48*Math.exp(-t/len)+Math.sin(6.2832*f*3.18*t)*.2*Math.exp(-t/(len*.9))+Math.sin(6.2832*f*5.12*t)*.1*Math.exp(-t/(len*.5))+Math.sin(6.2832*(lo*t+34*Math.exp(-t/.02)*-.02))*.82*Math.exp(-t/.078)+Math.sin(6.2832*48*t)*.28*Math.exp(-t/.09))}});
-    this.ta=hit(430,.02,96);this.dak=hit(335,.032,78);
-    this.hiss=n(.22,(d,r)=>{for(let i=0;i<d.length;i++)d[i]=R()*Math.exp(-i/(r*.07))});
-    this.gap=n(.18,(d,r)=>{let l=0;for(let i=0;i<d.length;i++){const p=i/d.length,w=R();l=l*.86+w*.14;d[i]=l*Math.sin(Math.PI*p)*2.2}});
+// ---- sound: three real recordings in sounds/train.mp3 (all CC0, see sounds/CREDITS.md): wheels over the rail joints, a heavy train going past, a horn.
+// Works with a live or an offline sound context; t is the time in that context.
+let raw=null;const DEC=new WeakMap(),recording=ac=>{if(!DEC.has(ac)){raw||=fetch(new URL('sounds/train.mp3',import.meta.url)).then(r=>{if(!r.ok)throw Error('train sound '+r.status);return r.arrayBuffer()});DEC.set(ac,raw.then(b=>ac.decodeAudioData(b.slice(0))))}return DEC.get(ac)};
+export class TrainSound{constructor(ac,out){this.ac=ac;this.rec=null;this.ready=recording(ac).then(b=>{this.rec=b},()=>{raw=null;DEC.delete(ac)});
     const g=v=>{const x=ac.createGain();x.gain.value=v;return x},f=(ty,fr,Q=.7)=>{const x=ac.createBiquadFilter();x.type=ty;x.frequency.value=fr;x.Q.value=Q;return x};
     this.bus=g(0);this.wall=f('lowpass',14000,.5);this.pan=ac.createStereoPanner();this.wall.connect(this.pan).connect(this.bus).connect(out);
-    this.low=g(0);this.air=g(0);this.knock=g(1);this.horn=g(1);this.hp=ac.createStereoPanner();this.lp=f('lowpass',170);this.bp=f('bandpass',1100,.5);
-    this.hWall=f('lowpass',11000,.5);this.hEchoPan=ac.createStereoPanner();this.hDel=ac.createDelay(.6);this.hDel.delayTime.value=.33;this.hEchoLp=f('lowpass',1050,.6);this.hEchoG=g(.22);
-    this.low.connect(this.lp).connect(this.wall);this.air.connect(this.bp).connect(this.wall);this.knock.connect(this.wall);
-    this.horn.connect(this.hp).connect(this.hWall).connect(this.bus);
-    this.horn.connect(this.hDel).connect(this.hEchoLp).connect(this.hEchoG).connect(this.hEchoPan).connect(this.hWall);
-    // electric locomotive: transformer hum, cooling blower roar and 3-phase inverter whine
-    this.locoPan=ac.createStereoPanner();this.locoPan.connect(this.bus);
-    this.humG=g(0);this.humG.connect(f('lowpass',420,.8)).connect(this.locoPan);
-    this.blowG=g(0);this.blowG.connect(f('bandpass',320,1.4)).connect(this.locoPan);
-    this.invG=g(0);this.invG.connect(f('bandpass',900,1.1)).connect(this.locoPan);
-    this.src=null;this.blowSrc=null;this.h1=null;this.h2=null;this.i1=null;this.i2=null;this.last=null;this.out=out;this.honks=[];this.honkN=0}
-  start(t){if(this.src)return;const ac=this.ac,s=ac.createBufferSource();s.buffer=this.roll;s.loop=true;s.connect(this.low);s.connect(this.air);s.start(t);this.src=s;
-    const bs=ac.createBufferSource();bs.buffer=this.roll;bs.loop=true;bs.playbackRate.value=1.35;bs.connect(this.blowG);bs.start(t);this.blowSrc=bs;
-    const osc=(ty,fr,vol,dest)=>{const o=ac.createOscillator(),gn=ac.createGain();o.type=ty;o.frequency.setValueAtTime(fr,t);gn.gain.value=vol;o.connect(gn).connect(dest);o.start(t);return o};
-    this.h1=osc('triangle',100,.65,this.humG);this.h2=osc('sawtooth',200,.22,this.humG);
-    this.i1=osc('sine',450,.65,this.invG);this.i2=osc('triangle',675,.28,this.invG)}
-  stop(t){if(!this.src)return;for(const n of[this.src,this.blowSrc,this.h1,this.h2,this.i1,this.i2])try{n?.stop(t+.4)}catch{}this.src=this.blowSrc=this.h1=this.h2=this.i1=this.i2=null;this.bus.gain.setTargetAtTime(0,t,.08);this.last=null}
-  close(){this.stop(this.ac.currentTime);this.bus.disconnect()}
-  // Indian Railways dual-tone brass chime horn with air hiss and valve release pitch drop
-  blow(t,rate=1){const ac=this.ac,pat=this.honkN++%3===1?[[0,2.2]]:[[0,1.55],[1.95,.72]];
-    for(const[a,l]of pat){const e=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.Q.value=1.8;f.frequency.setValueAtTime(420,t+a);f.frequency.linearRampToValueAtTime(1450,t+a+.14);f.frequency.setValueAtTime(1300,t+a+l);f.frequency.linearRampToValueAtTime(380,t+a+l+.22);
-      e.gain.setValueAtTime(0,t+a);e.gain.linearRampToValueAtTime(.32,t+a+.07);e.gain.setValueAtTime(.3,t+a+l);e.gain.linearRampToValueAtTime(0,t+a+l+.22);f.connect(e).connect(this.horn);
-      for(const[h,v]of[[277.2,.52],[278.7,.28],[349.2,.48],[351.0,.25],[138.6,.22],[554.4,.08]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';g.gain.value=v;o.frequency.setValueAtTime(h*rate*.95,t+a);o.frequency.linearRampToValueAtTime(h*rate,t+a+.09);o.frequency.setValueAtTime(h*rate,t+a+l);o.frequency.linearRampToValueAtTime(h*rate*.915,t+a+l+.24);o.connect(g).connect(f);o.start(t+a);o.stop(t+a+l+.26)}
-      const hb=ac.createBufferSource(),hf=ac.createBiquadFilter(),hg=ac.createGain();hb.buffer=this.hiss;hf.type='bandpass';hf.frequency.value=2400;hf.Q.value=1.2;hg.gain.setValueAtTime(0,t+a);hg.gain.linearRampToValueAtTime(.13,t+a+.02);hg.gain.linearRampToValueAtTime(0,t+a+.18);hb.connect(hf).connect(hg).connect(this.horn);hb.start(t+a)}}
+    this.wheels=g(0);this.body=g(0);this.wheels.connect(this.wall);this.body.connect(this.wall);
+    this.horn=g(1);this.hp=ac.createStereoPanner();this.hWall=f('lowpass',11000,.5);this.horn.connect(this.hp).connect(this.hWall).connect(out);
+    this.src=null;this.honkN=0}
+  start(t){if(this.src)return;const go=(k,to,skip)=>{const[a,l]=TRAIN[k],s=this.ac.createBufferSource();s.buffer=this.rec;s.loop=true;s.loopStart=a;s.loopEnd=a+l;s.connect(to);s.start(t,a+skip*l);return s};this.src=[go('joints',this.wheels,0),go('roll',this.body,(this.honkN*.37)%1)]}
+  stop(t){if(!this.src)return;for(const n of this.src)try{n.stop(t+.5)}catch{}this.src=null;this.bus.gain.setTargetAtTime(0,t,.08)}
+  close(){this.stop(this.ac.currentTime);this.bus.disconnect();this.hWall.disconnect()}
+  // one long call, and every third time a long and a short one
+  blow(t,rate=1,vol=1){if(!this.rec)return;const[a,l]=TRAIN.horn;for(const[at,len]of this.honkN++%3===1?[[0,l],[l/HORN+.25,1.1]]:[[0,l]]){const s=this.ac.createBufferSource(),e=this.ac.createGain(),r=HORN*rate,end=t+at+len/r;s.buffer=this.rec;s.playbackRate.value=r;e.gain.setValueAtTime(vol,t+at);e.gain.setValueAtTime(vol,end-.18);e.gain.linearRampToValueAtTime(0,end);s.connect(e).connect(this.horn);s.start(t+at,a,len)}}
   // now = game seconds; ear: {x,y,h,yaw,room}; list: running trains
   step(t,now,ear,list){const line=near(ear.x,ear.y),W=Math.max(0,Math.min(1,(HEAR-line[0])/(HEAR-25)));let best=null,bd=1e9,bs=0;if(W>0)for(const q of list){const h=q.head(now),a=Math.max(0,q.dir>0?h-q.len:LEN-h),b=Math.min(LEN,q.dir>0?h:LEN-h+q.len);if(b<=0||a>=LEN||b<=a)continue;const s=Math.max(a,Math.min(b,line[1])),p=at(s,q.o),d=Math.hypot(p[0]-ear.x,p[1]-ear.y,RAIL+1-ear.h);if(d<bd){bd=d;best=q;bs=s}}
-    this.gain=0;this.dist=bd;if(!best||bd>420){this.stop(t);return}
-    this.start(t);const A=Math.pow(Math.min(1,14/bd),.85)*W*Math.max(0,1-bd/420)*(ear.room?.22:1),k=.06;this.gain=A;this.bus.gain.setTargetAtTime(A,t,k);this.wall.frequency.setTargetAtTime(ear.room?480:Math.max(1800,14000-bd*70),t,k);
+    this.gain=0;this.dist=bd;if(!best||bd>420||!this.rec){this.stop(t);return}
+    this.start(t);const A=Math.pow(Math.min(1,14/bd),.85)*W*Math.max(0,1-bd/420)*(ear.room?.22:1),k=.08;this.gain=A;this.bus.gain.setTargetAtTime(A,t,k);this.wall.frequency.setTargetAtTime(ear.room?480:Math.max(1800,14000-bd*70),t,k);
     const side=(x,y)=>{const dx=x-ear.x,dy=y-ear.y,l=Math.hypot(dx,dy)||1;return Math.max(-.85,Math.min(.85,(dx*Math.cos(ear.yaw)+dy*Math.sin(ear.yaw))/l*Math.min(1,l/8)))},p=at(bs,best.o);this.pan.pan.setTargetAtTime(side(p[0],p[1]),t,k);
-    const v=best.v;this.low.gain.setTargetAtTime(1.5*v/20,t,k);this.air.gain.setTargetAtTime(.34*v/20*Math.min(1,40/bd),t,k);
-    // electric loco position, Doppler and traction sound
-    const lh=best.head(now),ls=best.dir>0?lh-LOCO/2:LEN-lh+LOCO/2,lp=at(ls,best.o),dl=Math.hypot(lp[0]-ear.x,lp[1]-ear.y,RAIL+2-ear.h);
-    const lEnv=ls>=-20&&ls<=LEN+20?Math.pow(Math.min(1,22/dl),1.05)*Math.max(0,1-dl/260):0;
-    const ul=((ear.x-lp[0])*lp[2]+(ear.y-lp[1])*lp[3])/(Math.hypot(lp[0]-ear.x,lp[1]-ear.y)||1)*best.dir;
-    const lDop=Math.max(.85,Math.min(1.18,1/(1-ul*best.v/343))),fInv=(260+best.v*19)*lDop;
-    this.locoPan.pan.setTargetAtTime(side(lp[0],lp[1]),t,k);this.humG.gain.setTargetAtTime(.16*lEnv,t,k);this.blowG.gain.setTargetAtTime(.34*lEnv,t,k);this.invG.gain.setTargetAtTime(.055*lEnv,t,k);
-    this.i1?.frequency.setTargetAtTime(fInv,t,k);this.i2?.frequency.setTargetAtTime(fInv*1.5,t,k);
-    // wheels: the joint next to you is the loudest, its neighbours are faint, Doppler-shifted; plus coach gap whoosh
-    const from=this.last??now,to=now+.12;if(to>from)for(const q of list){const hq=q.head(now);if(hq<-60||hq-q.len>LEN+60)continue;const j0=Math.round(line[1]/13);for(let j=-1;j<=1;j++){const s=(j0+j)*13,w=q.dir>0?s:LEN-s;if(s<0||s>LEN)continue;const jp=at(s,q.o),ju=((ear.x-jp[0])*jp[2]+(ear.y-jp[1])*jp[3])/(Math.hypot(jp[0]-ear.x,jp[1]-ear.y)||1)*q.dir,jDop=Math.max(.82,Math.min(1.22,1/(1-ju*q.v/343))),base=(q===best?1:.4)*(j?.2:1);for(let i=0;i<q.axles.length;i++){const T=q.t0+(w+q.axles[i][0])/q.v;if(T<from||T>=to)continue;const b=this.ac.createBufferSource(),g=this.ac.createGain(),x=q.axles[i][1];b.buffer=x?this.dak:this.ta;b.playbackRate.value=(.97+((i*37+j*11)%13)/200)*jDop;g.gain.value=base*(x?1:.72)*(.9+((i*53)%10)/50)*(i<6?1.25:1);b.connect(g).connect(this.knock);b.start(t+Math.max(0,T-now))}}
-      const wl=q.dir>0?line[1]:LEN-line[1];for(let i=0;i<q.n;i++){const Tg=q.t0+(wl+LOCO+i*CAR)/q.v;if(Tg<from||Tg>=to)continue;const gb=this.ac.createBufferSource(),gg=this.ac.createGain();gb.buffer=this.gap;gb.playbackRate.value=.85+Math.min(.6,q.v/30);gg.gain.value=.24*(q===best?1:.35)*Math.min(1,q.v/18);gb.connect(gg).connect(this.air);gb.start(t+Math.max(0,Tg-now))}}this.last=Math.max(from,to);
-    // horn: before the gates and before the bridge, with distance/room filter and opposite-side slap echo
-    for(const q of list)for(const m of q.horns){const T=q.t0+m/q.v;if(T>=now-.1&&T<now+.1&&!q.blown.has(m)){q.blown.add(m);const h=at(q.dir>0?m:LEN-m,q.o),d=Math.hypot(h[0]-ear.x,h[1]-ear.y),u=((ear.x-h[0])*h[2]+(ear.y-h[1])*h[3])/(d||1)*q.dir;this.horn.gain.setValueAtTime(Math.min(3.2,Math.pow(Math.min(1,45/d),.7)/Math.max(.02,Math.pow(Math.min(1,14/bd),.85))),t);this.hp.pan.setValueAtTime(side(h[0],h[1]),t);this.hEchoPan.pan.setValueAtTime(-side(h[0],h[1])*.7,t);this.hWall.frequency.setTargetAtTime(ear.room?460:Math.max(1400,11000-d*42),t,.05);this.blow(t+Math.max(0,T-now),1/(1-u*q.v/343))}}}}
+    // a faster train knocks faster; the knocks are clear close by, from far away only the rumble is left
+    const v=best.v,close=Math.min(1,45/bd),r=Math.max(.72,Math.min(1.3,v/16.5));this.src[0].playbackRate.setTargetAtTime(r,t,.2);this.src[1].playbackRate.setTargetAtTime(.8+.2*r,t,.2);
+    this.wheels.gain.setTargetAtTime(2.1*close,t,k);this.body.gain.setTargetAtTime(1.25*Math.min(1.1,v/18),t,k);
+    // horn: before the gates and before the bridge
+    for(const q of list)for(const m of q.horns){const T=q.t0+m/q.v;if(T>=now-.1&&T<now+.1&&!q.blown.has(m)){q.blown.add(m);const h=at(q.dir>0?m:LEN-m,q.o),d=Math.hypot(h[0]-ear.x,h[1]-ear.y),u=((ear.x-h[0])*h[2]+(ear.y-h[1])*h[3])/(d||1)*q.dir;this.hp.pan.setValueAtTime(side(h[0],h[1]),t);this.hWall.frequency.setTargetAtTime(ear.room?460:Math.max(1400,11000-d*42),t,.05);this.blow(t+Math.max(0,T-now),1/(1-u*q.v/343),Math.min(.9,Math.pow(Math.min(1,45/d),.7))*W*(ear.room?.22:1))}}}}
+const HORN=.9;// a little lower than recorded
 
 // ---- trains
 const LOCO=20.56,CAR=22.3;
