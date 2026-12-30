@@ -7,7 +7,7 @@ export const WIN={h0:2.02,h1:2.9,first:-13.25,step:2.95,half:1.2,door:2.2},TUBE_
 // dir: towards the sun, in room metres [east, north, up]. Morning sun looks in on the north side, evening sun on the south side.
 const MODES=[
  {dir:[.42,.9,.4],sun:C('#ffe6bd'),s:17,shade:1,hemi:1.02,fill:C('#e6effb'),f:1.75,fy:6.6,fh:2.3,wall:.56,floor:.4,tube:.35,winN:C('#fff6e4',7),winS:C('#dbeaff',5),t1:.32,t2:.3,strip:.27,blob:.6,sky:C('#ffffff',2.3),grey:0,glare:1,night:0,refl:C('#eaf3ff',2.4)},
- {dir:[-.5,-.86,.19],sun:C('#ff9444'),s:12,shade:1,hemi:.74,fill:C('#ffdcb8'),f:1.6,fy:5.6,fh:2.4,wall:.42,floor:.28,tube:5,winN:C('#e8c0b0',2),winS:C('#ff9a50',5),t1:2.3,t2:.16,strip:.15,blob:.6,sky:C('#ffb58c',1.45),grey:.25,glare:1.3,night:0,refl:C('#ffb884',1.7)},
+ {dir:[-.5,-.86,.148],sun:C('#ff9444'),s:14,shade:1,hemi:.74,fill:C('#ffdcb8'),f:1.6,fy:5.6,fh:2.4,wall:.42,floor:.28,tube:5,winN:C('#e8c0b0',2),winS:C('#ff9a50',5),t1:2.3,t2:.16,strip:.15,blob:.6,sky:C('#ffb58c',1.45),grey:.25,glare:1.3,night:0,refl:C('#ffb884',1.7)},
  {dir:[0,0,1],sun:C('#fff3dc'),s:2.1,shade:.85,hemi:.48,fill:C('#fff2dc'),f:1.65,fy:4.6,fh:2.55,wall:.36,floor:.24,tube:10,winN:C('#1a2540',.3),winS:C('#1a2540',.3),t1:2.6,t2:2.6,strip:.16,blob:.75,sky:C('#ffffff',.02),grey:0,glare:0,night:1,refl:C('#141d33',.5)},
  {dir:[0,0,1],sun:C('#f4f4ee'),s:1.2,shade:.8,hemi:.7,fill:C('#dfe8ee'),f:1.45,fy:6,fh:2.4,wall:.38,floor:.27,tube:7,winN:C('#c4d0d8',2.6),winS:C('#c4d0d8',2.6),t1:2.3,t2:2.3,strip:.12,blob:.7,sky:C('#c3ccd2',1.15),grey:.85,glare:0,night:0,refl:C('#b9c6d0',1.2)}];
 // what shiny things see: a small box with tubes and bright window strips
