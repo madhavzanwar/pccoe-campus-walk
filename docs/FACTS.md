@@ -93,4 +93,7 @@ ID card print, T-shirt chest logo, how the library parts join, number of admin w
 - Sports complex lane wall (side 0, 35.96 m long) divided into 8 bays of 4.50 m; ramp at bay 2 (3.90 m wide, 15 m long, 10.4 deg slope) and steps at bay 1 (2.10 m wide, 17 steps). Side gate on Academic Building lane wall (side 0, fraction 0.7096, 3.0 x 2.6 m) connecting to ground-floor `lib` (Study hall and library).
 - GUESS: exact ramp/steps bay choice, basement depth 20.8 m, floor -2.75 m, ceiling 0.35 m (3.10 m clear, ~2.81 m under beams), 10 pillars, 6 low air vents, 24 tube lights (one flickering), painted bays/signs, 102 scooters + 23 motorbikes + 1 bicycle + 4 cars, 1 guard, 7 students and 1 looping scooter rider.
 
-
+## 8. UNDERGROUND PARKING BELOW THE COMPUTER SCIENCE BUILDING (Dec 2026)
+- **GUESS, please confirm: the ramp is on the lane between the Computer Science building and Girls hostel no. 2, at the corner nearest to gate 3.** To move it along that wall change one number: `CS_RAMP` in game/parking.js (metres from that corner).
+- Measured from the map shapes: the lane wall is 32.3 m long, the lane 5.8 to 6.1 m wide. The ramp lies fully inside the building, so the lane stays free.
+- GUESS: everything inside. 1011 m2 (the first one has 720), 4 lanes, ramp 4.6 m wide and 15 m long, steps at the other end of the wall, 210 two-wheelers, 11 cars, pump room, guard, students, one scooter rider coming from gate 3, sign near gate 3.
