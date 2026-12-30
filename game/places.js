@@ -99,12 +99,32 @@ export function build(ctx){const{scene,M,std,solids,PP}=ctx;
   // a few students on the benches
   const list=BENCHES.map((b,i)=>i).filter(i=>i%4!==1&&i%5<2||i%9===5).flatMap((i,j)=>{const b=BENCHES[i],v=[-b.u[1],b.u[0]],f=Math.atan2(-v[1],-v[0]),one=(s,k)=>({k:[3,6,4,6][k%4],clip:'sit',x:b.p[0]+b.u[0]*s+v[0]*.1,y:b.p[1]+b.u[1]*s+v[1]*.1,f,h:0,t:k*1.7,look:s?-Math.sign(s)*.35:0,pitch:s?0:.3,...UNIFORM[k%UNIFORM.length]});return j%2?[one(-.4,j),one(.4,j+1)]:[one(.2,j)]});
   const sq=new Squad(PP,list);g.add(sq.g);scene.add(g);let t=0;
+  const watchman=guard(ctx);
   // always on, because the drain is far from the benches: the students are only there near the benches, the water is only heard near the drain
   const C=R(52,6).p,{cam,me}=ctx;let heard=null;
   return{always:true,c:C,update(dt){const x=cam.position.x,y=-cam.position.z,out=me.x<600;g.visible=out&&cam.position.y<120&&Math.hypot(x-C[0],y-C[1])<85;if(g.visible){t+=dt;if(t>.1){sq.update(t);t=0}}
+    watchman(dt,x,y,out);
     const f=ctx.sfx;if(!f)return;if(heard!==f){heard=f;f.add('drain water',flow)}if(!out)return;
     // the nearest point of the water
     const s=Math.min(DRAIN.to,Math.max(DRAIN.from,(x-wa[0])*wu[0]+(y-wa[1])*wu[1])),o=Math.min(DRAIN.out,Math.max(DRAIN.in,(x-wa[0])*wn[0]+(y-wa[1])*wn[1])),p=W(s,o);if(Math.hypot(x-p[0],y-p[1],cam.position.y)<32)f.hold('drain water','drain water',{x:p[0],y:p[1],g:.34,ref:3.2,steady:true})}}}
+
+// The security guard on a plastic chair beside the old blue car. To move him change GUARD: x, y, way he looks (0 = east, PI/2 = north).
+export const GUARD=[38.75,-74.35,1.95];
+function guard({scene,M,PP,solids}){const[x,y,a]=GUARD,g=new THREE.Group(),B=new Batch(),f=[Math.cos(a),Math.sin(a)],l=[-f[1],f[0]],P=(s,t)=>[x+f[0]*s+l[0]*t,y+f[1]*s+l[1]*t],c='#7c2a2c';scene.add(g);
+  B.box(...P(0,0),.43,f,.45,.45,.035,c);for(let k=0;k<4;k++)B.box(...P(-.215-k*.014,0),.53+k*.1,f,.025,.43-k*.02,.075,c);for(const e of[-.24,.24]){B.box(...P(-.02,e),.64,f,.43,.05,.03,c);B.box(...P(.19,e),.03,f,.036,.036,.61,c);B.box(...P(-.215,e),.03,f,.036,.036,.87,c)}
+  // his water bottle and lunch bag on the ground, his stick against the chair
+  B.cyl(...P(.12,-.5),.03,.036,.2,'#7fb0c8',10,.032);B.cyl(...P(.12,-.5),.23,.02,.03,'#24508c',8);B.box(...P(-.12,-.52),.03,f,.24,.13,.22,'#3b4a3a');B.box(...P(-.12,-.52),.25,f,.1,.02,.07,'#262d25');
+  const chair=B.mesh(M.paint);chair.name='guard chair';g.add(chair);const stick=new THREE.Mesh(new THREE.CylinderGeometry(.014,.016,1.15,8),new THREE.MeshStandardMaterial({color:'#8a6236',roughness:.7})),p=P(-.02,.36);stick.position.set(p[0],.6,-p[1]);stick.rotation.set(.1,a,.12);stick.castShadow=true;g.add(stick);
+  const sq=new Squad(PP,[{k:4,clip:'sit',x:x+f[0]*.02,y:y+f[1]*.02,f:a,h:.03,t:2.2,tone:.8,shirt:'#aeb9c6',shorts:'#1d2536',staff:true}]),m=sq.a[0],kit=m.kit;g.add(sq.g);
+  // cap: sized on the head of the body itself and moved together with it
+  const H=kit.b.Head,G=kit.g.attributes,v=[];for(let i=0;i<G.position.count;i++){let w=0;for(let k=0;k<4;k++)if(G.bi.getComponent(i,k)===H)w+=G.bw.getComponent(i,k);if(w>.6)v.push([G.position.getX(i),G.position.getY(i),G.position.getZ(i)].map(q=>q*kit.d.ps))}
+  const top=Math.max(...v.map(q=>q[1])),U=v.filter(q=>q[1]>top-.1),lo=k=>Math.min(...U.map(q=>q[k])),hi=k=>Math.max(...U.map(q=>q[k])),mx=(lo(0)+hi(0))/2,mz=(lo(2)+hi(2))/2,rx=(hi(0)-lo(0))/2+.012,rz=(hi(2)-lo(2))/2+.012,cap=new THREE.Group(),navy=new THREE.MeshStandardMaterial({color:'#1b2335',roughness:.85}),shine=new THREE.MeshStandardMaterial({color:'#0c0e13',roughness:.25,side:THREE.DoubleSide});
+  const crown=new THREE.Mesh(new THREE.LatheGeometry([[1,0],[1,.035],[1.17,.062],[1.12,.08],[.6,.092],[0,.094]].map(q=>new THREE.Vector2(...q)),28),navy);crown.scale.set(rx,1,rz);const band=new THREE.Mesh(new THREE.CylinderGeometry(1.012,1.012,.014,28,1,true),new THREE.MeshStandardMaterial({color:'#b79a4a',roughness:.4,metalness:.4}));band.scale.set(rx,1,rz);band.position.y=.012;
+  const peak=new THREE.Mesh(new THREE.RingGeometry(.94,1.5,24,1,Math.PI*1.18,Math.PI*.64).rotateX(-Math.PI/2),shine);peak.scale.set(rx,1,rz);peak.rotation.x=.16;peak.position.y=-.004;for(const q of[crown,band,peak]){q.castShadow=true;const o=new THREE.Group();o.add(q);o.position.set(mx,top-.075,mz);cap.add(o)}
+  cap.matrixAutoUpdate=false;g.add(cap);let t=1,n=0;
+  // he looks around slowly, sometimes down
+  solids.push([P(.25,-.25),P(.25,.25)],[P(.25,.25),P(-.25,.25)],[P(-.25,.25),P(-.25,-.25)],[P(-.25,-.25),P(.25,-.25)]);
+  return(dt,cx,cy,out)=>{g.visible=out&&Math.hypot(cx-x,cy-y)<75;if(!g.visible)return;t+=dt;n+=dt;if(t<.05)return;m.look=.55*Math.sin(n*.31)+.2*Math.sin(n*.83);m.pitch=.06+.12*Math.max(0,Math.sin(n*.17));sq.update(t);t=0;cap.matrix.multiplyMatrices(m.W,m.M[H])}}
 
 // Fallen leaves: most are yellow, some brown. They lie everywhere in the lane, more at the kerbs of the drain and along the wall.
 function leaves(scene,L){const n=5200,pts=[[0,-.5],[.2,-.2],[.23,.08],[0,.5],[-.23,.08],[-.2,-.2]],P=[],I=[];P.push(0,.0,0);for(const[x,y]of pts)P.push(x,.05+Math.abs(x)*.55,y);for(let k=1;k<=6;k++)I.push(0,k%6+1,k);
