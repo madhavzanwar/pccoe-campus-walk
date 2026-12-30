@@ -375,13 +375,14 @@ const shop=(x,z,label,items)=>{const [mx,my]=toMap(x,z);return{x:mx,y:my,r:2,lab
  start(){
   const panel=document.createElement('section');
   panel.setAttribute('aria-label',label);
-  Object.assign(panel.style,{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(360px,calc(100% - 32px))',boxSizing:'border-box',padding:'22px',borderRadius:'14px',background:'#f5f5f0',color:'#16202e',pointerEvents:'auto'});
+  Object.assign(panel.style,{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(360px,calc(100% - 32px))',boxSizing:'border-box',maxHeight:'calc(100% - 16px)',overflow:'auto',padding:'22px',borderRadius:'14px',background:'#f5f5f0',color:'#16202e',pointerEvents:'auto'});
   const title=document.createElement('h2');title.textContent=label;title.style.marginTop='0';panel.append(title);
   const note=document.createElement('p');note.textContent='Paid with your game coins, not real money. The menu is a guess.';panel.append(note);
   const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Choose something.';
   for(const id of items){const[name,key,extra]=FOOD[id],cost=PRICE[key],food=FOOD_ENERGY[key],button=document.createElement('button');button.textContent=`${name}, ${cost} coins, +${food} energy${id==='coffee'?' and speed':''}`;button.style.margin='4px';
    // the second click of a double click does not pay again; nothing is given when spend() says no
    button.onclick=e=>{if(e.detail>1)return;if(full()){status.textContent='You are full. Keep your coins for later.';return}if(!dispatchEvent(new CustomEvent('ordering',{cancelable:true,detail:{id}}))){status.textContent=window.__g?.outOf||'Sold out.';return}if(!spend(cost,name)){status.textContent=`Not enough coins for ${name}.`;return}eat(food);if(id==='coffee')coffeeBoost();status.textContent=`${name}: paid ${cost} coins. Enjoy!`;ctx.say(`${name}, ${cost} coins. Enjoy!`,3);dispatchEvent(new CustomEvent('ordered',{detail:{label,name}}));for(const ev of[id==='coffee'?'coffee':label==='Food counter'?'food':null,extra])if(ev)dispatchEvent(new CustomEvent('campus',{detail:ev}))};panel.append(button)}
+  if(innerHeight<481){/* phone held sideways: wider and tighter, so all buttons show */panel.style.width='min(600px,calc(100% - 32px))';panel.style.padding='8px 16px';for(const q of[title,note,status])q.style.margin='4px 0'}
   panel.append(status);const close=document.createElement('button');close.textContent='Back to campus';close.onclick=()=>ctx.endMatch();panel.append(close);ctx.ui.append(panel);panel.querySelector('button').focus();
  },update(){},stop(){ctx.cv.focus()}}};
 const play=[shop(7.2,17.4+KZ,'Coffee shop',['coffee','tea','maggi','pasta','puff']),shop(9.25,17.2,'Vending machine',['chips','cold','water']),shop(46.7,12.8,'Food counter',['meal','samosa','vada','sandwich'])];
