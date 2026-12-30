@@ -29,10 +29,11 @@ log.push('pieces '+pieces);eq('rubbish',rub,phase===2?0:10*R.rubbish);has('rubbi
 quiet();eq('wins',paid(/^Won a match/,()=>{for(let i=0;i<5;i++)dispatchEvent(new CustomEvent('campus',{detail:'match-won'}))}),phase===2?0:3*R.win);has('win limit',msg(),/No more coins for this now\. Again in \d+/);
 quiet();eq('bell',await paidW(/^Race the bell/,async()=>{for(let i=0;i<5;i++){$('msg').textContent=`You made it with ${i+1} seconds left!`;await W(30)}}),phase===2?0:3*R.bell);has('bell limit',msg(),/No more coins for this now\. Again in \d+/);
 // dogs: outrun one five times
-quiet();{D.life(.05);const d=D.dogs[0];eq('outran dog',paid(/^Outran/,()=>{for(let i=0;i<5;i++){me.x=12;me.y=-60;me.mode='walk';d.x=me.x+9;d.y=me.y;D.chase(d);d.ran=20;d.left=0;D.life(.05)}}),phase===2?0:3*R.job);has('dog limit',msg(),/No more coins for this now\. Again in \d+/)}
+quiet();{D.life(.05,true);const d=D.dogs[0];eq('outran dog',paid(/^Outran/,()=>{for(let i=0;i<5;i++){me.x=12;me.y=-60;me.mode='walk';d.x=me.x+9;d.y=me.y;D.chase(d);d.ran=20;d.left=0;D.life(.05,true)}}),phase===2?0:3*R.job);has('dog limit',msg(),/No more coins for this now\. Again in \d+/)}
 // a coin on the road and a blue coin: once, and again only after 10 minutes, also when the page was loaded again
 for(const c of[CM.test.C.find(c=>c.v===R.coin),CM.test.C.find(c=>c.v>R.coin)]){const want=phase===2?0:c.v;
   if(phase===2&&!(c.off>0))bad.push('a collected coin is back on the road after loading: '+c.v);
+  log.push('coin state '+JSON.stringify([c.off,$('start').hidden,!!G.match,!!G.room,me.mode,$('hud').className,!!bag.recent['coin'+c.i]]));
   eq('road coin '+c.v,paid(/oin/,()=>{for(let k=0;k<3;k++){me.x=c.x;me.y=c.y;me.mode='walk';run(CM,2);c.off=0;me.x=c.x+30;run(CM,1)}}),want)}
 // jobs from the list: once
 eq('job thali',paid(/^Job: Eat/,()=>{for(let i=0;i<3;i++)dispatchEvent(new CustomEvent('campus',{detail:'thali'}))}),first?25:0);
