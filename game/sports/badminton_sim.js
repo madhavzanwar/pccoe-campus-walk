@@ -87,7 +87,7 @@ export class Match{
       case'drop':to={x:X(.95),z:-s*R.in(1.35,2.3)};o={el:-2,step:1,cap:32,clear:mine?.2:.17+.1*(1-L.agg)};break;
       case'smash':to={x:X(),z:-s*R.in(3.9,5.7)};o={el:-20,step:1,cap:L.cap,clear:.1};break;
       case'drive':to={x:X(.95),z:-s*R.in(4.0,5.5)};o={el:-4,step:1,cap:Math.min(30,L.cap*.62),clear:.14};break;
-      case'net':to={x:clamp(at.x+R.in(-.5,.5)+(mine?side*s*1.2:0),-W+.3,W-.3),z:-s*R.in(.45,1.0)};o={el:22,step:4,cap:16,clear:mine?.16:.16};break;
+      case'net':to={x:clamp(at.x+R.in(-.5,.5)*(mine?s:1)+(mine?side*s*1.2:0),-W+.3,W-.3),z:-s*R.in(.45,1.0)};o={el:22,step:4,cap:16,clear:mine?.16:.16};break;
       case'push':to={x:X(.9),z:-s*R.in(4.2,5.4)};o={el:4,step:2,cap:19,clear:.12};break}
     const f=solve(at,to,o),v=f.v;
     // small human errors in direction, speed and height of the shot, bigger when stretched
