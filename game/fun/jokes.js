@@ -28,7 +28,7 @@ const REPORT={name:'Report card',end:'Overall: excellent student.'};
 
 export async function build(ctx){
   const{me,ROOMS,say,cam,cv}=ctx,tick=[],G=()=>window.__g,{hypot,sin,cos,min,random,round}=Math;
-  const room=()=>G()?.room,touring=()=>!!document.querySelector('.touring'),quiet=()=>!talking()&&!G()?.match&&!touring()&&document.getElementById('start').hidden;
+  const room=()=>G()?.room,touring=()=>!!document.querySelector('.touring'),quiet=()=>!talking()&&!G()?.match&&!touring()&&!document.getElementById('hud').classList.contains('chased')&&document.getElementById('start').hidden;
   const near=(p,r)=>hypot(me.x-p[0],me.y-p[1])<r,inRoom=id=>room()?.id===id,spot=(id,x,y)=>{const r=ROOMS.find(q=>q.id===id);return[r.c[0]+x,r.c[1]+y]},outside=()=>!room()&&me.x<600;
   const voice=(p,text,s=4,id=text,h=1.85)=>bubble(()=>[p[0],p[1],h],text,s,id);
   // the person of a room who is nearest to a place, so that the words sit on a head; the place itself when the room is empty

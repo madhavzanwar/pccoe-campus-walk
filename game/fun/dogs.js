@@ -171,12 +171,12 @@ export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=
   let fx=0,fy=0,hidden=false;
   function life(dt,all){const g=G();if(!g)return;if(!dogs){const H=homes();dogs=BREEDS.map((B,n)=>({B,n,home:H[n],x:H[n][0],y:H[n][1],f:random()*6,st:'rest',how:['sit','lie','stand','sit'][n],wait:4+random()*6,t:n*3,s:0,v:0,sit:0,lie:0,wag:0,hop:0,friend:0,cool:0,bark:0,bark2:0,look:0,say:n}))}
     const f=ctx.sfx;if(f&&sfx!==f){sfx=f;f.add('dog woof',sr=>voice(sr,.2,330,210,.5,.3));f.add('dog yelp',sr=>{const a=voice(sr,.2,820,1100,.1,.25),o=new Float32Array(a.length*2.4|0);o.set(a);o.set(a,a.length*1.25|0);return o})}
-    const out=playing(g);if(!out){for(const d of dogs)if(d.st==='chase'||d.st==='yelp'){stop(d,g.room?'room':'off')}timeEl.hidden=feedBtn.hidden=true;return}
+    const out=playing(g);if(!out){for(const d of dogs)if(d.st==='chase'||d.st==='yelp'){stop(d,g.room?'room':'off')}timeEl.hidden=feedBtn.hidden=true;$('hud').classList.remove('chased');return}
     if(talking()){feedBtn.hidden=true;return}T+=dt;
     // where the player went, one point a metre: a dog that cannot see the player follows these
     const chasing=dogs.some(d=>d.st==='chase');if(!chasing){base+=crumbs.length;crumbs.length=0;crumbs.push([me.x,me.y])}else if(hypot(me.x-fx,me.y-fy)>1){crumbs.push([me.x,me.y]);if(crumbs.length>600){crumbs.shift();base++}}if(!chasing||hypot(me.x-fx,me.y-fy)>1){fx=me.x;fy=me.y}
     for(const d of dogs){if(d.st!=='chase'&&d.st!=='yelp'&&!all&&far(d)>110)continue;/* far away: frozen */one(d,dt,g)}
-    const c=dogs.filter(d=>d.st==='chase');timeEl.hidden=!c.length;if(c.length)timeEl.textContent=`${c.length>1?c.length+' dogs':'Dog'} chasing you: ${ceil(max(...c.map(d=>d.left)))} s`;
+    const c=dogs.filter(d=>d.st==='chase');timeEl.hidden=!c.length;$('hud').classList.toggle('chased',c.length>0);if(c.length)timeEl.textContent=`${c.length>1?c.length+' dogs':'Dog'} chasing you: ${ceil(max(...c.map(d=>d.left)))} s`;
     feedBtn.hidden=me.mode==='fly'||!near()}
   function show(){const g=G();mesh.visible=!!g&&!g.room&&!g.match&&!!dogs&&!$('hud').classList.contains('touring');if(!mesh.visible)return;let any=false;for(const d of dogs){if(far(d)<90){draw(d);d.drawn=true;any=true}else if(d.drawn!==false){gone(d);d.drawn=false;any=true}}if(any){P.needsUpdate=N.needsUpdate=true}}
   return{always:true,c:[0,0],test:{get dogs(){return dogs},clear,see,feed,life,show,chase,bite,mesh,homes},update(dt){life(dt);show()}}}
