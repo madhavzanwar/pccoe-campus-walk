@@ -53,7 +53,7 @@ export function wall({B,G,N},a,b,o){
       if(o.box){slab(l-.16,l,s0-.16,s1+.16,o.box,.34);slab(r,r+.16,s0-.16,s1+.16,o.box,.34);slab(l,r,s1,s1+.16,o.box,.34);slab(l,r,s0-.16,s0,o.box,.34)}
       if(rnd()<(o.ac??.05))slab(l+.4,l+1.3,s0-.75,s0-.15,'#d9dad7',.35)}
     cutQ(x,L,s0,s1,c);
-    if(o.ledge)slab(0,L,s1+.08,s1+.2,o.ledge,.42);if(o.line)slab(0,L,y+o.fh-.12,y+o.fh+.08,o.line,.12);if(o.rib){slab(0,L,s1+.12,s1+.26,o.rib,.16);slab(0,L,s0-.26,s0-.12,o.rib,.16)}}
+    if(o.ledge)slab(0,L,s1+.08,s1+.2,o.ledge,.42);if(o.line)slab(0,L,y+o.fh-.12,y+o.fh+.08,o.line,.12);if(o.rib){slab(0,L,s1+.12,s1+.26,o.rib,.16);{let x=0;for(const g of(o.gap||[]).filter(g=>g[2]<s0-.12&&g[3]>s0-.26).sort((a,b)=>a[0]-b[0])){if(g[0]>x)slab(x,g[0],s0-.26,s0-.12,o.rib,.16);x=g[1]}slab(x,L,s0-.26,s0-.12,o.rib,.16)}}}
   if(o.band)slab(0,L,H-o.band[1],H+.9,o.band[0],.32);
   for(const[at,w,color,d=.4,up=.9]of o.pil||[]){const s=Math.max(0,Math.min(L-w,at*L-w/2));slab(s,s+w,0,H+up,color,d)}
   for(const t of tw){const top=H+(t.up??2.5),d=t.d||.9;slab(t.s,t.e,t.from||0,top,t.c||C.blue,d);if(t.side){slab(t.s,t.s+.55,0,top+.3,t.side,d+.2);slab(t.e-.55,t.e,0,top+.3,t.side,d+.2)}const z=d+.03,gw=t.w-1,y0=t.y0??3.4;if(t.louvre){for(let h=t.y0;h<top-.6;h+=.42)B.box(...P((t.s+t.e)/2,0,d+.12).slice(0,2),h,u,t.w-1.2,.3,.2,h%1<.5?'#a9b0b4':'#9aa1a6',true)}else if(t.plain){for(let f=1;f<o.floors;f++){Q((t.s+t.e)/2-.6,(t.s+t.e)/2+.6,f*o.fh+.9,f*o.fh+2.2,'#33424c',z,G);Q((t.s+t.e)/2-.05,(t.s+t.e)/2+.05,f*o.fh+.9,f*o.fh+2.2,C.frame,z+.04)}}
