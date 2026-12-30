@@ -8,11 +8,11 @@ export const TABLES=[[1.75,3],[6.65,3],[11.55,3]],CARROM=[4.3,-4.3],LANE_Y=3;
 const K='#1a1c1f',Y='#e8b21a',S='#c9ced2',G='#6d7378',RED='#c22a22',W='#efeee9';
 const rs=(()=>{let s=11;return()=>(s=s*16807%2147483647)/2147483647})();
 // windows look out to a far painted view, by viewing direction, so it moves like real distance
-function viewMat(){const t=canvas(2048,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h*.62);q.addColorStop(0,'#5d95d0');q.addColorStop(.55,'#a4c8e6');q.addColorStop(1,'#dfe9ee');g.fillStyle=q;g.fillRect(0,0,w,h);
-    g.filter='blur(9px)';for(let i=0;i<70;i++){const x=rs()*w,y=h*(.08+rs()*.42),r=30+rs()*90;for(let k=0;k<6;k++){g.fillStyle=`rgba(255,255,255,${.16+rs()*.2})`;g.beginPath();g.ellipse(x+(rs()-.5)*r*2.4,y+(rs()-.5)*r*.3,r*(.4+rs()*.6),r*.2,0,0,7);g.fill()}}
-    g.filter='blur(3px)';g.fillStyle='#8fa7a6';g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=16)g.lineTo(x,h*(.6-.03*Math.sin(x/w*6.283*2)-.02*Math.sin(x/w*6.283*5)));g.lineTo(w,h);g.fill();
+function viewMat(){const t=canvas(2048,512,(v,w,h)=>{/* blur a whole layer once: a blur for each small shape took more than a minute */const layer=px=>{const c=document.createElement('canvas');c.width=w;c.height=h;const l=c.getContext('2d');return[l,()=>{v.filter=`blur(${px}px)`;v.drawImage(c,0,0);v.filter='none'}]};let g=v,put;const q=g.createLinearGradient(0,0,0,h*.62);q.addColorStop(0,'#5d95d0');q.addColorStop(.55,'#a4c8e6');q.addColorStop(1,'#dfe9ee');g.fillStyle=q;g.fillRect(0,0,w,h);
+    [g,put]=layer(9);for(let i=0;i<70;i++){const x=rs()*w,y=h*(.08+rs()*.42),r=30+rs()*90;for(let k=0;k<6;k++){g.fillStyle=`rgba(255,255,255,${.16+rs()*.2})`;g.beginPath();g.ellipse(x+(rs()-.5)*r*2.4,y+(rs()-.5)*r*.3,r*(.4+rs()*.6),r*.2,0,0,7);g.fill()}}
+    put();[g,put]=layer(3);g.fillStyle='#8fa7a6';g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=16)g.lineTo(x,h*(.6-.03*Math.sin(x/w*6.283*2)-.02*Math.sin(x/w*6.283*5)));g.lineTo(w,h);g.fill();
     for(let i=0;i<130;i++){const x=rs()*w,b=h*(.63+rs()*.1),l=20+rs()*70,k=8+rs()*34;g.fillStyle=['#e7dfc9','#d9c9a4','#e3b45a','#c9ccd0','#b8c4cd','#efe9da'][rs()*6|0];g.fillRect(x,b-k,l,k+60);g.fillStyle='rgba(60,80,95,.35)';for(let j=3;j<l-4;j+=7)for(let n=4;n<k;n+=8)g.fillRect(x+j,b-k+n,3.4,4)}
-    g.fillStyle='#4f6f3d';g.fillRect(0,h*.75,w,h);for(let i=0;i<500;i++){g.fillStyle=['#5d7f45','#48683a','#6e8c4c','#3f5c35'][rs()*4|0];g.beginPath();g.arc(rs()*w,h*(.72+rs()*.28),6+rs()*16,0,7);g.fill()}});
+    g.fillStyle='#4f6f3d';g.fillRect(0,h*.75,w,h);for(let i=0;i<500;i++){g.fillStyle=['#5d7f45','#48683a','#6e8c4c','#3f5c35'][rs()*4|0];g.beginPath();g.arc(rs()*w,h*(.72+rs()*.28),6+rs()*16,0,7);g.fill()}put()});
   t.wrapS=THREE.RepeatWrapping;return skyWindow(t)}
 export function buildRoom(ctx,r){
   const{M,sign}=ctx,[CX,CY]=r.c,W2=r.w/2,D2=r.d/2,H=r.h,root=new THREE.Group();root.position.set(CX,0,-CY);r.g.add(root);const glows={},env=roomSun(ctx,r,glows);

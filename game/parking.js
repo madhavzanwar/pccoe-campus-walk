@@ -283,7 +283,7 @@ return{id:K.id,ext:XT,inE,c:P(W/2,D/2),range:K.range,live,parked:{two:TWO.length
  update(dt,now){light();const cp=ctx.cam.position,[s,d]=L2(cp.x,-cp.z),under=!!LV.under&&inE(s,d),below=under||d>0&&insideP(s,d)&&cp.y<2.4,front=d<=.3&&cp.y<30;
   // from outside the room is only drawn when you stand on the lane side, where the openings are
   inner.visible=below||front&&Math.hypot(cp.x-mouth[0],-cp.z-mouth[1])<60;hm.visible=inner.visible;
-  fl-=dt;if(fl<0){on=on?0:1;fl=on?rnd()<.3?1.5+rnd()*4:.05+rnd()*.12:.03+rnd()*.09}uK.value+=((on?1:.12)-uK.value)*.6;fan.rotation.y+=dt*4.5;
+  fan.rotation.y+=dt*4.5;
   const L=ctx.light;if(L){if(below){L.position.set(cp.x,CE-.4,cp.z);L.intensity=ctx.time()===2?7:ctx.time()?4:2.2;lampOn=true}else if(lampOn){lampOn=false;L.intensity=0}}
   walkers(dt);ride(dt);for(const w of WP){const d=L2(w.a.x,w.a.y)[1];solids[w.i].lv=d>0?2:0}if(inner.visible)helmets(now);guard.look=Math.sin(now*.35)*.6;sq.update(dt);shadows();// from far away the ramp mouth shows no vehicles worth drawing
   cars.ride(ctx.cam);if(inner.visible)cars.update(ctx.cam,!below&&!!K.near&&Math.hypot(cp.x-mouth[0],-cp.z-mouth[1])>K.near)}}
