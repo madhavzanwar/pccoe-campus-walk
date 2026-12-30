@@ -6,7 +6,7 @@ import {LEVELS,clamp} from './tt_engine.js';
 import {V,ease,sweet} from './tt_body.js';
 import {Duel} from './tt_duel.js';
 // How much the game helps you. late = how much a badly timed press spoils the ball. A ball you only push back without a press counts as very badly timed.
-export const HELP={easy:{safe:.68,reach:2.5,err:.4,pull:.6,late:.3},medium:{safe:.45,reach:2.0,err:.48,pull:.4,late:.35},hard:{safe:.38,reach:1.8,err:.5,pull:.3,late:.6},friend:{safe:.55,reach:2.2,err:.4,pull:.5,late:.35}};
+export const HELP={easy:{safe:.68,reach:2.5,err:.4,pull:.6,late:.3},medium:{safe:.45,reach:2.0,err:.48,pull:.4,late:.35},hard:{safe:.38,reach:1.8,err:.5,pull:.3,late:.6},friend:{safe:.48,reach:2.2,err:.52,pull:.5,late:.35}};
 const CSS=`.ttp button{pointer-events:auto}.ttp .bt{position:absolute;bottom:22px;touch-action:none}#game .ttp .bt button{position:absolute;border-radius:50%;padding:0;min-height:0;border:0;color:#fff;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 2px 10px #0004;opacity:.93}.ttp .sc{top:14px}.ttp .nt{top:84px;max-width:calc(100% - 24px)}@media(max-width:620px){.ttp .sc{top:72px}.ttp .nt{top:136px}}`;
 // strokes from a key or a button: forward speed of the bat, how long a press stays good (seconds)
 const SHOT={hit:1.75,smash:3.2,cut:-1.2},HOLD=.36,BEST=.16;   // BEST: a press this long before the ball is perfect

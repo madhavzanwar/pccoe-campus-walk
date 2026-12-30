@@ -25,7 +25,7 @@ function realLink(){let peer,csp=false,dead=false;const see=()=>csp=true;addEven
   const end=()=>{dead=true;removeEventListener('securitypolicyviolation',see);peer?.destroy()};
   const sick=e=>{const t=e?.type;if(t==='peer-unavailable')return err('wrong');if(csp||t==='browser-incompatible'||typeof RTCPeerConnection==='undefined'||/(^|\.)(claude\.(ai|com)|claudeusercontent\.com|anthropic\.com)$/.test(location.hostname)||location.origin==='null')return err('blocked');return err('offline')};
   const up=id=>new Promise(async(ok,no)=>{let P;try{({Peer:P}=await import('./vendor/peerjs.min.js'))}catch(e){return no(sick(e))}if(dead)return;const own=OWN?{host:OWN.split(':')[0],port:+OWN.split(':')[1],path:'/',secure:false,config:{iceServers:[]}}:SERVER;peer=id?new P(id,{...own,debug:0}):new P({...own,debug:0});
-    peer.once('open',ok);peer.on('error',e=>{if(e.type==='unavailable-id')no(e);else no(sick(e))});
+    peer.once('open',ok);peer.on('error',e=>{if(e.type==='unavailable-id')no(e);else setTimeout(()=>no(sick(e)),80)/* the browser tells a moment later that the page forbids connections */});
     // the meeting server may drop us while we wait: come back with the same code
     peer.on('disconnected',()=>{if(!dead&&!peer.destroyed)setTimeout(()=>{if(!dead&&!peer.destroyed&&peer.disconnected)peer.reconnect()},1500)})});
   const wrap=c=>{let f=null,over=false;const p={send:m=>{if(c.open)c.send(m)},fast:m=>{if(f?.readyState==='open'){if(f.bufferedAmount<20000)f.send(m)}else p.send(m)},shut:()=>setTimeout(()=>c.close(),150),got(){},gone(){}},gone=()=>{if(!over){over=true;p.gone()}};
