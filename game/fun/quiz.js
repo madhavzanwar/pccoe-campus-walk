@@ -29,7 +29,7 @@ export async function build(ctx){
   // ---------- the card ----------
   let body=null,note=null,open=false,run=null,i=0,score=0,paid=false,deadline=0,next=0,shown=0,token=0,bar=null,secs=null,left=-1,buttons=[],asking=false;
   const btn=(text,go,cls='')=>el('button',{type:'button',className:cls,onclick:go},text);
-  const screen=(...kids)=>{token++;asking=false;deadline=next=0;note.textContent='';note.className='qnote';body.replaceChildren(...kids);body.parentElement.scrollTop=0};
+  const screen=(...kids)=>{token++;asking=false;deadline=next=0;note.textContent='';note.className='qnote';body.replaceChildren(...kids.filter(Boolean));body.parentElement.scrollTop=0};
   function intro(){const w=quizWait(),head=el('h2',{tabIndex:-1},'Maths quiz');
     screen(head,el('p',{},'10 questions: 3 easy, 3 medium, 2 hard, 2 very hard. Each one has its own clock.'),el('p',{},`Right answer: 10 points. Every point pays ${REWARD.quiz} coins, up to ${REWARD.quiz*100} coins.`),
       el('p',{},'Leave in the middle and you get nothing.'),bag.quizBest!=null?el('p',{},`Your best: ${bag.quizBest} out of 100.`):null,
