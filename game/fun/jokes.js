@@ -16,6 +16,7 @@ const TOPPER='I studied nothing, bro. Only 14 chapters. Twice.';
 const SLEEPER='I am reading with my forehead.';
 const CODER='It works! Nobody touch anything. Nobody breathe.';
 const WINDOWS=['Window 1: Not here. Go to window 2.','Window 2: Not here. Go to window 3.','Window 3: Who sent you? Go to window 1.','Window 1: Lunch time.'];
+const LEGDAY='Today is leg day. So I am leaving.';
 //LISTS
 // ---------- end of the words ----------
 
@@ -54,5 +55,6 @@ export async function build(ctx){
   arrive(()=>inRoom('cs')&&near(nap(),3),()=>voice(nap(),SLEEPER,5,'sleeper',1.5));
   arrive(()=>inRoom('clab')&&near(spot('clab',0,0),5),()=>voice(who('clab',spot('clab',0,.5)),CODER,6,'coder',1.6));
   let step=0;for(let k=0;k<3;k++)arrive(()=>inRoom('admin')&&near(spot('admin',-2.2+k*2.5,-.9),1.2),()=>{if(k!==step%3)return;const p=spot('admin',-2.2+k*2.5,.6);voice(p,WINDOWS[step],6,'window',1.9);step=(step+1)%WINDOWS.length});
+  arrive(()=>inRoom('gym'),()=>voice(who('gym',spot('gym',0,-3)),LEGDAY,7,'legs'));
 //JOKES
   return{always:true,c:[0,0],test:{spot},update(dt){for(const f of tick)f(dt)}}}
