@@ -35,3 +35,4 @@ Funny things, Claude A is working on them again since 30 December 18:35. Rules: 
 | Start outside gate 3, guards, ID card, helmet, Xerox shop | fun-gate | [ ] working now |
 | Vlogger, fake teacher, mess card man | fun-people | [ ] working now |
 | Coins, things to unlock, campus dog, notice boards | fun-coins | [ ] working now |
+| Front of the Architecture building: benches with three square tents, coffee counter moved left, blue truck removed | arch-front | [ ] working now |
