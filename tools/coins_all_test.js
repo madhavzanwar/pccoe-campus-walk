@@ -13,9 +13,9 @@ if(n<12)bad.push('food items found '+n);
 // mess: thali by day, chai and biscuits in the evening
 const mess=G.ROOMS.find(r=>r.id==='mess'),run=(k,d=.05)=>{for(let i=0;i<k;i++){for(const m of G.mods)if(m.always)try{m.update?.(d,i*d)}catch{};if(box().some(b=>/card|pant|forgot/i.test(b.textContent))&&!box().some(b=>/coins/.test(b.textContent)))shut()}};
 const counter=re=>{for(let k=0;k<6;k++){for(let j=0;j<3&&box().length;j++)shut();G.me.x=mess.c[0]+5;G.me.y=mess.c[1];run(30);shut();G.me.y=mess.c[1]+5.6;for(let j=0;j<5;j++){run(10);if(box().some(b=>re.test(b.textContent)))return true;log.push('at counter: '+(box()[0]?.textContent||'nothing'));shut()}}return false};
-G.setTime(0);G.enter(mess);run(20);shut();if(!counter(/thali/i))bad.push('no thali offer');else check('Thali',-P.thali,()=>pick(/thali/i),/^Mess thali$/);run(80);shut();
+G.setTime(0);G.enter(mess);run(20);shut();bag.energy=50;/* a full player is not sold food */if(!counter(/thali/i))bad.push('no thali offer');else check('Thali',-P.thali,()=>pick(/thali/i),/^Mess thali$/);run(80);shut();
 set(P.thali-1);if(counter(/thali/i))check('Thali too poor',0,()=>pick(/thali/i),/^Mess thali$/);run(80);shut();set(2000);
-if(counter(/^(Chai|Biscuits)/))bad.push('chai by day');shut();G.setTime(1);run(10);if(!counter(/chai/i))bad.push('no chai offer');else check('Chai',-P.chai,()=>pick(/^Chai/),/^Chai$/);run(80);shut();if(counter(/biscuit/i))check('Biscuits',-P.parleg,()=>pick(/^Biscuits/),/^Biscuits$/);else bad.push('no biscuits');shut();G.leave();run(5);shut();
+if(counter(/^(Chai|Biscuits)/))bad.push('chai by day');shut();G.setTime(1);run(10);bag.energy=50;if(!counter(/chai/i))bad.push('no chai offer');else check('Chai',-P.chai,()=>pick(/^Chai/),/^Chai$/);run(80);shut();if(counter(/biscuit/i))check('Biscuits',-P.parleg,()=>pick(/^Biscuits/),/^Biscuits$/);else bad.push('no biscuits');shut();G.leave();run(5);shut();
 G.setTime(0);run(5);shut();
 // jobs
 const J=T('throwIn');for(let i=0;i<7;i++)J.take(i);check('Rubbish 5 of 7',5*R.rubbish,()=>J.throwIn(),/^Rubbish/);
