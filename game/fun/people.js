@@ -154,11 +154,10 @@ function teacher(ctx){const{scene,PP,me,solids}=ctx,line_=(k,o)=>{const p=WALK[k
   // students who stand and talk there: he takes a piece of the path where he meets nobody
   const plan=()=>{still=(window.__g?.bump.people||[]).filter(p=>!p.q&&p.x<600);let best=-1;for(const k of[1,2,3,0,4])for(const o of[.75,0,-.75]){const f=line_(k,o);if(!(f.l>8))continue;for(let s0=0;s0<=f.l-8;s0++){const s1=min(s0+10,f.l);let m=9;for(let s=s0;s<=s1&&m>best;s+=.4){const[x,y]=f(s);if(!free(S,x,y,x,y,.5))m=-1;for(const e of still)m=min(m,hypot(e.x-x,e.y-y))}m=min(m,2);if(m>best+.05){best=m;at=f;A=s0;B=s1}}}go=B;[a.x,a.y]=at(A);trail=[]};
   const room_=(x,y)=>still.every(e=>{const d=hypot(e.x-x,e.y-y);return d>.65||d>hypot(e.x-a.x,e.y-a.y)});
-  const P=person(PP,scene,{k:3,x:at(A)[0],y:at(A)[1],tone:.15,shirt:'#f3f0e7',shorts:'#23262d'}),a=P.a,S=solids.filter(([c,d])=>WALK.some(w=>hypot((c[0]+d[0])/2-w[0],(c[1]+d[1])/2-w[1])<30));
+  const P=person(PP,scene,{k:3,x:at(A)[0],y:at(A)[1],tone:.5,shirt:'#dfe8f2',shorts:'#23262d'}),a=P.a,S=solids.filter(([c,d])=>WALK.some(w=>hypot((c[0]+d[0])/2-w[0],(c[1]+d[1])/2-w[1])<30));
   {const o=dome(P,mat(P.skin().multiply(new THREE.Color(1.6,1.42,1.05)),{roughness:.7,envMapIntensity:.6,transparent:true,vertexColors:true}),.014,.58,-.5),G=o.children[0].geometry,u=G.attributes.uv,c=[];
    // the rim fades out softly, so no line is seen on the forehead
    for(let i=0;i<u.count;i++)c.push(1,1,1,clamp(u.getY(i)*3.2,0,1));G.setAttribute('color',new THREE.Float32BufferAttribute(c,4));P.on('Head',o)}
-  portrait(P,ctx.TL,'fun/portraits/teacher.jpg',[.30,.025,.72,.67],1.12);
   {const red=mat('#8d1f2b',{roughness:.55}),tie=new THREE.Group(),y0=P.at('Neck').y-.045;for(let k=0;k<7;k++){const y=y0-.03-k*.05,z=P.out(0,y)+.012,w=.034+k*.0065;tie.add(box(w,.056,.008,red,0,y,z))}tie.add(box(.042,.036,.02,red,0,y0+.012,P.out(0,y0)+.012));
    const Y=y0-.15,X=.1,z=P.out(X,Y)+.006;tie.add(box(.085,.095,.006,mat('#cfdae6'),X,Y,z),rod(.005,.075,mat('#1d3f94',{roughness:.3}),X+.018,Y+.045,z+.008),rod(.005,.075,mat('#b3202a',{roughness:.3}),X+.003,Y+.045,z+.008));P.on('Spine2',tie);
    const file=new THREE.Group();file.add(box(.035,.33,.25,mat('#2f5f9e')),box(.026,.315,.256,mat('#f2efe6'),0,.002,.004));file.position.set(max(...P.body.filter(r=>abs(r.y-1.12)<.05).map(r=>r.x))+.03,1.1,.05);file.rotation.z=-.05;P.on('Spine1',file)}
