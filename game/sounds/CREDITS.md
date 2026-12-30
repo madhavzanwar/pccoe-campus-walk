@@ -1,0 +1,29 @@
+# Where the recordings come from
+All are CC0 1.0 (free for any use, https://creativecommons.org/publicdomain/zero/1.0/). The licence of every page marked (seen) was read on the page itself on 30 December 2026.
+They were cut, levelled and joined into sounds.mp3 by tools/make_sounds.py. Most came through the npm package game-sound-effects 0.2.6 (github.com/ChrisWu132/game-sfx; its sounds are CC0).
+
+| Name in list.js | Recording | By |
+|---|---|---|
+| crowd | opengameart.org/content/crowd-shoutingspeaking-ambience (seen) | StarNinjas |
+| rain | opengameart.org/content/amb-rain-loop-1 (seen) | Kresiek The Furry |
+| crickets | opengameart.org/content/cricket-sounds (seen) | syncopika |
+| traffic | freesound.org/s/378258 (seen) | 13GPanska_Kubinova_Karolina |
+| clapping | opengameart.org/content/applause-in-a-large-hall-or-church (seen) | eXpl0it3r |
+| bird 1-4 | opengameart.org/content/forest-bird-sounds (seen) | pauliuw |
+| bird 5 | opengameart.org/content/bird-chirping-sounds (seen) | syncopika |
+| bird 6-8 | opengameart.org/content/ambient-bird-sounds (seen) | isaiah658 |
+| crow | opengameart.org/content/crow-caw (seen) | zeroisnotnull |
+| dog | opengameart.org/content/dog-sounds (seen) | pauliuw |
+| hand | opengameart.org/content/58-random-sound-effects (seen) | TokyoGeisha |
+| steam | opengameart.org/content/steam-release-sounds (seen) | bart |
+| plates 1-3 | opengameart.org/content/100-cc0-sfx (seen) | rubberduck |
+| plates 4, 5 | freesound.org/s/322404 and 322406 (seen) | Glitchedtones |
+| plates 6 | freesound.org/s/51161 (seen) | RutgerMuller |
+| plates 7 | freesound.org/s/377044 (seen) | MilanKovanda |
+| plates 8 | freesound.org/s/418523 (seen) | 14FPanskaKremenakova_Marie |
+| road, grass, soil, soft, punch, wood, metal, weight | Impact Sounds, kenney.nl | Kenney |
+| tiles, open, close | RPG Audio, kenney.nl | Kenney |
+| racket 1, 2, 3, 5 | bigsoundbank.com, Badminton: racket shuttlecock, s0537 (seen) | Joseph Sardin |
+| racket 4 | freesound.org/s/418533 (seen) | 14FPanskaBubik_Lukas |
+
+Everything else (wind, leaves, engine, drone, hums, chant, whistle, horn, bell, bat, stumps, volleyball, table tennis, carrom, squeaks) is made in code in sound.js.
