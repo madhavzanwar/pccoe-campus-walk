@@ -253,7 +253,7 @@ for(const[x,z,a]of[[43.95,18.9,PI],[29.1,15.2,.3],[36.4,2.3,PI],[36.4,5.4,PI-.4]
 // white sofas near the porch end
 for(let k=0;k<3;k++){const z=10.4+k*1.9;rbox('P',51.2,F+.08,z,.8,.36,1.7,'#e9e7e0',.06);rbox('P',50.82,F+.3,z,.22,.6,1.7,'#e3e1d9',.08);for(const e of[-.8,.8])rbox('P',51.2,F+.2,z+e,.78,.42,.16,'#dedcd3',.06)}block(50.6,9.5,51.6,15.1);
 // plants in red pots
-for(const[x,z]of[[1.2,3],[1.3,27.5],[52.2,16.2],[52,.9]]){cyl('G',x,F,z,.17,.4,'#b5432a',18,.24);cyl('P',x,F+.385,z,.21,.02,'#4a3524',18);for(let k=0;k<22;k++){const a=k*2.4,r=.04+(k%5)*.028,g=new THREE.PlaneGeometry(.12,.55,1,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)+.275;p.setXYZ(i,p.getX(i)*(y>.5?.1:1),y,y*y*.9)}g.computeVertexNormals();add('L',g,x+Math.sin(a)*r,F+.38+(k%4)*.06,z+Math.cos(a)*r,pick(['#3f7a33','#568f3e','#2f6529']),a)}block(x-.2,z-.2,x+.2,z+.2)}
+for(const[x,z]of[[1.1,1],[1.3,27.5],[52.2,16.2],[52,.9]]){cyl('G',x,F,z,.17,.4,'#b5432a',18,.24);cyl('P',x,F+.385,z,.21,.02,'#4a3524',18);for(let k=0;k<22;k++){const a=k*2.4,r=.04+(k%5)*.028,g=new THREE.PlaneGeometry(.12,.55,1,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)+.275;p.setXYZ(i,p.getX(i)*(y>.5?.1:1),y,y*y*.9)}g.computeVertexNormals();add('L',g,x+Math.sin(a)*r,F+.38+(k%4)*.06,z+Math.cos(a)*r,pick(['#3f7a33','#568f3e','#2f6529']),a)}block(x-.2,z-.2,x+.2,z+.2)}
 
 // ---------- people ----------
 const U1='#a9bfe0',NV='#1b2340',still=[],WALK=[],per=(k,x,z,a,o)=>{const q=toMap(x,z);return{k,x:q[0],y:q[1],h:F-.005,f:heading(Math.cos(a),Math.sin(a)),shirt:U1,shorts:NV,tone:.45+rnd()*.4,t:rnd()*9,...o}};
