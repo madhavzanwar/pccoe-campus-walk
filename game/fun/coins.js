@@ -13,7 +13,7 @@ const on=k=>bag.got[k]===true;
 const GOODS=[
  {k:'confetti',n:'Confetti',c:60,y:'Press G to throw it. The sweeper bhaiya is already angry.'},
  {k:'hat',n:'Party hat',c:80,y:'Looking sharp. Press V to see yourself.'},
- {k:'horn',n:'Funny horn: Jaldi wahan se hato!',c:PRICE.funnyHorn,star:true,y:'Ride the scooter and press H. Jaldi wahan se hato!'},
+ {k:'horn',n:'Surprise horn',c:PRICE.funnyHorn,star:true,y:'Ride the scooter and press H to hear the surprise!'},
  {k:'glasses',n:'Cool sunglasses',c:120,y:'Now even the 8 am lecture looks cool. Press V to see yourself.'},
  {k:'heads',n:'Big head mode',c:200,y:'Everybody near you now has a big head. Same as after one good test.'},
  {k:'jump',n:'Moon jump',c:250,y:'Walk and press Space. Gravity is out of syllabus.'},
