@@ -10,15 +10,18 @@
 | Gym, table tennis, carrom (moved to Claude on 29 December, the owner asked) | s-tabletennis | Claude | [x] |
 | Cricket and kabaddi improvements (moved to Claude on 30 December, the owner asked) | cricket, kabaddi | Claude | [x] |
 | Screens and menus | ui-screens | Codex | [x] |
-| Play badminton and table tennis with a friend, room code (moved to Claude A on 30 December, the owner asked) | a-friends-tt, a-friends-badminton | Claude A, working now | [ ] |
 | Hostel door and lift, signboards, map name for the gym | a-signs | Claude A | [x] |
 | Campus sounds | a-sounds | Claude A | [x] |
 | People in uniform, scooter must not ride through people | people | Claude A, working now | [ ] |
-| Better vehicles everywhere, old blue student car | vehicles | Claude A, working now | [ ] |
+| Better vehicles everywhere, old blue student car | vehicles | Claude A | [x] |
 | Academic benches, covered drain with parked bikes behind Mechanical, remove open gym | places | Claude A | [x] |
 | Railway line, train and train sound outside gate 3 | railway | Second session (docs/PROMPT_RAILWAY_PARKING.md) | [x] |
 | Underground parking under the sports complex, side gate of the Academic Building to study hall and library | parking | Second session (docs/PROMPT_RAILWAY_PARKING.md) | [ ] |
 | Ganesh Talav outside gate 4 | talav | Third session (docs/PROMPT_TALAV.md) | [ ] |
+| Play with a friend by link or code: table tennis and badminton (written, last tests left) | a-friends-tt | Fourth session (docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
+| Carrom to play, alone and with a friend, from open source | carrom | Fourth session (docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
+| Sunlight by day and lights at night in the gym and table tennis room | gym-light | Fourth session (docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
+| Big underground parking below the new Computer Science building | cs-parking | Fourth session (docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
 
 Before every merge: pull main, keep both sides' changes, test, push. Never force push.
 Prompts: docs/PROMPT_CLAUDE.md and docs/PROMPT_CODEX.md
