@@ -106,3 +106,7 @@ ID card print, T-shirt chest logo, how the library parts join, number of admin w
 
 ## Canteen on the ground floor of Girls hostel no. 2
 - The student says there is a canteen there. **GUESS: everything about how it looks**: the door (the porch on the north-east face, where the CANTEEN sign already was), the lit glass front, the two tables outside, and the whole room (counter, menu boards, 8 tables, fridge, people). Food and prices are the same as in the canteen under the Architecture college and are made up too. To change it: game/girlscanteen.js.
+
+## Open parking below Girls hostel no. 2, and the cycle row
+- The student says: just inside Gate 3, on the left, the big building has a fully open parking below it. Between the compound wall and the building only cycles are parked. **GUESS**: pillars, rows, cars, boards, the closed end with the hostel entrance and the canteen. To change it: game/openpark.js.
+- The covered drain now starts nearer to Gate 3 (`DRAIN.from` in game/places.js). **GUESS**: the exact place.
