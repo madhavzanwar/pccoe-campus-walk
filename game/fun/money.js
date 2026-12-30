@@ -43,6 +43,11 @@ const whole=n=>{n=Math.floor(+n);return n>0&&isFinite(n)?n:0};
 if(!bag.once.start){bag.once.start=1;bag.coins+=START;note(START,'Pocket money from home')}
 export function earn(n,why,{once,key,max=10}={}){n=whole(n);if(!n)return 0;if(once){if(bag.once[once])return 0;bag.once[once]=1}
   if(key){const now=Math.floor(Date.now()/1e3),l=recent[key]=(recent[key]||[]).filter(t=>now-t<600);if(l.length>=max)return 0;l.push(now)}bag.coins+=n;note(n,why);return n}
+// asked before offering coins that can be paid again: {ok, minutes until ok, seconds until ok}
+export function left(key,max=10){const now=Math.floor(Date.now()/1e3),l=(recent[key]||[]).filter(t=>now-t<600),s=l.length<max?0:600-(now-l[l.length-max]);return{ok:!s,seconds:s,minutes:Math.ceil(s/60)}}
+export const noMore=(key,max)=>{const m=left(key,max).minutes;return`No more coins for this now. Again in ${m} minute${m===1?'':'s'}.`};
+// asked before offering coins that are paid once
+export const done=key=>!!bag.once[key];
 export const canPay=n=>bag.coins>=whole(n);
 export function spend(n,why){n=whole(n);if(!n)return true;if(bag.coins<n){window.__g?.ctx?.say(`${why} costs ${n} coins. You have ${bag.coins}. Earn some first.`,3.5);return false}bag.coins-=n;note(-n,why);return true}
 export function lose(n,why){n=Math.min(whole(n),bag.coins);if(n){bag.coins-=n;note(-n,why)}return n}
