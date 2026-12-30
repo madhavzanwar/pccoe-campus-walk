@@ -26,7 +26,7 @@ const LINES=g=>['Tumhara attendance kitna hai?',g?'Bas 5 minute mein ready hota 
   'Ek photo lo na. Nahi, wapas lo.','Did you finish the assignment? Me neither.','Chai? Chai. Chai!',g?'I was not waiting. I was only standing for 40 minutes.':'I am not angry. I am just quiet. Loudly.','Kal pakka padhai karenge.','This walk counts as exercise, right?'];
 // ---------- the guard
 const LOOKS={gf:{k:6,shirt:null,shorts:null,tone:.45,bag:null},bf:{k:3,shirt:'#2f6b4f',shorts:'#23262d',tone:.55,bag:null},guard:{k:3,shirt:'#b59b6a',shorts:'#6e5f40',tone:.75,bag:null}};
-const GATES=[{g:GATE,out:[106.6,215.6],man:[103.9,218.5]},{g:SIDE,out:[-12.9,189.4],man:[-15.6,190.6]}];
+const GATES=[{g:GATE,out:[106.6,215.6],man:[104.7,219.2]},{g:SIDE,out:[-12.9,189.4],man:[-14.9,191.2]}];
 const ASK=()=>girl()?['बहन, तेरा तो बंदा भी नहीं है 😂 तुझे रात को क्यों जाना है?','Sis, you do not even have a boyfriend. Why do you want to go at night?']
   :['भाई, तेरी तो बंदी भी नहीं है 😂 तुझे रात को क्यों जाना है?','Bro, you do not even have a girlfriend. Why do you want to go at night?'];
 const PASS='Achha, saath mein ho? Jao jao, enjoy karo 😄';
@@ -109,5 +109,5 @@ export async function build(ctx){const{scene,me,PP,solids}=ctx,G=()=>window.__g,
   // the guard stands at the gate in the evening and at night (the gate nearer to you)
   let man=null;const guard=(dt)=>{const t=ctx.time(),c=ctx.cam.position,q=gateNear(c.x,-c.z),on=(t===1||t===2)&&hypot(q.g[0]-c.x,q.g[1]+c.z)<90;
     if(!on){if(man)man.g.visible=false;return}if(!man)man=person(LOOKS.guard,true);const a=man.a;a.x=q.man[0];a.y=q.man[1];a.h=.05;a.clip='idle';a.f=after(a.f,hypot(me.x-a.x,me.y-a.y)<9?atan2(me.y-a.y,me.x-a.x):-1.35,dt*3);if(!man.g.visible){a.f=-1.35;man.g.visible=true}man.update(dt)};
-  return{always:true,c:[0,0],test:{W,trail,open,get partner(){return P},get guard(){return man},get ok(){return ok},set say(v){say=v},hearts:hm,party:()=>party()},
+  return{always:true,c:[0,0],test:{W,trail,open,get partner(){return P},get guard(){return man},get ok(){return ok},set say(v){say=v},forget(){asked=told=-99},hearts:hm,party:()=>party()},
     update(dt){if(!G())return;clock+=dt;night();guard(dt);follow(dt);hearts(dt)}}}
