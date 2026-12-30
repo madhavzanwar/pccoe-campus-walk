@@ -6,6 +6,7 @@ import {Match} from './badminton_sim.js';
 import {Players,Athlete,Look,V,FLOOR,racketGeo,stringsGeo,stringsTex,shuttleGeo,canvas} from './badminton_view.js';
 import {buildHall,COURTS} from './badminton_hall.js';
 import {Play} from './badminton_game.js';
+import {dress} from '../uniform.js';
 export async function build(ctx){
   const r=ctx.ROOMS.find(q=>q.id==='sport'),[X,Y]=r.c,live=new THREE.Group();r.g.add(live);const hall=buildHall(ctx,r),C=COURTS.map(y=>({X,Y:Y+y}));
   // people
@@ -20,7 +21,7 @@ export async function build(ctx){
   const idle={t:0,phase:'idle',hold:null,server:null,doubles:false},w0={x:.9,z:-1.25,vx:0,vz:0,s:-1,mode:'walk',hop:-9,face:{x:0,z:3},stroke:null},mL=new Look(me,C[0]),oL=new Look(opp,C[0]);me.visible=false;
   // a few on the benches and by the wall
   const watch=[[-9.55,-1.65,0,3,'sit'],[-9.55,-.75,.1,4,'sit'],[9.55,6.1,Math.PI,6,'sit'],[-9.55,6.9,-.1,1,'sit'],[-8.85,3.9,.15,3,'talk'],[-8.8,4.75,-.9,6,'idle'],[9.1,-3.4,Math.PI-.2,4,'idle']].map(([x,y,f,k,clip],i)=>mk({x:X+x,y:Y+y,f,k,clip,shirt:k<2?W[8][0]:['#3f6fa0','#d8d4c6',null,'#8a2430','#e6e2d6','#6a4a8a','#2f7a5a'][i],shorts:k<2?W[8][1]:null,tone:.45+i*.06,h:FLOOR,f0:f}));
-  const squad=new Players(ctx.PP,list);live.add(squad.g);
+  dress(watch,'watching',true);const squad=new Players(ctx.PP,list);live.add(squad.g);
   // rackets, strings, shuttles, soft shadows
   const all=[mL,oL,...G.flatMap(g=>g.L)],NR=all.length,NS=G.length+1,im=(g,m,n,sh)=>{const k=new THREE.InstancedMesh(g,m,n);k.frustumCulled=false;k.castShadow=!!sh;live.add(k);return k};
   const frames=im(racketGeo(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.25}),NR,true),strings=im(stringsGeo(),new THREE.MeshStandardMaterial({map:stringsTex(),transparent:true,side:THREE.DoubleSide,depthWrite:false,roughness:.6}),NR);strings.renderOrder=3;all.forEach((_,i)=>frames.setColorAt(i,new THREE.Color(['#2f6fe0','#e8462a','#f0f0ee','#f2c02a','#1fa36a','#e8462a','#3a3d44','#2f6fe0','#d83a7a','#f0f0ee','#1fa36a','#f28a2a'][i%12])));

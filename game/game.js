@@ -13,6 +13,8 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {Batch,C,rnd,inside,ccw,sign} from './build.js';
 import {ROAD,BOUND,GATES,FIELD,RED,LIST,centre,buildCampus,TOUR,INSIDE,CAN} from './campus.js';
 import {loadAthletes,Squad,Athlete} from './athlete.js';
+import {bump} from './bump.js';
+import {dress,dressWalkers} from './uniform.js';
 import * as badminton from './sports/badminton.js';
 import * as tabletennis from './sports/tabletennis.js';
 import * as football from './sports/football.js';
@@ -140,7 +142,7 @@ const still=[],put=(x,y,f,a='idle',k=rnd()*10|0,z=.05)=>still.push({k,a,x,y,f,z}
 put(-90.4,-106.6,2.4,'idle',10);put(-34.6,-148.6,2.5,'idle',10);put(27.6,183.4,-.2,'idle',10);
 for(const[x,y,n]of[[-59,-76,3],[2,-52,4],[12,-57,3],[33,24,3],[55.6,-22,3],[56.8,4,2],[57.4,12.5,3],[50.2,-52,3],[20,-104,3],[54.6,50,3],[38,92,2],[33,128,3],[62,168,3],[75,170,4],[-6,-116,3],[-34,-58,3],[-54,-105,2]])if(!LIST.some(b=>!b.base&&inside(x,y,b.p)))group(x,y,n);
 {const q=n=>ROOMS.find(r=>r.id===n).c,[a,b]=q('admin');put(a-4.5,b+.1,0,'talk');put(a+1.6,b+.1,.2);put(a-1.5,b+2.4,3.14,'talk',0);put(a+4.5,b+2.4,3.14,'idle',7);const[l,m]=q('lib');put(l-10.3,m+2.6,1.4);put(l-1,m-4.4,2,'talk');const[e,f]=q('mess');put(e+3,f+5.9,0);put(e+4.6,f+5.9,0,'talk');put(e+9,f+8.2,3.14,'idle',5);const[u,v]=q('innov');put(u-3.2,v+1,1.5,'talk');put(u+3,v+2.4,-1.8,'idle',3)}
-const folkG=crowd(PP,[...folk,...still]);scene.add(folkG);for(const s of still)folkG.userData.set(s,s.x,s.z,-s.y,s.f+Math.PI);
+const folkG=crowd(PP,dressWalkers([...folk,...still]));scene.add(folkG);for(const s of still)folkG.userData.set(s,s.x,s.z,-s.y,s.f+Math.PI);
 {const p=[];for(let i=0;i<900;i++){const a=rnd()*6.28,e=.08+rnd()*1.4;p.push(Math.cos(a)*Math.cos(e)*1800,Math.sin(e)*1800,Math.sin(a)*Math.cos(e)*1800)}const s=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(p,3)),new THREE.PointsMaterial({color:'#dfe8ff',size:1.6,sizeAttenuation:false,fog:false}));s.name='stars';s.visible=false;scene.add(s)}
 // fallen leaves under the trees, and a few birds that circle over the campus
 {const near=[...trees[0],...trees[1]].filter(t=>inside(t[0],t[1],BOUND)),N=2600,g=new THREE.PlaneGeometry(.11,.065).rotateX(-Math.PI/2),m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({roughness:1,side:THREE.DoubleSide}),N);for(let i=0;i<N;i++){const t=near[rnd()*near.length|0],a=rnd()*6.283,r=.4+Math.sqrt(rnd())*4.4;dm.position.set(t[0]+Math.cos(a)*r,.085,-t[1]+Math.sin(a)*r);dm.rotation.set((rnd()-.5)*.5,rnd()*6.283,(rnd()-.5)*.5);dm.scale.setScalar(.7+rnd()*.8);dm.updateMatrix();m.setMatrixAt(i,dm.matrix);m.setColorAt(i,cc.set(['#a8843a','#7d6a2c','#8d9a3c','#6b4f2a','#b89a4e'][rnd()*5|0]))}dm.rotation.set(0,0,0);m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
@@ -175,7 +177,7 @@ const push=(a,b,r)=>{const p=seg(me.x,me.y,a,b),dx=me.x-p[0],dy=me.y-p[1],d=Math
 solids.push(...INSIDE);const blocks=[...LIST.filter(b=>!b.base).map(b=>[b.p,b.h+1.2]),...around.b.map(b=>[b.slice(0,-1),17])].map(([p,h])=>({p,h,c:centre(p),r:Math.max(...p.map(q=>Math.hypot(q[0]-centre(p)[0],q[1]-centre(p)[1])))+2}));
 const hit=()=>{let h=false;for(const b of blocks)if(Math.hypot(me.x-b.c[0],me.y-b.c[1])<b.r)for(let i=0;i<b.p.length;i++)h=push(b.p[i],b.p[(i+1)%b.p.length],.7)||h;for(const s of solids)if(Math.abs(s[0][0]-me.x)+Math.abs(s[0][1]-me.y)<Math.hypot(s[1][0]-s[0][0],s[1][1]-s[0][1])*1.5+4)h=push(s[0],s[1],.45)||h;return h};
 const near=(x,y)=>{let m=[1e9];for(const q of[ROAD.main,ROAD.two,ROAD.sports])for(let i=0;i<q.length-1;i++){const p=seg(x,y,q[i],q[i+1]),d=Math.hypot(p[0]-x,p[1]-y);if(d<m[0])m=[d,p]}return m[1]};
-const deck=LIST.find(b=>b.base),within=(x,y,h)=>blocks.some(b=>h<b.h&&Math.abs(x-b.c[0])<b.r&&Math.abs(y-b.c[1])<b.r&&inside(x,y,b.p))||h>deck.base-.6&&h<deck.h+1.2&&inside(x,y,deck.p),move=(dx,dy)=>{const x=me.x,y=me.y,h=me.mode==='fly'?me.h:1.7;me.x+=dx;me.y+=dy;let bad=false;if(me.mode!=='fly')for(let i=0;i<3&&hit();i++)bad=true;if(within(me.x,me.y,h)){me.x=x+dx;me.y=y;if(within(me.x,me.y,h)){me.x=x;me.y=y+dy;if(within(me.x,me.y,h)){me.x=x;me.y=y}}bad=true}return bad};
+const deck=LIST.find(b=>b.base),within=(x,y,h)=>blocks.some(b=>h<b.h&&Math.abs(x-b.c[0])<b.r&&Math.abs(y-b.c[1])<b.r&&inside(x,y,b.p))||h>deck.base-.6&&h<deck.h+1.2&&inside(x,y,deck.p),move=(dx,dy)=>{const x=me.x,y=me.y,h=me.mode==='fly'?me.h:1.7;me.x+=dx;me.y+=dy;let bad=false;if(me.mode!=='fly')for(let i=0;i<3&&hit();i++)bad=true;if(within(me.x,me.y,h)){me.x=x+dx;me.y=y;if(within(me.x,me.y,h)){me.x=x;me.y=y+dy;if(within(me.x,me.y,h)){me.x=x;me.y=y}}bad=true}return BP.block(x,y)||bad};
 function free(){if(blocks.some(b=>inside(me.x,me.y,b.p)))[me.x,me.y]=near(me.x,me.y)}
 const go=b=>{stopTour();leave();const c=centre(b.p),p=near(...c);me.x=p[0];me.y=p[1];face(...c);if(me.mode==='fly'){me.h=30;me.pitch=-.3}else me.pitch=.18};
 // small map
@@ -193,7 +195,8 @@ let match=null;const open=q=>!q.own||mods.some(m=>m.room===q.id);await step(96,'
 for(const m of[badminton,tabletennis,football,ground4,canteen])try{const q=await m.build(ctx);if(q)mods.push(q)}catch(e){console.error(e)}
 const spots=mods.flatMap(m=>(m.play||[]).map(p=>Object.assign(p,{mod:m}))),startMatch=p=>{match=p;for(const k in key)key[k]=0;heroS.g.visible=bike.visible=false;$('hud').classList.add('match');$('door').hidden=true;$('game').hidden=false;p.start();cv.focus()},endMatch=()=>{if(!match)return;const p=match;match=null;p.stop?.();$('hud').classList.remove('match');$('game').hidden=true;$('game').textContent='';door=null;me.pitch=0;cv.focus()};$('quit').onclick=endMatch;addEventListener('keydown',e=>{if(e.code==='Escape'&&match)endMatch()});
 const live=dt=>{for(const m of mods){const on=m.room?room?.id===m.room:!room&&Math.hypot(cam.position.x-m.c[0],-cam.position.z-m.c[1])<(m.range||140)&&cam.position.y<120;if(m.live)m.live.visible=on;if(on)m.update?.(dt,tt)}};
-for(const q of ROOMS)if(q.people?.length){q.sq=new Squad(ctx.PP,q.people);q.g.add(q.sq.g)}
+for(const q of ROOMS)if(q.people?.length){q.sq=new Squad(ctx.PP,dress(q.people));q.g.add(q.sq.g)}
+const squads=Squad.all,BP=bump({me,folk,still,folkG,at,solids,within,cam,squads,room:()=>room,busy:()=>!playing||!!match||!!tour});Squad.all=null;// people in the way: see bump.js
 // your own character seen from behind (key V), on foot and on the scooter
 let third=false,mvA=null;const hero=new Athlete({k:4,...UNIFORM[0],tone:.55,clip:'idle',clip2:'walk'}),heroS=new Squad(ctx.PP,[hero]);heroS.g.visible=false;scene.add(heroS.g);
 const bike=new THREE.Mesh(scootG,std({roughness:.35,metalness:.15,color:'#a3231f'}));bike.castShadow=true;bike.visible=false;scene.add(bike);
@@ -215,7 +218,7 @@ function tick(){const dt=Math.min(.05,clock.getDelta());tt+=dt;wind.value=tt;U.t
  if(playing&&tour){tour.t+=dt;const k=TW[tour.i],a=1-Math.exp(-dt*1.15);cam.position.lerp(k.p,a);{const far=Math.hypot(k.p.x-cam.position.x,k.p.z-cam.position.z);if(far>16)cam.position.y+=(Math.max(k.p.y,46)-cam.position.y)*Math.min(1,dt*3.5)}tl.lerp(k.l,a*1.4);cam.lookAt(tl);me.x=cam.position.x;me.y=-cam.position.z;if((mt+=dt)>.2){$('pl').textContent=k.n;$('st').textContent=`Tour stop ${tour.i+1} of ${TW.length}`;const d=new THREE.Vector3();cam.getWorldDirection(d);me.yaw=Math.atan2(-d.x,-d.z);drawMap();mt=0}if(tour.t>7.5){if(tour.i<TW.length-1){tour.i++;tour.t=0;$('cap').textContent=TW[tour.i].txt}else stopTour()}}
  else if(match){match.update(dt,tt)}
  else if(playing){let f=(key.KeyW||key.ArrowUp?1:0)-(key.KeyS||key.ArrowDown?1:0)+stick.y,s=(key.KeyD?1:0)-(key.KeyA?1:0)+stick.x,t=(key.ArrowLeft?1:0)-(key.ArrowRight?1:0);const fast=key.ShiftLeft||key.ShiftRight;
-  if(me.mode==='ride'){me.v+=(f*(fast?15:10)-me.v)*Math.min(1,dt*(f?1:1.6));me.yaw+=(t-s)*dt*1.5*Math.min(1,Math.abs(me.v)/3)*Math.sign(me.v||1);const n=Math.ceil(Math.abs(me.v)*dt/.3)||1;for(let i=0;i<n;i++){if(move(-Math.sin(me.yaw)*me.v*dt/n,Math.cos(me.yaw)*me.v*dt/n))me.v*=.93}}
+  if(me.mode==='ride'){me.v+=(f*(fast?15:10)-me.v)*Math.min(1,dt*(f?1:1.6));me.yaw+=(t-s)*dt*1.5*Math.min(1,Math.abs(me.v)/3)*Math.sign(me.v||1);BP.brake(dt);const n=Math.ceil(Math.abs(me.v)*dt/.3)||1;for(let i=0;i<n;i++){if(move(-Math.sin(me.yaw)*me.v*dt/n,Math.cos(me.yaw)*me.v*dt/n))me.v*=.93}}
   else{me.yaw+=t*dt*1.9;const sp=me.mode==='fly'?(fast?60:24):(fast?7.5:3.6),l=Math.max(1,Math.hypot(f,s)),up=me.mode==='fly'?Math.sin(me.pitch)*f*sp:0,q=me.mode==='fly'?Math.cos(me.pitch):1,mvx=(-Math.sin(me.yaw)*f*q+Math.cos(me.yaw)*s)/l*sp,mvy=(Math.cos(me.yaw)*f*q+Math.sin(me.yaw)*s)/l*sp;const n=Math.ceil(sp*dt/.3);for(let i=0;i<n;i++){move(mvx*dt/n,mvy*dt/n)}
    if(me.mode==='fly'){const o=me.h;me.h=Math.max(2,Math.min(260,me.h+(up+((key.Space?1:0)-(key.KeyC?1:0))*sp*.6)*dt));if(within(me.x,me.y,me.h))me.h=o}me.v=Math.hypot(mvx,mvy);if(me.v>.4)mvA=Math.atan2(mvy,mvx)}
   if(room){const q=room;me.x=Math.max(q.c[0]-q.w/2+.45,Math.min(q.c[0]+q.w/2-.45,me.x));me.y=Math.max(q.c[1]-q.d/2+.5,Math.min(q.c[1]+q.d/2-.45,me.y))}const R0=Math.hypot(me.x,me.y);if(!room&&R0>400){me.x*=400/R0;me.y*=400/R0}
@@ -227,7 +230,7 @@ function tick(){const dt=Math.min(.05,clock.getDelta());tt+=dt;wind.value=tt;U.t
   if(race){race-=dt;if(race<=0){race=0;ring();say('The bell rang. You are late! Try again.',4);$('bell').textContent='Race the bell'}}
  }else{const a=tt*.035+3.75;cam.position.set(Math.cos(a)*175-5,78,Math.sin(a)*175+20);cam.lookAt(5,2,20)}
  for(const v of traffic){v.d=(v.d+v.v*dt)%LL;const p=at(lane,v.s>0?v.d:LL-v.d),a=v.s>0?p[2]:p[2]+Math.PI;v.m.position.set(p[0]+Math.sin(a)*-2.6,.05,-(p[1]-Math.cos(a)*-2.6));v.m.rotation.y=a}
- for(const w of folk){w.d+=w.v*w.sp*w.r*dt;if(w.d<0||w.d>w.T){w.v*=-1;w.d=Math.max(0,Math.min(w.T,w.d))}const p=at(w.q,w.d),a=w.v>0?p[2]:p[2]+Math.PI,s=w.v>0?1:-1;const X=p[0]-Math.sin(a)*(1.2+Math.abs(w.o)*.5),Y=p[1]+Math.cos(a)*(1.2+Math.abs(w.o)*.5);w.f=w.f===undefined?a:w.f+Math.atan2(Math.sin(a-w.f),Math.cos(a-w.f))*Math.min(1,dt*4);w.x=w.x===undefined?X:w.x+(X-w.x)*Math.min(1,dt*5);w.y=w.y===undefined?Y:w.y+(Y-w.y)*Math.min(1,dt*5);folkG.userData.set(w,w.x,.05,-w.y,w.f+Math.PI/2,Math.hypot(w.x-cam.position.x,w.y+cam.position.z)>.8||cam.position.y>4?1:0)}
+ BP.update(dt);
  live(dt);
  birds.visible=T<2;if(T<2){for(let i=0;i<16;i++){const g=i<9?0:1,a=tt*(.16+g*.05)+i*.14+g*2,r=70+g*34+Math.sin(tt*.3+i)*4;dm.position.set(Math.cos(a)*r+g*30-10,34+g*12+Math.sin(tt*.5+i*1.7)*2.4+i*.3,Math.sin(a)*r+10+(i%3)*1.6);dm.rotation.set(0,-a,0);dm.scale.setScalar(1);dm.updateMatrix();birds.setMatrixAt(i,dm.matrix)}birds.instanceMatrix.needsUpdate=true}
  if(room?.sq)room.sq.update(dt);
@@ -235,7 +238,7 @@ function tick(){const dt=Math.min(.05,clock.getDelta());tt+=dt;wind.value=tt;U.t
  cam.getWorldDirection(fw);const cx=Math.round((cam.position.x+fw.x*45)/4)*4,cz=Math.round((cam.position.z+fw.z*45)/4)*4,o=playing?[cx,cz]:[5,20];sun.target.position.set(o[0],0,o[1]);sun.position.set(o[0]+dir.x*200,dir.y*200,o[1]+dir.z*200);
  comp?comp.render():R.render(scene,cam);if(onFrame){const f=onFrame;onFrame=null;f()}}
 let onFrame=null;
-window.__g={setView,mods,spots,startMatch,endMatch,get match(){return match},key,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},stop:()=>speed.stop(),get speed(){return speed}};
+window.__g={tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},stop:()=>speed.stop(),get speed(){return speed}};
 {const G=new Set([M.asphalt,M.paver,M.grass,M.soil]);scene.traverse(o=>{if(o.isMesh&&G.has(o.material))o.renderOrder=3})}// ground after everything that stands on it
 speed=perf(window.__g);if(speed.soft){const s=$('slow'),msg='Your browser is not using the graphics card, so the game will be slow. In Chrome: Settings, System, turn on graphics acceleration, then restart Chrome.';if(s){s.textContent=msg;s.hidden=false}else{const p=document.createElement('p');p.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff4dc;color:#16202e;font-size:14px';p.textContent=msg;$('play').after(p)}}
 // get every material and picture ready now, so the first look round has no short stops

@@ -95,3 +95,11 @@ const TINTS=['#ffffff','#ffd9d0','#cfe6cf','#ffe9b0','#d8d0ff','#c9e4ff','#f3c0c
 export function outfits(seed=7){let r=seed;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647},bag=[],last=[];const pick=l=>{const o=l.filter(k=>!last.includes(k)),q=o.length?o:l,k=q[rnd()*q.length|0];last.push(k);if(last.length>3)last.shift();return k};let girl=0;
   return{rnd,next(sit){if(!bag.length){const b=[1,2,1,0,1,2,0,1,2,0];for(let i=9;i>0;i--){const j=rnd()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}bag.push(...b)}const kind=bag.pop();girl+=.45;const g=girl>=1;if(g)girl-=1;const list=sit?(g?(kind?[5,6]:[6]):kind===1?[3,4,0]:kind?[0,1,2,3]:[3,4]):g?(kind?kind===2?[9,14,6,8]:[6,7,8,9,14]:OWN_G):kind?kind===2?[11,12,13,0,1]:[0,1,4,0,11]:OWN_B,k=pick(list),tie=kind===1&&rnd()<(g?.3:.6)?1:0;
     return{kind,girl:g,k,tone:.35+rnd()*.5,bits:tie+(rnd()<.45?2:0)+(kind===2&&rnd()<.35?4:0),tint:TINTS[rnd()*TINTS.length|0]}}}}
+// One list for the whole campus, so that the share stays at seven in ten everywhere. `worn` is only for counting.
+const all=outfits(11),SHIRT=['#7d3b34','#3f6b57','#c9b27a','#5a4a7a','#d8d4c6','#4a5d78','#a86b3c','#8a8f95'],LEGS=['#22262d','#2f3a4c','#3b3f46','#4a4034'];export const worn=[];
+const note=(o,where)=>{worn.push({kind:o.kind,girl:o.girl,where});return[o.kind,o.tone,o.bits,0]};
+// walkers and standing groups outside (look.js bodies). Body 10 is the guard. Places far away are old hidden ones.
+export const dressWalkers=l=>{for(const p of l){if(p.k===10||p.x>600)continue;const o=all.next();p.k=o.k;p.tint=o.tint;p.wear=note(o,'outside')}return l};
+// people made with athlete.js: rooms, canteen, those who watch a game. `keep`: the body stays, because it is placed or posed already
+export const dress=(l,where='room',keep=false)=>{for(const p of l){if(p.staff)continue;let o=all.next(true);if(keep){const g=p.k>4;if(o.kind&&[0,1,2,5].includes(p.k)&&p.shorts)p.k=g?6:3;o={...o,girl:g,k:p.k}}
+  p.k=o.k;p.tone=o.tone;p.wear=note(o,where);if(o.kind)p.shirt=p.shorts=null;else if(!keep){p.shirt=o.k===6?null:SHIRT[all.rnd()*8|0];p.shorts=o.k===6?null:LEGS[all.rnd()*4|0]}}return l};

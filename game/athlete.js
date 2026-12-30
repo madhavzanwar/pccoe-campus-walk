@@ -29,8 +29,9 @@ export class Athlete{
   hand(side='R',out=new THREE.Matrix4()){const p=this.kit,k=p.b[side+' Hand'],M=this.M[k],sg=side==='R'?-1:1;const y=t1.set(0,-1,0).transformDirection(M),e=p.J[p.b[side+' Forearm']],w=p.J[k],x=t2.subVectors(w,e).normalize().transformDirection(M),z=t3.crossVectors(x,y).multiplyScalar(-sg).normalize();y.crossVectors(z,x).multiplyScalar(1).normalize();if(y.dot(t4.set(0,-1,0).transformDirection(M))<0)y.negate();x.crossVectors(y,z);const o=t4.copy(w).applyMatrix4(M).addScaledVector(t5.subVectors(w,e).normalize().transformDirection(M),.082).addScaledVector(z,-.03);out.makeBasis(x,y,z).setPosition(o);return out.premultiply(this.W)}
 }
 export class Squad{
+  static all=[];// every group made while the game loads, so that nobody walks through them (bump.js)
   // list: Athlete options, each may have kit colours: shirt, shorts (css colours or null to keep the picture), tone 0..1 (skin, 1 = dark)
-  constructor(P,list,{shadow=true}={}){this.g=new THREE.Group();this.a=list.map(o=>o instanceof Athlete?o:new Athlete(o));this.set=[];
+  constructor(P,list,{shadow=true}={}){this.g=new THREE.Group();this.a=list.map(o=>o instanceof Athlete?o:new Athlete(o));Squad.all?.push(this);this.set=[];
     P.forEach((p,k)=>{const l=this.a.filter(a=>a.k===k);if(!l.length)return;const n=p.d.nb,tx=new Float32Array(n*3*l.length*4),t=new THREE.DataTexture(tx,n*3,l.length,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;
       const wear=l.some(a=>a.wear),g=(wear?tailor(p):p.g).clone(),c=new THREE.Color(),A=(nm,s,f)=>{const q=new Float32Array(l.length*s);l.forEach((a,i)=>q.set(f(a),i*s));g.setAttribute(nm,new THREE.InstancedBufferAttribute(q,s))};
       A('shirt',3,a=>a.shirt?c.set(a.shirt).toArray():[-1,0,0]);A('shorts',3,a=>a.shorts?c.set(a.shorts).toArray():[-1,0,0]);A('skin',4,a=>{const q=a.tone??.35+Math.random()*.45;return[1-.42*q,1-.56*q,1-.66*q,1]});
