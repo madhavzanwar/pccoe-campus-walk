@@ -54,6 +54,6 @@ export async function build(ctx){
     if(play.on){const p=pm?.p[0];play.view(dt,t0,st[0].on?st[0].p:null,p?{x:p.x,z:p.z}:null)}}
   const w1={t:0,phase:'idle',hold:null,server:null,doubles:false},w1p={x:.4,z:4.6,vx:0,vz:0,s:1,mode:'play',hop:-9,stroke:null};
   const start=()=>{mL.init=oL.init=false;mL.f=null;play.last={x:w0.x,z:w0.z,mx:w1p.x,mz:w1p.z};play.start()},stop=()=>{const m=play.m;play.back=m?{x:m.p[1].x,z:m.p[1].z}:null;play.stop();Object.assign(ctx.me,{x:X+3.4,y:C[0].Y-3.7,yaw:Math.atan2(2.4,2.6),pitch:0})};
-  const spot=x=>({x:X+x,y:C[0].Y,r:3.3,label:'Play badminton',start,update(){},stop});
+  const spot=x=>({x:X+x,y:C[0].Y,r:4.2,label:'Play badminton',start,update(){},stop});
   return{room:'sport',live,update,play:[spot(-4.6),spot(0),spot(4.6)],test:{G,all,squad,play,st,hall,C,watch,opp:oL,me:mL,list}}
 }

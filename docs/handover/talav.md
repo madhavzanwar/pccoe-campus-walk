@@ -63,3 +63,10 @@ Files: game/talav_plan.js (all positions), talav.js (lake, ground, paths, wall),
 - GUESS: the main gate stands where the service road meets the road, about 85 m to the right of gate 4. A small side gate about 35 m to the left of gate 4 is our own addition, so that people from gate 4 can enter quickly.
 - GUESS: places of the memorial, bridges, waterfall, play area, machines, shed and ant hill inside the park; the paths; all sizes.
 - The memorial shows plain shapes only: no real faces and no real names.
+
+## State on 30 December
+Done and in main: whole park, all 7 slides playable (E at a ladder), map entry, night, rain, people, geese, sounds.
+Test: tools/talav_test.js walks and rides the whole park (last result: 62,826 frames, 0 in the water, 0 in a building, nobody stuck). Run it again after every change in the park.
+Not tested: real graphics card, real phone, sounds by ear.
+Weak: terrace view has about 720,000 triangles; joggers' feet slide a little (0.18 m/s); grey hair of the old couples is patchy from close; cars and walkers are not solid.
+How many videos: the notes above come from 26 videos opened in an earlier session. While building, no new video was opened.
