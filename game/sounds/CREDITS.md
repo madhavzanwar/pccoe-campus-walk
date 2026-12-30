@@ -27,3 +27,8 @@ They were cut, levelled and joined into sounds.mp3 by tools/make_sounds.py. Most
 | racket 4 | freesound.org/s/418533 (seen) | 14FPanskaBubik_Lukas |
 
 Everything else (wind, leaves, engine, drone, hums, chant, whistle, horn, bell, bat, stumps, volleyball, table tennis, carrom, squeaks) is made in code in sound.js.
+
+## The funny horn (hato.mp3)
+The words "जल्दी वहाँ से हटो!" are spoken by a computer voice, made for this game with tools/make_hato.py. It is not the clip from the meme and does not copy any real person's recording of it. The "pom pom", megaphone sound and echo are made in the same script.
+Voice: Piper, model hi_IN-rohan-medium (huggingface.co/rhasspy/piper-voices, model card read on 31 December 2026), trained on the IIT Madras Indic TTS "Hindi Mono Male" data, royalty free, licence https://www.iitm.ac.in/donlab/indictts/downloads/license.pdf, which asks for this line:
+COPYRIGHT 2016 TTS Consortium, TDIL, Meity represented by Hema A Murthy & S Umesh.
