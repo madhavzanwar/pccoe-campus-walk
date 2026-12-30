@@ -30,7 +30,7 @@ export async function build(ctx){
   const st=Array.from({length:NS},()=>({p:V(0,-9,0),q:new THREE.Quaternion(),on:false}));
   // three shuttles lying about
   [[-8.9,-7.6,.4],[9.0,-10.9,2],[8.7,1.1,4]].forEach(([x,y,a],i)=>shut.setMatrixAt(NS+i,M.compose(P.set(X+x,FLOOR+.022,-(Y+y)),q.setFromUnitVectors(DN,D.set(Math.cos(a),-.34,Math.sin(a)).normalize()),S3)));
-  const play=new Play(ctx,C[0],live);let wasOn=false;
+  let play=new Play(ctx,C[0],live),wasOn=false,two=null;const solo=play,duo=[mL,oL];// two = you and a friend over the network
   const hitSound=(e,c)=>{const d=Math.hypot(ctx.cam.position.x-(c.X+e.at.z),ctx.cam.position.z+c.Y+e.at.x),v=.34/(1+d*.22),B=ctx.beep;if(v<.03)return;const k={smash:[1500,.07,1.5],clear:[1150,.06,1],drive:[1200,.055,1],lift:[950,.05,.8],high:[950,.05,.8],push:[950,.05,.7]}[e.shot]||[800,.035,.45];B(k[0],0,k[1],v*k[2],'triangle',k[0]*.32);B(k[0]*2.6,0,.018,v*k[2]*.5,'square',k[0]);if(e.shot==='smash')B(210,0,.09,v*1.1,'sine',90)};
   const court=(g,i,dt,L,P2)=>{const m=g.m,t=m.t+(m.acc||0),s=st[i],F=m.fl,seen=F||m.hold?s.p:null;for(let j=0;j<L.length;j++)L[j].pre(P2[j],m,t,dt,s.on?seen:null);return t};
   // put the shuttle of a court in place after the bodies have moved
@@ -40,19 +40,26 @@ export async function build(ctx){
   function update(dt,now){dt=Math.min(dt,.06);hall.update(dt);const T=[];
     for(let g=0;g<G.length;g++){const k=G[g],m=k.m;m.update(dt);for(const e of m.ev){if(e.type==='hit')hitSound(e,k.c);if(e.type==='point'&&k===G[0])hall.flips[0].set(m.score[0],m.score[1]);if(e.type==='point'&&k===G[1])hall.flips[1].set(m.score[0],m.score[1])}m.ev.length=0;T[g]=court(k,g+1,dt,k.L,m.p)}
     // free court
-    const pm=play.on?play.m:null;let t0=0;if(pm){play.input(dt);if(!play.menu||pm.over)pm.update(dt);for(const e of pm.ev)if(e.type==='hit')hitSound(e,C[0]);play.events(pm.ev);pm.ev.length=0;t0=court({m:pm,c:C[0]},0,dt,[mL,oL],pm.p);me.visible=true;wasOn=true}
+    const pm=play.on?play.m:null;let t0=0;if(pm){play.input(dt);if(pm.net||!play.menu||pm.over)pm.update(dt);for(const e of pm.ev)if(e.type==='hit')hitSound(e,C[0]);play.events(pm.ev);pm.ev.length=0;t0=court({m:pm,c:C[0]},0,dt,two?two.L:duo,pm.p);me.visible=!two;wasOn=true}
     else{if(wasOn){wasOn=false;oL.init=false;const p=play.back;if(p){w0.x=p.x;w0.z=p.z}w0.goal={x:.9,z:-1.25}}idle.t+=dt;const g=w0.goal;let vx=0,vz=0;if(g){const dx=g.x-w0.x,dz=g.z-w0.z,d=Math.hypot(dx,dz);if(d<.06)w0.goal=null;else{const v=Math.min(1.2,d*2);vx=dx/d*v;vz=dz/d*v}}const k=1-Math.exp(-dt*4);w0.vx+=(vx-w0.vx)*k;w0.vz+=(vz-w0.vz)*k;w0.x+=w0.vx*dt;w0.z+=w0.vz*dt;const cp=play.on?V(X+4.6,0,-C[0].Y):ctx.cam.position,cx=-(cp.z+C[0].Y),cz=cp.x-X;w0.face=cz>-1&&Math.hypot(cx,cz)<14?{x:cx,z:cz}:{x:4,z:1};oL.pre(w0,idle,idle.t,dt,cp.y<4?P.set(cp.x,1.6,cp.z):null);
       if(play.on){const f=w1;f.t+=dt;mL.pre(w1p,f,f.t,dt,null);me.visible=true}else me.visible=false;st[0].on=false}
     watch.forEach((a,i)=>nap(a,i,dt,now));
-    squad.update(dt);
-    G.forEach((g,i)=>fly(g.m,i+1,T[i],g.c,g.L,g.m.p,dt));if(pm)fly(pm,0,t0,C[0],[mL,oL],pm.p,dt);
-    all.forEach((L,i)=>{if(L.a.visible)L.racket(M);else M.copy(Z);frames.setMatrixAt(i,M);strings.setMatrixAt(i,M)});
+    squad.update(dt);two?.squad.update(dt);
+    G.forEach((g,i)=>fly(g.m,i+1,T[i],g.c,g.L,g.m.p,dt));if(pm)fly(pm,0,t0,C[0],two?two.L:duo,pm.p,dt);
+    all.forEach((L,i)=>{if(two&&i<2)L=two.L[i];if(L.a.visible)L.racket(M);else M.copy(Z);frames.setMatrixAt(i,M);strings.setMatrixAt(i,M)});
     const big=ctx.cam.position;st.forEach((s,i)=>{if(s.on){const k=i===0?1.45:1.15;shut.setMatrixAt(i,M.compose(s.p,s.q,S3.setScalar(k)));S3.setScalar(1)}else shut.setMatrixAt(i,Z)});void big;
-    let n=0;const B=(x,z,w)=>{M.makeScale(w,1,w).setPosition(x,FLOOR+.006,z);shad.setMatrixAt(n++,M)};for(const a of list){if(!a.visible){shad.setMatrixAt(n++,Z);shad.setMatrixAt(n++,Z);shad.setMatrixAt(n++,Z);continue}a.joint('Pelvis',J);B(J.x,J.z,1.25-Math.min(.5,(J.y-.9)*.8));for(const f of['R Foot','L Foot']){a.joint(f,J);B(J.x+Math.cos(a.f)*.06,J.z-Math.sin(a.f)*.06,Math.max(.1,.44-(J.y-.14)*.9))}}for(const s of st)s.on&&s.p.y<6?B(s.p.x,s.p.z,.13):shad.setMatrixAt(n++,Z);
+    let n=0;const B=(x,z,w)=>{M.makeScale(w,1,w).setPosition(x,FLOOR+.006,z);shad.setMatrixAt(n++,M)};for(let a of list){if(two&&(a===me||a===opp))a=two.people[a===me?0:1];if(!a.visible){shad.setMatrixAt(n++,Z);shad.setMatrixAt(n++,Z);shad.setMatrixAt(n++,Z);continue}a.joint('Pelvis',J);B(J.x,J.z,1.25-Math.min(.5,(J.y-.9)*.8));for(const f of['R Foot','L Foot']){a.joint(f,J);B(J.x+Math.cos(a.f)*.06,J.z-Math.sin(a.f)*.06,Math.max(.1,.44-(J.y-.14)*.9))}}for(const s of st)s.on&&s.p.y<6?B(s.p.x,s.p.z,.13):shad.setMatrixAt(n++,Z);
     for(const k of[frames,strings,shut,shad])k.instanceMatrix.needsUpdate=true;
     if(play.on){const p=pm?.p[0];play.view(dt,t0,st[0].on?st[0].p:null,p?{x:p.x,z:p.z}:null)}}
   const w1={t:0,phase:'idle',hold:null,server:null,doubles:false},w1p={x:.4,z:4.6,vx:0,vz:0,s:1,mode:'play',hop:-9,stroke:null};
   const start=()=>{mL.init=oL.init=false;mL.f=null;play.last={x:w0.x,z:w0.z,mx:w1p.x,mz:w1p.z};play.start()},stop=()=>{const m=play.m;play.back=m?{x:m.p[1].x,z:m.p[1].z}:null;play.stop();Object.assign(ctx.me,{x:X+3.4,y:C[0].Y-3.7,yaw:Math.atan2(2.4,2.6),pitch:0})};
   const spot=x=>({x:X+x,y:C[0].Y,r:3.3,label:'Play badminton',start,update(){},stop});
-  return{room:'sport',live,update,play:[spot(-4.6),spot(0),spot(4.6)],test:{G,all,squad,play,st,hall,C,watch,opp:oL,me:mL,list}}
+  // with a friend. The room calls start and stop on both sides; the screens for it are loaded when a friend is there
+  let fp=null,job=0;const G2=()=>window.__g,over=()=>{job++;if(!two)return;two.end();two=null;opp.visible=true;me.visible=false;play=solo;wasOn=false;oL.init=false};
+  import('../net/room.js').then(({room})=>{const load=()=>import('./badminton_friend.js'),bye=n=>{if(bye.t&&performance.now()-bye.t<900)ctx.say(`${n||'Your friend'} left the game. You are back in the hall.`,4);bye.t=0};
+    const go={x:X,y:C[0].Y,r:0,label:'',update(){},start(){play=fp;opp.visible=me.visible=false;fp.start()},stop(){play.stop();Object.assign(ctx.me,{x:X+3.4,y:C[0].Y-3.7,yaw:Math.atan2(2.4,2.6),pitch:0});over();room.quit()}};
+    room.on('open',load);room.on('quit',d=>bye(d?.name));room.on('close',d=>{if(d?.why!=='me')bye(d?.name)});
+    room.games.set('badminton',{label:'Badminton',async start(){const my=++job,{FriendPlay,pair}=await load();if(my!==job||room.playing!=='badminton')return;const g=G2();if(g.match)g.endMatch();if(g.room&&g.room!==r)g.leave();if(!g.room)g.enter(r);fp??=new FriendPlay(ctx,C[0],live,room);two=pair(ctx,room,C[0],live);g.startMatch(go)},
+      stop(){const g=G2();job++;if(g.match===go){bye.t=performance.now();g.endMatch()}}})}).catch(e=>console.error(e));
+  return{room:'sport',live,update,play:[spot(-4.6),spot(0),spot(4.6)],test:{G,all,squad,get play(){return play},get two(){return two},st,hall,C,watch,opp:oL,me:mL,list}}
 }
