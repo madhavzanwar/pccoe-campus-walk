@@ -1,0 +1,376 @@
+{
+  "baseCommit": "272e845",
+  "testedCommit": "373120ed40fb4ffc5c011ea4210a9acdfa8d399d",
+  "chrome": "159.0.8154.112",
+  "hardwareFpsBlocked": true,
+  "gpu": {
+    "devices": [
+      {
+        "vendorId": 65535,
+        "deviceId": 65535,
+        "vendorString": "Google Inc. (Google)",
+        "deviceString": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "driverVendor": "SwANGLE",
+        "driverVersion": "5.0.0"
+      }
+    ],
+    "features": {
+      "2d_canvas": "unavailable_software",
+      "direct_rendering_display_compositor": "disabled_off_ok",
+      "gpu_compositing": "disabled_software",
+      "multiple_raster_threads": "enabled_on",
+      "opengl": "disabled_off",
+      "rasterization": "disabled_software",
+      "skia_graphite": "disabled_off",
+      "trees_in_viz": "disabled_off",
+      "video_decode": "disabled_software",
+      "video_encode": "disabled_software",
+      "vulkan": "disabled_off",
+      "webgl": "unavailable_software",
+      "webgpu": "unavailable_software",
+      "webgpu_on_vk_via_gl_interop": "disabled_off",
+      "webnn": "unavailable_software"
+    }
+  },
+  "effects": {
+    "beforeTextures": [
+      36,
+      70,
+      104,
+      138,
+      172,
+      206
+    ],
+    "afterTextures": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "beforePrograms": 20,
+    "afterPrograms": 4
+  },
+  "phone": {
+    "emulatedDeviceRatio": 3,
+    "highRatioBefore": 1.75,
+    "highRatioAfter": 1.5,
+    "previewRatioBefore": 2,
+    "previewRatioAfter": 1.5
+  },
+  "download": {
+    "before": {
+      "ready": true,
+      "encodedTransferBytes": 8173438,
+      "completedRequests": 150,
+      "failed": [],
+      "errors": [],
+      "seconds": 77.35,
+      "note": "Cold localhost HTTP game, real external CDN and font requests, no interception; sound off."
+    },
+    "after": {
+      "ready": true,
+      "encodedTransferBytes": 8169461,
+      "completedRequests": 150,
+      "failed": [],
+      "errors": [],
+      "seconds": 79.03,
+      "note": "Cold localhost HTTP game, real external CDN and font requests, no interception; sound off."
+    }
+  },
+  "memorySoftwareLow": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "samples": [
+      {
+        "seconds": 0,
+        "heapUsed": 106193972,
+        "heapTotal": 110866432,
+        "render": {
+          "geometries": 472,
+          "textures": 234,
+          "programs": 205
+        }
+      },
+      {
+        "seconds": 65,
+        "heapUsed": 106878496,
+        "heapTotal": 108507136,
+        "render": {
+          "geometries": 590,
+          "textures": 323,
+          "programs": 218
+        }
+      },
+      {
+        "seconds": 126,
+        "heapUsed": 109199468,
+        "heapTotal": 110866432,
+        "render": {
+          "geometries": 831,
+          "textures": 413,
+          "programs": 218
+        }
+      },
+      {
+        "seconds": 190,
+        "heapUsed": 110092096,
+        "heapTotal": 111652864,
+        "render": {
+          "geometries": 836,
+          "textures": 413,
+          "programs": 220
+        }
+      },
+      {
+        "seconds": 250,
+        "heapUsed": 110319360,
+        "heapTotal": 112177152,
+        "render": {
+          "geometries": 836,
+          "textures": 413,
+          "programs": 220
+        }
+      },
+      {
+        "seconds": 311,
+        "heapUsed": 110484904,
+        "heapTotal": 112439296,
+        "render": {
+          "geometries": 836,
+          "textures": 413,
+          "programs": 220
+        }
+      },
+      {
+        "seconds": 372,
+        "heapUsed": 110802304,
+        "heapTotal": 112701440,
+        "render": {
+          "geometries": 837,
+          "textures": 413,
+          "programs": 220
+        }
+      },
+      {
+        "seconds": 432,
+        "heapUsed": 110684860,
+        "heapTotal": 112701440,
+        "render": {
+          "geometries": 837,
+          "textures": 413,
+          "programs": 220
+        }
+      },
+      {
+        "seconds": 493,
+        "heapUsed": 110926212,
+        "heapTotal": 112963584,
+        "render": {
+          "geometries": 838,
+          "textures": 413,
+          "programs": 220
+        }
+      },
+      {
+        "seconds": 553,
+        "heapUsed": 110776312,
+        "heapTotal": 112439296,
+        "render": {
+          "geometries": 838,
+          "textures": 413,
+          "programs": 220
+        }
+      },
+      {
+        "seconds": 603,
+        "heapUsed": 110963884,
+        "heapTotal": 113225728,
+        "render": {
+          "geometries": 838,
+          "textures": 413,
+          "programs": 220
+        }
+      }
+    ],
+    "errors": []
+  },
+  "pictures": [
+    {
+      "place": "architecture-road",
+      "size": [
+        960,
+        540
+      ],
+      "changedPixels": 17,
+      "meanChannelDifference": 6.558641975308642e-05,
+      "maxChannelDifference": 14
+    },
+    {
+      "place": "boys-mess",
+      "size": [
+        960,
+        540
+      ],
+      "changedPixels": 0,
+      "meanChannelDifference": 0.0,
+      "maxChannelDifference": 0
+    },
+    {
+      "place": "drain-lane",
+      "size": [
+        960,
+        540
+      ],
+      "changedPixels": 0,
+      "meanChannelDifference": 0.0,
+      "maxChannelDifference": 0
+    },
+    {
+      "place": "ganesh-talav",
+      "size": [
+        960,
+        540
+      ],
+      "changedPixels": 0,
+      "meanChannelDifference": 0.0,
+      "maxChannelDifference": 0
+    },
+    {
+      "place": "gate-3",
+      "size": [
+        960,
+        540
+      ],
+      "changedPixels": 0,
+      "meanChannelDifference": 0.0,
+      "maxChannelDifference": 0
+    },
+    {
+      "place": "green-ground",
+      "size": [
+        960,
+        540
+      ],
+      "changedPixels": 0,
+      "meanChannelDifference": 0.0,
+      "maxChannelDifference": 0
+    }
+  ],
+  "functional": {
+    "checks": [
+      [
+        "Walk with W",
+        true
+      ],
+      [
+        "Ride with W",
+        true
+      ],
+      [
+        "Fly upward with Space",
+        true
+      ],
+      [
+        "Enter lib",
+        true
+      ],
+      [
+        "Leave lib",
+        true
+      ],
+      [
+        "Enter sport",
+        true
+      ],
+      [
+        "Leave sport",
+        true
+      ],
+      [
+        "Enter gym",
+        true
+      ],
+      [
+        "Leave gym",
+        true
+      ],
+      [
+        "Enter arch",
+        true
+      ],
+      [
+        "Leave arch",
+        true
+      ],
+      [
+        "Enter mess",
+        true
+      ],
+      [
+        "Leave mess",
+        true
+      ],
+      [
+        "Enter admin",
+        true
+      ],
+      [
+        "Leave admin",
+        true
+      ],
+      [
+        "Easy button sport",
+        true
+      ],
+      [
+        "Play sport and keep score",
+        true
+      ],
+      [
+        "Easy button gym",
+        true
+      ],
+      [
+        "Play gym and keep score",
+        true
+      ],
+      [
+        "Buy confetti in the shop at its unchanged price",
+        true
+      ],
+      [
+        "Morning",
+        true
+      ],
+      [
+        "Evening",
+        true
+      ],
+      [
+        "Night",
+        true
+      ],
+      [
+        "Rain",
+        true
+      ]
+    ],
+    "bad": [],
+    "coins": 90,
+    "finite": true
+  },
+  "quiz": {
+    "bad": [],
+    "out": {
+      "allRight": 1000,
+      "second": 0,
+      "allWrong": 0,
+      "timeOver": "ok",
+      "leaving": 0,
+      "seventy": 700
+    },
+    "coins": 2800,
+    "paidLines": 3
+  }
+}
