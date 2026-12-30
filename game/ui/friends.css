@@ -18,3 +18,7 @@ body:has(#hud.match) #fbox{top:16px;bottom:auto;flex-direction:column}.photo #fb
 @media(max-height:480px){#fbox{bottom:130px}body:has(#hud.match) #fbox{top:8px}}
 /* phone in a match: phrases stand under the score and the short notes, not on them */
 @media(max-width:620px) and (min-height:481px){body:has(#hud.match) #fbox .pop[hidden]+.talk{margin-top:124px}}
+/* a match with a friend: short messages stay below the "Say something" button and its words */
+body:has(#hud.match):has(#fbox>button:not([hidden])) #msg{top:124px}
+@media(max-width:620px) and (min-height:481px){body:has(#hud.match):has(#fbox>button:not([hidden])) #msg{top:236px}}
+@media(max-height:480px){body:has(#hud.match):has(#fbox>button:not([hidden])) #msg{top:104px}}
