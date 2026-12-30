@@ -7,6 +7,7 @@ import {RoomSquad,V,ease,clamp,batMatrix,sweet,holdBat} from './tt_body.js';
 import {Rally,SX} from './tt_rally.js';
 import {Carrom} from './tt_carrom.js';
 import {makePlay} from './tt_play.js';
+import {carromPlay} from './carrom_play.js';
 import {LEVELS} from './tt_engine.js';
 import {room} from '../net/room.js';
 import {store} from '../ui/store.js';
@@ -88,4 +89,5 @@ export async function build(ctx){
   room.games.set('tt',{label:'Table tennis',start(){const G=window.__g;friendSpot.mod||=G.mods.find(m=>m.room==='gym');if(G.room!==r){if(G.room)G.leave();G.enter(r)}G.startMatch(friendSpot)},stop(){const G=window.__g;if(G.match===friendSpot)G.endMatch()}});
   update(.01,.01);
   const spot0={x:tab(1)[0],y:tab(1)[1]-2.6,r:1.9,label:'Play table tennis',start:play.start,update:play.update,stop:play.stop};
-  return{room:'gym',live,update,play:[spot0],test:{T1,T3,car,play,tt,gq,cq,rm,all,sweet,me,opp}}}
+  const carrom=carromPlay(ctx,{car,cq,live,r,env,look:l=>{const s=new RoomSquad(PP,[N(l.k,{shirt:l.shirt,shorts:l.shorts,tone:l.tone})],env);for(const q of s.set)if(q.l[0].k===6)jacket(q.m.material);return s}});
+  return{room:'gym',live,update,play:[spot0,carrom.spot],test:{carrom,T1,T3,car,play,tt,gq,cq,rm,all,sweet,me,opp}}}
