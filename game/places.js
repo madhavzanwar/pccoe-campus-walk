@@ -126,7 +126,7 @@ vec3 col=mix(water,wall,side);
 float P=.04,wb=.0065,xt=min(.026*abs(ds),P-wb);
 float top=max(bars(vR.x,P,wb),bars(vR.y,.1,.008)),lip=bars(vR.x+(ds>0.?xt:0.),P,wb+xt);
 float pn=floor(vR.x),fr=max(bars(vR.x+.025,1.,.05),1.-smoothstep(.035,.04,min(vR.y,${wide.toFixed(3)}-vR.y)));top=max(top,fr);
-float ru=nz(vR*vec2(5.,4.)+pn*7.)*.6+nz(vR*23.)*.4,old=smoothstep(.38,.72,ru+(h1(vec2(pn,3.))-.5)*.35);
+float ru=nz(vR*vec2(5.,4.)+pn*7.)*.6+nz(vR*23.)*.4,old=smoothstep(.47,.82,ru+(h1(vec2(pn,3.))-.5)*.35);
 vec3 steel=mix(vec3(.30,.31,.31),vec3(.22,.105,.05),old)*(.8+.35*h1(vec2(pn,9.)));
 diffuseColor.rgb=mix(mix(col,steel*.38,lip),steel,top);`)};
   m.customProgramCacheKey=()=>'grating';return m}

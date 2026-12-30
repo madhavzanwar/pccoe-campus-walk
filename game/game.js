@@ -53,7 +53,7 @@ ribbon(as,ROAD.main,6.4,.05,'#ffffff');ribbon(as,ROAD.two,5,.05,'#ffffff');ribbo
 along(ROAD.main,5,(x,y,u)=>{ln.box(x,y,.06,u,1.8,.13,.004,'#e8c95a')});
 for(const[x,y,u]of[[-16.5,-126.5,[.624,.781]],[29.5,-67,[.52,.85]],[49.4,8.6,[.14,.99]]])for(let k=-3;k<=3;k++)ln.box(x-u[1]*k*.85,y+u[0]*k*.85,.06,u,2.6,.42,.004,'#e9c33c');
 for(const q of around.r)if(!q[2]&&(q[0]==='secondary'||q[0]==='primary'))along(q[3],7,(x,y,u)=>ln.box(x,y,.04,u,2.6,.16,.004,'#e6e6e0'));
-for(const s of[5.7,-5.7])along(ROAD.main,6,(x,y,u)=>{if(Object.entries(ROAD).some(e=>e[0]!=='main'&&dist(x,y,e[1])<4.5)||LIST.some(b=>inside(x,y,b.p))||inside(x,y,FIELD)||inside(x,y,RED))return;ln.box(x,y,.024,u,.5,3.4,.004,'#7d3a30')},s);
+for(const s of[5.7,-5.7])along(ROAD.main,6,(x,y,u)=>{if(Object.entries(ROAD).some(e=>e[0]!=='main'&&dist(x,y,e[1])<4.5)||LIST.some(b=>inside(x,y,b.p))||inside(x,y,FIELD)||inside(x,y,RED)||places.strip(x,y))return;ln.box(x,y,.024,u,.5,3.4,.004,'#7d3a30')},s);
 // low wall round the ground, outer wall, kerbs
 const solids=[];const fence=(q,h,w,c,cap,gap=[],rail=false)=>q.forEach((a,i)=>{const b=q[(i+1)%q.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l],n=Math.max(1,Math.round(l/2));let run=null;for(let k=0;k<n;k++){const s=l/n*(k+.5),x=a[0]+u[0]*s,y=a[1]+u[1]*s;if(gap.some(g=>Math.hypot(g[0]-x,g[1]-y)<g[2])){run=null;continue}pr.box(x,y,0,u,l/n+.02,w,h,c);pr.box(x,y,h,u,l/n+.02,w+.12,.1,cap);if(rail){pr.box(x,y,h+.1,u,.06,.06,.6,'#c9ced1');for(const z of[.38,.68])pr.box(x,y,h+z,u,l/n+.02,.05,.05,'#c9ced1',true)}const e=[[x-u[0]*l/n/2,y-u[1]*l/n/2],[x+u[0]*l/n/2,y+u[1]*l/n/2]];if(run)run[1]=e[1];else solids.push(run=e)}});
 fence(FIELD,.55,.3,'#eadfc4','#1f2124',[[-14.6,-41.2,5],[18.6,-70.2,5],[-62.2,-96.4,4],[-44,-110.5,3]],true);
