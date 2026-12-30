@@ -43,7 +43,7 @@ function lake({T,THREE,ctx,live,add,many,rnd,pick,pic,bumps,wallSeg,V,B}){
   s.fragmentShader=`varying vec3 vQ;uniform float uT,uWet,uL,uNt;uniform sampler2D uN;uniform vec4 uC;uniform vec2 uA;uniform vec3 uLamp[8];vec3 wN;
 float hq(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.545);}float nq(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hq(i),hq(i+vec2(1,0)),f.x),mix(hq(i+vec2(0,1)),hq(i+vec2(1,1)),f.x),f.y);}
 `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-diffuseColor.rgb*=.8+.45*nq(vQ.xz*.05);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.145,.07),uWet*.75);`).replace('#include <normal_fragment_maps>',`
+diffuseColor.rgb*=.8+.45*nq(vQ.xz*.05);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.155,.07),uWet*.9);`).replace('#include <normal_fragment_maps>',`
 {vec2 q=vQ.xz;float far=1./(1.+length(cameraPosition-vQ)*.02),ca=nq(q*.045+uT*.02);vec2 a=texture2D(uN,q*.085+vec2(uT*.012,uT*.008)).xy+texture2D(uN,q*.21-vec2(uT*.016,uT*-.011)).xy+.6*texture2D(uN,q*.62+vec2(-uT*.03,uT*.02)).xy-1.3;
 vec2 e=a*(.1+.16*ca)*(.35+.65*far);if(uWet>.01)for(int k=0;k<2;k++){vec2 g=q*(1.7+float(k)*.9),c=floor(g);float h=hq(c+float(k)*9.),t=fract(uT*.8+h);vec2 r=fract(g)-.5-(vec2(hq(c+7.),hq(c+3.))-.5)*.5;float d=length(r);e+=r*sin((d-t*.5)*46.)*smoothstep(.09,0.,abs(d-t*.5))*(1.-t)*1.8*uWet*far;}
 wN=normalize(vec3(e.x,1.,e.y));normal=normalize((viewMatrix*vec4(wN,0.)).xyz);}`).replace('#include <opaque_fragment>',`
@@ -51,7 +51,7 @@ wN=normalize(vec3(e.x,1.,e.y));normal=normalize((viewMatrix*vec4(wN,0.)).xyz);}`
 // far trees and the boys hostel seen in the water (worked out with one line each, the scene is not drawn twice)
 float an=atan(r.z,r.x),top=.13+.07*nq(vec2(an*9.,1.))+.05*nq(vec2(an*31.,4.)),tr=smoothstep(top+.02,top-.02,r.y);vec3 c=mix(vec3(.05,.075,.03),vec3(.11,.15,.055),nq(vec2(an*60.,r.y*90.)))*uL;
 vec2 o=vQ.xz-uC.xy;vec3 lo=vec3(dot(o,uA),vQ.y,dot(o,vec2(-uA.y,uA.x))),ld=vec3(dot(r.xz,uA),r.y,dot(r.xz,vec2(-uA.y,uA.x))),iv=1./(ld+1e-5),bh=vec3(uC.z,44.6,uC.w),t0=(-bh*vec3(1.,0.,1.)-lo)*iv,t1=(bh-lo)*iv,tn=min(t0,t1),tx=max(t0,t1);float a=max(tn.x,max(tn.y,tn.z)),b=min(tx.x,min(tx.y,tx.z));
-if(b>max(a,0.)&&a>0.){vec3 h=lo+ld*a;bool side=tn.x>tn.z;float s=side?h.z+uC.w:h.x+uC.z,w=step(.24,fract(s/3.2))*step(fract(s/3.2),.71)*step(.3,fract(h.y/2.95))*step(fract(h.y/2.95),.82),pl=step(fract(s/(side?6.7:5.3)),.17);vec3 q=mix(vec3(.62,.61,.57),vec3(.25,.2,.17),pl);q=mix(q,vec3(.09,.12,.15),w*(1.-pl));q*=(side?.75:1.)*uL;q+=vec3(1.,.72,.36)*w*step(.55,hq(floor(vec2(s/3.2,h.y/2.95))))*uNt*.55;c=mix(q,c,smoothstep(.05,.03,r.y));tr=1.;}
+if(b>max(a,0.)&&a>0.){vec3 h=lo+ld*a;bool side=tn.x>tn.z;float s=side?h.z+uC.w:h.x+uC.z,w=step(.24,fract(s/3.2))*step(fract(s/3.2),.71)*step(.3,fract(h.y/2.95))*step(fract(h.y/2.95),.82),pl=step(fract(s/(side?6.7:5.3)),.17);vec3 q=mix(vec3(.4,.4,.36),vec3(.19,.16,.13),pl);q=mix(q,vec3(.13,.15,.15),w*(1.-pl)*.75);q*=(side?.75:1.)*uL;q+=vec3(1.,.72,.36)*w*step(.55,hq(floor(vec2(s/3.2,h.y/2.95))))*uNt*.55;c=mix(q,c,smoothstep(.05,.03,r.y));tr=1.;}
 vec3 g=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse;outgoingLight=g*(1.-f*.7)+mix(reflectedLight.indirectSpecular*1.1,c*f*1.25,tr)+min(reflectedLight.directSpecular,vec3(3.))*.6;
 if(uNt>.01)for(int k=0;k<8;k++){vec3 l=normalize(uLamp[k]-vQ);float hz=max(dot(normalize(l.xz),normalize(r.xz)),0.);outgoingLight+=vec3(1.,.78,.45)*uNt*(pow(max(dot(l,r),0.),260.)*3.+pow(hz,900.)*smoothstep(.35,.0,abs(l.y-r.y))*.35);}}
 #include <opaque_fragment>`)};
