@@ -41,7 +41,7 @@ export const QUESTS=[
 {id:'rain',pay:30,t:'Walk 50 metres in the rain',how:'Choose Rain in Settings, then walk outside.',test:(G,s)=>{if(G.ctx.time()===3&&s.foot&&!G.room&&s.step<4)s.wet=(s.wet||0)+s.step;return s.wet>=50}},
 {id:'photo',pay:20,t:'Take a campus photo',how:'Press P, choose the time and zoom, and save the picture.',test:(G,s)=>s.photo},
 times('thali',25,'Eat the mess thali','Lunch time in the boys hostel mess. Take a plate and serve yourself.','thali'),
-times('chai',20,'Evening chai','Buy a chai at the boys hostel.','chai'),
+times('chai',20,'Evening chai','In the evening, buy a chai inside the boys hostel mess.','chai'),
 times('maggi',20,'Two minute Maggi','Buy a plate of Maggi.','maggi'),
 times('clean',20,'Clean campus','Pick up rubbish and put it in a dustbin.','clean'),
 times('clean5',40,'Swachh champion','Put rubbish in a dustbin','clean',5),

@@ -54,20 +54,19 @@ const out=new THREE.Group();scene.add(out);
 const G=(a,o)=>S.P(.5,a,o),yawU=atan2(S.u[1],S.u[0]);
 const groups=[[9.6,2,4],[-9.6,2,4]],gal=[];
 groups.forEach(([ca,co,n],i)=>{for(let j=0;j<n;j++){const t=j*PI*2/n+.6,p=G(ca+Math.cos(t)*.75,co+sin(t)*.75),c=G(ca,co);gal.push(boy({x:p[0],y:p[1],f:atan2(c[1]-p[1],c[0]-p[0]),clip:j%2?'idle':'talk',h:.04},i*4+j+2))}});
-const STAND=G(5.6,2.4),chaiwala=boy({k:3,x:G(5.6,1.4)[0],y:G(5.6,1.4)[1],f:atan2(S.n[1],S.n[0]),clip:'idle',shirt:'#e9e2cf',shorts:'#4a3a2a',h:.04},12);
-const osq=new Squad(PP,[...gal,chaiwala]);out.add(osq.g);
-{const B=new Batch();B.box(...STAND,0,S.u,1.5,.7,.85,'#7a4a33');B.box(...STAND,.85,S.u,1.6,.8,.05,'#c9ced1');const k=G(5.2,2.4);B.cyl(...k,.9,.17,.3,'#b9c1c5',18,.14);B.cyl(...k,1.2,.05,.05,'#33393d',10);out.add(B.mesh(M.paint));
- const s=ctx.sign('',1.4,.34,{bg:'#8a2f1c',ink:'#fff1cf',lines:['CHAI  10','BISCUITS  5']}),q=G(5.6,2.77);s.position.set(q[0],.55,-q[1]);s.rotation.y=atan2(S.n[0],-S.n[1]);out.add(s);solids.push([G(4.8,2.4),G(6.4,2.4)])}
+const STAND=G(5.6,2.4);
+const osq=new Squad(PP,gal);out.add(osq.g);
+// chai and biscuits are sold only inside the mess, only in the evening; the friends outside bring their cups from there
 const OCUP=inst(out,cupG,30),OSTEAM=inst(out,steamG,40,steamM),OPACK=inst(out,packG,8),OLAB=inst(out,label.geometry,8,label.material);
 
 // ---------- buying ----------
 const held=new THREE.Group();scene.add(held);held.visible=false;
 const H={thali:new THREE.Mesh(thaliG,M.paint),chai:new THREE.Mesh(cupG,M.paint),biscuit:new THREE.Group()};H.biscuit.add(new THREE.Mesh(packG,M.paint),new THREE.Mesh(label.geometry,label.material));held.add(...Object.values(H));
-let busy=0,armed=true,sArmed=true;
+let busy=0,armed=true,open=false;// open: the menu is shown and nothing was chosen yet
 const ahead=()=>[me.x-sin(me.yaw)*1.6,me.y+Math.cos(me.yaw)*1.6,1.75];
 function buy(kind,price,name,food,lines,ev){if(busy>0||!spend(price,name))return;busy=3;eat(food);for(const k in H)H[k].visible=k===kind;const l=pick(lines);bubble(ahead,l,4,'messbuy');if(ev)dispatchEvent(new CustomEvent('campus',{detail:ev}))}
 const biscuits={t:`Biscuits, ${PRICE.parleg} coins`,go:()=>buy('biscuit',PRICE.parleg,'Biscuits',8,BISC)},chai={t:`Chai, ${PRICE.chai} coins`,go:()=>buy('chai',PRICE.chai,'Chai',12,CHAI,'chai')};
-const offer=(eve,who)=>ask({name:who,text:eve?'Chai time! What will you take?':'Dal, rice, bhaji and hot chapati. Hungry?',options:[...(eve?[chai,biscuits]:[{t:`Mess thali, ${PRICE.thali} coins`,go:()=>buy('thali',PRICE.thali,'Mess thali',60,THALI,'thali')}]),{t:'Not now'}]});
+const offer=(eve,who)=>{ask({name:who,text:eve?'Chai time! What will you take?':'Dal, rice, bhaji and hot chapati. Hungry?',options:[...(eve?[chai,biscuits]:[{t:`Mess thali, ${PRICE.thali} coins`,go:()=>buy('thali',PRICE.thali,'Mess thali',60,THALI,'thali')}]),{t:'Not now',go(){}}].map(o=>({t:o.t,go(){open=false;o.go()}}))});open=true};
 
 // ---------- every frame ----------
 let t=0,acc=0,say=4;
@@ -85,16 +84,15 @@ function move(a,dt){const w=a.path[a.i];
   else if(v){a.x+=dx/d*v*dt;a.y+=dy/d*v*dt;a.f=turn(a.f,atan2(dy,dx),dt*8)}
   walk(a,v,dt)}
 return{always:true,c:[0,0],people:{seated:SE,walkers:W,gallery:osq.a},stand:STAND,update(dt){
-  const eve=ctx.time()===1,inside=r.g.visible,nearDoor=!inside&&me.x<600&&hypot(me.x-STAND[0],me.y-STAND[1])<70;
+  const eve=ctx.time()===1,inside=r.g.visible;
   t+=dt;out.visible=eve&&!inside&&me.x<600&&hypot(me.x-STAND[0],me.y-STAND[1])<130;
   if(busy>0){busy-=dt;held.visible=busy>0;const c=ctx.cam,d=c.getWorldDirection(p3),k=min(1,(3-busy)*1.5),lift=sin((3-busy)*4)*.03;held.position.set(c.position.x+d.x*.55,c.position.y+d.y*.55-.22+lift*k,c.position.z+d.z*.55);held.rotation.y=c.rotation.y}
+  // somebody else's words came over the menu: show it again when they are done
+  if(open&&!talking()){open=false;armed=true}
   const free=me.mode==='walk'&&!talking()&&busy<=0;
   if(inside){const x=me.x-X,y=me.y-Y,atC=y>5.35&&x>-1.2&&x<13.2;if(y<4.4||x<-2.5)armed=true;if(atC&&armed&&free){armed=false;offer(eve,'Mess counter')}}
-  else if(eve&&nearDoor){const d=hypot(me.x-STAND[0],me.y-STAND[1]);if(d>3.2)sArmed=true;if(d<1.9&&sArmed&&free){sArmed=false;offer(true,'Chai stall')}}
   if(out.visible&&(acc+=dt)>0){acc=0;OCUP.count=OSTEAM.count=OPACK.count=OLAB.count=0;
     osq.a.forEach((a,n)=>{if(n<8){sip(a,OCUP,OSTEAM,n,1.12);a.look=sin(t*.5+n)*.5}});
-    for(let k=0;k<8;k++){const p=G(5.75+(k%4)*.16,2.25+(k>3)*.18);put(OCUP,p3.set(p[0],.9,-p[1]),yawU);if(k<4)steam(OSTEAM,p3,k+9)}
-    for(let k=0;k<4;k++){const p=G(6.22,2.18+k*.14);put(OPACK,p3.set(p[0],.9,-p[1]),yawU);put(OLAB,p3,yawU)}
     for(const q of[OCUP,OSTEAM,OPACK,OLAB])q.instanceMatrix.needsUpdate=true;osq.update(dt)}
   if(!inside)return;
   PLATE.count=CUP.count=PACK.count=LAB.count=STEAM.count=GLASS.count=JUG.count=0;kettle.visible=eve;
