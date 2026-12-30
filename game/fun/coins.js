@@ -27,14 +27,9 @@ const BOARDS=[// road, metres along it, side, words
  ['main',296.5,1,['QUIET PLEASE','Submission is tomorrow.','Soft crying is allowed.'],'#e9f7e4','#1c4a24'],
  ['two',60,1,['SHORTCUT TO CLASS','Wake up 10 minutes early'],'#fff6d8','#5a3a08'],
  ['two',150,-1,['PROXY IS OUT OF STOCK','Please bring yourself'],'#efe6fb','#41226b']];
-<<<<<<< HEAD
 const css=`#coins{position:absolute;right:16px;top:70px;display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;width:148px;min-height:52px;padding:6px 14px;border-radius:10px;font-weight:700}#coins small{flex-basis:100%;font-size:.78rem;font-weight:600;line-height:1.1;white-space:nowrap}#coins .mid b{color:#a85a00}#coins .bad b{color:#c4161c}#coins>i{width:20px;height:20px;border-radius:50%;background:#f6b81e;border:3px solid #b97a06;flex:none}
-#coins.got>i{animation:cj .35s}@keyframes cj{50%{transform:translateY(-8px) scale(1.25)}}#coins em{position:absolute;right:100%;margin-right:6px;font:700 1.3rem Inter,system-ui,sans-serif;color:#ffd34d;text-shadow:0 1px 3px #000,0 0 6px #000;animation:cu 2.2s forwards;pointer-events:none}@keyframes cu{to{transform:translateY(-34px);opacity:0}}
-=======
-const css=`#coins{position:absolute;right:16px;top:70px;display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;width:148px;min-height:52px;padding:6px 14px;border-radius:10px;font-weight:700}#coins small{flex-basis:100%;font-size:.78rem;font-weight:600;line-height:1.1;white-space:nowrap}#coins .mid b{color:#a85a00}#coins .bad b{color:#c4161c}#coins i{width:20px;height:20px;border-radius:50%;background:#f6b81e;border:3px solid #b97a06;flex:none}
 #wallet .star{color:#c98a00;font-size:1.25em}
-#coins.got i{animation:cj .35s}@keyframes cj{50%{transform:translateY(-8px) scale(1.25)}}#coins em{position:absolute;right:100%;margin-right:6px;font:700 1.3rem Inter,system-ui,sans-serif;color:#ffd34d;text-shadow:0 1px 3px #000,0 0 6px #000;animation:cu 2.2s forwards;pointer-events:none}@keyframes cu{to{transform:translateY(-34px);opacity:0}}
->>>>>>> horn
+#coins.got>i{animation:cj .35s}@keyframes cj{50%{transform:translateY(-8px) scale(1.25)}}#coins em{position:absolute;right:100%;margin-right:6px;font:700 1.3rem Inter,system-ui,sans-serif;color:#ffd34d;text-shadow:0 1px 3px #000,0 0 6px #000;animation:cu 2.2s forwards;pointer-events:none}@keyframes cu{to{transform:translateY(-34px);opacity:0}}
 #wallet{width:min(560px,calc(100vw - 20px));height:min(640px,calc(100dvh - 24px));padding:0;border:0;border-radius:16px;background:#f6f6f1;color:#16202e;font:400 16px/1.4 Inter,system-ui,sans-serif;overflow:hidden}#wallet[open]{display:flex;flex-direction:column}#wallet::backdrop{background:rgba(10,16,28,.6)}
 #wallet header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px 8px}#wallet h2{margin:0;font-size:1.25rem}#wallet button{min-height:44px;padding:8px 12px;border:1px solid #c9cdd4;border-radius:10px;background:#fff;color:#16202e;font:600 .95rem/1.25 Inter,system-ui,sans-serif;cursor:pointer}#wallet button:focus-visible{outline:2px solid #2563eb}
 #wallet nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 16px 10px}#wallet nav button{padding:6px 2px;font-size:.85rem}#wallet nav button[aria-selected=true]{background:#1d4ed8;border-color:#1d4ed8;color:#fff}#wallet>div{flex:1;overflow:auto;padding:0 16px 16px}#wallet p{margin:0 0 10px}
@@ -129,15 +124,9 @@ export async function build(ctx){const{scene,solids,blocks,me,ROAD,ROOMS,CAN,FIE
   const attend=(dt,g)=>{const v=hypot(me.x-ax,me.y-ay)/max(dt,1e-3);ax=me.x;ay=me.y;if(!$('start').hidden||g.match||me.mode==='fly'||talking())return;
     const study=g.room?STUDY.includes(g.room.id):BENCHES.some(b=>hypot(b.p[0]-me.x,b.p[1]-me.y)<2.4);if(study)aT=max(0,aT)+dt/UP;else if(!g.room&&v>.4)aT=min(0,aT)-dt/DOWN;else return;if(Math.abs(aT)<1)return;
     const was=bag.att;bag.att=max(min(LOW,was),min(100,was+(aT>0?1:-1)));aT=0;if(bag.att===was)return;keep();if(was<75&&bag.att>=75)tell('ok','Attendance 75%. You are now legally a student.');else if(was>=60&&bag.att<60)tell('low','Attendance below 60%. The HOD wants to meet your parents.')};
-<<<<<<< HEAD
   show();const stamina=energy(ctx);
-  return{always:true,c:[0,0],test:{C,attend,boards,shop,jump,confetti,horn,clear,hat,specs,get J(){return J}},update(dt){now+=dt;const g=G();if(!g)return;const f=ctx.sfx;if(f&&sfx!==f){sfx=f;f.add('coin ting',ting);f.add('funny horn',paa);f.add('confetti pop',pop)}
-    if(!hooked&&g.ui?.hero?.person){hooked=true;const was=scene.onBeforeRender;scene.onBeforeRender=function(...q){was?.apply(this,q);dressMe()}}paint();
-=======
-  show();
   return{always:true,c:[0,0],test:{C,attend,boards,shop,jump,confetti,horn,clear,hat,specs,get J(){return J}},update(dt){now+=dt;const g=G();if(!g)return;const f=ctx.sfx;if(f&&sfx!==f){sfx=f;f.add('coin ting',ting);f.add('confetti pop',pop)}
     if(!hooked&&g.ui?.hero?.person){hooked=true;const was=scene.onBeforeRender;scene.onBeforeRender=function(...q){was?.apply(this,q);dressMe()}}paint();if(on('horn'))loadHorn();
->>>>>>> horn
     coins.visible=!g.match;const can=$('start').hidden&&me.mode!=='fly'&&!g.match&&!$('hud').classList.contains('touring')&&!(!g.room&&ctx.low?.(me.x,me.y)<-1),X=cam.position.x,Y=-cam.position.z;
     let n=0;C.forEach((c,i)=>{if(c.off>0){c.off-=dt;c.t+=dt}else if(can&&hypot(c.x-me.x,c.y-me.y)<REACH){c.off=BACK;c.t=0;got(c)}if(hypot(c.x-X,c.y-Y)>80&&!(c.off>0))return;const u=c.off>0?min(1,c.t/.4):0;if(u>=1)return;o.position.set(c.x,1+.05*sin(now*2+i)+u*.9,-c.y);o.rotation.y=now*1.6+i+u*9;o.scale.setScalar(max(1e-4,1-u*u));o.updateMatrix();coins.setMatrixAt(n,o.matrix);coins.setColorAt(n,col.set(c.v>REWARD.coin?'#1f7bff':'#ffb514'));n++});coins.count=n;coins.instanceMatrix.needsUpdate=coins.instanceColor.needsUpdate=true;o.rotation.set(0,0,0);o.scale.setScalar(1);
     if(Jv||J>0){if(me.mode!=='walk'||g.match)J=Jv=0;else{Jv-=3.4*dt;J=max(0,min(roof(),J+Jv*dt));if(J&&g.within(me.x,me.y,1.7+J))J=0;if(!J&&Jv<0)Jv=0;cam.position.y+=J*($('view').getAttribute('aria-pressed')==='true'?.35:1)}}
