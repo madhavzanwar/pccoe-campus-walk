@@ -4,7 +4,7 @@
 //   log() print a line                     PARTS       optional, for example 'map,edge' to run only these parts
 // At the end it prints "TALAV OK" or "TALAV FAILED" with the names of the checks that failed.
 if(!document.getElementById('start').hidden)document.getElementById('play').click();
-const T=await import(new URL('talav_plan.js',location.href)),me=G.me,H=Math.hypot,PI=Math.PI,{ctx,key}=G,only=globalThis.PARTS?.split(','),want=k=>!only||only.includes(k),fails=[],r1=v=>Math.round(v*10)/10,P=(x,y)=>r1(x)+','+r1(y);
+const TALK=await import(new URL('fun/talk.js',location.href)),T=await import(new URL('talav_plan.js',location.href)),me=G.me,H=Math.hypot,PI=Math.PI,{ctx,key}=G,only=globalThis.PARTS?.split(','),want=k=>!only||only.includes(k),fails=[],r1=v=>Math.round(v*10)/10,P=(x,y)=>r1(x)+','+r1(y);
 const check=(name,ok,...a)=>{log(ok?'ok    ':'FAILED',name,...a);if(!ok)fails.push(name)};
 let sd=4711;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,DT=.05,clear=()=>{for(const k in key)key[k]=0},wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 G.setQ(2);G.mode('walk');me.x=106.6;me.y=226;await step(3,DT);
@@ -36,7 +36,7 @@ if(want('map')){pockets.sort((a,b)=>b.length-a.length);log('free park ground',Ma
 // way over the map with some room on both sides
 const route=(a,b)=>{const ok=new Map([[a,-1]]),q=[a];for(let n=0;n<q.length;n++){const i=q[n];if(i===b){const p=[];for(let k=b;k>=0;k=ok.get(k))p.push(at(k));p.reverse();const o=[];p.forEach((z,k)=>{if(k%6===0||k===p.length-1)o.push(z)});return o}for(const d of[1,-1,NX,-NX,NX+1,NX-1,-NX+1,-NX-1]){const j=i+d;if(reach[j]>=0&&!ok.has(j)&&!shut[j+1]&&!shut[j-1]&&!shut[j+NX]&&!shut[j-NX]){ok.set(j,i);q.push(j)}}}return null};
 // one frame, then look whether the player stands where nobody may stand
-let wet=0,inWall=0,deep=0,far=0,frames=0,lx=0,ly=0;const frame=async(dt=DT)=>{lx=me.x;ly=me.y;await tick(dt);frames++;if(T.inLake(me.x,me.y))wet++;if(!(me.x===me.x&&me.y===me.y)||G.within(me.x,me.y,1.7))inWall++;const w=wall(me.x,me.y);if(w<.3)deep++;if(H(me.x-lx,me.y-ly)>1.6)far++},tick=async(dt,n=1)=>{for(;n--;)if(window.__tick){window.__skip=true;__tick(dt);window.__skip=false}else await step(1,dt)};
+let wet=0,inWall=0,deep=0,far=0,frames=0,lx=0,ly=0;const frame=async(dt=DT)=>{if(TALK.talking())TALK.close();/* a phone call or a joke waits for an answer, that is no wall */lx=me.x;ly=me.y;await tick(dt);frames++;if(T.inLake(me.x,me.y))wet++;if(!(me.x===me.x&&me.y===me.y)||G.within(me.x,me.y,1.7))inWall++;const w=wall(me.x,me.y);if(w<.3)deep++;if(H(me.x-lx,me.y-ly)>1.6)far++},tick=async(dt,n=1)=>{for(;n--;)if(window.__tick){window.__skip=true;__tick(dt);window.__skip=false}else await step(1,dt)};
 const counts=()=>`frames ${frames}, in the water ${wet}, in a building ${inWall}, closer than 0.3 m to a wall ${deep}, jumps ${far}`,clean=()=>!wet&&!inWall&&!far;
 // walk along points with key W like a person who looks where he goes. Returns '' or where it got stuck
 const follow=async(q,{dt=DT,run=false,tol=.7}={})=>{key.KeyW=1;key.ShiftLeft=run?1:0;for(const p of q){let n=0,best=1e9,side=0;while(H(p[0]-me.x,p[1]-me.y)>tol){const d=H(p[0]-me.x,p[1]-me.y);if(d<best-.02){best=d;n=0}else n++;if(n>140){clear();return P(me.x,me.y)+' on the way to '+P(...p)}face(...p);if(n>12)me.yaw+=((n/20|0)%2?1.2:-1.2);await frame(dt)}}clear();return''};
