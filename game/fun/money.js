@@ -12,7 +12,8 @@ import {bag,keep} from './talk.js';
 export const START=150;
 export const PRICE={idCard:50,helmet:40,coffee:20,chai:10,parleg:5,maggi:40,thali:75,dogBite:10,lakePass:1500,date:2000,funnyHorn:1200,
   tea:10,pasta:70,puff:20,samosa:15,vadaPav:15,sandwich:35,coldDrink:20,chips:10,water:20,meal:70};
-export const REWARD={coin:2,blueCoin:25,stamp:10,task:30,bell:30,rubbish:5,job:25,win:30,wallet:25,late:10,proxy:15,award:10,quiz:10};
+export const REWARD={coin:2,blueCoin:25,stamp:10,task:30,bell:30,rubbish:5,job:25,win:30,wallet:25,late:10,proxy:15,award:10,quiz:10,
+  rideGold:200,rideSilver:130,rideBronze:80,lostCard:30,lostAll:50,penaltyGoal:30,penaltyAll:50,photo:50};
 bag.coins=Math.max(0,Math.floor(+bag.coins||0));if(!Array.isArray(bag.log))bag.log=[];bag.once={...bag.once};bag.energy=Number.isFinite(parseFloat(bag.energy))?Math.max(0,Math.min(100,parseFloat(bag.energy))):100;
 // ALL ENERGY NUMBERS. Energy is 0 to 100. A normal day of walking and running needs food every 6 to 8 minutes.
 export const ENERGY={
