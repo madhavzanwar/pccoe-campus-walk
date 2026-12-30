@@ -1,5 +1,5 @@
 // Choices kept on this device only. Nothing is sent anywhere.
-const KEY='pccoeUI',DEF={name:'',look:{k:4,shirt:'#a9bfe0',shorts:'#1b2340',tone:.55,bag:'#2b3a55'},quality:'auto',sound:false,volume:.6,mouse:1,behind:false,text:1,contrast:false,quests:{},track:'coffee'};
+const KEY='pccoeUI',DEF={name:'',look:{k:4,shirt:'#a9bfe0',shorts:'#1b2340',tone:.55,bag:'#2b3a55'},quality:'auto',sound:true,volume:.6,mouse:1,behind:false,text:1,contrast:false,quests:{},track:'coffee'};
 let S;try{const s=JSON.parse(localStorage[KEY]||'{}');S={...DEF,...s,look:{...DEF.look,...s.look},quests:{...s.quests}}}catch{S={...DEF,look:{...DEF.look},quests:{}}}
 export const store=S,save=()=>{try{localStorage[KEY]=JSON.stringify(S)}catch{}};
 export const stamps=()=>{try{return JSON.parse(localStorage.pccoeStamps||'{}')}catch{return{}}};
