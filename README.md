@@ -15,7 +15,7 @@ Start at Gate 3, talk your way past the guard, and spend a day on the campus: wa
 `cd game && python3 -m http.server 8000`, then open http://localhost:8000. On Windows: `cd game`, then `python -m http.server 8000`.
 
 ## Put it online
-There is no build step. Any host for plain files works; the folder to publish is `game`. Cloudflare Pages: connect this repository, branch `main`, framework preset "None", empty build command, output folder `game`. Playing with a friend by link needs such a public https address.
+There is no build step. Any host for plain files works; the folder to publish is `game`. Cloudflare: open Workers & Pages, create, connect this repository, leave the build command empty, keep the deploy command `npx wrangler deploy`, press Deploy. `wrangler.jsonc` tells it which folder to use. Every push to `main` then goes online by itself. Playing with a friend by link needs such a public https address.
 
 | File | What it does |
 |---|---|

@@ -1,0 +1,6 @@
+{
+  // Cloudflare settings: puts the folder "game" online as it is, there is nothing to build
+  "name": "pccoe-campus-walk",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./game" }
+}
