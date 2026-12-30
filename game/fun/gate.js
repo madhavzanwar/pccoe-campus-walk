@@ -82,7 +82,7 @@ export async function build(ctx){
   const need=g=>g===g3&&!bag.got.gate3?'card':me.mode==='ride'&&!bag.helmet?'helmet':null;
   const who=g=>g.name+' guard';
   const showCard=g=>ask({name:who(g),text:pick('look',W.look),options:[{t:pick('excuse',W.excuse),go(){ask({name:who(g),text:pick('look',W.look)+'\n\n'+pick('ok',W.ok),options:[{t:'Thank you, sir!',go(){bag.got.gate3=true;keep();g.salute=2.6;bubble(()=>[g.men[0].a.x,g.men[0].a.y,2.15],'Salute! 🫡',3,'g'+g.name+0);if(need(g))g.arm=true}}]})}}]});
-  const stopBox=g=>{g.arm=false;g.calm=5;const k=need(g);if(k==='card')ask({name:who(g),text:'Stop! Do you have an ID card?',options:bag.id?[{t:'Yes, here it is',go:()=>showCard(g)},{t:'One minute, I will find it'}]:[{t:'No...',go(){ask({name:who(g),text:pick('noCard',W.noCard),options:[{t:`Buy one at the Xerox shop on the right, ${PRICE.idCard} coins`,go:toShop},{t:'Go in through Gate 2',go:toGate2}]})}}]});
+  const stopBox=g=>{g.arm=false;g.calm=5;const k=need(g);if(k==='card')ask({name:who(g),text:'Stop! Do you have an ID card?',options:bag.id?[{t:'Yes, here it is',go:()=>showCard(g)},{t:'One minute, I will find it'}]:[{t:'No...',go(){ask({name:who(g),text:pick('noCard',W.noCard),options:[{t:`Buy one at the Xerox shop on the right, ${PRICE.idCard} coins`,go:toShop},{t:'Use another gate, they need no card',go:toGate2}]})}}]});
     else if(k==='helmet')ask({name:who(g),text:pick('noHelmet',W.noHelmet),options:[{t:`Buy one at the Xerox shop next to Gate 3, ${PRICE.helmet} coins`,go:toShop},{t:'Park it, I will walk',go(){doc.getElementById('walk').click();say('Scooter parked. Now you are on foot.',3)}}]})};
   onBag(()=>{for(const g of G)g.arm=true});
 
