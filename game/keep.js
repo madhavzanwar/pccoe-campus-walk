@@ -15,9 +15,18 @@ async function save(){for(;;){let did=false;for(const t of[...all]){if(down)brea
 async function paint(c,s){const x=c.getContext('2d'),b=await createImageBitmap(s.blob);for(let i=0;i<40&&x.isContextLost?.();i++)await wait(100);
   x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='copy';x.shadowColor='transparent';x.drawImage(b,0,0);x.restore();b.close()}
 // cv: the canvas of the game. again(): makes everything new that was drawn only once by the graphics card
-export function keep(cv,again,say){
+export function keep(cv,again){
   cv.addEventListener('webglcontextlost',()=>{down=true});
   cv.addEventListener('webglcontextrestored',async()=>{await wait(50);again();const L=new Map();for(const t of all)if(mine(t))(L.get(t.image)||L.set(t.image,[]).get(t.image)).push(t);let miss=0;
     for(const[c,l]of L){const s=saved.get(c);if(!s){miss++;continue}try{await paint(c,s);busy=true;for(const t of l){t.needsUpdate=true;s.v=t.version}busy=false}catch(e){busy=false;miss++;console.warn('picture not repaired',e)}}
-    again();down=false;if(miss)say?.('The graphics were reset. If something looks black, load the page again.',6)});
+    again();down=false;if(miss>2)offer('The graphics were reset. Load the game again')});
   save();return{all,saved}}
+
+// A tab that stays open for days would play an old game. Now and then ask the server if a file has changed, and offer the new game.
+export function fresh(){if(!/^https:/.test(location.protocol))return;
+  const url=[...new Set(performance.getEntriesByType('resource').map(e=>e.name).concat(location.origin+'/').filter(u=>u.startsWith(location.origin+'/')&&(/\.(js|css)(\?|$)/.test(u)||u.endsWith('/'))))],mark=async u=>{const r=await fetch(u,{method:'HEAD',cache:'no-store'});return r.ok?(r.headers.get('etag')||r.headers.get('last-modified')||'').replace(/^W\//,''):''};
+  const all=async()=>{const o={};await Promise.all(url.map(async u=>{try{o[u]=await mark(u)}catch{o[u]=''}}));return o};
+  let first=null,last=0,shown=false;const look=async()=>{if(shown||document.hidden||performance.now()-last<60000&&first)return;last=performance.now();const o=await all();if(!first){first=o;return}if(url.some(u=>first[u]&&o[u]&&first[u]!==o[u]))show()};
+  const show=()=>{if(shown)return;shown=true;offer('New version is ready. Load it')};
+  look();setInterval(look,300000);addEventListener('visibilitychange',look);return{look,show}}
+export function offer(t){document.getElementById('newgame')?.remove();const b=document.createElement('button');b.id='newgame';b.type='button';b.textContent=t;b.style.cssText='position:fixed;left:16px;top:50%;z-index:30;min-height:46px;max-width:210px;padding:8px 14px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:700 15px/1.25 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:0 4px 14px #0005';b.onclick=()=>location.reload();document.body.append(b)}

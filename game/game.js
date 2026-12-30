@@ -1,4 +1,4 @@
-import {keep} from './keep.js';
+import {keep,fresh} from './keep.js';
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -119,7 +119,7 @@ for(const s of[4.7,-4.7])along(ROAD.main,7.5,(x,y)=>{if(busy(x,y,2.4)||onRoad(x,
 for(const s of[3.9,-3.9])along(ROAD.two,7,(x,y)=>{if(busy(x,y,2)||onRoad(x,y,3)||inside(x,y,FIELD)||GATES.some(g=>Math.hypot(g[1]-x,g[2]-y)<9))return;plant(rnd()*2|0,x,y,.85)},s);
 along([[-68,-99],[-26,-133]].map(p=>[p[0]+4.4,p[1]+3.4]),5.2,(x,y)=>{if(!busy(x,y,2)&&!inside(x,y,FIELD))plant(2,x,y,.8)});along([[-80,-119],[-42,-149.6]],6,(x,y)=>{if(!busy(x,y,1.5)&&!onRoad(x,y,3))plant(2,x,y,.95)});
 for(const s of[-1,1])for(let k=1;k<5;k++)plant(2,-38.2+.62*k*5.5+s*.78*5.6,-153.6+.78*k*5.5-s*.62*5.6,1);for(const[x,y]of PALMS)plant(2,x,y,.62);for(const[x,y]of places.SHADE)plant(rnd()*2|0,x,y,1.05);
-trees[2]=trees[2].filter(t=>!busy(t[0],t[1],1)&&!onRoad(t[0],t[1],3.4));for(let k=0;k<3;k++)trees[k]=trees[k].filter(t=>!signs.hides(t[0],t[1]));
+trees[2]=trees[2].filter(t=>!busy(t[0],t[1],1)&&!onRoad(t[0],t[1],3.4));for(let k=0;k<3;k++)trees[k]=trees[k].filter(t=>!signs.hides(t[0],t[1])&&!BUSES.some(([x,y,a])=>{const X=t[0]-x,Y=t[1]-y;return Math.abs(X*Math.cos(a)+Y*Math.sin(a))<5.6&&Math.abs(Y*Math.cos(a)-X*Math.sin(a))<2}));
 along([...BOUND,BOUND[0]],8,(x,y)=>{if(!busy(x,y,2)&&!onRoad(x,y,4)&&!GATES.some(g=>Math.hypot(g[1]-x,g[2]-y)<13)&&rnd()<.75)plant(rnd()*2|0,x,y,.95)},2.2);
 for(let i=0;i<14;i++){const x=20+rnd()*34,y=126+rnd()*30;if(!busy(x,y,2)&&!onRoad(x,y,4)&&!inside(x,y,RED))plant(rnd()<.4?2:0,x,y,.9)}
 const nb=around.b.map(b=>({c:centre(b.slice(0,-1)),p:b.slice(0,-1)}));let made=0;for(let i=0;i<9000&&made<1100;i++){const a=rnd()*6.28,r=100+Math.sqrt(rnd())*430,x=Math.cos(a)*r,y=Math.sin(a)*r;if(inside(x,y,BOUND)||around.r.some(q=>dist(x,y,q[3])<(W[q[0]]||4)/2+1.4)||nb.some(b=>Math.abs(b.c[0]-x)<28&&Math.abs(b.c[1]-y)<28&&(inside(x,y,b.p)||dist(x,y,[...b.p,b.p[0]])<1.6)))continue;plant(rnd()<.14?2:3,x,y,1.15);made++}
@@ -142,13 +142,13 @@ along(ROAD.main,19,(x,y,u)=>{if(busy(x,y,1.2)||onRoad(x,y,3.6)||inside(x,y,FIELD
 const plainB=new THREE.MeshStandardMaterial({vertexColors:true,emissive:'#ffdf9e',emissiveIntensity:0});scene.add(bulbs.mesh(plainB,false));
 // vehicles
 const fleet=new Fleet(scene,()=>Q);// every vehicle: see vehicles.js
-for(const[x,y,a,color]of BUSES)fleet.add({kind:'bus',x,y,a,color});
+for(const[x,y,a,color]of BUSES)fleet.add({kind:'bus',x,y,a,color,h:x<40?-.04:.05});
 const cars=[],scoots=[];for(let k=0;k<11;k++){const x=-75.5+k*2.9*.79,y=-124-k*2.9*.61;if(Math.abs(k-5)>1)cars.push([x+1.2,y+2.6,Math.atan2(.79,.61)])}for(let k=0;k<7;k++)cars.push([88-k*3,71.5+k*.45-5,1.45]);
 for(let k=0;k<26;k++)scoots.push([22.2+k*.17*.0+.9+k*.115,-126+k*.88,.2+rnd()*.15]);for(let k=0;k<20;k++)scoots.push([-24+k*.62,-37.5+k*.74,-.7+rnd()*.15]);for(let k=0;k<22;k++)scoots.push([53.4-k*.33,96+k*.86,.3+rnd()*.15]);
 cars.push(...CARS);scoots.push(...SCOOTS.filter(q=>!inside(q[0],q[1],LIST.find(b=>b.base).p)));const okV=l=>l.filter(v=>!busy(v[0],v[1],.8)&&!onRoad(v[0],v[1],2.6));const base=LIST.find(b=>b.base).p,tap=side('central',9).P(0,-4.5,1.5),twos=[...okV(scoots),...SCOOTS.filter(q=>inside(q[0],q[1],base))].filter(v=>!trees.some(l=>l.some(t=>Math.hypot(t[0]-v[0],t[1]-v[1])<1.1))&&Math.hypot(v[0]-tap[0],v[1]-tap[1])>5.2);
 // a parked car needs room for its whole body: no wall, tree or other car inside it
 const okCars=(()=>{const L=[];for(const v of okV(cars)){const c=Math.cos(v[2]),s=Math.sin(v[2]),at=(a,b)=>[v[0]+c*a-s*b,v[1]+s*a+c*b],loc=(x,y,w=v)=>{const X=x-w[0],Y=y-w[1],C=Math.cos(w[2]),S=Math.sin(w[2]);return[Math.abs(X*C+Y*S),Math.abs(Y*C-X*S)]},pts=[-2.2,-1.1,0,1.1,2.2].flatMap(a=>[-.9,0,.9].map(b=>at(a,b)));
-  if(pts.some(q=>busy(q[0],q[1],.12))||trees.some(l=>l.some(t=>{const[a,b]=loc(t[0],t[1]);return a<2.6&&b<1.3}))||L.some(w=>pts.some(q=>{const[a,b]=loc(q[0],q[1],w);return a<2.25&&b<.95})))continue;L.push(v)}return L})();fleet.cars(okCars);fleet.two(twos);twos.forEach(v=>solids.push([[v[0]-Math.cos(v[2])*.5,v[1]-Math.sin(v[2])*.5],[v[0]+Math.cos(v[2])*.5,v[1]+Math.sin(v[2])*.5]]));solids.push(...oldCar(scene,41.9,-73.6,-.13).walls);
+  if(pts.some(q=>busy(q[0],q[1],.12))||trees.some(l=>l.some(t=>{const[a,b]=loc(t[0],t[1]);return a<2.6&&b<1.3}))||L.some(w=>pts.some(q=>{const[a,b]=loc(q[0],q[1],w);return a<2.25&&b<.95})))continue;L.push(v)}return L})();fleet.cars(okCars);for(const v of twos)if(inside(v[0],v[1],base))v[4]=.14;/* the raised floor under the building */fleet.two(twos);twos.forEach(v=>solids.push([[v[0]-Math.cos(v[2])*.5,v[1]-Math.sin(v[2])*.5],[v[0]+Math.cos(v[2])*.5,v[1]+Math.sin(v[2])*.5]]));solids.push(...oldCar(scene,41.9,-73.6,-.13).walls);
 okCars.forEach(v=>solids.push([[v[0]-Math.cos(v[2])*1.6,v[1]-Math.sin(v[2])*1.6],[v[0]+Math.cos(v[2])*1.6,v[1]+Math.sin(v[2])*1.6]]));
 addDetails({scene,pr,ln,solids,M,RED});buildRooms(scene,M,solids);
 scene.add(gr.mesh(M.grass,false),pv.mesh(M.paver,false),as.mesh(M.asphalt,false),so.mesh(M.soil,false),ln.mesh(M.line,false),pr.mesh(M.paint));
@@ -182,7 +182,7 @@ const setTime=k=>{T=k;const t=times[k],e=THREE.MathUtils.degToRad(t.e),a=THREE.M
 let comp,sharp=1.75,Q=0,qn=['high','medium','low'];const setQ=k=>{Q=k;$('qual').textContent='Graphics: '+qn[k];const s=[4096,2048,1024][k];sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(s,s);const d=[95,75,50][k],c=sun.shadow.camera;c.left=c.bottom=-d;c.right=c.top=d;c.near=1;c.far=420;c.updateProjectionMatrix();blades.userData.level(k);sharp=[1.75,1.25,.85][k];size()};
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,sharp,Math.sqrt([2.6e6,1.7e6,9e5][Q]/(w*h))));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();comp?.dispose();comp=null;{const pr=R.getPixelRatio(),rt=new THREE.WebGLRenderTarget(w*pr,h*pr,{type:THREE.HalfFloatType,samples:[0,2,2][Q]});comp=new EffectComposer(R,rt);comp.setPixelRatio(1);comp.setSize(w*pr,h*pr);if(Q===0){const ao=new N8AOPass(scene,cam,w*pr,h*pr);Object.assign(ao.configuration,{aoRadius:2.2,distanceFalloff:1,intensity:2.6,halfRes:true,gammaCorrection:false});ao.setQualityMode('Medium');comp.addPass(ao)}else comp.addPass(new RenderPass(scene,cam));if(Q<2)comp.addPass(new UnrealBloomPass(new THREE.Vector2(w/2,h/2),.1,.5,1.05));comp.addPass(new OutputPass());comp.addPass(new ShaderPass(GRADE));if(Q===0)comp.addPass(new SMAAPass(w*pr,h*pr))}}
 addEventListener('resize',size);setTime(0);
-const kept=keep(cv,()=>{setTime(T);setQ(Q);dispatchEvent(new Event('gfxback'));R.shadowMap.needsUpdate=true},(...a)=>say(...a));// after a reset of the graphics card, see keep.js
+const kept=keep(cv,()=>{setTime(T);setQ(Q);dispatchEvent(new Event('gfxback'));R.shadowMap.needsUpdate=true}),renew=fresh();// after a reset of the graphics card, see keep.js
 setQ(matchMedia('(pointer:coarse)').matches?2:0);
 // player
 const me={x:funGate.START[0],y:funGate.START[1],h:1.7,yaw:0,pitch:.02,v:0,mode:'walk'},key={},stick={x:0,y:0};let playing=false,stamps={};try{stamps=JSON.parse(localStorage.pccoeStamps||'{}')}catch{}
@@ -261,11 +261,11 @@ function tick(){const dt=Math.min(.05,clock.getDelta());tt+=dt;wind.value=tt;U.t
  ctx.lit?.(room,T);indoors();live(dt);
  birds.visible=T<2;if(T<2){for(let i=0;i<16;i++){const g=i<9?0:1,a=tt*(.16+g*.05)+i*.14+g*2,r=70+g*34+Math.sin(tt*.3+i)*4;dm.position.set(Math.cos(a)*r+g*30-10,34+g*12+Math.sin(tt*.5+i*1.7)*2.4+i*.3,Math.sin(a)*r+10+(i%3)*1.6);dm.rotation.set(0,-a,0);dm.scale.setScalar(1);dm.updateMatrix();birds.setMatrixAt(i,dm.matrix)}birds.instanceMatrix.needsUpdate=true}
  if(room?.sq)room.sq.update(dt);
- blades.userData.update(cam.position,!!room);swap(cam);folkG.visible=!room;if(!room)folkG.userData.show(cam);mine.show=bike.visible;if(bike.visible){mine.x=bike.position.x;mine.y=-bike.position.z;mine.a=bike.rotation.y;mine.roll+=(me.v||0)*dt/.225;fleet.place(mine)}fleet.update(cam,!!room);{const w=wet.material.uniforms;w.uC.value.copy(cam.position);w.uA.value=room||(me.mode!=='fly'&&playing&&(low<-.3||inside(me.x,me.y,deck.p)))?0:U.wet.value}sky.position.copy(cam.position).setY(0);
+ blades.userData.update(cam.position,!!room);swap(cam);folkG.visible=!room;if(!room)folkG.userData.show(cam);mine.show=bike.visible;if(bike.visible){mine.x=bike.position.x;mine.y=-bike.position.z;mine.a=bike.rotation.y;mine.h=bike.position.y;mine.tip=bike.rotation.z;/* it goes down the ramps with you */mine.roll+=(me.v||0)*dt/.225;fleet.place(mine)}fleet.update(cam,!!room);{const w=wet.material.uniforms;w.uC.value.copy(cam.position);w.uA.value=room||(me.mode!=='fly'&&playing&&(low<-.3||inside(me.x,me.y,deck.p)))?0:U.wet.value}sky.position.copy(cam.position).setY(0);
  cam.getWorldDirection(fw);const cx=Math.round((cam.position.x+fw.x*45)/4)*4,cz=Math.round((cam.position.z+fw.z*45)/4)*4,o=playing?[cx,cz]:[5,20];sun.target.position.set(o[0],0,o[1]);sun.position.set(o[0]+dir.x*200,dir.y*200,o[1]+dir.z*200);
  comp?comp.render():R.render(scene,cam);if(onFrame){const f=onFrame;onFrame=null;f()}}
 let onFrame=null;
-window.__g={fleet,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},stop:()=>speed.stop(),get speed(){return speed}};
+window.__g={fleet,kept,renew,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},stop:()=>speed.stop(),get speed(){return speed}};
 Object.assign(window.__g,{mine,bars});// your own scooter and its handlebar: fun/coins.js paints them gold
 {const G=new Set([M.asphalt,M.paver,M.grass,M.soil]);scene.traverse(o=>{if(o.isMesh&&G.has(o.material))o.renderOrder=3})}// ground after everything that stands on it
 speed=perf(window.__g);if(speed.soft){const s=$('slow'),msg='Your browser is not using the graphics card, so the game will be slow. In Chrome: Settings, System, turn on graphics acceleration, then restart Chrome.';if(s){s.textContent=msg;s.hidden=false}else{const p=document.createElement('p');p.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff4dc;color:#16202e;font-size:14px';p.textContent=msg;$('play').after(p)}}
