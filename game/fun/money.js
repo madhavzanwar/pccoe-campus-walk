@@ -8,7 +8,8 @@
 // Every change is written in bag.log (newest first, 60 lines): {t:time, n:+/- coins, w:why, c:coins after}
 import {bag,keep} from './talk.js';
 export const START=150;
-export const PRICE={idCard:50,helmet:40,coffee:20,chai:10,parleg:5,maggi:40,thali:75,dogBite:10};
+export const PRICE={idCard:50,helmet:40,coffee:20,chai:10,parleg:5,maggi:40,thali:75,dogBite:10,
+  tea:10,pasta:70,puff:20,samosa:15,vadaPav:15,sandwich:35,coldDrink:20,chips:10,water:20,meal:70};
 export const REWARD={coin:2,blueCoin:25,stamp:10,task:30,bell:30,rubbish:5,job:25,win:30};
 bag.coins=Math.max(0,Math.floor(+bag.coins||0));if(!Array.isArray(bag.log))bag.log=[];bag.once={...bag.once};bag.energy??=100;
 const recent={},note=(n,w)=>{bag.log.unshift({t:Date.now(),n,w,c:bag.coins});bag.log.length=Math.min(60,bag.log.length);keep();dispatchEvent(new CustomEvent('money',{detail:{n,w,coins:bag.coins}}))};

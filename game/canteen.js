@@ -7,6 +7,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {Squad,local,ease,clamp} from './athlete.js';
 import {dress} from './uniform.js';
+import {spend,eat,PRICE} from './fun/money.js';
 const O=[-8.6,-25],AX=[.652,.758],AZ=[.758,-.652],F=.135,PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const toMap=(x,z)=>[O[0]+AX[0]*x+AZ[0]*z,O[1]+AX[1]*x+AZ[1]*z];
 const heading=(dx,dz)=>Math.atan2(AX[1]*dx+AZ[1]*dz,AX[0]*dx+AZ[0]*dz);
@@ -129,7 +130,7 @@ const WB='#8a5230',BK='#17181a';
  // side: order window, kitchen behind, chalk board, round glowing noodle sign
  for(const x of[6.33,7.2,8.07])box('G',x,1.15,z0+.03,.07,1.36,.12,BK);for(const y of[1.12,1.86,2.46])box('G',7.2,y,z0+.03,1.8,.06,.12,BK);rbox('G',7.2,1.1,z0-.13,1.86,.05,.34,'#202225',.015);box('T',7.2,1.92,z0+.03,1.7,.54,.008,'#fff');box('T',6.77,1.18,z0+.03,.82,.68,.008,'#fff');
  for(const y of[2.0,2.2]){box('S',7.2,y,z0+.22,1.68,.012,.26,'#cfd3d4');for(let k=0;k<13;k++)if(k%4!==3)cup(6.45+k*.125,y+.012,z0+.2,k%3?1:2,.8)}box('E',7.2,2.42,z0+.12,1.6,.02,.03,'#eaf4ff');
- const chalk=pic(.76,1.55,260,(g,w,h)=>{fill(g,'#17191b',0,0,w,h);for(let i=0;i<60;i++)circ(g,rnd()*w,rnd()*h,.05+rnd()*.1,'rgba(255,255,255,.012)');txt(g,'MENU',w/2,.09,.1,'#f4c04e','center',800);let y=.2;for(const[a,l]of[['HOT',[['Coffee','20'],['Strong coffee','25'],['Tea','12'],['Hot chocolate','45']]],['COLD',[['Cold coffee','45'],['Iced tea','35'],['Lemon cooler','35']]],['EAT',[['Masala Maggi','40'],['Cheese Maggi','55'],['Veg puff','20'],['Paneer puff','28'],['White pasta','70'],['Red pasta','70']]]]){txt(g,a,.06,y,.062,'#f08a4a','left',800);y+=.075;for(const[n,p]of l){txt(g,n,.06,y,.05,'#ece7da','left',500);txt(g,p,w-.06,y,.05,'#ece7da','right',600);fill(g,'rgba(255,255,255,.18)',.06,y+.034,w-.12,.003);y+=.076}y+=.02}});
+ const chalk=pic(.76,1.55,260,(g,w,h)=>{fill(g,'#17191b',0,0,w,h);for(let i=0;i<60;i++)circ(g,rnd()*w,rnd()*h,.05+rnd()*.1,'rgba(255,255,255,.012)');txt(g,'MENU',w/2,.09,.1,'#f4c04e','center',800);let y=.2;for(const[a,l]of[['HOT',[['Coffee','20'],['Strong coffee','25'],['Tea','10'],['Hot chocolate','45']]],['COLD',[['Cold coffee','45'],['Iced tea','35'],['Lemon cooler','35']]],['EAT',[['Masala Maggi','40'],['Cheese Maggi','55'],['Veg puff','20'],['Paneer puff','28'],['White pasta','70'],['Red pasta','70']]]]){txt(g,a,.06,y,.062,'#f08a4a','left',800);y+=.075;for(const[n,p]of l){txt(g,n,.06,y,.05,'#ece7da','left',500);txt(g,p,w-.06,y,.05,'#ece7da','right',600);fill(g,'rgba(255,255,255,.18)',.06,y+.034,w-.12,.003);y+=.076}y+=.02}});
  rbox('G',5.72,.86,z0-.02,.84,1.63,.05,BK,.01);show('A',chalk,5.72,1.675,z0-.049,PI);
  const nd=pic(.8,.8,260,(g,w)=>{fill(g,'#f7b53c',0,0,w,w);noodles(g,w/2,w/2,w*.49,'#f8f4ea')});cylZ('G',7.25,.64,z0-.03,.37,.06,'#2a1a10');disc('EA',nd,7.25,.64,z0-.062,.345,PI);torus('E',7.25,.64,z0-.05,.372,.014,'#ffb84a');
  box('P',x1+.06,F,z0+.35,.04,2.5,.6,'#e8bf1d');
@@ -222,7 +223,7 @@ for(const[x,z,a]of[[43.95,18.9,PI],[29.1,15.2,.3],[36.4,2.3,PI],[36.4,5.4,PI-.4]
  const mw=pic(6.7,2,185,(g,w,h)=>{const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0,'#1b1a24');q.addColorStop(1,'#101116');g.fillStyle=q;g.fillRect(0,0,w,h);
   const col=(x,y,t,l)=>{g.fillStyle='#d8432b';g.beginPath();g.roundRect(x,y-.06,1.12,.12,.02);g.fill();txt(g,t,x+.05,y,.082,'#fff','left',800,1);l.forEach(([n,p],i)=>{txt(g,n,x+.02,y+.13+i*.088,.062,'#f0ece2','left',500,.84);txt(g,p+'/-',x+1.1,y+.13+i*.088,.062,'#f4c04e','right',600)})};
   col(.12,.14,'SANDWICH',[['Veg sandwich',35],['Cheese sandwich',45],['Grilled sandwich',50],['Schezwan sandwich',55],['Club sandwich',70]]);col(.12,.86,'TOAST',[['Butter toast',20],['Cheese toast',40],['Masala toast',35]]);col(1.42,.14,'BURGER',[['Aloo tikki burger',40],['Veg burger',60],['Cheese burger',70],['Paneer burger',85],['Schezwan burger',65]]);col(1.42,.86,'PIZZA',[['Plain cheese pizza',90],['Veg cheese pizza',110],['Corn pizza',115],['Paneer pizza',130],['Special pizza',150]]);
-  col(2.72,.14,'MAGGI',[['Plain Maggi',30],['Masala Maggi',40],['Veg Maggi',45],['Cheese Maggi',55],['Schezwan Maggi',50]]);col(2.72,.86,'PASTA',[['White pasta',70],['Red pasta',70],['Pink pasta',80]]);col(4.02,.14,'HOT PRODUCT',[['Vada pav',15],['Samosa',15],['Veg puff',20],['French fries',60],['Tea',12],['Coffee',18]]);col(4.02,.95,'SOUTH',[['Idli',35],['Medu vada',40],['Masala dosa',60]]);col(5.32,.14,'CREME MASTANI',[['Mango mastani',80],['Pista mastani',85],['Rose mastani',80],['Mango shake',50]]);col(5.32,.8,"CHOCO CREME'S",[['Choco creme',70],['Choco brownie',85],['Cookie creme',80]]);
+  col(2.72,.14,'MAGGI',[['Plain Maggi',30],['Masala Maggi',40],['Veg Maggi',45],['Cheese Maggi',55],['Schezwan Maggi',50]]);col(2.72,.86,'PASTA',[['White pasta',70],['Red pasta',70],['Pink pasta',80]]);col(4.02,.14,'HOT PRODUCT',[['Vada pav',15],['Samosa',15],['Veg puff',20],['French fries',60],['Tea',10],['Coffee',20]]);col(4.02,.95,'SOUTH',[['Idli',35],['Medu vada',40],['Masala dosa',60]]);col(5.32,.14,'CREME MASTANI',[['Mango mastani',80],['Pista mastani',85],['Rose mastani',80],['Mango shake',50]]);col(5.32,.8,"CHOCO CREME'S",[['Choco creme',70],['Choco brownie',85],['Cookie creme',80]]);
   burger(g,.5,1.7,.24);burger(g,1.0,1.78,.16);pizza(g,2,1.76,.2);noodles(g,3.25,1.62,.3);pizza(g,4.5,1.76,.2);drink(g,5.6,1.62,.6,'#e8a02a');drink(g,5.95,1.62,.6,'#5a2a18');drink(g,6.3,1.62,.6,'#d1567a')});
  box('G',41.85,.98,z1+.02,6.8,2.1,.05,'#0f1012');show('EB',mw,41.85,2.03,z1+.05,0);for(let k=0;k<5;k++)box('P',41.85,3.2+k*.09,z1+.03,5,.02,.05,'#a9aca6');
  // cola posters, crates, bins
@@ -363,18 +364,22 @@ const update=(dt,now)=>{fr++;setLight();const c=ctx.cam.position,mx=c.x-O[0],my=
  if(ctx.quality()===0)mirror();else rU.kR.value=0};
 live.visible=all.visible=false;setLight();
 const shown={get visible(){return live.visible},set visible(v){if(v===live.visible)return;live.visible=all.visible=v;if(!v){rU.kR.value=0;for(const l of lamps)l.intensity=0}}};
-// Practice purchases only: no real money, prices or personal details.
+// Food is paid with game coins (fun/money.js), no real money. [words on the button, price name, energy, extra event]
+const FOOD={coffee:['Coffee','coffee',10],tea:['Tea','tea',10],maggi:['Maggi','maggi',20,'maggi'],pasta:['Pasta','pasta',45],puff:['Veg puff','puff',20],chips:['Chips','chips',20],cold:['Cold drink','coldDrink',10],water:['Water','water',10],
+  meal:['Meal','meal',45],samosa:['Samosa','samosa',20],vada:['Vada pav','vadaPav',20],sandwich:['Sandwich','sandwich',20]};
 const shop=(x,z,label,items)=>{const [mx,my]=toMap(x,z);return{x:mx,y:my,r:2,label,
  start(){
   const panel=document.createElement('section');
   panel.setAttribute('aria-label',label);
   Object.assign(panel.style,{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(360px,calc(100% - 32px))',boxSizing:'border-box',padding:'22px',borderRadius:'14px',background:'#f5f5f0',color:'#16202e',pointerEvents:'auto'});
   const title=document.createElement('h2');title.textContent=label;title.style.marginTop='0';panel.append(title);
-  const note=document.createElement('p');note.textContent='Pretend food only. This menu is a guess; no money is used.';panel.append(note);
+  const note=document.createElement('p');note.textContent='Paid with your game coins, not real money. The menu is a guess.';panel.append(note);
   const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Choose something.';
-  for(const item of items){const button=document.createElement('button');button.textContent='Buy '+item;button.style.margin='4px';button.onclick=()=>{status.textContent=item+' collected. Enjoy!';ctx.say(item+' collected — pretend purchase.',3);const ev=item==='coffee'?'coffee':label==='Food counter'?'food':null;if(ev)dispatchEvent(new CustomEvent('campus',{detail:ev}))};panel.append(button)}
+  for(const id of items){const[name,key,food,extra]=FOOD[id],cost=PRICE[key],button=document.createElement('button');button.textContent=`${name}, ${cost} coins`;button.style.margin='4px';
+   // the second click of a double click does not pay again; nothing is given when spend() says no
+   button.onclick=e=>{if(e.detail>1)return;if(!spend(cost,name)){status.textContent=`Not enough coins for ${name}.`;return}eat(food);status.textContent=`${name}: paid ${cost} coins. Enjoy!`;ctx.say(`${name}, ${cost} coins. Enjoy!`,3);for(const ev of[id==='coffee'?'coffee':label==='Food counter'?'food':null,extra])if(ev)dispatchEvent(new CustomEvent('campus',{detail:ev}))};panel.append(button)}
   panel.append(status);const close=document.createElement('button');close.textContent='Back to campus';close.onclick=()=>ctx.endMatch();panel.append(close);ctx.ui.append(panel);panel.querySelector('button').focus();
  },update(){},stop(){ctx.cv.focus()}}};
-const play=[shop(7.2,17.4+KZ,'Coffee shop',['coffee','Maggi','pasta','puff']),shop(9.25,17.2,'Vending machine',['snack','water']),shop(46.7,12.8,'Food counter',['meal','snack'])];
+const play=[shop(7.2,17.4+KZ,'Coffee shop',['coffee','tea','maggi','pasta','puff']),shop(9.25,17.2,'Vending machine',['chips','cold','water']),shop(46.7,12.8,'Food counter',['meal','samosa','vada','sandwich'])];
 return{c:toMap(26,15),range:62,live:shown,update,play,test:{WK,ST,HOLD,act,step,poseW,walkS,statS,toMap,atC,LP}}
 }
