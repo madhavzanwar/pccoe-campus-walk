@@ -30,6 +30,7 @@ const settings=()=>{const m=el('output',{},S.mouse.toFixed(1)+'×');open('Settin
   seg('Time and weather',[[0,'Morning'],[1,'Evening'],[2,'Night'],[3,'Rain']],G.ctx.time(),v=>{S.time=v;save();G.setTime(v)}),
   seg('View',[[false,'Through my eyes'],[true,'From behind']],$('view').getAttribute('aria-pressed')==='true',v=>{S.behind=v;save();G.setView(v)}),
   tog('Sound',$('snd').getAttribute('aria-pressed')==='true',v=>{S.sound=v;save();press('snd',v)}),
+  el('label.range',{},el('span',{},'Sound volume'),el('input',{type:'range',min:0,max:1,step:.05,value:S.volume,oninput(){S.volume=+this.value;save()}})),
   el('label.range',{},el('span',{},'Mouse and finger speed ',m),el('input',{type:'range',min:.4,max:2.5,step:.1,value:S.mouse,oninput(){S.mouse=+this.value;m.textContent=S.mouse.toFixed(1)+'×';save()}})),
   seg('Text size',[[1,'Normal'],[1.15,'Large'],[1.3,'Largest']],S.text,v=>{S.text=v;save();looks()}),
   tog('Stronger contrast',S.contrast,v=>{S.contrast=v;save();looks()}),
