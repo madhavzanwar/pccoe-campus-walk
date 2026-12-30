@@ -1,0 +1,7 @@
+(async()=>{const G=__g,g=G.ROOMS.find(r=>r.id==='gym'),hut=G.ROOMS.find(r=>r.id==='sport'),o={},ms=t=>new Promise(r=>setTimeout(r,t)),$=i=>document.getElementById(i),L=G.mods.find(m=>m.lift).lift,till=async(f,t=60000)=>{const a=performance.now();while(!f()&&performance.now()-a<t)await ms(60);return Math.round(performance.now()-a)},say=()=>[G.room?.id||'out',!!G.match,L.cab.visible,$('quit').style.visibility,Math.round(G.me.x*10)/10,Math.round(G.me.y*10)/10].join();
+G.leave();[G.me.x,G.me.y]=g.out;await till(()=>!$('door').hidden&&/lift/.test($('door').textContent));o.buttons=[...$('door').children].map(b=>b.textContent);$('door').children[0].click();o.riding=say();o.upMs=await till(()=>!G.match);await ms(1500);o.top=say();
+await till(()=>/lift down/.test($('door').textContent));o.downButton=$('door').textContent;$('door').children[0].click();o.goingDown=say();o.downMs=await till(()=>!G.match);await ms(1500);o.ground=say();
+G.ctx.lift(g);G.endMatch();await ms(1500);o.skipUp=say();G.ctx.lift(g,1);G.key.Space=1;await till(()=>!G.match);G.key.Space=0;await ms(1500);o.skipDown=say();
+G.ctx.lift(g);G.leave();await ms(1500);o.leaveInRide=say();G.enter(g);await ms(1500);o.straightIn=say();
+G.ctx.lift(g,1);G.enter(hut);let n=0;const fake={mod:{room:'sport'},start(){},update(){n++},stop(){}};G.startMatch(fake);await ms(3000);o.friendGameInRide=[say(),n>0].join();G.endMatch();await ms(1000);o.after=say();G.leave();o.end=say();
+G.ctx.lift(g);G.enter(hut);await till(()=>!G.match);await ms(1500);o.movedAwayInRide=say();G.leave();return JSON.stringify(o,null,1)})()
