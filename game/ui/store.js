@@ -2,7 +2,8 @@
 const KEY='pccoeUI',DEF={name:'',look:{k:4,shirt:'#a9bfe0',shorts:'#1b2340',tone:.55,bag:'#2b3a55'},quality:'auto',sound:true,volume:.6,mouse:1,behind:false,text:1,contrast:false,quests:{},track:'coffee'};
 let S;try{const s=JSON.parse(localStorage[KEY]||'{}');S={...DEF,...s,look:{...DEF.look,...s.look},quests:{...s.quests}}}catch{S={...DEF,look:{...DEF.look},quests:{}}}
 export const store=S,save=()=>{try{localStorage[KEY]=JSON.stringify(S)}catch{}};
-export const stamps=()=>{try{return JSON.parse(localStorage.pccoeStamps||'{}')}catch{return{}}};
+// buildings are saved by game.js, the other places (S.places) by quests.js
+export const stamps=()=>{try{return{...JSON.parse(localStorage.pccoeStamps||'{}'),...S.places}}catch{return{...S.places}}};
 export const $=i=>document.getElementById(i);
 // small helper to make page parts: el('button.go',{onclick},'Play')
 export const el=(tag,props={},...kids)=>{const[t,...c]=tag.split('.'),e=document.createElement(t||'div');if(c.length)e.className=c.join(' ');for(const[k,v]of Object.entries(props))k in e&&k!=='list'?e[k]=v:e.setAttribute(k,v);e.append(...kids.flat().filter(x=>x!=null));return e};
