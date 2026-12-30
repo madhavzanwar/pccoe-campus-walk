@@ -48,3 +48,18 @@ Photos: one image search gave only 1 or 2 pictures of this place, so the facts c
 - White geese on the bank beside a brown pump box (UPxm 5:38), black water birds on the jetty (p1OE 0:29).
 - Tree trunks have a white and red-brown band. Big red ant hill round a tree (UPxm 8:23). Shed with a thin roof on posts (oqAu 4:07).
 - People: old couples on benches, walkers, joggers, families. Motorbikes park beside the drive, so in the game the scooter may use the drive and the parking, not the garden.
+
+## More SEEN while building (from the stills already collected; no new video was opened, YouTube now asks to sign in)
+- Gate: posts with white caps, red board to the right (UPxmDBIeP_k). Guard room in the left stone tower (oqAu-LT-GII).
+- Memorial: text boards stand on angled side walls (3cEYeBHSblE). Motorbikes park in front of the statues (ItAUFG_FSUY).
+- Dark lamp posts with white lattice, bougainvillea, palms with red-white-red bands behind the terrace rail (p1OExJ0HpxE).
+- Play area: climbing house with blue roofs, yellow tube, blue and red slides that end in round low walls (6YGSPA3Ua1A); red triple slide on blue posts (ItAUFG_FSUY); pale violet swing arches, four-seat duck merry-go-round (OSBy_VGWKD4); noughts-and-crosses board (EqIGEzsfxbA).
+- Bridge deck of pale cross slabs (OSBy_VGWKD4). Stream with round stones and strap-leaved plants (Dnf3PcDV4pk). Pump box on red legs, geese with orange bills (QHGD_0S7Mjg).
+- Trees: white band above, red-brown at the foot (uZQEMMe219I). Deep woods without paint (Q5_TRIkkP5I).
+
+## What was built, and what is a GUESS
+Files: game/talav_plan.js (all positions), talav.js (lake, ground, paths, wall), talav_things.js (gates, statues, memorial, terrace, parking), talav_garden.js and talav_slides.js (bridges, waterfall, play area, slides), talav_green.js, talav_life.js.
+- From the open map (SEEN): lake shape, park border, service road, the road outside. The south shore was moved a few metres, because the map draws it in the middle of the road.
+- GUESS: the main gate stands where the service road meets the road, about 85 m to the right of gate 4. A small side gate about 35 m to the left of gate 4 is our own addition, so that people from gate 4 can enter quickly.
+- GUESS: places of the memorial, bridges, waterfall, play area, machines, shed and ant hill inside the park; the paths; all sizes.
+- The memorial shows plain shapes only: no real faces and no real names.
