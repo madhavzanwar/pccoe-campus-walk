@@ -94,13 +94,14 @@ export const ROOMS=[
 {id:'clab',name:'Computer lab 6105LA',at:['academic',29,.5,4],w:24,d:15,h:3.6,wall:'#f1e8d4',floor:'#97a196',note:'Long rows of computers under exposed beams'},
 {id:'arch',name:'Architecture studio',at:['central',1,.25,4],w:22,d:14,h:3.7,wall:'#f2f2ee',floor:'#d5d2c8',note:'White drawing tables and a painted skyline'},
 {id:'s403',name:'Seminar hall 403, SBPIM',at:['sbp',2,.5,5],w:18,d:16,h:3.8,wall:'#f3ecdb',floor:'#bdb5a4',note:'Orange ceiling and blue curtains'},
-{id:'innov',name:'Innovation centre',at:['mech',6,.27,5],w:18,d:14,h:4.4,wall:'#eceae2',floor:'#8f9496',note:'Student built buggy'}];
+{id:'innov',name:'Innovation centre',at:['mech',6,.27,5],w:18,d:14,h:4.4,wall:'#eceae2',floor:'#8f9496',note:'Student built buggy'},
+{id:'gcan',name:'Canteen, Girls hostel 2',at:['tower',1,.5,4.2],w:15,d:11,h:3.4,wall:'#f3e3c4',floor:'#cfc6b4',note:'Food counter and coffee counter, open to all',own:1}];
 // one picture with rows of book spines, used on every rack. Rows 0-3 colour blocks, 4-6 mixed, 7 magazines
 const bookMat=(()=>{let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647,c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');g.fillStyle='#1d2124';g.fillRect(0,0,1024,512);const K=['#5a3a9c','#2b9fc0','#e8e6de','#2f7a52','#b5352f','#2c3f94','#3aa7c6','#d8d2c0'],mix=['#7d2f2a','#2d4a6b','#c9a14a','#3f6b4f','#e6e1d3','#5a3d5c','#222a33','#c4431f','#2b8fa8'];
   for(let r=0;r<7;r++)for(let x=2;x<1022;){const b=K[(r*3+Math.floor(x/128)*(r+2))%8],w=5+R()*6,h=42+R()*16;g.fillStyle=r<4&&R()<.93?b:mix[R()*9|0];g.fillRect(x,r*64+63-h,w,h);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x+w-1.4,r*64+63-h,1.4,h);g.fillStyle='rgba(255,255,255,.75)';g.fillRect(x+1,r*64+52,w-2.5,6);if(R()<.5)g.fillRect(x+1,r*64+63-h+7,w-2.5,3);x+=w+.4;if(R()<.03)x+=14}
   for(let x=4;x<1020;x+=46){g.fillStyle=mix[R()*9|0];g.fillRect(x,452,38,58);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(x+4,457,24,6);g.beginPath();g.moveTo(x+2,512);g.lineTo(x+20,470);g.lineTo(x+40,512);g.fillStyle='#f3f2ee';g.fill()}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.MeshStandardMaterial({map:t,roughness:.8})})();
-const fanGeo=(()=>{const B=new Batch();B.cyl(0,0,-.06,.13,.12,'#4a2c20',14);B.cyl(0,0,.06,.018,.4,'#4a2c20',8);for(let k=0;k<3;k++){const a=k*2.094,u=[Math.cos(a),Math.sin(a)];B.box(u[0]*.42,u[1]*.42,-.02,u,.62,.13,.012,'#5a3626',true)}return B})();
+export const fanGeo=(()=>{const B=new Batch();B.cyl(0,0,-.06,.13,.12,'#4a2c20',14);B.cyl(0,0,.06,.018,.4,'#4a2c20',8);for(let k=0;k<3;k++){const a=k*2.094,u=[Math.cos(a),Math.sin(a)];B.box(u[0]*.42,u[1]*.42,-.02,u,.62,.13,.012,'#5a3626',true)}return B})();
 export function buildRooms(scene,M,solids){
   const polish=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.3,envMapIntensity:.6}),fanM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6});
   const lampM=new THREE.MeshStandardMaterial({vertexColors:true,emissive:'#fff4dc',emissiveIntensity:.9}),winM=new THREE.MeshStandardMaterial({vertexColors:true,emissive:'#dceaf5',emissiveIntensity:.55});

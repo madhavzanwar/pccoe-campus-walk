@@ -103,3 +103,6 @@ ID card print, T-shirt chest logo, how the library parts join, number of admin w
 - Measured from the map shapes: the lane wall is 32.3 m long, the lane 5.8 to 6.1 m wide. The ramp lies fully inside the building, so the lane stays free.
 - GUESS: everything inside. 1011 m2 below the Computer Science building (the first parking has 720), plus a second hall of about 550 m2 under the gap and Girls hostel no. 2, reached by a 9.6 m wide passage through the lane wall. Ramp 4.6 m wide and 15 m long, steps to the gap at the other end of the wall, 244 two-wheelers, 11 cars, pump room, guard, students, one scooter rider coming from gate 3, sign near gate 3.
 - GUESS: there is a basement under the girls hostel and under the lane at all. Under the lane its ceiling is just below the ground, so it is 2.63 m high there.
+
+## Canteen on the ground floor of Girls hostel no. 2
+- The student says there is a canteen there. **GUESS: everything about how it looks**: the door (the porch on the north-east face, where the CANTEEN sign already was), the lit glass front, the two tables outside, and the whole room (counter, menu boards, 8 tables, fridge, people). Food and prices are the same as in the canteen under the Architecture college and are made up too. To change it: game/girlscanteen.js.
