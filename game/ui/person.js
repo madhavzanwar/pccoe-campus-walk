@@ -21,7 +21,7 @@ export class Person{
     m.setPosition(j.x,j.y-fw*(p.d.name.includes('Female')?11:13.5),j.z-4);this.bag.matrix.copy(a.W).multiply(a.M[k]).multiply(m);this.bag.matrixWorldNeedsUpdate=true}
 }
 // Woman 1 wears a pink jacket that looks like skin to athlete.js. This tells the two apart by their place in the picture.
-function jacket(m){const old=m.onBeforeCompile;m.onBeforeCompile=s=>{old(s);s.fragmentShader=s.fragmentShader.replace('bool sk=','vec2 ju=vec2(vMapUv.x,1.-vMapUv.y);bool jk=ju.x<.665&&ju.y<.8&&!(ju.y<.3&&(ju.x<.21||ju.x>.46));bool sk=!jk&&')};m.customProgramCacheKey=()=>'ui-jacket'}
+export function jacket(m){const old=m.onBeforeCompile;m.onBeforeCompile=s=>{old(s);s.fragmentShader=s.fragmentShader.replace('bool sk=','vec2 ju=vec2(vMapUv.x,1.-vMapUv.y);bool jk=ju.x<.665&&ju.y<.8&&!(ju.y<.3&&(ju.x<.21||ju.x>.46));bool sk=!jk&&')};m.customProgramCacheKey=()=>'ui-jacket'}
 // the live 3D picture on the start screen
 export function preview(cv,look){let r,p,raf=0,turn=.5,drag=null,last=0,dead=false;const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,.1,20);cam.position.set(0,1.12,4.5);cam.lookAt(0,.93,0);
   scene.add(new THREE.HemisphereLight('#ffffff','#b9b39d',1.5));const s=new THREE.DirectionalLight('#fff3df',2.7);s.position.set(2.200,4,3.500);s.castShadow=true;s.shadow.mapSize.set(1024,1024);Object.assign(s.shadow.camera,{left:-1.500,right:1.500,top:2.200,bottom:-.5});scene.add(s);const f=new THREE.DirectionalLight('#cfe0ff',1.1);f.position.set(-3,2,-2);scene.add(f);
