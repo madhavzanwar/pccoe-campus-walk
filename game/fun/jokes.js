@@ -13,6 +13,7 @@ const CHIPS='Out of chips. Please take emotional support.';
 const SPLIT=['Bro, GPay is not opening.','One tea. Five and five. Where is your five?','I will send it tonight. Which tonight, I will not say.'];
 const SABZI={name:'Mystery sabzi',text:'Guess the dish at the counter.',answers:['Aloo','Aloo, but red','Aloo, but green'],end:'Correct. It was aloo. Yesterday also aloo.',no:'I brought tiffin'};
 const TOPPER='I studied nothing, bro. Only 14 chapters. Twice.';
+const SLEEPER='I am reading with my forehead.';
 //LISTS
 // ---------- end of the words ----------
 
@@ -47,5 +48,7 @@ export async function build(ctx){
     const p=sat.find(a=>near([a.x,a.y],7));if(!p)return;const two=[p,sat.find(a=>a!==p&&hypot(a.x-p.x,a.y-p.y)<2.5)||p];const a=two[line%2];voice([a.x,a.y],SPLIT[line++%SPLIT.length],3.5,'split',1.6);gap=4});
   arrive(()=>inRoom('mess')&&near(spot('mess',6,5.6),2),()=>ask({name:SABZI.name,text:SABZI.text,options:[...SABZI.answers.map(t=>({t,go(){ask({name:'Counter',text:SABZI.end})}})),{t:SABZI.no}]}));
   arrive(()=>inRoom('cs')&&near(who('cs',spot('cs',-7,-4.6)),3.5),()=>voice(who('cs',spot('cs',-7,-4.6)),TOPPER,5,'topper',1.6));
+  const nap=()=>{const a=ROOMS.find(q=>q.id==='cs').people?.find(a=>a.lean>.5);return a?[a.x,a.y]:spot('cs',4,-.4)};
+  arrive(()=>inRoom('cs')&&near(nap(),3),()=>voice(nap(),SLEEPER,5,'sleeper',1.5));
 //JOKES
   return{always:true,c:[0,0],test:{spot},update(dt){for(const f of tick)f(dt)}}}
