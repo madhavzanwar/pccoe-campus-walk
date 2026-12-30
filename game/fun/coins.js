@@ -79,7 +79,7 @@ export async function build(ctx){const{scene,solids,blocks,me,ROAD,ROOMS,CAN,FIE
   addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){touch=true;show()}},true);
   const wal=el('dialog',{id:'wallet','aria-label':'Wallet'}),TABS=['Shop','History','How to earn','Prices'];let tab=0,note='';document.body.append(wal);
   wal.addEventListener('keydown',e=>e.stopPropagation());wal.addEventListener('close',()=>G()?.cv.focus());
-  function shop(t=tab){const g=G();if(!g||g.match)return;tab=t;note='';if(!wal.open){for(const k in g.key)g.key[k]=0;g.stick.x=g.stick.y=0;me.v=0;document.exitPointerLock?.();wal.showModal()}draw()}
+  function shop(t=tab){const g=G();if(!g||g.match)return;tab=t;note='';if(!wal.open){for(const k in g.key)g.key[k]=0;g.ctx.stick.x=g.ctx.stick.y=0;me.v=0;document.exitPointerLock?.();wal.showModal()}draw()}
   const row=(a,small,b,cls)=>el('li',{},el('div',{},a,small?el('small',{},small):null),typeof b==='string'?el('b',{className:cls||''},b):b);
   const buy=q=>{const b=bag.got[q.k];if(b){bag.got[q.k]=b===true?'off':true;note=`${q.n} is ${b===true?'off':'on'}.`;keep()}else if(!canPay(q.c))note=`${q.n} needs ${q.c} coins. ${POOR[Math.random()*POOR.length|0]}`;else if(spend(q.c,q.n)){bag.got[q.k]=true;note=q.y;keep();play('coin ting',.5)}draw()};
   function body(){if(tab===0)return[el('p',{role:'status'},note||'Fixed price, no bargaining, not even for toppers.'),el('ul',{},GOODS.map(q=>{const b=bag.got[q.k];return row(q.n,b?'Bought':null,el('button',{type:'button',onclick:()=>buy(q)},b?(b===true?'Switch off':'Switch on'):`Buy, ${q.c} coins`))}))];
