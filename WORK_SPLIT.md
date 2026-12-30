@@ -6,7 +6,7 @@
 | Canteen | s-canteen | Codex | [x] |
 | Football | s-football | Codex | [x] |
 | Gym, table tennis, carrom (moved to Claude on 29 December, the owner asked) | s-tabletennis | Claude | [x] |
-| Cricket and kabaddi improvements | new branch, after s-ground is merged | Codex | [ ] |
+| Cricket and kabaddi improvements (moved to Claude on 30 December, the owner asked) | cricket, kabaddi | Claude | [ ] |
 | Screens and menus | ui-screens | Codex | [x] |
 | Playing with friends: ideas, then ask the owner | new branch | Codex | [ ] |
 
