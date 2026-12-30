@@ -50,18 +50,21 @@ export const MESS=[
  'Do not run, the floor is wet and I am old school.','That chair is for card holders. That one also.','Beta, even the principal shows me the card.','Extra papad? Extra card!',
  'I do not sleep. The register does not sleep.','Achar is free. Looking at the achar is free. Touching it is not.'];
 export const MESS_BYE='Tomorrow bring the card!';
-export const MESS_TALK={name:'Mess Wale Bhaiya',text:'Mess card?',
- options:[['I forgot it','Forgot! Did you forget to be hungry? No! Go in. I am coming with you.'],
-  ['It is in my other pant','Very good. Then tomorrow your other pant can eat here. Today I will watch this one.'],
-  ['I am the mess card','Oh! Then lie flat, I have to put a stamp on you. ...No? Then walk, I am right behind you.']],
- idCard:['Show my college ID card','This is for the college. The dal does not know the college. MESS card!'],
- ok:'OK, OK, bhaiya'};
+export const MESS_TALK={name:'Mess Wale Bhaiya',text:'Mess card? No card? Pay and eat, the thali is hot!',
+ pay:'Pay $ coins and eat',leave:'Sorry, I am leaving',
+ idCard:['Show my college ID card','This is for the college. The dal does not know the college. MESS card! I am coming with you.'],
+ left:'OK beta, I will walk you to the door.',
+ poor:'Arre, pocket is on diet today? No problem, the rice will wait. Pick up coins on the road, or do small jobs.',
+ full:'Your pet is already full, beta! Keep your coins.',
+ paid:'😊 Pet bhar ke khao, beta!',
+ ok:'OK, bhaiya'};
 // ---------- end of the words ----------
 
 import * as THREE from 'three';
 import {teacherHead} from './heads.js';
 import {Squad,local} from '../athlete.js';
 import {ask,bubble,hush,talking,bag} from './talk.js';
+import {spend,eat,full,PRICE,FOOD_ENERGY} from './money.js';
 import {WALK} from '../places.js';
 const {hypot,atan2,sin,cos,min,max,abs,PI}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=(x,a,b)=>x<a?a:x>b?b:x;
 const turn=(a,b,k)=>a+atan2(sin(b-a),cos(b-a))*min(1,k),diff=(a,b)=>atan2(sin(b-a),cos(b-a));
@@ -153,7 +156,9 @@ function teacher(ctx){const{scene,PP,me,solids}=ctx,line_=(k,o)=>{const p=WALK[k
      const R=local(a,-.05,.98,-.2).lerp(local(a,-.16,1.42+.04*sin(n*9)*arm,.62),arm);if(arm>.05&&arm<.95)R.addScaledVector(local(a,-.4,1.1,.05).sub(R),.55*sin(arm*PI));a.R={p:R,w:1};a.L={p:local(a,.27,.99,.1),w:1};P.draw(dt)}}}
 
 // ---------- 3. the man who asks for the mess card
-function messman(ctx){const{scene,PP,me,solids,cam}=ctx,r=ctx.ROOMS.find(q=>q.id==='mess'),[X,Y]=r.c,S=solids.filter(([a,b])=>abs((a[0]+b[0])/2-X)<=r.w/2&&abs((a[1]+b[1])/2-Y)<=r.d/2),in_=()=>abs(me.x-X)<=r.w/2&&abs(me.y-Y)<=r.d/2;
+// He walks on a grid of the free floor, so he goes round tables. Speed and turning change softly, and every frame moves him.
+const STOP=1.6,VMAX=4.2,CELL=.2,TURN=3,CAP=.2;// stands this far from you, metres a second, grid, radians a second, most radians in one frame
+function messman(ctx){const{scene,PP,me,solids}=ctx,r=ctx.ROOMS.find(q=>q.id==='mess'),[X,Y]=r.c,in_=()=>abs(me.x-X)<=r.w/2&&abs(me.y-Y)<=r.d/2;
   const P=person(PP,scene,{k:3,x:X-.5,y:Y-4.4,f:-PI/2,tone:.6,shirt:'#8fa9bd',shorts:'#3a3f47'}),a=P.a,h=P.head;
   // he is no wall: the player can always walk through him, he steps aside by himself
   {const i=Squad.all?.indexOf(P.sq);if(i>=0)Squad.all.splice(i,1)}
@@ -161,35 +166,67 @@ function messman(ctx){const{scene,PP,me,solids,cam}=ctx,r=ctx.ROOMS.find(q=>q.id
    const ap=mat('#f1eee4',{side:THREE.DoubleSide});P.on('Spine',shell(P,.95,1.3,-1.0,1.0,.016,ap));P.on('Pelvis',shell(P,.52,.97,-1.25,1.25,.022,ap,.03),box(.2,.13,.008,mat('#dcd7c8'),0,.8,P.out(0,.95)+.05),shell(P,.95,.985,0,PI*2,.024,mat('#c9c3b2',{side:THREE.DoubleSide})))}
   const steel=mat('#cfd4d8',{metalness:.75,roughness:.25,side:THREE.DoubleSide}),ladle=new THREE.Group(),bowl=new THREE.Mesh(new THREE.SphereGeometry(.05,18,10,0,PI*2,PI/2,PI/2),steel);bowl.position.set(0,.36,.045);ladle.add(rod(.007,.44,steel,0,.14),bowl);ladle.matrixAutoUpdate=false;
   const book=new THREE.Group();book.add(box(.17,.24,.022,mat('#9c2f2a')),box(.16,.23,.018,mat('#f4f1e6'),.006,0,.004),box(.1,.05,.002,mat('#f1e7c8'),0,.05,-.0125));const name=tag(.13);name.set('Mess Wale Bhaiya');P.g.add(ladle,book,name);
-  let was=false,st='',ts=0,say=0,trail=[],stuck=0,n=0,away=false,t=0,vel=0,px=0,py=0,jumps=0,mv=0;const line=(w,k=3.4)=>{bubble(()=>{const u=P.up();u[2]+=.27;return u},w,k,'mess');say=k+.6+Math.random()*2};
-  const inside=(x,y)=>abs(x-X)<r.w/2-.4&&abs(y-Y)<r.d/2-.4,ok=(x,y)=>inside(x,y)&&free(S,x,y,x,y);
-  const start=()=>{st='come';ts=0;trail=[];away=false;stuck=0;px=me.x;py=me.y;const l=[[X-.5,Y-4.4]];for(let k=0;k<16;k++)for(const R of[3,2.2,1.5])l.push([me.x+cos(PI/2+k*2.4)*R,me.y+sin(PI/2+k*2.4)*R]);const q=l.find(([x,y])=>hypot(x-me.x,y-me.y)<4.5&&ok(x,y)&&free(S,x,y,me.x,me.y))||[me.x,me.y+1.4];a.x=q[0];a.y=q[1];a.f=atan2(me.y-a.y,me.x-a.x)};
-  const question=()=>{st='ask';const T=MESS_TALK,l=[...T.options];if(bag.id)l.push(T.idCard);ask({name:T.name,text:T.text,options:l.map(([w,q])=>({t:w,go(){ask({name:T.name,text:q,options:[{t:T.ok}]});st='follow';ts=0;say=2;trail=[]}}))})};
-  // how long the way to the player still is
-  const way=(g,i)=>{if(!g||i<0)return hypot(me.x-a.x,me.y-a.y);let l=hypot(g[0]-a.x,g[1]-a.y);for(;i<trail.length-1;i++)l+=hypot(trail[i+1][0]-trail[i][0],trail[i+1][1]-trail[i][1]);return l};
-  // seen by the camera?
-  const v3=V(),seen=(x,y)=>{v3.set(x,1.2,-y).project(cam);return v3.z<1&&abs(v3.x)<1.15&&abs(v3.y)<1.3};
-  return{id:'mess',P,get state(){return st},get jumps(){return jumps},get trail(){return trail},update(dt){const now=in_();
+  // things he must not walk into. A table is a box with its stools, the counter is a long box, the rest are lines
+  let boxes=null,lines=null,grid=null,seen_,queue,nx,ny;
+  const make=()=>{boxes=[];lines=[];for(const[p,q]of solids){if(abs((p[0]+q[0])/2-X)>r.w/2||abs((p[1]+q[1])/2-Y)>r.d/2)continue;const l=abs(q[0]-p[0]),flat=abs(q[1]-p[1])<.01;
+      if(flat&&abs(l-2)<.01)boxes.push([(p[0]+q[0])/2,p[1],1.2,1.02]);else if(flat&&l>10)boxes.push([(p[0]+q[0])/2,p[1],l/2+.2,.65]);else lines.push([p,q])}
+    nx=Math.ceil(r.w/CELL);ny=Math.ceil(r.d/CELL);grid=new Uint8Array(nx*ny);seen_=new Int32Array(nx*ny);queue=new Int32Array(nx*ny);
+    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)grid[i*ny+j]=ok(cx(i*ny+j),cy(i*ny+j))?1:0};
+  const cx=c=>X-r.w/2+((c/ny|0)+.5)*CELL,cy=c=>Y-r.d/2+(c%ny+.5)*CELL;
+  const ok=(x,y)=>{if(!(abs(x-X)<r.w/2-.4&&abs(y-Y)<r.d/2-.4))return false;for(const b of boxes)if(abs(x-b[0])<b[2]&&abs(y-b[1])<b[3])return false;
+    for(const[p,q]of lines){const dx=q[0]-p[0],dy=q[1]-p[1],t=clamp(((x-p[0])*dx+(y-p[1])*dy)/(dx*dx+dy*dy||1),0,1);if(hypot(x-p[0]-dx*t,y-p[1]-dy*t)<.34)return false}return true};
+  const clear=(x0,y0,x1,y1)=>{const n=Math.ceil(hypot(x1-x0,y1-y0)/.12)||1;for(let i=1;i<=n;i++)if(!ok(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n))return false;return true};
+  // the free square nearest to a point
+  const cell=(x,y)=>{const i=clamp((x-X+r.w/2)/CELL|0,0,nx-1),j=clamp((y-Y+r.d/2)/CELL|0,0,ny-1);let best=-1,bd=1e9;for(let k=0;k<20&&(best<0||k*CELL<bd);k++)for(let u=-k;u<=k;u++)for(let v=-k;v<=k;v++){if(max(abs(u),abs(v))!==k)continue;const p=i+u,q=j+v;if(p<0||q<0||p>=nx||q>=ny||!grid[p*ny+q])continue;const d=hypot(cx(p*ny+q)-x,cy(p*ny+q)-y);if(d<bd){bd=d;best=p*ny+q}}return best};
+  // shortest way: spread from the goal, so that the steps lead from him to the goal
+  const DIR=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],path=[];
+  const route=(gx,gy)=>{path.length=0;const s=cell(a.x,a.y),g=cell(gx,gy);if(s<0||g<0)return;seen_.fill(0);let h=0,n=0;queue[n++]=g;seen_[g]=g+1;
+    while(h<n){const c=queue[h++];if(c===s)break;const i=c/ny|0,j=c%ny;for(let d=0;d<8;d++){const u=i+DIR[d][0],v=j+DIR[d][1];if(u<0||v<0||u>=nx||v>=ny)continue;const q=u*ny+v;if(seen_[q]||!grid[q]||d>3&&!(grid[u*ny+j]&&grid[i*ny+v]))continue;seen_[q]=c+1;queue[n++]=q}}
+    if(!seen_[s])return;for(let c=s;c!==g;){c=seen_[c]-1;path.push(c)}};
+  let was=false,st='',ts=0,say=0,n=0,vel=0,back=0,yr=0,plan=0,len=0,wx=0,wy=0,paid=false,going=false,fast=false,d0=9;const line=(w,k=3.4)=>{bubble(()=>{const u=P.up();u[2]+=.27;return u},w,k,'mess');say=k+.6+Math.random()*2};
+  const home=[X-.5,Y-4.4];
+  const start=()=>{if(!grid)make();st='come';ts=0;vel=back=yr=plan=0;d0=9;paid=going=false;const l=[home];for(let k=0;k<16;k++)for(const R of[3,2.4,1.9])l.push([me.x+cos(PI/2+k*2.4)*R,me.y+sin(PI/2+k*2.4)*R]);const q=l.find(([x,y])=>hypot(x-me.x,y-me.y)<4.5&&ok(x,y)&&clear(x,y,me.x,me.y))||home;a.x=q[0];a.y=q[1];a.f=atan2(me.y-a.y,me.x-a.x);wx=me.x;wy=me.y};
+  const follow=()=>{st='follow';ts=0;say=2.5};
+  const reply=text=>{ask({name:MESS_TALK.name,text,options:[{t:MESS_TALK.ok}]});follow()};
+  // money first, food only when the money was taken, and only once in one visit
+  const pay=()=>{if(paid)return;if(full()){ctx.say('You are full. Keep your coins for later.',3);line(MESS_TALK.full,4);follow();return}
+    if(!spend(PRICE.thali,'Mess thali')){reply(MESS_TALK.poor);return}paid=true;eat(FOOD_ENERGY.thali);st='done';ts=0;plan=0;line(MESS_TALK.paid,5);ctx.messMeal?.();dispatchEvent(new CustomEvent('campus',{detail:'thali'}))};
+  const question=()=>{st='ask';const T=MESS_TALK,l=[{t:`${T.pay.replace('$',PRICE.thali)} (+${FOOD_ENERGY.thali} energy)`,go:pay}];if(bag.id)l.push({t:T.idCard[0],go:()=>reply(T.idCard[1])});l.push({t:T.leave,go(){follow();line(T.left,3.5)}});ask({name:T.name,text:T.text,options:l})};
+  // the legs fit the speed. Walking and jogging change over at the same point of the step
+  const legs_=(v,dt)=>{const c=a.kit.d.clips,was_=fast?'jog':'walk';fast=v>(fast?2:2.5);const to=fast?'jog':'walk';if(to!==was_&&c[to]&&c[was_])a.t*=c[to][2]/c[was_][2];
+    a.clip='idle';a.clip2=to;a.mix=max(min(1,abs(v)/.8),.3*min(1,abs(yr)/2));a.rate=abs(v)>.05?v/(fast?2.41:1.01):1};
+  return{id:'mess',P,get state(){return st},get jumps(){return 0},get speed(){return max(vel,back)},get paid(){return paid},ok:(x,y)=>ok(x,y),update(dt){const now=in_();
      if(!now){if(was){was=false;P.g.visible=false;hush('mess');if(st==='follow'&&me.x<600){const o=r.out;bubble(()=>[o[0]+r.n[0]*-1.2,o[1]+r.n[1]*-1.2,2.3],MESS_BYE,4,'mess')}st=''}return}
-     if(hudOff())return;if(!was){was=true;P.g.visible=true;start()}
-     t+=dt;if(t<.025)return;dt=min(t,.25);t=0;n+=dt;ts+=dt;if(!talking())say-=dt;
-     const d=hypot(me.x-a.x,me.y-a.y),to=atan2(me.y-a.y,me.x-a.x);let v=0;
-     {const q=hypot(me.x-px,me.y-py);if(q>3)trail=[];else mv+=(q/dt-mv)*min(1,dt*8)}px=me.x;py=me.y;
-     // the way the player walked: he can always walk there too
-     const e=trail.at(-1);if(!e||hypot(e[0]-me.x,e[1]-me.y)>.2)trail.push([me.x,me.y]);if(trail.length>400)trail.shift();
-     const atDoor=hypot(me.x-r.start[0],me.y-r.start[1])<2.3;if(!atDoor&&hypot(me.x-r.start[0],me.y-r.start[1])>5)away=true;
-     const want=st==='come'?1.35:1.3;
-     if(st==='follow'&&away&&atDoor){away=false;line(MESS_BYE,4)}
-     if(st==='ask'&&!talking()){st='follow';say=2}
-     if(st!=='ask'&&d>want+.08){// the farthest place of that way that he can see from here
-       let g=null,gi=-1;for(const w of[.32,.22,.12]){if(free(S,a.x,a.y,me.x,me.y,w)){g=[me.x,me.y];break}for(let i=trail.length-1;i>=0;i--)if(free(S,a.x,a.y,...trail[i],w)){g=trail[i];gi=i;break}if(g)break}
-       const pace=st==='come'?1.5:clamp(mv+(way(g,gi)-want)*2.6,.5,8.4);
-       if(g){const x=a.x,y=a.y;v=step(a,g[0],g[1],gi<0?min(pace,(d-want)/max(dt,.001)):pace,dt);if(gi>0){trail.splice(0,gi);gi=0}if(gi>=0&&hypot(g[0]-a.x,g[1]-a.y)<.03&&trail.length>1)trail.shift()}
-       stuck=v<.15?stuck+dt:0}else{stuck=0;a.f=turn(a.f,to,dt*6)}
-     // too near: he makes room
-     if(d<.75&&st==='follow'){const k=min(2.4*dt,.75-d);for(const w of[0,.8,-.8,1.5,-1.5]){const x=a.x-cos(to+w)*k,y=a.y-sin(to+w)*k;if(ok(x,y)){a.x=x;a.y=y;v=max(v,k/dt*.6);break}}}
-     if(st==='follow'&&(stuck>3||d>9)){const c=[...trail].reverse().concat(Array.from({length:12},(_,k)=>[me.x+sin(me.yaw+k*.52)*1.5,me.y-cos(me.yaw+k*.52)*1.5])).find(([x,y])=>{const q=hypot(x-me.x,y-me.y);return q>1.1&&q<3&&ok(x,y)&&!seen(x,y)});if(c&&!seen(a.x,a.y)){a.x=c[0];a.y=c[1];stuck=0;jumps++}}
-     if(st==='come'&&(d<1.5||ts>4)&&!talking())question();if(st==='follow'&&say<0&&!talking())line(pick(MESS));
-     vel+=(v-vel)*min(1,dt*10);legs(a,vel,dt);a.look+=(clamp(diff(a.f,to),-1,1)-a.look)*min(1,dt*5);a.pitch=.05;
+     if(hudOff()||!(dt>0))return;if(!was){was=true;P.g.visible=true;start()}
+     dt=min(dt,.1);n+=dt;ts+=dt;if(!talking())say-=dt;
+     if(st==='ask'&&!talking())follow();
+     let d=hypot(me.x-a.x,me.y-a.y);const to=atan2(me.y-a.y,me.x-a.x),gx=st==='done'?home[0]:me.x,gy=st==='done'?home[1]:me.y;
+     // the way, looked for again a few times a second
+     if((plan-=dt)<0||hypot(gx-wx,gy-wy)>.5){plan=.2;wx=gx;wy=gy;route(gx,gy)}
+     // aim at the farthest point of the way that he can walk straight to
+     let k=-1;for(let i=min(path.length-1,30);i>=0;i--)if(clear(a.x,a.y,cx(path[i]),cy(path[i]))){k=i;break}
+     let tx=a.x,ty=a.y;if(k>=0){tx=cx(path[k]);ty=cy(path[k])}else if(path.length){tx=cx(path[0]);ty=cy(path[0])}
+     len=hypot(tx-a.x,ty-a.y);for(let i=max(k,0);i<path.length-1;i++)len+=hypot(cx(path[i+1])-cx(path[i]),cy(path[i+1])-cy(path[i]));
+     // how far is still to go
+     let left;if(st==='done')left=len;else{const e=path.length?path.at(-1):-1;left=d<=STOP+.05?0:len+(e<0?0:hypot(cx(e)-me.x,cy(e)-me.y))-STOP;if(e<0||len<.12)left=0}
+     if(st==='ask'||d<1)left=st==='done'?left:0;
+     if(left>(st==='done'?.15:.3))going=true;else if(left<.04)going=false;
+     const want=going?min(st==='done'?1.3:VMAX,left*2.2,Math.sqrt(2*3.5*left)+.1):0;
+     vel+=clamp(want-vel,-6*dt,3.2*dt);if(vel<.02&&!want)vel=0;
+     // turning: softly, and never more than a little in one frame
+     const head=going&&len>.05?atan2(ty-a.y,tx-a.x):st==='done'?atan2(me.y-a.y,me.x-a.x):to,err=diff(a.f,head);
+     yr+=clamp(clamp(err*7,-TURN,TURN)-yr,-24*dt,24*dt);let turned=clamp(yr*dt,-CAP,CAP);if(turned*err>0&&abs(turned)>abs(err))turned=err;a.f+=turned;
+     // too near: he gets out of your way, faster when you come faster. No jumps: only his own steps
+     const closing=max(0,(d0-d)/dt);d0=d;const room_=st!=='come'&&d<1.1&&me.mode==='walk'?min(6,(1.1-d)*5+(closing<9?closing:0)):0;back+=clamp(room_-back,-10*dt,30*dt);
+     let v=0;
+     if(back>.05&&back>vel){for(const w of[0,.7,-.7,1.4,-1.4,2,-2]){const x=a.x-cos(to+w)*back*dt,y=a.y-sin(to+w)*back*dt;if(ok(x,y)){a.x=x;a.y=y;v=-back;vel=0;break}}}
+     else if(vel>0){const f=max(0,cos(min(abs(err),PI/2))),s=vel*dt*f;if(s>0){
+         // the way he faces, or else straight to the next point, or else sliding along what is there
+         for(const w of[a.f,head,head+.8,head-.8,head+1.45,head-1.45]){const x=a.x+cos(w)*s,y=a.y+sin(w)*s;if(ok(x,y)){a.x=x;a.y=y;v=s/dt;break}}}}
+     d=hypot(me.x-a.x,me.y-a.y);
+     if(st==='come'&&(d<STOP+.15||ts>4)&&!talking())question();if(st==='follow'&&say<0&&!talking())line(pick(MESS));
+     legs_(v,dt);a.look+=(clamp(diff(a.f,to),-1,1)-a.look)*min(1,dt*5);
+     // a happy nod after you paid
+     a.pitch=.05+(st==='done'&&ts<2?.16*max(0,sin(ts*7)):0);
      const F=V(cos(a.f),0,-sin(a.f)),shake=st==='follow'?.05*sin(n*7)*max(0,sin(n*.9)):0;a.R={p:local(a,-.27,1.18+shake,.32),w:1,aim:V(0,1,0).addScaledVector(F,.25).normalize(),face:F};a.L={p:local(a,.14,1.08,.27),w:1};
      P.draw(dt);a.hand('R',ladle.matrix);const m=local(a,.06,1.17,.31);book.position.copy(m);book.rotation.set(0,a.f+PI/2,0,'YXZ');book.rotateX(.9);name.position.set(a.x,a.h+h.top+.2,-a.y)}}}

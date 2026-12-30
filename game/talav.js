@@ -37,7 +37,7 @@ export async function build(ctx){
  // the scooter stays on the drive and the parking. Asked for in the garden, or put there from far away: go on foot from here
  let ok=null,told=-99,was='walk';const tell=(now,s)=>{if(now-told>4){told=now;ctx.say(s,3)}};
  const ride=now=>{const me=ctx.me,from=was;was=me.mode;if(me.mode==='fly'){ok=null;return}if(from==='fly'&&(T.inPark(me.x,me.y)||T.inLake(me.x,me.y)))land0();
-  if(me.mode!=='ride'||bag.got.lake||!T.inPark(me.x,me.y)||T.onDrive(me.x,me.y)){ok=me.mode==='ride'?[me.x,me.y]:null;return}
+  if(me.mode!=='ride'||bag.got.lake||ctx.shut?.(me.x,me.y)||!T.inPark(me.x,me.y)||T.onDrive(me.x,me.y)){ok=me.mode==='ride'?[me.x,me.y]:null;return}
   if(ok&&hypot(ok[0]-me.x,ok[1]-me.y)<3){[me.x,me.y]=ok;me.v=0;if(!offer(now))tell(now,'No scooters in the garden without the lake pass. Park here and walk.')}else{ok=null;document.getElementById('walk').click();was='walk';if(!offer(now))tell(now,'No scooters in the garden without the lake pass. You walk from here.')}};
  // the lake pass: paid once, kept for ever. Not asked again for 8 seconds after a no
  let asked=-99;const offer=now=>{if(talking()||now-asked<8)return false;asked=now;ask({name:'Garden guard',text:`Scooters are not allowed in the garden. But with a lake pass you can ride everywhere here. You pay once and it is yours for ever. You have ${bag.coins} coins.`,options:[{t:`Buy the lake pass, ${PRICE.lakePass} coins`,go(){if(bag.got.lake||!spend(PRICE.lakePass,'Lake scooter pass'))return;bag.got.lake=true;keep();document.getElementById('ride').click();ctx.say('Lake pass bought. Ride slowly, the geese have no brakes.',4)}},{t:'No, I will walk'}]});return true};

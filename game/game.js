@@ -17,9 +17,11 @@ import {ROAD,BOUND,GATES,FIELD,RED,LIST,centre,buildCampus,TOUR,INSIDE,CAN} from
 import {loadAthletes,Squad,Athlete} from './athlete.js';
 import {bump} from './bump.js';
 import {dress,dressWalkers} from './uniform.js';
+import * as studio from './studio.js';
 import {campusSound} from './sound.js';
 import * as badminton from './sports/badminton.js';
 import * as tabletennis from './sports/tabletennis.js';
+import * as funTasks from './fun/tasks.js';
 import * as football from './sports/football.js';
 import * as ground4 from './sports/ground.js';
 import * as canteen from './canteen.js';import * as girlscanteen from './girlscanteen.js';
@@ -38,6 +40,7 @@ import * as funMess from './fun/mess.js';
 import * as funJobs from './fun/jobs.js';
 import * as funJokes from './fun/jokes.js';
 import * as funQuiz from './fun/quiz.js';
+import * as funDate from './fun/date.js';
 import * as TV from './talav_plan.js';import * as talav from './talav.js';
 import * as parking from './parking.js';import * as openpark from './openpark.js';
 import {PALMS,BUSHES,CARS,SCOOTS,ROOMS,UNIFORM,addDetails,buildRooms,side} from './details.js';
@@ -224,11 +227,11 @@ const take=(m,q)=>{mods.push(q);spots.push(...(q.play||[]).map(p=>Object.assign(
 // a module built late waits until all are built: its update() and its play spots may need the whole game
 const add=async(m,later)=>{const t=performance.now();try{const q=await m.build(ctx);if(q){if(later){if(q.live)q.live.visible=false;late.push([m,q])}else take(m,q)}}catch(e){broke=true;console.error(e)}
  for(const w of ctx.ways||[])if(!WAYS.includes(w))WAYS.push(w);ms[m===parking.second?'second':NAMES.get(m)||'?']=Math.round(performance.now()-t)};
-const NAMES=new Map(Object.entries({girlscanteen,openpark,signs,places,parking,talk,gate:funGate,archfront,badminton,tabletennis,football,ground:ground4,canteen,railway,talav,people:funPeople,coins:funCoins,dogs:funDogs,mess:funMess,jobs:funJobs,jokes:funJokes,quiz:funQuiz}).map(([a,b])=>[b,a]));
+const NAMES=new Map(Object.entries({girlscanteen,openpark,signs,places,parking,talk,gate:funGate,archfront,badminton,tabletennis,football,ground:ground4,canteen,railway,talav,people:funPeople,coins:funCoins,dogs:funDogs,mess:funMess,jobs:funJobs,jokes:funJokes,quiz:funQuiz,studio,tasks:funTasks,date:funDate}).map(([a,b])=>[b,a]));
 // the canteen's two lamps are made now: a lamp added later would make the computer prepare every surface again
 ctx.canLamps=[0,1].map(()=>{const l=new THREE.PointLight('#fff1dc',0,13,1.5);scene.add(l);return l});
 for(const m of[signs,places,parking,talk,funGate,archfront])await add(m);
-const LATE=[[canteen,'the canteen'],[girlscanteen,'the hostel canteen'],[badminton,'the badminton hall'],[tabletennis,'the table tennis room'],[football,'the football ground'],[ground4,'the other games'],[parking.second,'the second parking'],[openpark,'the open parking'],[funPeople,'people'],[funCoins,'coins'],[funDogs,'dogs'],[funMess,'the mess'],[funJobs,'jobs'],[funJokes,'jokes'],[funQuiz,'the maths quiz'],[railway,'the railway'],[talav,'the lake']];
+const LATE=[[studio,'the studio'],[canteen,'the canteen'],[girlscanteen,'the hostel canteen'],[badminton,'the badminton hall'],[tabletennis,'the table tennis room'],[football,'the football ground'],[ground4,'the other games'],[parking.second,'the second parking'],[openpark,'the open parking'],[funPeople,'people'],[funCoins,'coins'],[funDogs,'dogs'],[funMess,'the mess'],[funJobs,'jobs'],[funJokes,'jokes'],[funTasks,'small jobs'],[funDate,'the date'],[funQuiz,'the maths quiz'],[railway,'the railway'],[talav,'the lake']];
 let low=0;// every door into a room, and how deep the ground is under your feet
 const startMatch=p=>{if(tooTired(p))return;talk.close();match=p;for(const k in key)key[k]=0;heroS.g.visible=bike.visible=false;$('hud').classList.add('match');$('door').hidden=true;$('game').hidden=false;p.start();cv.focus()},endMatch=()=>{if(!match)return;const p=match;match=null;p.stop?.();$('hud').classList.remove('match');$('game').hidden=true;$('game').textContent='';door=null;me.pitch=0;cv.focus()};$('quit').onclick=endMatch;addEventListener('keydown',e=>{if(e.code==='Escape'&&match)endMatch()});
 // the library and the badminton hall at night: the ceiling lamps are on, so the whole hall is evenly lit
