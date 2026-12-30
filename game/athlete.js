@@ -1,6 +1,7 @@
 // Sports people: Rocketbox bodies (MIT) that run, reach, crouch, lean, kick and hold things. All sizes in metres.
 // Three axes: x = east, y = up, z = -north. A person with heading `f` (map angle, 0 = east, PI/2 = north) looks along (cos f, 0, -sin f).
 import * as THREE from 'three';
+import {tailor,dressSquad} from './uniform.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),dec=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 export {ease,clamp};
@@ -31,13 +32,13 @@ export class Squad{
   // list: Athlete options, each may have kit colours: shirt, shorts (css colours or null to keep the picture), tone 0..1 (skin, 1 = dark)
   constructor(P,list,{shadow=true}={}){this.g=new THREE.Group();this.a=list.map(o=>o instanceof Athlete?o:new Athlete(o));this.set=[];
     P.forEach((p,k)=>{const l=this.a.filter(a=>a.k===k);if(!l.length)return;const n=p.d.nb,tx=new Float32Array(n*3*l.length*4),t=new THREE.DataTexture(tx,n*3,l.length,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;
-      const g=p.g.clone(),c=new THREE.Color(),A=(nm,s,f)=>{const q=new Float32Array(l.length*s);l.forEach((a,i)=>q.set(f(a),i*s));g.setAttribute(nm,new THREE.InstancedBufferAttribute(q,s))};
+      const wear=l.some(a=>a.wear),g=(wear?tailor(p):p.g).clone(),c=new THREE.Color(),A=(nm,s,f)=>{const q=new Float32Array(l.length*s);l.forEach((a,i)=>q.set(f(a),i*s));g.setAttribute(nm,new THREE.InstancedBufferAttribute(q,s))};
       A('shirt',3,a=>a.shirt?c.set(a.shirt).toArray():[-1,0,0]);A('shorts',3,a=>a.shorts?c.set(a.shorts).toArray():[-1,0,0]);A('skin',4,a=>{const q=a.tone??.35+Math.random()*.45;return[1-.42*q,1-.56*q,1-.66*q,1]});
-      const patch=s=>{s.uniforms.uB={value:t};s.vertexShader=POSE+s.vertexShader.replace('#include <beginnormal_vertex>','pose();vec3 objectNormal=normalize(vec3(dot(R0.xyz,normal),dot(R1.xyz,normal),dot(R2.xyz,normal))+vec3(1e-4,2e-4,1e-4));').replace('#include <begin_vertex>',`${s.vertexShader.includes('beginnormal_vertex')?'':'pose();'}vPart=part;vShirt=shirt;vShorts=shorts;vSkin=skin;vec4 pq=vec4(position*${p.d.ps.toFixed(9)},1.);vec3 transformed=vec3(dot(R0,pq),dot(R1,pq),dot(R2,pq));`);
+      if(wear)A('wear',4,a=>a.wear||[0,.4,0,0]);const patch=s=>{s.uniforms.uB={value:t};if(wear)dressSquad(s,p.d.name,p.d.ps);s.vertexShader=POSE+s.vertexShader.replace('#include <beginnormal_vertex>','pose();vec3 objectNormal=normalize(vec3(dot(R0.xyz,normal),dot(R1.xyz,normal),dot(R2.xyz,normal))+vec3(1e-4,2e-4,1e-4));').replace('#include <begin_vertex>',`${s.vertexShader.includes('beginnormal_vertex')?'':'pose();'}vPart=part;vShirt=shirt;vShorts=shorts;vSkin=skin;vec4 pq=vec4(position*${p.d.ps.toFixed(9)},1.);vec3 transformed=vec3(dot(R0,pq),dot(R1,pq),dot(R2,pq));`);
        if(s.fragmentShader.includes('#include <color_fragment>'))s.fragmentShader='varying float vPart;varying vec3 vShirt;varying vec3 vShorts;varying vec4 vSkin;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 c=sqrt(max(diffuseColor.rgb,0.));float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sa=(mx-mn)/max(mx,.02);bool sk=c.r>c.g*1.06&&c.g>c.b*1.02&&sa>.2&&sa<.72&&mx>.3;float lu=dot(c,vec3(.3,.55,.15));
 if(sk||vPart<.5&&mx>.3)diffuseColor.rgb*=vSkin.rgb;else if(KIT2&&vPart>.5&&vPart<2.5&&vShirt.r>=0.)diffuseColor.rgb=(c.b>c.r*1.25?vShirt:vShorts)*(.82+.3*lu);else if(vPart>.5&&vPart<1.5&&vShirt.r>=0.)diffuseColor.rgb=vShirt*(.82+.3*lu);else if(vPart>1.5&&vPart<2.5&&vShorts.r>=0.)diffuseColor.rgb=vShorts*(.82+.3*lu);}`.replace('KIT2',k===2?'true':'false'))};
-      const mat=new THREE.MeshStandardMaterial({map:p.map,roughness:.78,alphaTest:.35,side:THREE.DoubleSide});mat.onBeforeCompile=patch;mat.customProgramCacheKey=()=>'ath'+k+p.d.ps;const dep=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:p.map,alphaTest:.35});dep.onBeforeCompile=patch;dep.customProgramCacheKey=()=>'athd'+p.d.ps;
+      const mat=new THREE.MeshStandardMaterial({map:p.map,roughness:.78,alphaTest:.35,side:THREE.DoubleSide});mat.onBeforeCompile=patch;mat.customProgramCacheKey=()=>'ath'+k+p.d.ps+wear;const dep=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:p.map,alphaTest:.35});dep.onBeforeCompile=patch;dep.customProgramCacheKey=()=>'athd'+p.d.ps+wear;
       const m=new THREE.InstancedMesh(g,mat,l.length);m.customDepthMaterial=dep;m.castShadow=shadow;m.receiveShadow=true;m.boundingSphere=new THREE.Sphere();this.g.add(m);
       l.forEach((a,i)=>{a.kit=p;a.i=i;a.M=Array.from({length:n},()=>new THREE.Matrix4());a.W=new THREE.Matrix4()});this.set.push({p,l,m,t,tx})});
     this.update(0)}
