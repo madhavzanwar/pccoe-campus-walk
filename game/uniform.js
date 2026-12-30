@@ -24,7 +24,7 @@ export function tailor(p){if(p.tailored)return p.tailored;const g=p.g,k=p.d.ps,A
   const N=n+24,mk=(a,T,s,norm)=>{const o=new T(N*s);o.set(a.array);return new THREE.BufferAttribute(o,s,norm)},pos=mk(x,Int16Array,4),nor=mk(A.normal,Int8Array,4,true),uv=mk(A.uv,Uint16Array,2,true),b=mk(bi,Uint8Array,4),w=mk(bw,Uint8Array,4,true),zone=new Float32Array(N);
   for(let i=0;i<n;i++){let z=0;for(let c=0;c<4;c++)if(arm[bi.getComponent(i,c)])z+=bw.getComponent(i,c);zone[i]=z}
   {const kn=[4,18,32,46,60],box=kn.map(()=>[99,-99,99,-99]),hand=[];for(let i=0;i<n;i++){if(zone[i]<.7||x.getX(i)<0)continue;const X=x.getX(i)*k*S,Y=x.getY(i)*k*S,Z=x.getZ(i)*k*S,t=(X-18)*.677+(146-Z)*.737,nn=(X-18)*.737-(146-Z)*.677;kn.forEach((c,j)=>{if(Math.abs(t-c)<5){const q=box[j];q[0]=Math.min(q[0],Y);q[1]=Math.max(q[1],Y);q[2]=Math.min(q[2],nn);q[3]=Math.max(q[3],nn)}});if(t>63&&t<69)hand.push([A.uv.getX(i),A.uv.getY(i)])}
-   SKIN.set(p.d,{arm:box.map((q,j)=>q[0]>q[1]?new THREE.Vector3(-3,0,4):new THREE.Vector3((q[0]+q[1])/2,(q[2]+q[3])/2,(q[1]-q[0]+q[3]-q[2])/4)),hand:skinOf(p.map,hand)})})}
+   SKIN.set(p.d,{arm:box.map((q,j)=>q[0]>q[1]?new THREE.Vector3(-3,0,4):new THREE.Vector3((q[0]+q[1])/2,(q[2]+q[3])/2,(q[1]-q[0]+q[3]-q[2])/4)),hand:skinOf(p.map,hand)})}
   // sports men wear shorts: give their bare legs the width of trousers
   if(skin){const ax=[0,0,0,0];for(let i=0;i<n;i++){const z=x.getZ(i)*k;if(z>12&&z<60&&zone[i]<.1){const s=x.getX(i)>0?1:0,X=x.getX(i)*k,Y=x.getY(i)*k,cx=(s?1:-1)*(fem?10:10.2),cy=z>32?-1.5+(z-32)*-.05:1.5-(32-z)*.03,dx=X-cx,dy=Y-cy,r=Math.hypot(dx,dy),R=(7.4+(z-12)/48*1.9)*(fem?.93:1);if(r>1&&r<R){pos.setX(i,(cx+dx/r*R)/k);pos.setY(i,(cy+dy/r*R)/k)}}}}
   // card: stands a little in front of the cloth at the belly
