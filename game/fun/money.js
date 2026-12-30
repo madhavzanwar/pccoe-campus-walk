@@ -9,7 +9,7 @@
 // bag.earned and bag.spent are totals that never get cut: earned - spent = coins, always.
 import {bag,keep} from './talk.js';
 export const START=150;
-export const PRICE={idCard:50,helmet:40,coffee:20,chai:10,parleg:5,maggi:40,thali:75,dogBite:10,
+export const PRICE={idCard:50,helmet:40,coffee:20,chai:10,parleg:5,maggi:40,thali:75,dogBite:10,funnyHorn:1200,
   tea:10,pasta:70,puff:20,samosa:15,vadaPav:15,sandwich:35,coldDrink:20,chips:10,water:20,meal:70};
 export const REWARD={coin:2,blueCoin:25,stamp:10,task:30,bell:30,rubbish:5,job:25,win:30,wallet:25,late:10,proxy:15,award:10};
 bag.coins=Math.max(0,Math.floor(+bag.coins||0));if(!Array.isArray(bag.log))bag.log=[];bag.once={...bag.once};bag.energy??=100;
