@@ -29,7 +29,7 @@ const W={
 
 // ---- gates. in: arrow to the inside, w: half of the zone that is watched
 const U={'Side gate':[.79,-.61],'Gate 1':[.79,-.61],'Gate 2':[.83,-.56],'Gate 3':[.814,-.581],'Gate 4':[.977,.214]};
-const G=GATES.map(([name,x,y])=>{const u=U[name];let v=[-u[1],u[0]];if(!inside(x+v[0]*4+u[0],y+v[1]*4+u[1],BOUND))v=[-v[0],-v[1]];return{name,x,y,u,v,w:name==='Side gate'?4.2:7.5,P:(s,o)=>[x+u[0]*s+v[0]*o,y+u[1]*s+v[1]*o],so:(a,b)=>[(a-x)*u[0]+(b-y)*u[1],(a-x)*v[0]+(b-y)*v[1]]}});
+const G=GATES.map(([name,x,y])=>{const u=U[name];let v=[-u[1],u[0]];if(!inside(x+v[0]*4+u[0],y+v[1]*4+u[1],BOUND))v=[-v[0],-v[1]];return{name,x,y,u,v,w:name==='Side gate'?5.6:7.5,P:(s,o)=>[x+u[0]*s+v[0]*o,y+u[1]*s+v[1]*o],so:(a,b)=>[(a-x)*u[0]+(b-y)*u[1],(a-x)*v[0]+(b-y)*v[1]]}});
 const g3=G.find(g=>g.name==='Gate 3'),g2=G.find(g=>g.name==='Gate 2');
 export const START=[...g3.P(0,-9),g3.x,g3.y];
 // ---- shop: on the right when you stand outside Gate 3, at the corner behind the small lane. s = to the right for a customer who looks at it, o = into the shop
