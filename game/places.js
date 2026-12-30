@@ -111,6 +111,7 @@ export function build(ctx){const{scene,M,std,solids,PP}=ctx;
   const C=R(52,6).p,{cam,me}=ctx;let heard=null;
   return{always:true,c:C,update(dt){const x=cam.position.x,y=-cam.position.z,out=me.x<600;g.visible=out&&cam.position.y<120&&Math.hypot(x-C[0],y-C[1])<85;if(g.visible){t+=dt;if(t>.1){sq.update(t);t=0}}
     watchman(dt,x,y,out);second(dt,x,y,out);
+    if((HUSH.t-=dt)>0)wait=Math.max(wait,1);
     if(out&&(wait-=dt)<0&&Math.hypot(me.x-GUARD2[0],me.y-GUARD2[1])<8){bubble(()=>[GUARD2[0],GUARD2[1],1.75],LINES[line++%LINES.length],4.5,'guard2');wait=7}
     const f=ctx.sfx;if(!f)return;if(heard!==f){heard=f;f.add('drain water',flow)}if(!out)return;
     // the nearest point of the water
@@ -119,7 +120,7 @@ export function build(ctx){const{scene,M,std,solids,PP}=ctx;
 // The security guard on a plastic chair beside the old blue car. To move him change GUARD: x, y, way he looks (0 = east, PI/2 = north).
 export const GUARD=[38.75,-74.35,1.95];
 // The guard at the Polytechnic end wall, and what he says when you come near
-const WALL=side('long',1),GUARD2=[...WALL.P(.5,0,5.4),Math.atan2(WALL.n[1],WALL.n[0])];export{GUARD2};
+const WALL=side('long',1),GUARD2=[...WALL.P(.5,0,5.4),Math.atan2(WALL.n[1],WALL.n[0])];export{GUARD2};export const HUSH={t:0};// seconds in which the guard says no line of his own
 const LINES=['ATM? There was never an ATM here. Go to class.','Stationery? Borrow a pen like everyone else.','I guard this wall. So far nobody has stolen it.','No money comes out of me. Do not press anything.','Looking for the ATM? It left. Even it wanted a holiday.','Why are you standing? Attendance is that side.'];
 export function guard({scene,M,PP,solids},at=GUARD){const[x,y,a]=at,g=new THREE.Group(),B=new Batch(),f=[Math.cos(a),Math.sin(a)],l=[-f[1],f[0]],P=(s,t)=>[x+f[0]*s+l[0]*t,y+f[1]*s+l[1]*t],c='#7c2a2c';scene.add(g);
   B.box(...P(0,0),.43,f,.45,.45,.035,c);for(let k=0;k<4;k++)B.box(...P(-.215-k*.014,0),.53+k*.1,f,.025,.43-k*.02,.075,c);for(const e of[-.24,.24]){B.box(...P(-.02,e),.64,f,.43,.05,.03,c);B.box(...P(.19,e),.03,f,.036,.036,.61,c);B.box(...P(-.215,e),.03,f,.036,.036,.87,c)}

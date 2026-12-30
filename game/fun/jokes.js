@@ -39,7 +39,7 @@ export async function build(ctx){
   const arrive=(where,fn)=>{let was=false;tick.push(()=>{const is=where();if(is&&!was&&quiet()){was=true;fn()}else if(!is)was=false})};
   // paid and counted already when ordered, so nothing can be lost: this is only the waiting
   let timer=null;addEventListener('ordered',e=>{if(e.detail.label!=='Food counter'||timer)return;
-    const text=el('div',{}),skip=el('button',{type:'button'},FIVE.skip),card=el('div',{id:'fivemin',role:'status'},text,skip);card.style.cssText='position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:50;background:#f6f6f1;color:#16202e;border-radius:14px;padding:12px 18px;text-align:center;font:700 18px/1.5 Inter,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35);pointer-events:auto';document.body.append(card);
+    const text=el('div',{}),skip=el('button',{type:'button'},FIVE.skip),card=el('div',{id:'fivemin',role:'status'},text,skip);card.style.cssText='position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:50;background:#f6f6f1;color:#16202e;border-radius:14px;padding:12px 18px;text-align:center;font:700 18px/1.5 Inter,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35);pointer-events:auto';document.body.append(card);
     const steps=[...[5,4,3,2,1].map(n=>`${FIVE.wait}: ${n}`),`${FIVE.again} 5`,...[4,3,2,1].map(n=>`${FIVE.wait}: ${n}`)];let i=0;
     const end=()=>{clearInterval(timer);timer=null;card.remove();say(FIVE.done,4)};skip.onclick=end;text.textContent=steps[0];timer=setInterval(()=>{if(++i<steps.length)text.textContent=steps[i];else end()},700)});
   let shh=0;tick.push(dt=>{shh-=dt;const r=room();if(!r||r.id!=='lib'&&r.id!=='cs'||me.v<4.5||shh>0||!quiet())return;shh=6;

@@ -6,12 +6,12 @@ import {earn,REWARD} from './money.js';
 import {el} from '../ui/store.js';
 import {Squad} from '../athlete.js';
 import {UNIFORM,side} from '../details.js';
-import {GUARD2} from '../places.js';
+import {GUARD2,HUSH} from '../places.js';
 import {inLake} from '../talav_plan.js';
 const {hypot,sin,cos,atan2,min,max,round,ceil,PI,random}=Math,campus=d=>dispatchEvent(new CustomEvent('campus',{detail:d}));
 const css=`#jobbtn{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);z-index:8;min-height:48px;padding:10px 18px;border-radius:24px;font-weight:700;pointer-events:auto;white-space:nowrap;max-width:94vw}
 #jobline{position:absolute;left:50%;top:80px;transform:translateX(-50%);z-index:4;background:#f6f6f1;color:#16202e;border-radius:10px;padding:6px 12px;font:700 14px/1.35 Inter,system-ui,sans-serif;text-align:center;white-space:pre-line;pointer-events:none;max-width:60vw}
-@media(max-width:820px){#jobline{top:auto;bottom:150px;max-width:70vw}}`;
+@media(max-width:820px){#jobline{top:auto;bottom:208px;max-width:70vw}}`;
 
 export async function build(ctx){
   const{scene,solids,blocks,inside,me,ROAD,ROOMS,say}=ctx,doc=document,root=new THREE.Group();scene.add(root);doc.head.append(el('style',{},css));
@@ -64,7 +64,7 @@ export async function build(ctx){
   const wallet=new THREE.Group();mesh(new THREE.BoxGeometry(.34,.07,.24),std('#6b3a1b'),0,.05,0,wallet);mesh(new THREE.BoxGeometry(.08,.075,.245),std('#d8b24a'),.1,.052,0,wallet);root.add(wallet);
   const W={p:null,off:0,held:false},drop=()=>{W.p=spots[random()*spots.length|0];wallet.position.set(W.p[0],0,-W.p[1]);W.off=0};drop();wallet.position.y=0;
   const found=()=>ask({name:'A lost wallet',text:'Somebody dropped a wallet. What will you do?',options:[{t:`Take it to the guard (+${REWARD.wallet} coins)`,go(){W.held=true;W.off=300}},{t:'Keep it',go(){W.off=300;say('It was empty. Karma.',4);award('karma','Karma collector')}},{t:'Leave it there'}]});
-  const hand=()=>{if(!W.held)return;W.held=false;const got=earn(REWARD.wallet,'Lost wallet returned',{key:'wallet',max:2});award('honest','Honest soul');say(got?`Wallet returned: +${got} coins`:'Wallet returned. The guard is out of thank-you money.',4);bubble(()=>[GUARD2[0],GUARD2[1],1.75],'Honest student? I must write this down.',5,'guard2')};
+  const hand=()=>{if(!W.held)return;W.held=false;const got=earn(REWARD.wallet,'Lost wallet returned',{key:'wallet',max:2});award('honest','Honest soul');say(got?`Wallet returned: +${got} coins`:'Wallet returned. The guard is out of thank-you money.',4);HUSH.t=5;bubble(()=>[GUARD2[0],GUARD2[1],1.75],'Honest student? I must write this down.',5,'guard2')};
 
   // ---------- proxy: a friend of a late student waits near the Academic Building
   const A=side('academic',29),PX=free(...A.P(.5,9,4),.9)||A.P(.5,9,4);let wait=0;
