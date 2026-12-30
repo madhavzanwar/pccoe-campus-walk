@@ -3,6 +3,7 @@
 // Pitch axes: x runs from the IT building goal (-) to the Architecture goal (+), y = to the left of that, z = up. Metres and seconds.
 import * as THREE from 'three';
 import {Squad,ease,clamp} from '../athlete.js';
+import {dress} from '../uniform.js';
 
 /* ------------------------------------------------ sizes ------------------------------------------------ */
 export const HL=29.5,HW=17.6,R=.11,GW=1.8,GH=2.1,D1=1,D2=1,BOX=9,BOXW=8.2,CR=6.5; // small box goals and only a centre circle, as seen in the campus video
@@ -416,7 +417,7 @@ export async function build(ctx){
   // friends beside the pitch: some sit on the low wall, some stand
   const wy=(x,s)=>{const w=fr.W.find(q=>Math.abs(q[1])>.9&&q[1]*s>0);return(w[2]-w[0]*x)/w[1]};
   const fans=[[-7.2,1,3,1],[-6.4,1,4,1],[-4.9,1,6,1],[2.6,1,3,0],[3.5,1,5,0],[9,-1,4,0],[8.1,-1,3,0],[-12.6,-1,4,1]].map(([x,s,k,sit],i)=>{const y=wy(x,s)-s*(sit?.23:1.25),f=-s*PI/2,[X,Y]=fr.to(x,y);return{x,y,f,sit,l:0,c:0,o:{k,x:X,y:Y,f:f+fr.a,shirt:k===5?'#7a2f5a':null,tone:.45+i*.06,s:.96+i%3*.03,mixes:[['idle',1-sit],['sit',sit],['talk',0],['clap',0],['cheer',0]],h:H+(sit?.2:0)}}});
-  const fq=new Players(ctx.PP,fans.map(f=>f.o));live.add(fq.g);m.still=fans.map(f=>[f.x,f.y]);fans.forEach((f,i)=>f.a=fq.a[i]);
+  const fq=new Players(ctx.PP,dress(fans.map(f=>f.o),'watching',true));live.add(fq.g);m.still=fans.map(f=>[f.x,f.y]);fans.forEach((f,i)=>f.a=fq.a[i]);
   const crowd=dt=>{fans.forEach((f,i)=>{const b=m.b,a=f.a,go=m.cheer>i*.13&&m.cheer<3-i*.09,X=a.mixes,s=(k,v)=>X[k][1]+=(v-X[k][1])*Math.min(1,dt*4),talk=!go&&Math.sin(m.t*.37+i*2.4)>.55;f.c+=((go?1:0)-f.c)*Math.min(1,dt*5);
       if(f.sit){/* clap while sitting */const g=.045+.12*Math.abs(Math.sin(m.t*(8.5+i*.4)+i)),C=Math.cos(f.f),S=Math.sin(f.f);for(const[n,l]of[['R',-g],['L',g]]){const T=a[n]||(a[n]={p:V(),w:0});view.w(f.x+C*.33-S*l,f.y+S*.33+C*l,1.36,T.p);T.w=f.c}}else{s(0,go?0:talk?.1:1);s(2,talk?1:0);s(3,go&&i%2===0?1:0);s(4,go&&i%2?1:0)}
       const w=wrap(Math.atan2(b.y-f.y,b.x-f.x)-f.f),l=talk?(i%2?.7:-.7):clamp(w,-1.3,1.3);f.l+=(l-f.l)*Math.min(1,dt*3.5);a.twist=f.l*.3;a.look=clamp(f.l*.7,-1,1);a.pitch=.08});fq.update(dt)};

@@ -6,6 +6,7 @@ import {Match} from './badminton_sim.js';
 import {Players,Athlete,Look,V,FLOOR,racketGeo,stringsGeo,stringsTex,shuttleGeo,canvas} from './badminton_view.js';
 import {buildHall,COURTS} from './badminton_hall.js';
 import {Play} from './badminton_game.js';
+import {dress} from '../uniform.js';
 export async function build(ctx){
   const r=ctx.ROOMS.find(q=>q.id==='sport'),[X,Y]=r.c,live=new THREE.Group();r.g.add(live);const hall=buildHall(ctx,r),C=COURTS.map(y=>({X,Y:Y+y}));
   // people
@@ -20,7 +21,7 @@ export async function build(ctx){
   const idle={t:0,phase:'idle',hold:null,server:null,doubles:false},w0={x:.9,z:-1.25,vx:0,vz:0,s:-1,mode:'walk',hop:-9,face:{x:0,z:3},stroke:null},mL=new Look(me,C[0]),oL=new Look(opp,C[0]);me.visible=false;
   // a few on the benches and by the wall
   const watch=[[-9.55,-1.65,0,3,'sit'],[-9.55,-.75,.1,4,'sit'],[9.55,6.1,Math.PI,6,'sit'],[-9.55,6.9,-.1,1,'sit'],[-8.85,3.9,.15,3,'talk'],[-8.8,4.75,-.9,6,'idle'],[9.1,-3.4,Math.PI-.2,4,'idle']].map(([x,y,f,k,clip],i)=>mk({x:X+x,y:Y+y,f,k,clip,shirt:k<2?W[8][0]:['#3f6fa0','#d8d4c6',null,'#8a2430','#e6e2d6','#6a4a8a','#2f7a5a'][i],shorts:k<2?W[8][1]:null,tone:.45+i*.06,h:FLOOR,f0:f}));
-  const squad=new Players(ctx.PP,list);live.add(squad.g);
+  dress(watch,'watching',true);const squad=new Players(ctx.PP,list);live.add(squad.g);
   // rackets, strings, shuttles, soft shadows
   const all=[mL,oL,...G.flatMap(g=>g.L)],NR=all.length,NS=G.length+1,im=(g,m,n,sh)=>{const k=new THREE.InstancedMesh(g,m,n);k.frustumCulled=false;k.castShadow=!!sh;live.add(k);return k};
   const frames=im(racketGeo(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.25}),NR,true),strings=im(stringsGeo(),new THREE.MeshStandardMaterial({map:stringsTex(),transparent:true,side:THREE.DoubleSide,depthWrite:false,roughness:.6}),NR);strings.renderOrder=3;all.forEach((_,i)=>frames.setColorAt(i,new THREE.Color(['#2f6fe0','#e8462a','#f0f0ee','#f2c02a','#1fa36a','#e8462a','#3a3d44','#2f6fe0','#d83a7a','#f0f0ee','#1fa36a','#f28a2a'][i%12])));
@@ -53,7 +54,7 @@ export async function build(ctx){
     if(play.on){const p=pm?.p[0];play.view(dt,t0,st[0].on?st[0].p:null,p?{x:p.x,z:p.z}:null)}}
   const w1={t:0,phase:'idle',hold:null,server:null,doubles:false},w1p={x:.4,z:4.6,vx:0,vz:0,s:1,mode:'play',hop:-9,stroke:null};
   const start=()=>{mL.init=oL.init=false;mL.f=null;play.last={x:w0.x,z:w0.z,mx:w1p.x,mz:w1p.z};play.start()},stop=()=>{const m=play.m;play.back=m?{x:m.p[1].x,z:m.p[1].z}:null;play.stop();Object.assign(ctx.me,{x:X+3.4,y:C[0].Y-3.7,yaw:Math.atan2(2.4,2.6),pitch:0})};
-  const spot=x=>({x:X+x,y:C[0].Y,r:3.3,label:'Play badminton',start,update(){},stop});
+  const spot=x=>({x:X+x,y:C[0].Y,r:4.2,label:'Play badminton',start,update(){},stop});
   // with a friend. The room calls start and stop on both sides; the screens for it are loaded when a friend is there
   let fp=null,job=0;const G2=()=>window.__g,over=()=>{job++;if(!two)return;two.end();two=null;opp.visible=true;me.visible=false;play=solo;wasOn=false;oL.init=false};
   import('../net/room.js').then(({room})=>{const load=()=>import('./badminton_friend.js'),bye=n=>{if(bye.t&&performance.now()-bye.t<900)ctx.say(`${n||'Your friend'} left the game. You are back in the hall.`,4);bye.t=0};

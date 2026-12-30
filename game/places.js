@@ -5,6 +5,7 @@ import {Batch,inside} from './build.js';
 import {ROAD,BOUND} from './campus.js';
 import {SCOOTS,BUSHES,UNIFORM} from './details.js';
 import {Squad} from './athlete.js';
+import {dress} from './uniform.js';
 let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 // ---- Benches. From the road towards the building: kerb, narrow plant bed with trees, low wall, benches under the cover, walking path, lawn, building.
@@ -25,13 +26,15 @@ export const WALK=[12,34,56,66,80,93].map(d=>R(d,11.4).p);
 const ZONE=[[11,3.45],[30,3.45],[48.2,3.45],[77.5,3.45],[93.6,3.45],[93.6,9.2],[77.5,9.2],[48.2,9.2],[30,9.2],[11,9.2]].map(q=>R(...q).p);
 export const strip=(x,y)=>inside(x,y,ZONE);
 
-// ---- Covered drain along the compound wall. W(s,o): s metres along the wall from its south corner, o metres in from the wall.
+// ---- Covered drain in the middle of the lane, bikes along the compound wall. W(s,o): s metres along the wall from its south corner, o metres in from the wall.
 const wa=BOUND[11],wb=BOUND[10],wl=Math.hypot(wb[0]-wa[0],wb[1]-wa[1]),wu=[(wb[0]-wa[0])/wl,(wb[1]-wa[1])/wl],wn=[-wu[1],wu[0]],W=(s,o)=>[wa[0]+wu[0]*s+wn[0]*o,wa[1]+wu[1]*s+wn[1]*o];
-export const DRAIN={from:57,to:136,in:.34,out:1.44,W};
+export const DRAIN={from:57,to:136,in:3.55,out:7.4,W},MID=(DRAIN.in+DRAIN.out)/2,WIDE=DRAIN.out-DRAIN.in;
 const RUNS=[];for(let s=DRAIN.from+.8,i=0;s<DRAIN.to-3;i++){const n=[10,8,12,9,11][i%5],e=Math.min(DRAIN.to-.6,s+n*.84);RUNS.push([s,e]);s=e+[2.6,3.4,2.2][i%3]}
-// concrete slabs to step on, in the free places between the bikes
+// concrete slabs across the drain, in line with the free places between the bikes
 const SLABS=RUNS.slice(1).map((r,i)=>(RUNS[i][1]+r[0])/2);
-export const BIKES=[];for(const[a,b]of RUNS)for(let s=a+.42;s<b;s+=.84)if(rnd()>.07)BIKES.push([...W(s,1.92+rnd()*.16),Math.atan2(-wn[1],-wn[0])+(rnd()-.5)*.14]);
+// shade trees at the wall, in the same free places. The yellow leaves come from these and from the ones behind the wall
+for(const m of SLABS)SHADE.push(W(m,.95));
+export const BIKES=[];for(const[a,b]of RUNS)for(let s=a+.42;s<b;s+=.84)if(rnd()>.07)BIKES.push([...W(s,1.24+rnd()*.14),Math.atan2(-wn[1],-wn[0])+(rnd()-.5)*.14]);
 SCOOTS.push(...BIKES); // game.js draws them with all the other parked scooters
 
 export function build(ctx){const{scene,M,std,solids,PP}=ctx;
@@ -69,17 +72,15 @@ export function build(ctx){const{scene,M,std,solids,PP}=ctx;
   const seats=B.mesh(std({roughness:.5,metalness:.05,side:THREE.DoubleSide}));seats.name='benches';scene.add(seats);
   // drain: concrete edges, end pieces, fallen leaves
   const D=new Batch(),L=DRAIN.to-DRAIN.from;
-  for(let s=DRAIN.from;s<DRAIN.to;s+=2){const l=Math.min(2,DRAIN.to-s),t=['#a29d91','#969185','#aaa598'][rnd()*3|0];D.box(...W(s+l/2,DRAIN.out+.1),0,wu,l-.015,.2,.075,t);D.box(...W(s+l/2,DRAIN.in-.11),0,wu,l-.015,.22,.075,t)}
-  for(const s of[DRAIN.from,DRAIN.to])D.box(...W(s,.99),0,wu,.3,1.7,.08,'#9b968a');
-  for(let i=0;i<420;i++){const q=W(DRAIN.from+rnd()*L,i%3?.18+Math.pow(rnd(),2)*1.5:.2+rnd()*4.4),a=rnd()*6.3,c=Math.cos(a)*.055,s=Math.sin(a)*.055,h=.081+rnd()*.012;D.quad([q[0]-c,q[1]-s,h],[q[0]+s*.45,q[1]-c*.45,h+.008],[q[0]+c,q[1]+s,h],[q[0]-s*.45,q[1]+c*.45,h+.012],[0,0,1],['#a8843a','#7d6a2c','#6b4f2a','#b89a4e','#8d8a3c'][i%5])}
+  for(let s=DRAIN.from;s<DRAIN.to;s+=2){const l=Math.min(2,DRAIN.to-s),t=['#a29d91','#969185','#aaa598'][rnd()*3|0];for(const o of[DRAIN.out+.13,DRAIN.in-.13])D.box(...W(s+l/2,o),0,wu,l-.015,.26,.055,t)}
+  for(const s of[DRAIN.from,DRAIN.to])D.box(...W(s,MID),0,wu,.3,WIDE+.52,.06,'#9b968a');
   // slabs to step on
-  for(const s of SLABS){const k=rnd()*.03;D.box(...W(s-.46,.9),0,wu,.88,1.72,.115,'#aca699');D.box(...W(s+.46,.9+k),0,wu,.88,1.72,.12,'#a09a8c');for(const e of[-.46,.46])D.box(...W(s+e,.9),.12,wn,.22,.03,.012,'#4c4a45')}
-  // the end: a low concrete pit with an iron lid beside the small white building
-  {const q=W(DRAIN.to+.62,.92);D.box(...q,0,wu,1.2,1.9,.34,'#9f998c');D.box(...q,.34,wu,1.32,2.02,.08,'#aea89a');D.cyl(...q,.42,.36,.035,'#4a4440',20);D.cyl(...q,.455,.28,.01,'#5b534c',20);SOLID(W(DRAIN.to+.2,1.55),W(DRAIN.to+1.1,1.55));SOLID(W(DRAIN.to+.1,.5),W(DRAIN.to+.1,1.55));SOLID(W(DRAIN.to+1.2,.5),W(DRAIN.to+1.2,1.55))}
+  for(const s of SLABS)for(let k=0;k<4;k++)for(const e of[-.46,.46]){const w=(WIDE+.4)/4;D.box(...W(s+e,DRAIN.in-.2+w*(k+.5)),0,wu,.895,w-.02,.068+rnd()*.008,['#aca699','#a09a8c','#a6a093'][rnd()*3|0])}
+  // the end: a flat concrete cover with a round iron lid beside the small white building, level with the ground
+  {const q=W(DRAIN.to+.95,MID);D.box(...q,0,wu,1.6,WIDE+.5,.06,'#a8a294');D.cyl(...q,.06,.46,.012,'#4a4440',24);D.cyl(...q,.072,.37,.006,'#5b534c',24)}
   // rubbish on the ground: cups, wrappers, crushed bottles
-  for(let i=0;i<34;i++){const q=W(DRAIN.from+rnd()*L,.25+rnd()*2.4),a=rnd()*6.3,u=[Math.cos(a),Math.sin(a)];if(i%3)D.box(...q,.08,u,.1+rnd()*.07,.07,.012,['#d8d8d2','#b8432f','#d9a52a','#3d6ea5'][i%4]);else D.box(...q,.08,u,.19,.055,.05,i%2?'#a9c4c9':'#7fa58a')}
-  // waste pipes that come through the wall and stop over the net
-  const pipe=(s,h,r,c)=>{const g=new THREE.CylinderGeometry(r,r,.5,14,1,true).rotateX(Math.PI/2),f=Math.atan2(wn[0],-wn[1]);g.rotateY(f);const q=W(s,.3);g.translate(q[0],h,-q[1]);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:.7,side:THREE.DoubleSide}));m.name='waste pipe';m.castShadow=true;scene.add(m)};pipe(SLABS[1]+1.15,.42,.085,'#8d9294');pipe(SLABS[4]-1.1,.5,.06,'#b9b2a2');
+  for(let i=0;i<34;i++){const q=W(DRAIN.from+rnd()*L,i%2?.2+rnd()*2.6:DRAIN.in-.3+rnd()*(WIDE+.6)),a=rnd()*6.3,u=[Math.cos(a),Math.sin(a)];if(i%3)D.box(...q,.08,u,.1+rnd()*.07,.07,.012,['#d8d8d2','#b8432f','#d9a52a','#3d6ea5'][i%4]);else D.box(...q,.08,u,.19,.055,.05,i%2?'#a9c4c9':'#7fa58a')}
+  leaves(scene,L);
   // compound wall: rain streaks, damp and moss, and three wires on leaning iron posts
   {const w=1024,h=256,c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),X=(x,f)=>{f(x);f(x-w);f(x+w)};
    for(let i=0;i<150;i++){const x=rnd()*w,l=30+Math.pow(rnd(),2)*190,b=2+rnd()*9,k=.1+rnd()*.26;X(x,x=>{const g=q.createLinearGradient(0,0,0,l);g.addColorStop(0,`rgba(38,36,28,${k})`);g.addColorStop(1,'rgba(38,36,28,0)');q.fillStyle=g;q.fillRect(x,0,b,l)})}
@@ -91,14 +92,58 @@ export function build(ctx){const{scene,M,std,solids,PP}=ctx;
    for(const k of[.25,.6,.95])for(let i=0;i<n;i++){const s=a+(i+.5)*st,p=at(s,k),d=.012;I.box(p[0],p[1],p[2]-d/2,wu,st,d,d,'#73706a',true);for(let j=-3;j<=3;j++){const e=W(s+j*.4,.02-k*.24);I.box(e[0],e[1],p[2]-.022,wu,.01,.05,.045,'#73706a')}}
    const wire=I.mesh(M.paint,false);wire.name='wall wire';scene.add(wire)}
   const edge=D.mesh(M.paint,false);edge.name='drain edge';scene.add(edge);
-  const G=new THREE.BufferGeometry(),c=[[DRAIN.from,DRAIN.in],[DRAIN.to,DRAIN.in],[DRAIN.to,DRAIN.out],[DRAIN.from,DRAIN.out]];
-  G.setAttribute('position',new THREE.Float32BufferAttribute(c.flatMap(q=>{const p=W(...q);return[p[0],.066,-p[1]]}),3));G.setAttribute('normal',new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));G.setAttribute('run',new THREE.Float32BufferAttribute(c.flatMap(q=>[q[0]-DRAIN.from,q[1]-DRAIN.in]),2));G.setIndex([0,1,2,0,2,3]);
-  const gm=grating(DRAIN.out-DRAIN.in),net=new THREE.Mesh(G,gm);net.onBeforeRender=()=>gm.userData.t.value=performance.now()/1000%3600;net.receiveShadow=true;net.name='drain grating';scene.add(net);
-  for(const[a,b]of RUNS){SOLID(W(a,2.5),W(b,2.5));SOLID(W(a,.6),W(a,2.5));SOLID(W(b,.6),W(b,2.5))}
+  // one piece of net between each two crossings
+  const G=new THREE.BufferGeometry(),E=[DRAIN.from,...SLABS.flatMap(s=>[s-.9,s+.9]),DRAIN.to],c=[],J=[];for(let i=0;i<E.length;i+=2){const k=c.length;c.push([E[i],DRAIN.in],[E[i+1],DRAIN.in],[E[i+1],DRAIN.out],[E[i],DRAIN.out]);J.push(k,k+1,k+2,k,k+2,k+3)}
+  G.setAttribute('position',new THREE.Float32BufferAttribute(c.flatMap(q=>{const p=W(...q);return[p[0],.045,-p[1]]}),3));G.setAttribute('normal',new THREE.Float32BufferAttribute(c.flatMap(()=>[0,1,0]),3));G.setAttribute('run',new THREE.Float32BufferAttribute(c.flatMap(q=>[q[0]-DRAIN.from,q[1]-DRAIN.in]),2));G.setIndex(J);
+  const gm=grating(WIDE),net=new THREE.Mesh(G,gm);net.onBeforeRender=()=>gm.userData.t.value=performance.now()/1000%3600;net.receiveShadow=true;net.name='drain grating';scene.add(net);
+  for(const[a,b]of RUNS){SOLID(W(a,1.85),W(b,1.85));SOLID(W(a,.4),W(a,1.85));SOLID(W(b,.4),W(b,1.85))}
   // a few students on the benches
   const list=BENCHES.map((b,i)=>i).filter(i=>i%4!==1&&i%5<2||i%9===5).flatMap((i,j)=>{const b=BENCHES[i],v=[-b.u[1],b.u[0]],f=Math.atan2(-v[1],-v[0]),one=(s,k)=>({k:[3,6,4,6][k%4],clip:'sit',x:b.p[0]+b.u[0]*s+v[0]*.1,y:b.p[1]+b.u[1]*s+v[1]*.1,f,h:0,t:k*1.7,look:s?-Math.sign(s)*.35:0,pitch:s?0:.3,...UNIFORM[k%UNIFORM.length]});return j%2?[one(-.4,j),one(.4,j+1)]:[one(.2,j)]});
-  const sq=new Squad(PP,list);g.add(sq.g);scene.add(g);let t=0;
-  return{c:R(52,6).p,range:85,live:g,update(dt){t+=dt;if(t>.1){sq.update(t);t=0}}}}
+  const sq=new Squad(PP,dress(list,'benches'));g.add(sq.g);scene.add(g);let t=0;
+  const watchman=guard(ctx);
+  // always on, because the drain is far from the benches: the students are only there near the benches, the water is only heard near the drain
+  const C=R(52,6).p,{cam,me}=ctx;let heard=null;
+  return{always:true,c:C,update(dt){const x=cam.position.x,y=-cam.position.z,out=me.x<600;g.visible=out&&cam.position.y<120&&Math.hypot(x-C[0],y-C[1])<85;if(g.visible){t+=dt;if(t>.1){sq.update(t);t=0}}
+    watchman(dt,x,y,out);
+    const f=ctx.sfx;if(!f)return;if(heard!==f){heard=f;f.add('drain water',flow)}if(!out)return;
+    // the nearest point of the water
+    const s=Math.min(DRAIN.to,Math.max(DRAIN.from,(x-wa[0])*wu[0]+(y-wa[1])*wu[1])),o=Math.min(DRAIN.out,Math.max(DRAIN.in,(x-wa[0])*wn[0]+(y-wa[1])*wn[1])),p=W(s,o);if(Math.hypot(x-p[0],y-p[1],cam.position.y)<32)f.hold('drain water','drain water',{x:p[0],y:p[1],g:.34,ref:3.2,steady:true})}}}
+
+// The security guard on a plastic chair beside the old blue car. To move him change GUARD: x, y, way he looks (0 = east, PI/2 = north).
+export const GUARD=[38.75,-74.35,1.95];
+function guard({scene,M,PP,solids}){const[x,y,a]=GUARD,g=new THREE.Group(),B=new Batch(),f=[Math.cos(a),Math.sin(a)],l=[-f[1],f[0]],P=(s,t)=>[x+f[0]*s+l[0]*t,y+f[1]*s+l[1]*t],c='#7c2a2c';scene.add(g);
+  B.box(...P(0,0),.43,f,.45,.45,.035,c);for(let k=0;k<4;k++)B.box(...P(-.215-k*.014,0),.53+k*.1,f,.025,.43-k*.02,.075,c);for(const e of[-.24,.24]){B.box(...P(-.02,e),.64,f,.43,.05,.03,c);B.box(...P(.19,e),.03,f,.036,.036,.61,c);B.box(...P(-.215,e),.03,f,.036,.036,.87,c)}
+  // his water bottle and lunch bag on the ground, his stick against the chair
+  B.cyl(...P(.12,-.5),.03,.036,.2,'#7fb0c8',10,.032);B.cyl(...P(.12,-.5),.23,.02,.03,'#24508c',8);B.box(...P(-.12,-.52),.03,f,.24,.13,.22,'#3b4a3a');B.box(...P(-.12,-.52),.25,f,.1,.02,.07,'#262d25');
+  const chair=B.mesh(M.paint);chair.name='guard chair';g.add(chair);const stick=new THREE.Mesh(new THREE.CylinderGeometry(.014,.016,1.15,8),new THREE.MeshStandardMaterial({color:'#8a6236',roughness:.7})),p=P(-.02,.36);stick.position.set(p[0],.6,-p[1]);stick.rotation.set(.1,a,.12);stick.castShadow=true;g.add(stick);
+  const sq=new Squad(PP,[{k:3,clip:'sit',x:x+f[0]*.02,y:y+f[1]*.02,f:a,h:.03,t:2.2,tone:.8,shirt:'#aeb9c6',shorts:'#1d2536',staff:true}]),m=sq.a[0],kit=m.kit;g.add(sq.g);
+  // cap: sized on the head of the body itself and moved together with it
+  const H=kit.b.Head,G=kit.g.attributes,v=[],rest=m.M[H].clone(),back=rest.clone().invert();for(let i=0;i<G.position.count;i++){let w=0;for(let k=0;k<4;k++)if(G.bi.getComponent(i,k)===H)w+=G.bw.getComponent(i,k);if(w>.6)v.push(new THREE.Vector3(G.position.getX(i),G.position.getY(i),G.position.getZ(i)).multiplyScalar(kit.d.ps).applyMatrix4(rest).toArray())}
+  const top=Math.max(...v.map(q=>q[1])),U=v.filter(q=>q[1]>top-.1),lo=k=>Math.min(...U.map(q=>q[k])),hi=k=>Math.max(...U.map(q=>q[k])),mx=(lo(0)+hi(0))/2,mz=(lo(2)+hi(2))/2,rx=(hi(0)-lo(0))/2+.012,rz=(hi(2)-lo(2))/2+.012,cap=new THREE.Group(),navy=new THREE.MeshStandardMaterial({color:'#1b2335',roughness:.85}),shine=new THREE.MeshStandardMaterial({color:'#0c0e13',roughness:.25,side:THREE.DoubleSide});
+  const crown=new THREE.Mesh(new THREE.LatheGeometry([[1,0],[1,.035],[1.17,.062],[1.12,.08],[.6,.092],[0,.094]].map(q=>new THREE.Vector2(...q)),28),navy);crown.scale.set(rx,1,rz);const band=new THREE.Mesh(new THREE.CylinderGeometry(1.012,1.012,.014,28,1,true),new THREE.MeshStandardMaterial({color:'#b79a4a',roughness:.4,metalness:.4}));band.scale.set(rx,1,rz);band.position.y=.012;
+  const peak=new THREE.Mesh(new THREE.RingGeometry(.94,1.5,24,1,Math.PI*1.18,Math.PI*.64).rotateX(-Math.PI/2),shine);peak.scale.set(rx,1,rz);peak.rotation.x=.16;peak.position.y=-.004;for(const q of[crown,band,peak]){q.castShadow=true;const o=new THREE.Group();o.add(q);o.position.set(mx,top-.075,mz);cap.add(o)}
+  cap.matrixAutoUpdate=false;g.add(cap);let t=1,n=0;
+  // he looks around slowly, sometimes down
+  solids.push([P(.25,-.25),P(.25,.25)],[P(.25,.25),P(-.25,.25)],[P(-.25,.25),P(-.25,-.25)],[P(-.25,-.25),P(.25,-.25)]);
+  return(dt,cx,cy,out)=>{g.visible=out&&Math.hypot(cx-x,cy-y)<75;if(!g.visible)return;t+=dt;n+=dt;if(t<.05)return;m.look=.55*Math.sin(n*.31)+.2*Math.sin(n*.83);m.pitch=.06+.12*Math.max(0,Math.sin(n*.17));sq.update(t);t=0;cap.matrix.multiplyMatrices(m.W,m.M[H]).multiply(back)}}
+
+// Fallen leaves: most are yellow, some brown. They lie everywhere in the lane, more at the kerbs of the drain and along the wall.
+function leaves(scene,L){const n=5200,pts=[[0,-.5],[.2,-.2],[.23,.08],[0,.5],[-.23,.08],[-.2,-.2]],P=[],I=[];P.push(0,.0,0);for(const[x,y]of pts)P.push(x,.05+Math.abs(x)*.55,y);for(let k=1;k<=6;k++)I.push(0,k%6+1,k);
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3));G.setIndex(I);
+  const m=new THREE.InstancedMesh(G,new THREE.MeshStandardMaterial({roughness:.75,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-12,polygonOffsetUnits:-40}),n),o=new THREE.Object3D(),c=new THREE.Color(),T=['#e0b32a','#d9a21f','#e8c545','#c98f1d','#d8b53c','#b9a032','#a8742a','#7c5426'];
+  // heaps, as the wind leaves them
+  const H=Array.from({length:46},()=>[DRAIN.from+rnd()*L,[.3,DRAIN.in-.1,DRAIN.out+.1,DRAIN.out+1.9][rnd()*4|0],.5+rnd()*1.3]);
+  for(let i=0;i<n;i++){let s,w;if(i%5<2){const h=H[i%46],a=rnd()*6.28,d=Math.pow(rnd(),.8)*h[2];s=h[0]+Math.cos(a)*d*1.7;w=h[1]+Math.sin(a)*d*.45}else if(i%5===2){s=DRAIN.from+rnd()*L;w=(i%2?DRAIN.in-.12:DRAIN.out+.12)+(rnd()-.5)*.5}else{s=DRAIN.from-3+rnd()*(L+4);w=.2+rnd()*9.6}
+    w=Math.max(.18,Math.min(10,w));if(s>125&&w>8.1)w=8.1-rnd()*3;const p=W(s,w),z=.056+rnd()*.018,k=.1+rnd()*.075;o.position.set(p[0],z,-p[1]);o.rotation.set((rnd()-.5)*.35,rnd()*6.28,(rnd()-.5)*.35);o.scale.set(k,k*(.5+rnd()*.7),k);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(T[Math.pow(rnd(),1.35)*8|0]).multiplyScalar(.82+rnd()*.3))}
+  m.computeBoundingSphere();m.receiveShadow=true;m.name='fallen leaves';scene.add(m)}
+
+// The sound of slow water in a covered drain: a soft low rush and many small bubbles. Worked out in code, 7 seconds that join up without a gap.
+function flow(sr){const n=7*sr|0,f=sr*.6|0,N=new Float32Array(n+f),a=new Float32Array(n);let l1=0,l2=0,h=0;const k1=1-Math.exp(-6.283*750/sr),k2=1-Math.exp(-6.283*1100/sr),k3=1-Math.exp(-6.283*170/sr);
+  for(let i=0;i<n+f;i++){l1+=(Math.random()*2-1-l1)*k1;l2+=(l1-l2)*k2;h+=(l2-h)*k3;N[i]=l2-h}for(let i=0;i<n;i++){const u=i<f?i/f:1,w=1+.22*Math.sin(i/n*6.283*3)+.16*Math.sin(i/n*6.283*8+1);a[i]=(N[i]*Math.sqrt(u)+(i<f?N[n+i]*Math.sqrt(1-u):0))*w}
+  let e=0;for(const v of a)e+=v*v;let g=.05/Math.sqrt(e/n);for(let i=0;i<n;i++)a[i]*=g;
+  // one bubble: a short tone that climbs a little while it fades
+  for(let b=0;b<230;b++){const at=Math.random()*n|0,big=Math.random(),F=260+Math.pow(big,1.7)*1250,d=.012+.05*(1-big)*Math.random()+.008,up=.15+Math.random()*.9,v=.035+Math.pow(Math.random(),3)*.15,m=Math.min(n,d*6*sr|0);let p=0;for(let i=0;i<m;i++){const t=i/sr;p+=6.283*F*(1+up*t/(d*6))/sr;a[(at+i)%n]+=Math.sin(p)*v*Math.min(1,t/.002)*Math.exp(-t/d)}}
+  let q=0;for(const v of a)q=Math.max(q,Math.abs(v));if(q>.88)for(let i=0;i<n;i++)a[i]*=.88/q;return a}
 
 // Steel net over dark water in one flat sheet: for each dot the picture works out whether the eye meets a bar, or goes on down between the bars to the side wall or the water.
 // The bars are measured over the size of the dot, so far away they melt into an even grey and do not flicker.
@@ -112,20 +157,20 @@ float h1(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
 float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 `+s.fragmentShader.replace('#include <color_fragment>',`
 vec3 d=normalize(vP-cameraPosition);float dn=max(-d.y,.03),ds=dot(d.xz,uU)/dn,dv=dot(d.xz,uN)/dn;
-float deep=.5,tw=dv>0.?(${wide.toFixed(3)}-vR.y)/max(dv,1e-3):vR.y/max(-dv,1e-3),t=min(deep,tw);vec2 q=vR+vec2(ds,dv)*t;
-float side=step(tw,deep),k=t/deep,fl=uNow*.09,n1=nz(q*vec2(3.,7.)-vec2(fl*3.,0.)),n2=nz(q*11.-vec2(fl*side0(tw,deep)*11.,0.));
+float deep=.8,tw=dv>0.?(${wide.toFixed(3)}-vR.y)/max(dv,1e-3):vR.y/max(-dv,1e-3),t=min(deep,tw);vec2 q=vR+vec2(ds,dv)*t;
+float side=step(tw,deep),k=t/deep,fl=uNow*.22,n1=nz(q*vec2(3.,7.)-vec2(fl*3.,0.)),n2=nz(q*11.-vec2(fl*side0(tw,deep)*11.,0.));
 vec3 wall=mix(vec3(.17,.16,.135),vec3(.035,.04,.028),smoothstep(.25,.95,k+n1*.3))*(.7+.4*n2);
 vec3 water=mix(vec3(.012,.016,.012),vec3(.055,.062,.035),smoothstep(.45,.8,n1))+vec3(.09,.11,.12)*pow(1.-dn,2.)*(.6+.4*n2);
 // thick grey-green water, a skin of scum that drifts, and rubbish that floats with it
 water+=vec3(.022,.03,.018)*smoothstep(.55,.75,nz(q*vec2(9.,26.)-vec2(fl*13.,0.)));
 float sc=nz(q*vec2(1.3,3.)-vec2(fl*1.3,3.))*.65+nz(q*vec2(6.,9.)-vec2(fl*6.,0.))*.35;water=mix(water,vec3(.15,.155,.085)*(.75+.5*n2),smoothstep(.56,.68,sc));
 vec2 lq=vec2(q.x-fl,q.y)/vec2(.7,.37),li=floor(lq),lf=fract(lq)-.5;float lr=h1(li+7.),la=h1(li+3.)*6.28;vec2 lp=mat2(cos(la),sin(la),-sin(la),cos(la))*(lf*vec2(.7,.37))*vec2(1.,1.9);
-water=mix(water,(lr>.93?vec3(.42,.43,.4):lr>.87?vec3(.3,.06,.04):lr>.8?vec3(.09,.2,.26):vec3(.17,.12,.04))*(.7+.4*n2),step(.72,lr)*step(length(lp),.075+.05*h1(li+1.)));
+water=mix(water,(lr>.93?vec3(.42,.43,.4):lr>.87?vec3(.3,.06,.04):lr>.84?vec3(.09,.2,.26):lr>.62?vec3(.5,.36,.05):vec3(.2,.13,.04))*(.7+.4*n2),step(.5,lr)*step(length(lp),.075+.05*h1(li+1.)));
 wall=mix(wall,vec3(.05,.075,.025),smoothstep(.5,.75,nz(q*vec2(4.,2.)+vec2(0.,k*5.)))*.7);
 vec3 col=mix(water,wall,side);
 float P=.04,wb=.0065,xt=min(.026*abs(ds),P-wb);
 float top=max(bars(vR.x,P,wb),bars(vR.y,.1,.008)),lip=bars(vR.x+(ds>0.?xt:0.),P,wb+xt);
-float pn=floor(vR.x),fr=max(bars(vR.x+.025,1.,.05),1.-smoothstep(.035,.04,min(vR.y,${wide.toFixed(3)}-vR.y)));top=max(top,fr);
+float row=${(wide/3).toFixed(4)},pn=floor(vR.x)+floor(vR.y/row)*17.,fr=max(max(bars(vR.x+.025,1.,.05),bars(vR.y+.035,row,.07)),1.-smoothstep(.035,.04,min(vR.y,${wide.toFixed(3)}-vR.y)));top=max(top,fr);
 float ru=nz(vR*vec2(5.,4.)+pn*7.)*.6+nz(vR*23.)*.4,old=smoothstep(.47,.82,ru+(h1(vec2(pn,3.))-.5)*.35);
 vec3 steel=mix(vec3(.30,.31,.31),vec3(.22,.105,.05),old)*(.8+.35*h1(vec2(pn,9.)));
 diffuseColor.rgb=mix(mix(col,steel*.38,lip),steel,top);`)};

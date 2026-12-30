@@ -3,6 +3,7 @@
 // How it holds together: every body is also a set of capsules (CAP). Bodies push each other apart with them, and a hand that touches or
 // holds somebody is put on the surface of the other person's capsule in the same frame. Touches and holds only count when the hand is there.
 import * as THREE from 'three';
+import {dress as uniform} from '../uniform.js';
 import {Players,V,turn,lerp,clamp,ease} from './ground_people.js';
 import {person,setup,place,perform,drive,spread,home,Y0,stopAct} from './ground_move.js';
 export const KC=[74.5,131.2],KA=Math.atan2(14.5,56.3);
@@ -36,7 +37,7 @@ export function kabaddi(ctx,group,sounds){
   const T=[-1,1].map(S=>({S,pts:0,l:Array.from({length:7},(_,i)=>mk(S,i)),out:[]}));for(const t of T)for(const a of t.l){const q=a.tone;a.foot=new THREE.Color(.4*(1-.42*q),.235*(1-.56*q),.155*(1-.66*q)).getStyle()}
   // people round the court in light blue (a guess: their number and places)
   const FP=[[-8.7,1.4],[-8.9,.5],[-8.8,-2.6],[-3.6,-8.5],[-2.7,-8.7],[4.9,-8.6]],fans=FP.map(([s,t],i)=>person({k:3,x:kx(s,t),y:ky(s,t),f:Math.atan2(ky(0,0)-ky(s,t),kx(0,0)-kx(s,t))+rr(-.2,.2),shirt:['#8fb4d4','#9cc0dc','#86abcd'][i%3],shorts:['#22262d','#2b3140','#3b3f46'][i%3],tone:rr(.45,.85),s:rr(.95,1.04),clip:'idle',pose0:'idle',fan:true}));
-  const team=S=>T[S<0?0:1],ref=person({k:3,shirt:'#dfe3e6',shorts:'#23262c',tone:.6}),pl=[...T[0].l,...T[1].l],all=[...pl,ref],every=[...all,...fans],sq=new Players(ctx.PP,every);dress(ctx,sq,every);group.add(sq.g);
+  const team=S=>T[S<0?0:1],ref=person({k:3,shirt:'#dfe3e6',shorts:'#23262c',tone:.6}),pl=[...T[0].l,...T[1].l],all=[...pl,ref],every=[...all,...uniform(fans,'watching',true)],sq=new Players(ctx.PP,every);dress(ctx,sq,every);group.add(sq.g);
   for(const a of every){a.fist={R:0,L:0};a.fw={R:.15,L:.15}}
   const at=(S,p,q)=>[kx(S*p,q),ky(S*p,q)],goto=(a,x,y,o={})=>{a.go={x,y,v:2,...o}},active=S=>team(S).l.filter(a=>!a.isOut),faceMid=S=>KA+(S<0?0:Math.PI),dist=(a,b)=>hyp(a.x-b.x,a.y-b.y);
   for(const t of T)t.l.forEach((a,i)=>{const q=at(t.S,rr(3,5),-3.3+i*1.1);a.x=q[0];a.y=q[1];a.f=faceMid(t.S);a.st=EASY});ref.x=kx(0,6);ref.y=ky(0,6);ref.f=KA-Math.PI/2;ref.st=EASY;for(const a of fans)a.st={w:rr(.26,.36),s:rr(-.1,.12),d:.01,open:.26,lean:.03,knee:.2,arms:null};setup(sq);every.forEach(read);

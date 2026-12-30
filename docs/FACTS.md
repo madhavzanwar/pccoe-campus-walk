@@ -45,6 +45,7 @@ Photo pages: [L] pccoepune.com/library-infrastructure.php, [F] pccoepune.com/fac
 | Trousers | Navy or black. Jeans with the T-shirt on some days | SEEN li8nneb_F1g, 0qHFR7uQTa0 |
 | Lanyard | Blue with white college name, turns teal near the card | SEEN li8nneb_F1g, qFvbtZGaHjA |
 | ID card | White, wider than tall, hangs at the belly | Shape SEEN Dp6yhN4fwbg, course-feedback photos. What is printed on it is a GUESS |
+| In the game | 7 of 10 people wear it (shirt a little more often than T-shirt), 3 of 10 their own clothes. Plain blue strip instead of the word over the pocket, plain blue dot with red ring instead of the college mark, ID card with a grey head shape and lines | Share: the owner's wish. Tie on 60% of boys and 30% of girls in shirts, folded sleeves on half, jeans on a third of T-shirts, black shoes with the shirt: GUESS |
 | Text sources | campustimespune.com/pccoe-uniform-story says a uniform is required | old, 2015 |
 
 # Open questions
@@ -87,4 +88,9 @@ ID card print, T-shirt chest logo, how the library parts join, number of admin w
 ## 6. RAILWAY OUTSIDE GATES 2 AND 3 (Dec 2026)
 - Path follows OpenStreetMap (ODbL, credited in README.md): Mumbai-Pune double electric line past (-127,-144), (-76,-189), (43,-291), bridge to (69,-314), station platforms from near (135,-380).
 - GUESS: embankment height 5.55 m (rail top 6.15 m), train gap 61-89 s alternating directions, horn notes and timing, 12-16 blue coaches, sound fade limit 180 m, clearing outer trees near Gate 3 road so the track and train stay visible.
+
+## 7. UNDERGROUND PARKING AND SIDE GATE (Dec 2026)
+- Sports complex lane wall (side 0, 35.96 m long) divided into 8 bays of 4.50 m; ramp at bay 2 (3.90 m wide, 15 m long, 10.4 deg slope) and steps at bay 1 (2.10 m wide, 17 steps). Side gate on Academic Building lane wall (side 0, fraction 0.7096, 3.0 x 2.6 m) connecting to ground-floor `lib` (Study hall and library).
+- GUESS: exact ramp/steps bay choice, basement depth 20.8 m, floor -2.75 m, ceiling 0.35 m (3.10 m clear, ~2.81 m under beams), 10 pillars, 6 low air vents, 24 tube lights (one flickering), painted bays/signs, 102 scooters + 23 motorbikes + 1 bicycle + 4 cars, 1 guard, 7 students and 1 looping scooter rider.
+
 
