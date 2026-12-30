@@ -94,3 +94,4 @@ ID card print, T-shirt chest logo, how the library parts join, number of admin w
 - GUESS: exact ramp/steps bay choice, basement depth 20.8 m, floor -2.75 m, ceiling 0.35 m (3.10 m clear, ~2.81 m under beams), 10 pillars, 6 low air vents, 24 tube lights (one flickering), painted bays/signs, 102 scooters + 23 motorbikes + 1 bicycle + 4 cars, 1 guard, 7 students and 1 looping scooter rider.
 
 
+- GUESS: hostel top floor room, side of the sun. Morning sun looks in on the north windows of the room, evening sun on the south windows (`dir` in game/sports/tt_light.js). The real side is not known.
