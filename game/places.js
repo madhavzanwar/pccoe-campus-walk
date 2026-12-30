@@ -37,13 +37,17 @@ for(const m of SLABS)SHADE.push(W(m,.95));
 export const BIKES=[];for(const[a,b]of RUNS)for(let s=a+.42;s<b;s+=.84)if(rnd()>.07)BIKES.push([...W(s,1.24+rnd()*.14),Math.atan2(-wn[1],-wn[0])+(rnd()-.5)*.14]);
 SCOOTS.push(...BIKES); // game.js draws them with all the other parked scooters
 
+// one metal bench like the ones on campus: flat bars, arm rests, all in one colour. u = along the seat, the back is on its left. archfront.js uses it too
+export const bench=(B,solids,{p,u,c})=>{const v=[-u[1],u[0]],P=(s,t)=>[p[0]+u[0]*s+v[0]*t,p[1]+u[1]*s+v[1]*t];for(let k=0;k<5;k++)B.box(...P(0,-.23+k*.1),.425-(k===4?.012:0),u,1.6,.075,.025,c);for(let k=0;k<4;k++)B.box(...P(0,.265+k*.03),.53+k*.115,u,1.6,.022,.085,c);
+    for(const s of[-.81,.81]){B.box(...P(s,-.23),0,u,.035,.045,.64,STEEL);B.box(...P(s,.25),0,u,.035,.05,.64,STEEL);B.box(...P(s,.33),.62,u,.035,.05,.33,c);B.box(...P(s,.02),.625,u,.05,.56,.03,c);B.box(...P(s,.01),.39,u,.035,.46,.035,c)}
+    solids.push([P(-.7,.02),P(.7,.02)])};
+export const benchPaint=std=>std({roughness:.5,metalness:.05,side:THREE.DoubleSide}),benchColour=i=>COL[i%7];
+// flower pot with long leaves
+export const pot=(B,solids,q)=>{B.cyl(...q,0,.2,.4,'#a9532f',14,.29);B.cyl(...q,.4,.31,.06,'#b86138',14);solids.push([[q[0]-.05,q[1]],[q[0]+.05,q[1]]]);for(let k=0;k<26;k++){const t=k*2.4,h=.42+(k%7)*.03,l=.28+rnd()*.3,e=[Math.cos(t),Math.sin(t)],w=[-e[1]*.05,e[0]*.05],T=(f,z,s)=>[q[0]+e[0]*l*f+w[0]*s,q[1]+e[1]*l*f+w[1]*s,z],up=.3+rnd()*.45;B.quad(T(.1,h,0),T(.6,h+up*.7,-1),T(1.1,h+up,0),T(.6,h+up*.7,1),[-e[0]*.4,-e[1]*.4,.8],k%3?'#3f7a33':'#6d9a3c')}};
+
 export function build(ctx){const{scene,M,std,solids,PP}=ctx;
   const g=new THREE.Group(),B=new Batch(),SOLID=(a,b)=>solids.push([a,b]);
-  // one metal bench like the ones on campus: flat bars, arm rests, all in one colour. u = along the seat, the back is on its left
-  const bench=({p,u,c})=>{const v=[-u[1],u[0]],P=(s,t)=>[p[0]+u[0]*s+v[0]*t,p[1]+u[1]*s+v[1]*t];for(let k=0;k<5;k++)B.box(...P(0,-.23+k*.1),.425-(k===4?.012:0),u,1.6,.075,.025,c);for(let k=0;k<4;k++)B.box(...P(0,.265+k*.03),.53+k*.115,u,1.6,.022,.085,c);
-    for(const s of[-.81,.81]){B.box(...P(s,-.23),0,u,.035,.045,.64,STEEL);B.box(...P(s,.25),0,u,.035,.05,.64,STEEL);B.box(...P(s,.33),.62,u,.035,.05,.33,c);B.box(...P(s,.02),.625,u,.05,.56,.03,c);B.box(...P(s,.01),.39,u,.035,.46,.035,c)}
-    SOLID(P(-.7,.02),P(.7,.02))};
-  BENCHES.forEach(bench);
+  BENCHES.forEach(b=>bench(B,solids,b));
   // the white round cover on thin white posts, over the whole bench line
   const mid=6.635,half=2.3,H=2.6,up=.95,N=10,pos=[],nor=[],uvs=[],cols=[],idx=[],tubes=new Batch();
   for(const[a,b]of PARTS){const n=Math.round((b-a)/3),s=(b-a)/n,A=(d,k,o=0)=>{const t=k/N*Math.PI,q=R(d,mid-Math.cos(t)*(half-o));return[...q.p,H+Math.sin(t)*(up-o)]};
@@ -68,8 +72,8 @@ export function build(ctx){const{scene,M,std,solids,PP}=ctx;
   BENCHES.forEach((b,i)=>{const v=[-b.u[1],b.u[0]],P=(s,t)=>[b.p[0]+b.u[0]*s+v[0]*t,b.p[1]+b.u[1]*s+v[1]*t];if(i%4===1){const c=['#22304a','#3a3d42','#5b2430','#2c4a3c'][i%4+(i>>2)%3-1]||'#22304a',q=P(.56,.06);B.box(...q,.45,b.u,.3,.17,.3,c);B.box(...q,.75,b.u,.24,.13,.07,c);B.box(...P(.56,-.06),.49,b.u,.22,.07,.17,c);B.box(...P(.56,-.03),.82,b.u,.08,.02,.05,'#16181b')}
     if(i%7===3)B.cyl(...P(-.6,.05),.45,.033,.19,'#6fa3bd',8,.028),B.cyl(...P(-.6,.05),.64,.02,.03,'#2356a8',6);if(i%6===2){B.box(...P(-.35,0),.45,[b.u[0]*.96-b.u[1]*.28,b.u[1]*.96+b.u[0]*.28],.21,.28,.03,'#f1efe6');B.box(...P(-.35,.01),.48,b.u,.2,.27,.025,'#27508a')}});
   for(const[d,c]of[[20.1,'#2f7a4b'],[20.75,'#24578f'],[58,'#2f7a4b'],[58.65,'#24578f'],[83.5,'#2f7a4b']]){const q=R(d,4.95).p;B.cyl(...q,.02,.2,.78,c,14,.25);B.cyl(...q,.8,.265,.05,c,14);B.cyl(...q,.85,.17,.012,'#15181a',12);SOLID([q[0]-.05,q[1]],[q[0]+.05,q[1]])}
-  for(const[d,o]of[[65.3,5],[72.1,5],[65.3,8.4],[72.1,8.4]]){const q=R(d,o).p;B.cyl(...q,0,.2,.4,'#a9532f',14,.29);B.cyl(...q,.4,.31,.06,'#b86138',14);SOLID([q[0]-.05,q[1]],[q[0]+.05,q[1]]);for(let k=0;k<26;k++){const t=k*2.4,h=.42+(k%7)*.03,l=.28+rnd()*.3,e=[Math.cos(t),Math.sin(t)],w=[-e[1]*.05,e[0]*.05],T=(f,z,s)=>[q[0]+e[0]*l*f+w[0]*s,q[1]+e[1]*l*f+w[1]*s,z],up=.3+rnd()*.45;B.quad(T(.1,h,0),T(.6,h+up*.7,-1),T(1.1,h+up,0),T(.6,h+up*.7,1),[-e[0]*.4,-e[1]*.4,.8],k%3?'#3f7a33':'#6d9a3c')}}
-  const seats=B.mesh(std({roughness:.5,metalness:.05,side:THREE.DoubleSide}));seats.name='benches';scene.add(seats);
+  for(const[d,o]of[[65.3,5],[72.1,5],[65.3,8.4],[72.1,8.4]])pot(B,solids,R(d,o).p);
+  const seats=B.mesh(benchPaint(std));seats.name='benches';scene.add(seats);
   // drain: concrete edges, end pieces, fallen leaves
   const D=new Batch(),L=DRAIN.to-DRAIN.from;
   for(let s=DRAIN.from;s<DRAIN.to;s+=2){const l=Math.min(2,DRAIN.to-s),t=['#a29d91','#969185','#aaa598'][rnd()*3|0];for(const o of[DRAIN.out+.13,DRAIN.in-.13])D.box(...W(s+l/2,o),0,wu,l-.015,.26,.055,t)}

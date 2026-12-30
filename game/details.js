@@ -9,9 +9,9 @@ const row=(id,i,step,o,f0=0,f1=1)=>{const s=side(id,i),r=[];for(let d=s.l*f0+ste
 // extra palms: hostel walk, institute promenade, academic lawn, Gate 3 lane, Gate 4
 export const PALMS=[...row('hostel',7,4.5,3.2),...row('sbp',2,7,5.2),[61,-46],[62.5,-30],[64.5,-2],[66,6],[20.5,-196],[31,-203.5],[22,-190],[34,-196.5],[13.5,181],[31.5,186],...row('boys',2,11,8)];
 // round bushes [x,y,size,colour]: g green, r red leaves, p pink flowers
-export const BUSHES=[...row('poly',2,1.4,1.3,.05,.45).map(q=>[...q,.13,'r']),...row('sports',3,1.2,5.6,0,.24).map((q,i)=>[...q,.16,i%3?'g':'r']),...row('sports',3,1.2,5.6,.78,1).map((q,i)=>[...q,.16,i%3?'g':'r']),...row('mech',6,1.3,1.2,.36,.58).map(q=>[...q,.15,'g']),...row('academic',25,1.3,1.2).map(q=>[...q,.16,'g']),...row('academic',21,1.3,1.2).map(q=>[...q,.16,'g']),...row('central',9,2.2,1.6,.05,.3).map(q=>[...q,.24,'p']),[37,12.2,.3,'p'],[39,10,.28,'p']];
+export const BUSHES=[...row('poly',2,1.4,1.3,.05,.45).map(q=>[...q,.13,'r']),...row('sports',3,1.2,5.6,0,.24).map((q,i)=>[...q,.16,i%3?'g':'r']),...row('sports',3,1.2,5.6,.78,1).map((q,i)=>[...q,.16,i%3?'g':'r']),...row('mech',6,1.3,1.2,.36,.58).map(q=>[...q,.15,'g']),...row('academic',25,1.3,1.2).map(q=>[...q,.16,'g']),...row('academic',21,1.3,1.2).map(q=>[...q,.16,'g']),...[1.9,3.6,12.4].map(d=>[...side('central',9).P(0,d,1.6),.24,'p']),[37,12.2,.3,'p'],[39,10,.28,'p']];
 export const CARS=[...row('mech',6,3,8.6,.3,.64).map(q=>[...q,.13]),...row('boys',2,3.2,7,.08,.42).map(q=>[...q,1.8]),[62,146,.3],[70,148.6,.3],[90,151,.2]];
-export const SCOOTS=[...row('poly',3,.85,4.6),...row('long',2,.9,3.4,.12,.4),...row('central',0,.9,-2.4,.55,.92),...row('boys',2,.9,1.7,.62,.99)].map((q,i)=>[...q,-.7+(i%5)*.04]);
+export const SCOOTS=[...row('poly',3,.85,4.6),...row('long',2,.9,3.4,.12,.4),...row('central',0,.9,-2.4,.55,.815),...row('boys',2,.9,1.7,.62,.99)].map((q,i)=>[...q,-.7+(i%5)*.04]);
 
 export function addDetails({scene,pr,ln,solids,M,RED}){
   const box=(...a)=>pr.box(...a),board=(q,h,n,w,H,o)=>{const m=sign('',w,H,o);m.position.set(q[0],h,-q[1]);m.rotation.y=Math.atan2(n[0],-n[1]);scene.add(m);return m},wallSign=(s,f,h,d,w,H,o)=>scene.add(hang(sign('',w,H,o),s.a,s.b,f,h,d));
@@ -70,7 +70,6 @@ export function addDetails({scene,pr,ln,solids,M,RED}){
   for(const[id,i,f,k,o]of[['academic',25,.7,0,.5],['sports',3,.72,0,2.9],['boys',2,.82,0,.7],['mech',6,.9,0,.5]]){const s=side(id,i);cooler(s.P(f,k,o),s.u,s.n)}
   // Raised concrete platform by the flag (guess)
   box(-29.5,-54.5,0,[.647,.762],7,4,.75,'#b9b5a8');solids.push([[-31.8,-57.2],[-27.2,-51.8]]);
-  {const u=[.65,.76],x=-12.5,y=-37.5;box(x,y,.55,u,4,2,1.5,'#2766a8');box(x+u[0]*2.8,y+u[1]*2.8,.45,u,1.5,2,1.9,'#2f74bd');box(x+u[0]*3.4,y+u[1]*3.4,1.35,u,.4,1.7,.75,'#22303a');for(const s of[-1.3,2.6])for(const t of[-.9,.9])box(x+u[0]*s-u[1]*t,y+u[1]*s+u[0]*t,0,u,.8,.25,.8,'#17181a');solids.push([[x-u[0]*2,y-u[1]*2],[x+u[0]*3.4,y+u[1]*3.4]])}
   // red plastic barriers by the road fork
   for(let k=0;k<4;k++){const x=43.2-k*1.7,y=55.5+k*.35;box(x,y,0,[.98,-.2],1.4,.45,.35,'#c4281f');box(x,y,.35,[.98,-.2],1.3,.25,.55,k%2?'#c4281f':'#e8e8e4')}
   // Gate 4: white notice board
