@@ -5,6 +5,8 @@ import {el} from '../ui/store.js';
 // ---------- words ----------
 const FIVE={wait:'5 minutes, bhaiya',again:'Fresh 5 minutes, sir.',done:'Your food is here. It was worth 10 minutes.',skip:'Skip the wait'};
 const SHH='SHHHHH!';
+const VIVA=[['What is the unit of force?',['Newton','Joule','I forgot']],['What does Ohm law say?',['V = IR','Current is shy','Ask my partner']],['Why is the sky blue?',['Scattering','Paint','Out of syllabus']]];
+const VIVA_END='Correct. But not the answer I wanted.',VIVA_RUN='Run away';
 //LISTS
 // ---------- end of the words ----------
 
@@ -27,5 +29,6 @@ export async function build(ctx){
   let shh=0;tick.push(dt=>{shh-=dt;const r=room();if(!r||r.id!=='lib'&&r.id!=='cs'||me.v<4.5||shh>0||!quiet())return;shh=6;
     voice(who(r.id,[me.x,me.y+4]),SHH,2.5,'shh');say(SHH,2);sound('shh',wave(1.3,t=>(random()*2-1)*.75*min(1,t*14)*min(1,(1.3-t)*3)),1);
     if(!matchMedia('(prefers-reduced-motion:reduce)').matches)cv.animate([0,-9,8,-6,5,-3,0].map(x=>({transform:`translate(${x}px,${x/2}px)`})),{duration:500})});
+  let q=0;arrive(()=>inRoom('phy')&&near(spot('phy',0,2),4.5),()=>{const[text,answers]=VIVA[q++%VIVA.length];ask({name:'Viva!',text,options:[...answers.map(t=>({t,go(){ask({name:'Viva',text:VIVA_END})}})),{t:VIVA_RUN}]})});
 //JOKES
   return{always:true,c:[0,0],test:{spot},update(dt){for(const f of tick)f(dt)}}}
