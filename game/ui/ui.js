@@ -25,7 +25,7 @@ D.addEventListener('keydown',e=>{if(e.key==='Escape')return;if(D.dataset.key===e
 const open=(title,kind,kids,key='',end=null)=>{if(D.open)D.close();tidy();for(const k in G?.key||{})G.key[k]=0;head.textContent=title;D.className='panel '+kind;D.dataset.key=key;body.replaceChildren(...[kids].flat());onShut=end;D.showModal();body.scrollTop=0};
 const seg=(label,list,now,on)=>{const f=pick(label,list,now,on,'seg');return f},tog=(label,on,f,hint)=>el('label.tog',{},el('span',{},label,hint?el('small',{},hint):null),el('input',{type:'checkbox',checked:on,onchange(){f(this.checked)}}));
 const press=(b,on)=>{if(($(b).getAttribute('aria-pressed')==='true')!==on)$(b).click()};
-const KEYS=[['Move','W A S D or arrow keys'],['Go faster','Hold Shift'],['Look around','Drag with the mouse or finger'],['Enter or leave a door','E'],['See your character','V'],['Drone up and down','Space and C'],['Map','M'],['Photo mode','P'],['Close a screen','Esc']];
+const KEYS=[['Move','W A S D or arrow keys'],['Go faster','Hold Shift'],['Look around','Drag with the mouse or finger'],['Enter or leave a door','E'],['See your character','V'],['Drone up and down','Space and C'],['Map','M'],['Coin shop','C'],['Shop things: horn, jump, confetti','H, Space, G'],['Photo mode','P'],['Close a screen','Esc']];
 const settings=()=>{const m=el('output',{},S.mouse.toFixed(1)+'×');open('Settings','set',[
   seg('Graphics',[['auto','Auto'],[0,'High'],[1,'Medium'],[2,'Low']],S.quality,v=>{S.quality=v;save();speed.set(v)}),el('p.hint',{},speed.soft?SOFT:'Auto picks a level for your device and lowers it when the game is slow.'),
   seg('Time and weather',[[0,'Morning'],[1,'Evening'],[2,'Night'],[3,'Rain']],G.ctx.time(),v=>{S.time=v;save();G.setTime(v)}),
