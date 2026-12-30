@@ -2,7 +2,7 @@
 // All the talking to the other browser is in net/room.js. Names and texts from the friend are only ever shown as plain text.
 import {store as S,save,$,el,icon} from './store.js';
 import {room,cleanCode} from '../net/room.js';
-const GAMES=[['badminton','Badminton'],['tt','Table tennis']],playing=()=>$('start').hidden;let mute=false,view='home',word='',typed='',asleep=0;
+const GAMES=[['badminton','Badminton'],['tt','Table tennis'],['carrom','Carrom']],playing=()=>$('start').hidden;let mute=false,view='home',word='',typed='',asleep=0;
 const D=el('dialog.panel.friends',{'aria-label':'Play with a friend'}),body=el('div.body'),head=el('h2',{},'Play with a friend');D.append(el('header',{},head,el('button.sq',{'aria-label':'Close',onclick:()=>D.close()},icon('close'))),body);document.body.append(D);
 D.addEventListener('click',e=>{if(e.target===D)D.close()});D.addEventListener('keydown',e=>e.stopPropagation());D.addEventListener('close',()=>{if(playing())$('c').focus()});
 const open=()=>{const G=window.__g;for(const k in G?.key||{})G.key[k]=0;draw();if(!D.open){for(const d of document.querySelectorAll('dialog[open]'))d.close();D.showModal()}};

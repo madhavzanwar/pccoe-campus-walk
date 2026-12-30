@@ -20,7 +20,7 @@ export class Board{
   clear(side,u){const v=side?BASE:-BASE;return this.P.every(p=>p.in||len(p.u-u,p.v-v)>RP+RS+.0003)}
   spot(side,u){const fix=x=>{const a=Math.abs(x);return r5(a>(FREE+CIRC)/2?Math.sign(x)*CIRC:clamp(x,-FREE,FREE))};u=fix(+u||0);if(this.clear(side,u))return u;for(let d=.002;d<.48;d+=.002)for(const s of[1,-1]){const q=fix(u+s*d);if(Math.abs(u+s*d)<=CIRC+.001&&this.clear(side,q))return q}return u}
   // makes any shot legal: place, forwards, speed
-  legal({u,vu,vv}){const s=this.turn?-1:1;let f=(+vv||0)*s,a=+vu||0,l=len(a,f);if(!(l>1e-6)){a=0;f=l=1}a/=l;f/=l;if(f<FWD){f=FWD;a=(a<0?-1:1)*Math.sqrt(1-f*f)}const p=clamp(l,VMIN,VMAX);return{u:this.spot(this.turn,u),vu:r5(a*p),vv:r5(f*p*s)}}
+  legal({u,vu,vv}){const s=this.turn?-1:1;let f=(+vv||0)*s,a=+vu||0,l=len(a,f);if(f>=l*FWD-2e-5&&l>=VMIN-2e-5&&l<=VMAX+2e-5)return{u:this.spot(this.turn,u),vu:r5(vu),vv:r5(vv)};/* a legal shot stays exactly as it is */if(!(l>1e-6)){a=0;f=l=1}a/=l;f/=l;if(f<FWD){f=FWD;a=(a<0?-1:1)*Math.sqrt(1-f*f)}const p=clamp(l,VMIN,VMAX);return{u:this.spot(this.turn,u),vu:r5(a*p),vv:r5(f*p*s)}}
   shoot(q){q=this.legal(q);const S=this.S;S.in=false;S.u=q.u;S.v=this.turn?BASE:-BASE;S.vu=q.vu;S.vv=q.vv;this.got=[];this.foul=false;this.T=0;return q}
   // ---------- one fixed time step. true while something moves
   step(){const S=this.S,P=this.P,E=this.ev;let mv=false;this.T+=DT;
