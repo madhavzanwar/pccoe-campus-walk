@@ -85,7 +85,7 @@ export function kabaddi(ctx,group,sounds){
       const k=Math.min(best*(best>.05?.45:.32),.032)/(ma+mb);a.x+=x*k*ma;a.y-=z*k*ma;b.x-=x*k*mb;b.y+=z*k*mb;/* no speed into the other body */for(const[c,e,m]of[[a,1,ma],[b,-1,mb]])if(m){const v=(c.vx*x-c.vy*z)*e;if(v<0){c.vx-=x*v*e*.6;c.vy+=z*v*e*.6}}}}
   // nobody sinks into the soil: people who are low are lifted by what is missing
   const LOW=[[0,.14],[2,.12],[3,.09],[4,.1],[6,.05],[9,.05],[7,.03],[10,.03],[12,.06],[15,.06]];
-  const lift=(a,dt)=>{let m=9;if(a.down||a.role||a.gu>.001)for(const[j,r]of LOW)m=Math.min(m,a.J[j].y-r-Y0);a.gu=m>8?0:lerp(a.gu||0,clamp((a.gu||0)-m,0,.3),Math.min(1,dt*22))};
+  const lift=(a,dt)=>{let m=9;if(a.down||a.role||a.gu>.001)for(const[j,r]of LOW)m=Math.min(m,a.J[j].y-r-Y0);a.gu=m>8?0:lerp(a.gu||0,clamp((a.gu||0)-m,0,.3),Math.min(1,dt*40))};
   // ---------- a raid
   function ready(){phase='ready';hold=[];grips=[];tryT=tk=null;touched=new Set();for(const a of pl){if(a.isOut)continue;free(a);a.st=a.S===att?EASY:GUARD}
     const l=active(att);let i=(lastR[att]+1)%7;while(team(att).l[i].isOut)i=(i+1)%7;lastR[att]=i;raider=team(att).l[i];goto(raider,...at(att,.75,rr(-1,1)),{v:1.9,walk:true,face:faceMid(att)});raider.gap=.45;
@@ -109,9 +109,11 @@ export function kabaddi(ctx,group,sounds){
   const linkArms=a=>{if(a.act||!a.link||a.isOut||a.S===att||a.role)return;for(const s of SD){const k=ease(a.link['k'+s]||0);if(k<=0||!a.link[s+'n']||!a.link[s])continue;const T=a['T'+s],g=s==='R'?-1:1,p=a.link[s].clone(),h=a.J[s==='R'?5:8];jv.subVectors(h,p);jv.y*=.6;p.addScaledVector(jv.normalize(),.075);a[s]={o:T.o&&T.w>.3?T.o:V(g*.12,-.45,.2),p,k,w:Math.max(T.w,k),pole:V(g*.5,-.8,-.4)};a.fw[s]=lerp(.15,.75,k)}};
   // the hand (or foot) and the place on b that the raider can reach best right now: [distance, side, capsule]
   const spot=(a,b,low)=>{const m=[9,'R',null];for(const s of SD){const h=a.J[low?(s==='R'?11:14):(s==='R'?5:8)];for(const i of low?[9,11]:[1,4,5,6,7,8,10]){const C=CAP[i];jv.addVectors(b.J[C[0]],b.J[C[1]]).multiplyScalar(.5);const d=jv.distanceTo(h)-C[2]+(i===5||i===7?.06:0);if(d<m[0]){m[0]=d;m[1]=s;m[2]=C}}}return m};
+  // a hand that lands on somebody without a plan is a touch too
+  const brush=()=>{const a=raider;for(const s of SD){const e=a.J[s==='R'?6:9],h=a.J[s==='R'?7:10];jv.subVectors(h,e).normalize().multiplyScalar(.082).add(h);for(const b of defs()){if(dist(a,b)>1.5)continue;for(let i=0;i<12;i++){const C=CAP[i];if(near2(jv,h,b.J[C[0]],b.J[C[1]])<C[2]+.012)return landed({s,a:b,want:true})}}}return false};
   function raidStep(){const S=-att,a=raider,rp=S*kS(a.x,a.y),rq=kT(a.x,a.y),l=defs();
     const near=l.reduce((m,b)=>{const d=dist(a,b);return d<m[1]?[b,d]:m},[null,99]),b=near[0];
-    if(tryT)return doTry();
+    if(tryT)return doTry();if(now>t0+1&&brush()!==false)return;
     if(now>wpT){const home2=now>tEnd,deep=now-t0<2?rr(1,2):rr(2.3,4);wp=at(S,home2?0:deep,clamp(rq+(rq>1.6?-1:rq<-1.6?1:R()<.5?-1:1)*rr(1.1,2.6),-3.4,3.4));wpT=now+rr(.7,1.25)}
     const f=b?Math.atan2(b.y-a.y,b.x-a.x):faceMid(att);if(a.still>now)return;goto(a,...wp,{v:2.2,face:faceMid(att)+clamp(turn(f-faceMid(att)),-.9,.9)});a.st=RAID;
     // the raider keeps out of arm's length until he goes for a touch
@@ -127,7 +129,7 @@ export function kabaddi(ctx,group,sounds){
     if(now>tEnd&&!a.act||now>t0+24)return away()}
   // a real touch: he goes in, the hand (or the toe) lands on the body, and only then it counts
   function startTry(b){const a=raider,toe=R()<.3&&dist(a,b)>1.1;if(a.act)stopAct(a);tryT={a,b,real:true,toe,t:now,D:toe?1:.86,g:null};a.st=toe?KICK:LUNGE;b.recoil=now+1.9;b.go={x:b.x,y:b.y,v:1.2,face:Math.atan2(a.y-b.y,a.x-b.x)};b.st=GUARD}
-  const landed=g=>{const a=raider,b=g.a,toe=foot(g);touched.add(b);mark(toe?'toe':'hand',a,{b,g});sounds?.('slap',V(b.x,1,-b.y));tryT.done=now;const d=Math.atan2(b.y-a.y,b.x-a.x);later(now+.09,()=>{g.want=false;b.go={x:b.x+Math.cos(d)*.35,y:b.y+Math.sin(d)*.35,v:2.4,face:d+Math.PI};tryT=null;/* sometimes the next man too */const n=defs().filter(c=>c!==b&&dist(a,c)<1.6)[0];if(n&&touched.size<2&&R()<.35&&phase==='raid')startTry(n);else away()})};
+  const landed=g=>{const a=raider,b=g.a,toe=foot(g);touched.add(b);mark(toe?'toe':'hand',a,{b,g});sounds?.('slap',V(b.x,1,-b.y));if(!tryT)tryT={a,b,real:true,toe,t:now,g};tryT.done=now;const d=Math.atan2(b.y-a.y,b.x-a.x);later(now+.09,()=>{g.want=false;b.go={x:b.x+Math.cos(d)*.35,y:b.y+Math.sin(d)*.35,v:2.4,face:d+Math.PI};tryT=null;/* sometimes the next man too */const n=defs().filter(c=>c!==b&&dist(a,c)<1.6)[0];if(n&&touched.size<2&&R()<.35&&phase==='raid')startTry(n);else away()})};
   function doTry(){const T=tryT,{a,b,toe}=T;let g=T.g;if(T.done){a.go={x:a.x,y:a.y,v:.6,face:a.go.face};return}const an=Math.atan2(b.y-a.y,b.x-a.x),d=dist(a,b);if(!g&&d<T.D+.12)T.D=Math.max(toe?.75:.5,T.D-dt0*.6);if(!g)goto(a,b.x-Math.cos(an)*T.D,b.y-Math.sin(an)*T.D,{v:3,face:an});a.acc=10;
     if(!g&&now>T.t+.14){const m=spot(a,b,toe);if(m[0]<(toe?.98:.62)){g=T.g=grab(a,toe?m[1]+'F':m[1],b,m[2],{rate:toe?6:7,off:4,fist:.05,hit:landed});if(!toe){a.st={...LUNGE,s:m[1]==='L'?.55:-.55,twist:m[1]==='R'?.3:-.3}}}}
     if(g){if(toe)a.hold=now+.3;/* the body follows the hand */const m=g.reach-(toe?.74:.52);if(m>0){a.go.x=a.x+Math.cos(an)*m*1.5;a.go.y=a.y+Math.sin(an)*m*1.5;a.go.v=2.2}else a.go={x:a.x,y:a.y,v:.6,face:an}}
@@ -142,7 +144,7 @@ export function kabaddi(ctx,group,sounds){
     back:{cap:()=>[1,3,.125],u:.45,wrap:.6,du:.22,fist:.2,r:.56,way:-2.5,off:0,late:.35,st:dn=>({w:.44,s:lerp(-.5,-.34,dn),d:lerp(.14,.48,dn),lean:lerp(.5,1.15,dn),knee:.4,open:.25})},
     block:{cap:()=>[1,2,.15],u:.5,wrap:.65,du:.1,fist:.1,r:.66,way:0,off:0,st:dn=>({w:.6,s:.45,d:.24,lean:.5,knee:.4,open:.3})}};
   function tackle(){phase='tackle';const a=raider,slip=result==='slip',l=defs(),x=R(),kind=slip?(x<.6?'ankle':'thigh'):l.length<3?(x<.5?'ankle':'thigh'):x<.36?'ankle':x<.7?'thigh':'block',f=faceMid(-att);
-    let want={ankle:['ankle','thigh','waist'],thigh:['thigh','waist','ankle','back'],block:['block','waist','thigh']}[kind];if(slip)want=want.slice(0,2);tk={kind,slip,t:now,step:'catch',first:0};mark(result,a,{kind});drop();if(a.act)stopAct(a);a.plan=[];a.hold=0;a.solo=true;a.tr=9;a.st=PULL;a.dn=0;
+    let want={ankle:['ankle','thigh','waist'],thigh:['thigh','waist','ankle','back'],block:['block','waist','thigh']}[kind];if(slip)want=want.slice(0,2);tk={kind,slip,t:now,step:'catch',first:0};mark(result,a,{kind});drop();if(a.act)stopAct(a);a.plan=[];a.hold=0;a.solo=true;a.tr=7.5;a.st=PULL;a.dn=0;
     const home=kind==='block'?f:f;goto(a,...at(-att,-6,kT(a.x,a.y)),{v:kind==='block'?.5:slip?1.1:.8,face:home});hold=[];
     for(const r of want){const Q=ROLE[r];let b=null,m=99;for(const c of l){if(c.role)continue;const w=Q.way*1+f,d=hyp(a.x+Math.cos(w)*.6-c.x,a.y+Math.sin(w)*.6-c.y);if(d<m){m=d;b=c}}if(!b||m>3.6)continue;const sd=turn(Math.atan2(b.y-a.y,b.x-a.x)-f)>0?'L':'R';hold.push(b);b.role=r;b.way=Q.way;if(b.act)stopAct(b);b.solo=true;b.plan=[];b.hold=0;b.acc=11;b.noLoco=false;b.tr=8;b.rx=b.ry=b.dl=0;
       /* sides: thigh and waist holder stand on different sides */if(r==='thigh'||r==='waist'||r==='back')b.way=(sd==='L'?1:-1)*Math.abs(Q.way);if(r==='waist'&&hold.some(c=>c.role==='thigh'))b.way=-Math.sign(hold.find(c=>c.role==='thigh').way)*Math.abs(Q.way);if(r==='back')b.way=-Math.sign(hold.find(c=>c.role==='waist')?.way||1)*2.3;
