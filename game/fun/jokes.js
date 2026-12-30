@@ -4,6 +4,7 @@ import {ask,bubble,talking} from './talk.js';
 import {el} from '../ui/store.js';
 // ---------- words ----------
 const FIVE={wait:'5 minutes, bhaiya',again:'Fresh 5 minutes, sir.',done:'Your food is here. It was worth 10 minutes.',skip:'Skip the wait'};
+const SHH='SHHHHH!';
 //LISTS
 // ---------- end of the words ----------
 
@@ -23,5 +24,8 @@ export async function build(ctx){
     const text=el('div',{}),skip=el('button',{type:'button'},FIVE.skip),card=el('div',{id:'fivemin',role:'status'},text,skip);card.style.cssText='position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:50;background:#f6f6f1;color:#16202e;border-radius:14px;padding:12px 18px;text-align:center;font:700 18px/1.5 Inter,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35);pointer-events:auto';document.body.append(card);
     const steps=[...[5,4,3,2,1].map(n=>`${FIVE.wait}: ${n}`),`${FIVE.again} 5`,...[4,3,2,1].map(n=>`${FIVE.wait}: ${n}`)];let i=0;
     const end=()=>{clearInterval(timer);timer=null;card.remove();say(FIVE.done,4)};skip.onclick=end;text.textContent=steps[0];timer=setInterval(()=>{if(++i<steps.length)text.textContent=steps[i];else end()},700)});
+  let shh=0;tick.push(dt=>{shh-=dt;const r=room();if(!r||r.id!=='lib'&&r.id!=='cs'||me.v<4.5||shh>0||!quiet())return;shh=6;
+    voice(who(r.id,[me.x,me.y+4]),SHH,2.5,'shh');say(SHH,2);sound('shh',wave(1.3,t=>(random()*2-1)*.75*min(1,t*14)*min(1,(1.3-t)*3)),1);
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)cv.animate([0,-9,8,-6,5,-3,0].map(x=>({transform:`translate(${x}px,${x/2}px)`})),{duration:500})});
 //JOKES
   return{always:true,c:[0,0],test:{spot},update(dt){for(const f of tick)f(dt)}}}
