@@ -20,7 +20,7 @@ BOT="""()=>{const G=window.__g,M=G.mods.find(m=>m.room==='gym'),P=M.test.play,hi
  window.__t=setInterval(()=>{const n=performance.now(),dt=Math.min(.05,(n-last)/1000);last=n;if(window.__off)return;const r=P.rally,d=P.duel,K=G.key;if(r&&d){const s=r.m.state;K.ArrowLeft=K.ArrowRight=0;if(r.st==='wait'&&r.held===r.human&&d.no&&Math.random()<.06)hit();
    if(r.st==='rally'&&s.lastHitter===2){const id=d.g+'/'+s.rallyHits;if(plan!==id){plan=id;seen=n+320;press=.16+rn(-.19,.19);aim=Math.random()<.5?-1:1;done=0}const c=r.m.cross(8);if(c&&n>seen){const t=c.t/r.k,e=c.x*1.525/8-P.bat[0];if(Math.abs(e)>.06&&Math.random()>.4&&t>.1)K[e>0?'ArrowRight':'ArrowLeft']=1;else if(t<.12)K[aim>0?'ArrowRight':'ArrowLeft']=1;if(!done&&t<=press){done=1;hit()}}}
    const q=s.scores.join(':');if(q!==__log.at(-1))__log.push(q)}
-  if(G.match)M.update(dt,n/1000)},16)}"""
+  if(G.match){G.match.update?.(dt,n/1000);M.update(dt,n/1000)}},16)}"""
 CLICK="t=>{const b=[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()===t&&b.offsetParent!==null&&!b.disabled).at(-1);if(b)b.click();return !!b}"
 with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-features=WebRtcHideLocalIpsWithMdns','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows'])
