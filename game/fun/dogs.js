@@ -14,7 +14,7 @@ const BREEDS=[
  {id:'desi',h:.55,L:.62,g:.125,leg:.034,head:.105,muz:.12,ear:'point',es:1,tail:'curl',c:'#a8713f',pale:'#e3c8a0',dark:'#3a2416',rate:1},
  {id:'shepherd',h:.66,L:.76,g:.155,leg:.045,head:.125,muz:.16,ear:'point',es:1.35,tail:'brush',c:'#b57a35',pale:'#c99656',dark:'#191512',rate:.78},
  {id:'labrador',h:.6,L:.7,g:.175,leg:.052,head:.135,muz:.12,ear:'flop',es:1,tail:'otter',c:'#dcab58',pale:'#ecc983',dark:'#b98a3e',rate:.9},
- {id:'pom',h:.3,L:.3,g:.11,leg:.028,head:.088,muz:.055,ear:'point',es:.75,tail:'plume',c:'#f4f1ea',pale:'#ffffff',dark:'#e4ded2',rate:1.6,fluff:.16}];
+ {id:'pom',h:.3,L:.3,g:.11,leg:.028,head:.088,muz:.055,ear:'point',es:.75,tail:'plume',c:'#f4f1ea',pale:'#ffffff',dark:'#e4ded2',rate:1.6,fluff:.09}];
 const SAY=['Woof (do you have biscuits?)','Woof woof (I also bunked today)','Bhow (canteen uncle is my best friend)','Woof (my attendance is 100 percent)'],
  ANGRY=['BHOW BHOW! (you rode over my nap!)','Woof! (show me your licence!)','Grrr (that was my good paw!)','BHOW! (come back, I only want to talk)'],
  BITE=['Chomp! Tax collected.','Nip! That was for the parking.','Kata! Rs 10 for first aid.','Chomp! Your jeans are now ripped fashion.'];
@@ -47,12 +47,11 @@ function shape(B){const{h,L,g,c,pale,dark,fluff=0}=B,S=B.id==='shepherd',seg=flu
     B.tail==='brush'?[tube([[0,0,0,.04],[-.13,-.08,0,.075],[-.24,-.21,0,.07],[-.34,-.29,0,.026]],(v,up)=>v.x<-.27||up>0?dark:c,12,.14)]:
     B.tail==='otter'?[tube([[0,0,0,.065],[-.16,-.01,0,.05],[-.36,.04,0,.02]],c,12)]:
     [tube([[0,0,0,.05],[-.08,.08,0,.085],[-.04,.17,0,.09],[.06,.19,0,.065],[.13,.16,0,.03]],c,16,.22)];
-  // legs hang down -y from their joint
-  const w=B.leg,l=LEG(B),limb=(len,r0,r1,col,f=0)=>tube([[0,0,0,r0],[0,-len*.5,0,(r0+r1)/2*1.02],[0,-len,0,r1]],col,9,f);
-  for(const k of['FL','FR','BL','BR']){const back=k[0]==='B',q=l[k[0]];
-    T[k+'a']=[limb(q[0],w*(back?1.55:1.3),w*1.02,(v,u)=>S&&back&&v.y>-q[0]*.45?dark:c,fluff)];
-    T[k+'b']=[limb(q[1],w*1.05,w*.72,S?pale:c,fluff*.6)];
-    T[k+'c']=[limb(q[2],w*.74,w*.68,S?pale:c)];
+  // legs hang down -y from the hip. Each leg is ONE skin over its three bones, so no joint shows
+  const w=B.leg,l=LEG(B);
+  for(const k of['FL','FR','BL','BR']){const back=k[0]==='B',q=l[k[0]],a=q[0],b=a+q[1],e1=min(w*1.3,q[1]*.45),e2=min(w*1.1,q[2]*.8),r0=w*(back?1.55:1.3);
+    const leg=tube([[0,0,0,r0],[0,-a*.45,0,(r0+w)*.53],[0,-a+e1,0,w*1.08],[0,-a,0,w*1.03],[0,-a-e1,0,w*.95],[0,-a-q[1]*.55,0,w*.82],[0,-b+e2,0,w*.75],[0,-b,0,w*.76],[0,-b-e2,0,w*.7],[0,-b-q[2],0,w*.68]],
+      v=>v.y>-a?(S&&back&&v.y>-a*.45?dark:c):S?pale:c,10,fluff*.6);leg.userData.leg=[k,a,b,e1,e2];T[k+'s']=[leg];
     T[k+'p']=[tube([[-w*.3,0,0,w*.72,w*.95],[w*.9,-w*.12,0,w*.62,w*.9]],B.id==='desi'||S?pale:c,9)]}
   return T}
 const LEG=B=>({F:[B.h*.34,B.h*.34,B.h*.09],B:[B.h*.34,B.h*.33,B.h*.18]});
@@ -75,11 +74,12 @@ export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=
     return[free(0,-42),free(...bench),free(66,150),free(...g3)]};
   // ---------- the one mesh
   const parts=[],pos=[],nor=[],col=[],idx=[];let V=0;
-  BREEDS.forEach((B,n)=>{for(const[name,list]of Object.entries(shape(B)))for(const g of list){const p=g.attributes.position.array,c=g.attributes.color.array;parts.push({dog:n,name,at:V,p:p.slice(),n:g.attributes.normal.array.slice()});for(const i of g.index.array)idx.push(i+V);for(let i=0;i<c.length;i++){col.push(c[i]);pos.push(0);nor.push(0)}V+=p.length/3}});
+  BREEDS.forEach((B,n)=>{for(const[name,list]of Object.entries(shape(B)))for(const g of list){const p=g.attributes.position.array,c=g.attributes.color.array;const L=g.userData.leg;let bone=null,mix=null;if(L){const[,a,b,e1,e2]=L;bone=[];mix=[];for(let i=1;i<p.length;i+=3){const d=-p[i],j=d<(a+b)/2?0:1,at=j?b:a,e=j?e2:e1;bone.push(j);mix.push(clamp((d-at+e)/(2*e),0,1))}}
+    parts.push({dog:n,name,at:V,p:p.slice(),n:g.attributes.normal.array.slice(),leg:L,bone,mix});for(const i of g.index.array)idx.push(i+V);for(let i=0;i<c.length;i++){col.push(c[i]);pos.push(0);nor.push(0)}V+=p.length/3}});
   const geo=new THREE.BufferGeometry(),P=new THREE.BufferAttribute(new Float32Array(pos),3),N=new THREE.BufferAttribute(new Float32Array(nor),3);P.setUsage(THREE.DynamicDrawUsage);N.setUsage(THREE.DynamicDrawUsage);geo.setAttribute('position',P);geo.setAttribute('normal',N);geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);
   const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92}));mesh.name='campus dogs';mesh.frustumCulled=false;mesh.castShadow=true;scene.add(mesh);
   // ---------- posing
-  const W=new THREE.Matrix4(),Q=new THREE.Matrix4(),R=new THREE.Matrix4(),pose={};
+  const W=new THREE.Matrix4(),Q=new THREE.Matrix4(),SEG=[0,1,2].map(()=>new THREE.Matrix4()),pose={};
   const M=(n,x,y,z,rz=0,ry=0,rx=0)=>{const m=pose[n]||(pose[n]=new THREE.Matrix4());m.makeRotationFromEuler(E.set(rx,ry,rz,'YZX'));m.setPosition(x,y,z);return m},E=new THREE.Euler();
   // two bones from the joint a to the point b: angles (turn about z, 0 = hanging down). bend +1: the joint between points forward
   const ik=(ax,ay,bx,by,l1,l2,bend)=>{let dx=bx-ax,dy=by-ay;const d=clamp(hypot(dx,dy),abs(l1-l2)+.004,l1+l2-.001),base=atan2(dx,-dy),a=base+bend*acos(clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1)),kx=ax+sin(a)*l1,ky=ay-cos(a)*l1,ex=ax+sin(base)*d,ey=ay-cos(base)*d;return[a,kx,ky,atan2(ex-kx,-(ey-ky)),ex,ey]};
@@ -103,8 +103,14 @@ export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=
       const c=q[2],tilt=back?(.32*up+1.45*max(sit,lie)):(.06+1.4*lie),wx=fx-sin(tilt)*c,wy=fy+cos(tilt)*c,[a1,kx,ky,a2,ex,ey]=ik(hip[0],hip[1],wx,wy,q[0],q[1],back?1:-1),a3=atan2(fx-ex,-(fy-ey));
       const z=side*(1+lie*(back?.7:.2));M(k+'a',hip[0],hip[1],z,a1);M(k+'b',kx,ky,z,a2);M(k+'c',ex,ey,z,a3);M(k+'p',ex+sin(a3)*c,ey-cos(a3)*c,z,0)}
     W.makeRotationY(d.f).setPosition(d.x,.045+d.hop,-d.y);
-    for(const p of parts){if(p.dog!==d.n)continue;Q.multiplyMatrices(W,pose[p.name]);const e=Q.elements,a=P.array,b=N.array;for(let i=0,j=p.at*3;i<p.p.length;i+=3,j+=3){const x=p.p[i],y=p.p[i+1],z=p.p[i+2],u=p.n[i],v=p.n[i+1],q=p.n[i+2];
-      a[j]=e[0]*x+e[4]*y+e[8]*z+e[12];a[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];a[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14];b[j]=e[0]*u+e[4]*v+e[8]*q;b[j+1]=e[1]*u+e[5]*v+e[9]*q;b[j+2]=e[2]*u+e[6]*v+e[10]*q}}}
+    const a=P.array,b=N.array;
+    for(const p of parts){if(p.dog!==d.n)continue;
+      if(!p.leg){Q.multiplyMatrices(W,pose[p.name]);const e=Q.elements;for(let i=0,j=p.at*3;i<p.p.length;i+=3,j+=3){const x=p.p[i],y=p.p[i+1],z=p.p[i+2],u=p.n[i],v=p.n[i+1],q=p.n[i+2];
+        a[j]=e[0]*x+e[4]*y+e[8]*z+e[12];a[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];a[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14];b[j]=e[0]*u+e[4]*v+e[8]*q;b[j+1]=e[1]*u+e[5]*v+e[9]*q;b[j+2]=e[2]*u+e[6]*v+e[10]*q}continue}
+      // a leg: every point follows its bone, and near a joint a mix of the two bones
+      const[k,l1,l2]=p.leg,drop=[0,l1,l2];['a','b','c'].forEach((c,i)=>SEG[i].multiplyMatrices(W,pose[k+c]));
+      for(let i=0,n=0,j=p.at*3;i<p.p.length;i+=3,j+=3,n++){const x=p.p[i],z=p.p[i+2],u=p.n[i],v=p.n[i+1],q=p.n[i+2],s0=p.bone[n],t=p.mix[n],e=SEG[s0].elements,f=SEG[s0+1].elements,y=p.p[i+1]+drop[s0],y2=p.p[i+1]+drop[s0+1],o=1-t;
+        for(let c=0;c<3;c++){a[j+c]=o*(e[c]*x+e[4+c]*y+e[8+c]*z+e[12+c])+t*(f[c]*x+f[4+c]*y2+f[8+c]*z+f[12+c]);b[j+c]=o*(e[c]*u+e[4+c]*v+e[8+c]*q)+t*(f[c]*u+f[4+c]*v+f[8+c]*q)}}}}
   const gone=d=>{for(const p of parts)if(p.dog===d.n)P.array.fill(0,p.at*3,p.at*3+p.p.length)};
   // ---------- sounds made in code
   const noise=(sr,s,f)=>{const a=new Float32Array(s*sr|0);for(let i=0;i<a.length;i++)a[i]=f(i/sr);return a};
@@ -121,11 +127,11 @@ export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=
   const far=d=>hypot(cam.position.x-d.x,cam.position.z+d.y);
   const send=k=>dispatchEvent(new CustomEvent('campus',{detail:k}));
   function chase(d){d.st='chase';d.left=60+random()*60;d.ran=0;d.bites=0;d.i=base+max(0,crumbs.length-1);d.path=[[d.x,d.y]];d.mark=[d.x,d.y,0];d.bark=1}
-  const stop=(d,why)=>{const escaped=!d.bites&&d.ran>8&&why!=='fed'&&why!=='off';d.st='home';d.wait=60;d.cool=6;
+  const stop=(d,why)=>{const escaped=!d.bites&&d.ran>8&&why!=='fed'&&why!=='off'&&why!=='drone';d.st='home';d.wait=60;d.cool=6;
     if(escaped){if(earn(REWARD.job,'Outran a dog',{key:'dogrun',max:3}))ctx.say(`You outran the dog. +${REWARD.job} coins!`,3);send('dogrun')}};
   // the player rides into him
-  function hurtNot(d){const a=atan2(d.y-me.y,d.x-me.x),side=[a,me.yaw,me.yaw+PI,a+.8,a-.8];for(const q of side){const x=d.x+cos(q)*1.6,y=d.y+sin(q)*1.6;if(see(d.x,d.y,x,y,.4)){d.jump=[d.x,d.y,x,y,0];break}}
-    d.st='yelp';d.wait=.8;sound('dog yelp',d,.8);say(d,'Kai kai! (watch where you ride!)',1.6)}
+  function aside(d){const a=atan2(d.y-me.y,d.x-me.x),/* out of the wheels: to the side of my way first */l=cos(a-me.yaw)<0?PI:0,side=[me.yaw+l,me.yaw+l+PI,a+.8,a-.8,a];for(const q of side){const x=d.x+cos(q)*1.6,y=d.y+sin(q)*1.6;if(see(d.x,d.y,x,y,.4)){d.jump=[d.x,d.y,x,y,0];break}}}
+  function hurtNot(d){aside(d);d.st='yelp';d.wait=.8;sound('dog yelp',d,.8);say(d,'Kai kai! (watch where you ride!)',1.6)}
   function bite(d){lastBite=T;d.bites++;const took=lose(PRICE.dogBite,'Dog bite');red.classList.add('on');setTimeout(()=>red.classList.remove('on'),250);const line=BITE[random()*BITE.length|0];
     ctx.say(took?`${line} -${took} coins.`:`${line} You have no coins. He took your dignity.`,3.5);sound('dog woof',d,.9);send('dogbite');if(d.bites>=5){stop(d,'off');say(d,'Woof (enough, I am full)',3)}}
   const near=()=>{let b=null,r=3.6;for(const d of dogs||[]){const q=hypot(me.x-d.x,me.y-d.y);if(q<r&&!(d.friend>0)){b=d;r=q}}return b};
@@ -134,13 +140,18 @@ export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=
     d.st='rest';d.how='sit';d.wait=8;d.friend=30;d.bark=0;say(d,'Slurp! Best friends for 30 seconds.',3);sound('dog woof',d,.4);feedBtn.hidden=true;return true}
   addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||''))feed()});
   function one(d,dt,g){const r=hypot(me.x-d.x,me.y-d.y),air=me.mode==='fly';d.t+=dt;d.friend-=dt;d.cool-=dt;d.bark-=dt;d.hop=0;const x0=d.x,y0=d.y;let sit=0,lie=0,wag=d.friend>0?1:0;
-    if((d.st==='rest'||d.st==='go'||d.st==='home'||d.st==='hello')&&me.mode==='ride'&&r<1.3&&abs(me.v)>.5&&d.cool<0&&!(d.friend>0))hurtNot(d);
+    // the scooter is coming at him: very near, or ahead on its way (farther when faster)
+    const fwd=((d.x-me.x)*-sin(me.yaw)+(d.y-me.y)*cos(me.yaw))*Math.sign(me.v||0),lat=abs((d.x-me.x)*cos(me.yaw)+(d.y-me.y)*sin(me.yaw)),wheels=me.mode==='ride'&&abs(me.v)>.5&&(r<1.1||fwd>0&&fwd<1.2+abs(me.v)*.2&&lat<.8);
+    if((d.st==='rest'||d.st==='go'||d.st==='home'||d.st==='hello')&&wheels&&d.cool<0&&!(d.friend>0))hurtNot(d);
+    // a friend, or a dog already chasing, only hops out of the way
+    else if(wheels&&!d.jump&&d.st!=='yelp')aside(d);
     // comes to say hello to somebody slow and on foot
     else if((d.st==='rest'||d.st==='go')&&me.mode==='walk'&&r<4&&me.v<2.2&&d.cool<0&&see(d.x,d.y,me.x,me.y)){d.st='hello';d.b=0}
+    const j=d.jump;if(j){const u=j[4]=min(1,j[4]+dt/.35);d.x=j[0]+(j[2]-j[0])*u;d.y=j[1]+(j[3]-j[1])*u;d.hop=sin(u*PI)*.35;if(u>=1)d.jump=null}
     if(d.st==='rest'){sit=d.how==='sit'?1:0;lie=d.how==='lie'?1:0;if(d.friend>0&&r<5)face(d,dt);if((d.wait-=dt)<0)roam(d)}
     else if(d.st==='go'){const q=step(d,...d.to,TROT,dt);if(hypot(d.to[0]-d.x,d.to[1]-d.y)<.4||(d.wait-=dt)<0||q<TROT*dt*.3)rest(d)}
     else if(d.st==='hello'){wag=1;face(d,dt);if(r>1.5)step(d,me.x,me.y,TROT*1.3,dt);else sit=1;if((d.b-=dt)<0){d.b=7;say(d,d.friend>0?'Woof (more biscuits? no? ok)':SAY[d.say++%SAY.length],4);sound('dog woof',d,.25)}if(r>6||me.mode!=='walk'||me.v>3){d.cool=4;rest(d,2)}}
-    else if(d.st==='yelp'){const j=d.jump;if(j){const u=j[4]=min(1,j[4]+dt/.35),x=j[0]+(j[2]-j[0])*u,y=j[1]+(j[3]-j[1])*u;d.x=x;d.y=y;d.hop=sin(u*PI)*.35;if(u>=1)d.jump=null}face(d,dt);if((d.wait-=dt)<0){chase(d);say(d,ANGRY[random()*ANGRY.length|0],3);send('dogchase')}}
+    else if(d.st==='yelp'){face(d,dt);if((d.wait-=dt)<0){chase(d);say(d,ANGRY[random()*ANGRY.length|0],3);send('dogchase')}}
     else if(d.st==='chase'){wag=0;d.left-=dt;d.ran+=dt;
       if(air||r>FAR){stop(d,air?'drone':'far')}else if(d.left<=0){stop(d,'time');say(d,'Woof (I am tired. You win.)',3)}else{
         if((d.bark2-=dt)<0){d.bark2=.7+random()*1.1;d.bark=.45;sound('dog woof',d,.55);if(random()<.15)say(d,ANGRY[random()*ANGRY.length|0],2)}
