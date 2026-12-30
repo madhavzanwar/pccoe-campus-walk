@@ -30,7 +30,7 @@ export function bump(g){
   const settle=dt=>{for(let i=0;i<4;i++){let hit=null,c=-.002;for(const p of near){const q=gap(me.x,me.y,p);if(q<c){c=q;hit=p}}if(!hit)break;const x=me.x,y=me.y,[nx,ny]=away(hit),d=riding()?-c+.001:min(-c,dt*7);me.x+=nx*d;me.y+=ny*d;
       if(!open(me.x,me.y)||!fine(me.x,me.y,x,y)){me.x=x;me.y=y;if(riding()&&gap(x,y,hit,yaw0)>c)me.yaw=yaw0;break}}yaw0=me.yaw};
   // people of the sports grounds and rooms move by their own plan. Just before they are drawn: whoever would stand inside the player slides round instead
-  for(const q of squads)for(const a of q.a)a.keep=keep;
+  for(const q of squads)for(const a of q.a){const own=a.keep;a.keep=own?p=>{own(p);keep(p)}:keep}
   function keep(a){if(a.clip==='sit'||a.visible===false||abs(a.x-me.x)>2||abs(a.y-me.y)>2||off()||g.room()&&abs(a.x-g.room().c[0])>g.room().w)return;const c=gap(me.x,me.y,a);if(c>-.002)return;const[nx,ny]=away(a),k=-c+.001;a.x-=nx*k-ny*k*.4;a.y-=ny*k+nx*k*.4}
   // scooter: how fast may it go with somebody ahead? Called once a frame before it moves
   const brake=dt=>{if(off())return;if(hypot(me.x-gx,me.y-gy)>2.5)gather();settle(dt);const s=me.v<0?-1:1;if(abs(me.v)>.04)dirn=s;const ux=-sin(me.yaw)*s,uy=cos(me.yaw)*s;let v=99;
