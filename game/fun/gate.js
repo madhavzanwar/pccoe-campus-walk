@@ -1,6 +1,7 @@
 // The funny gates and the copy shop beside Gate 3.
 // Gate 3 asks for an ID card, every gate asks a scooter rider for a helmet, and LAST MINUTE XEROX (invented) solves both problems.
 // Map metres: x = east, y = north. At a gate: s = metres along the gate, o = metres to the inside (below 0 = outside).
+import {PRICE,spend,canPay} from './money.js';
 import {Batch,C,sign,inside} from '../build.js';
 import {GATES,BOUND} from '../campus.js';
 import {SCOOTS} from '../details.js';
@@ -79,8 +80,8 @@ export async function build(ctx){
   const need=g=>g===g3&&!bag.got.gate3?'card':me.mode==='ride'&&!bag.helmet?'helmet':null;
   const who=g=>g.name+' guard';
   const showCard=g=>ask({name:who(g),text:pick('look',W.look),options:[{t:pick('excuse',W.excuse),go(){ask({name:who(g),text:pick('look',W.look)+'\n\n'+pick('ok',W.ok),options:[{t:'Thank you, sir!',go(){bag.got.gate3=true;keep();g.salute=2.6;bubble(()=>[g.men[0].a.x,g.men[0].a.y,2.15],'Salute! 🫡',3,'g'+g.name+0);if(need(g))g.arm=true}}]})}}]});
-  const stopBox=g=>{g.arm=false;g.calm=5;const k=need(g);if(k==='card')ask({name:who(g),text:'Stop! Do you have an ID card?',options:bag.id?[{t:'Yes, here it is',go:()=>showCard(g)},{t:'One minute, I will find it'}]:[{t:'No...',go(){ask({name:who(g),text:pick('noCard',W.noCard),options:[{t:'Buy one from the Xerox shop on the right',go:toShop},{t:'Go in through Gate 2',go:toGate2}]})}}]});
-    else if(k==='helmet')ask({name:who(g),text:pick('noHelmet',W.noHelmet),options:[{t:'Borrow one from the Xerox shop next to Gate 3',go:toShop},{t:'Park it, I will walk',go(){doc.getElementById('walk').click();say('Scooter parked. Now you are on foot.',3)}}]})};
+  const stopBox=g=>{g.arm=false;g.calm=5;const k=need(g);if(k==='card')ask({name:who(g),text:'Stop! Do you have an ID card?',options:bag.id?[{t:'Yes, here it is',go:()=>showCard(g)},{t:'One minute, I will find it'}]:[{t:'No...',go(){ask({name:who(g),text:pick('noCard',W.noCard),options:[{t:`Buy one at the Xerox shop on the right, ${PRICE.idCard} coins`,go:toShop},{t:'Go in through Gate 2',go:toGate2}]})}}]});
+    else if(k==='helmet')ask({name:who(g),text:pick('noHelmet',W.noHelmet),options:[{t:`Buy one at the Xerox shop next to Gate 3, ${PRICE.helmet} coins`,go:toShop},{t:'Park it, I will walk',go(){doc.getElementById('walk').click();say('Scooter parked. Now you are on foot.',3)}}]})};
   onBag(()=>{for(const g of G)g.arm=true});
 
   // ---- the closed line. game.js calls ctx.stop after every small step of the player, so frame time does not matter.
@@ -136,14 +137,16 @@ export async function build(ctx){
   let copy=0,next=6,then=null,ct=0,bt=2,turn=0,cardT=0;const run=(s,f)=>{copy=s;then=f||null};
   const card=()=>{doc.getElementById('idcard')?.remove();const c=el('div',{id:'idcard',role:'status'},el('h3',{},'STUDENT (PROBABLY)'),el('div.r',{},el('div.f',{},el('i')),el('div',{},el('b',{},store.name||'Unknown Engineer'),'Department of Attendance Shortage',el('br'),'Roll no: ask my friend',el('br'),'Valid till: guard looks closely')),el('em',{},'100% ORIGINAL (COPY)'));doc.body.append(c);cardT=4};
   const O='Xerox shop owner',nm=()=>store.name||'Unknown Engineer';
-  const talk=()=>ask({name:O,text:pick('hello',W.hello),options:[{t:'I need an ID card (a fake one)',go:fake},{t:'Can I borrow a helmet?',go:lend},{t:'Just looking',go(){bubble(ownerAt,pick('idle',W.idle),4,'owner')}}]});
+  const talk=()=>ask({name:O,text:pick('hello',W.hello),options:[{t:`I need an ID card (a fake one), ${PRICE.idCard} coins`,go:fake},{t:`Can I get a helmet? ${PRICE.helmet} coins`,go:lend},{t:'Just looking',go(){bubble(ownerAt,pick('idle',W.idle),4,'owner')}}]});
   const ownerAt=()=>[owner.x-sn[0]*-.2,owner.y-sn[1]*-.2,2.1];
   function fake(){if(bag.id)return ask({name:O,text:'Again? One fake is a joke. Two fakes is a business. You already have your card.',options:[{t:'Right. Sorry, boss.'}]});if(copy>0&&then)return ask({name:O,text:'It is printing! Do not look at the machine, it gets shy.'});
     ask({name:O,text:'Shhh! Not "fake". We say "creative". Which name should I print?',options:[{t:nm(),go:()=>photo('Good name. I will make only one spelling mistake.')},{t:'Topper Kumar',go:()=>photo('Nobody will believe that. I am printing "'+nm()+'".')},{t:'Principal',go:()=>photo('Arre, the guard knows the principal! I am printing "'+nm()+'".')}]})}
   const photo=t=>ask({name:O,text:t+'\n\nNow the photo. You have one?',options:[{t:'This blurry selfie from last night',go:()=>dept('Perfect. Blurry is good. Nobody can say it is not you.')},{t:'My 10th class photo',go:()=>dept('This is a baby. I am using the blurry selfie from your phone.')}]});
   const dept=t=>ask({name:O,text:t+'\n\nAnd which department?',options:[{t:'Department of Attendance Shortage',go:pay},{t:'I do not know, I never went',go(){ask({name:O,text:'Ah! Department of Attendance Shortage. Our biggest one.',options:[{t:'Yes, that is me',go:pay}]})}}]});
-  const pay=()=>ask({name:O,text:'Done. No money now, pay me after placement. Look at the green light!',options:[{t:'Print it, boss!',go(){say('Copying... please do not breathe.',3);run(3,()=>{bag.id=true;keep();card();bubble(ownerAt,'Fresh and hot! Do not bend it.',5,'owner');say('You got an ID card (sort of). Show it to the guards at Gate 3.',5);point(g3.x-g3.v[0]*2,g3.y-g3.v[1]*2,6)})}}]});
-  function lend(){if(bag.helmet)return ask({name:O,text:'You already have it! It is on your head, or it should be.',options:[{t:'Oh. Yes.'}]});ask({name:O,text:'I have one. Old, scratched, but strong. Bring it back, it is my father in law\'s.',options:[{t:'I promise. Thank you!',go(){bag.helmet=true;keep();say('You got a helmet. You wear it when you ride the scooter.',5);bubble(ownerAt,'If he calls, you never saw me.',5,'owner');if(bag.id&&!bag.got.gate3||me.mode==='ride')point(g3.x-g3.v[0]*2,g3.y-g3.v[1]*2,6)}},{t:'It smells of 1987. No.',go(){bubble(ownerAt,'That is the smell of safety.',4,'owner')}}]})}
+  const pay=()=>ask({name:O,text:`Ready to print. ${PRICE.idCard} coins, cash only. Placement is too far away.`,options:[{t:`Print it, ${PRICE.idCard} coins`,go(){if(bag.id)return;if(!pays(PRICE.idCard,'Fake ID card'))return;bag.id=true;keep();/* paid and given in the same moment */say('Copying... please do not breathe.',3);run(3,()=>{card();bubble(ownerAt,'Fresh and hot! Do not bend it.',5,'owner');say('You got an ID card (sort of). Show it to the guards at Gate 3.',5);point(g3.x-g3.v[0]*2,g3.y-g3.v[1]*2,6)})}},{t:'Not now'}]});
+  // takes the money once; if there is not enough, says how to earn it
+  const pays=(n,why)=>{if(canPay(n))return spend(n,why);ask({name:O,text:`${n} coins, you have ${bag.coins}. My machine does not run on promises.\n\nEarn some: gold coins on the road, 10 for every new stamp, jobs in the Jobs list, or win the race to the bell. Gate 2 is free meanwhile.`,options:[{t:'I will be back, rich'}]});return false};
+  function lend(){if(bag.helmet)return ask({name:O,text:'You already have it! It is on your head, or it should be.',options:[{t:'Oh. Yes.'}]});ask({name:O,text:`I have one. Old, scratched, but strong. ${PRICE.helmet} coins. It was my father in law's.`,options:[{t:`Take it, ${PRICE.helmet} coins`,go(){if(bag.helmet||!pays(PRICE.helmet,'Helmet'))return;bag.helmet=true;keep();say('You got a helmet. You wear it when you ride the scooter.',5);bubble(ownerAt,'If he calls, you never saw me.',5,'owner');if(bag.id&&!bag.got.gate3||me.mode==='ride')point(g3.x-g3.v[0]*2,g3.y-g3.v[1]*2,6)}},{t:'It smells of 1987. No.',go(){bubble(ownerAt,'That is the smell of safety.',4,'owner')}}]})}
   const spot={label:'Talk to the shop owner',x:S(-.6,-1.1)[0],y:S(-.6,-1.1)[1],r:2.3,start(){setTimeout(()=>{ctx.endMatch();talk()})},update(){},stop(){}};
 
   // ---- old scratched helmet on your own head
