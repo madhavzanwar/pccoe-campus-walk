@@ -263,8 +263,8 @@ export class Fleet{
   cars(list){for(const[x,y,a,kind]of list)this.add({kind:kind||pick(['hatch','hatch','hatch','sedan','suv','suv']),x,y,a:a+(rnd()<.35?PI:0)+(rnd()-.5)*.04})}
   build(k,name){k.lod=[0,1,2].map(d=>{const n=k.l.length,g=shape(name,d),m=new THREE.InstancedMesh(g,material(),n);m.setColorAt(0,lin.set('#fff'));const iv=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);iv.setUsage(THREE.DynamicDrawUsage);g.setAttribute('iv',iv);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=d<2;m.receiveShadow=true;m.name=name+d;m.count=0;m.visible=false;this.g.add(m);return m})}
   // every frame: choose which ones are on screen and which shape each one gets. Run lens(cam) before.
-  update(cam,hide){if(!this.row&&ROWS.length){lens(cam);for(const f of ROWS)f.update(cam,!shown(f.g.parent))}this.g.visible=!hide;if(hide)return;const Q=this.q(),near=[15,9,3.4][Q],mid=[52,34,20][Q],end=[420,320,230][Q];
-    for(const name in this.k){const k=this.k[name];if(!k.lod)this.build(k,name);const L=k.lod,n=[0,0,0];for(const p of k.l){if(!p.show)continue;const s=seen(cam,p.x,p.h+.7,-p.y,p.rad,22,end);if(!s)continue;const d=p.full||s<near?0:s<mid?1:2,m=L[d],i=n[d]++;p.m.toArray(m.instanceMatrix.array,i*16);p.c.toArray(m.instanceColor.array,i*3);const v=m.geometry.attributes.iv.array;v[i*4]=p.plate;v[i*4+1]=p.dirt;v[i*4+2]=p.roll;v[i*4+3]=p.on}
+  update(cam,hide){if(!this.row&&ROWS.length){lens(cam);for(const f of ROWS)f.update(cam,!shown(f.g.parent))}this.g.visible=!hide;if(hide)return;const Q=this.q(),near=[15,9,3.4][Q],mid=[42,30,20][Q],end=[420,320,230][Q];
+    for(const name in this.k){const k=this.k[name];if(!k.lod)this.build(k,name);const L=k.lod,n=[0,0,0];for(const p of k.l){if(!p.show)continue;const s=seen(cam,p.x,p.h+.7,-p.y,p.rad,22,p.rad<2&&name!=='rickshaw'?end*.45:end);if(!s)continue;const d=p.full||s<near?0:s<mid?1:2,m=L[d],i=n[d]++;p.m.toArray(m.instanceMatrix.array,i*16);p.c.toArray(m.instanceColor.array,i*3);const v=m.geometry.attributes.iv.array;v[i*4]=p.plate;v[i*4+1]=p.dirt;v[i*4+2]=p.roll;v[i*4+3]=p.on}
       for(let d=0;d<3;d++){const m=L[d];m.count=n[d];m.visible=n[d]>0;if(n[d]){m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=m.geometry.attributes.iv.needsUpdate=true}}}}
 }
 // A row of parked two-wheelers anywhere, also inside an indoor room. Drawn, thinned out far away and hidden together with `parent` by itself: nothing to call each frame.
@@ -287,13 +287,13 @@ export const cockpit=color=>{const g=new Shape();bars(g,0);g.skin([[.7,.295,.475
   const m=single(g.done(),color),o=new THREE.Group();m.rotation.y=PI/2;m.position.set(0,-1.37,-.37);o.add(m);return o};
 // ---------- the old blue car ----------
 // Small low car that has not moved for years: dull patchy blue, thick dust, bird marks, soft tyres, fallen leaves. Its look is a guess.
-export function oldCar(scene,x,y,a){const art={...ART.old,size:1024},g=car(0,OLD,{...art,face:[938,2*art.h*art.v-90,84,1024]}),old=new THREE.Group();g.bar([[-1.5,.24,.34],[-1.77,.235,.34]],.024,steel,8);
-  const geo=g.done(),P=geo.attributes.position,N=geo.attributes.normal,A=geo.attributes.axle,K2=geo.attributes.look,uv=geo.attributes.uv,t0=2*art.h*art.v+4,tv=(1020-t0)/1.7;
+export function oldCar(scene,x,y,a){const art={...ART.old,size:1024},old=new THREE.LOD(),near=new THREE.Group(),t0=2*art.h*art.v+4,tv=(1020-t0)/1.7,body=d=>{const g=car(d,OLD,{...art,face:[938,2*art.h*art.v-90,84,1024]});if(!d)g.bar([[-1.5,.24,.34],[-1.77,.235,.34]],.024,steel,8);
+  const geo=g.done(),P=geo.attributes.position,N=geo.attributes.normal,A=geo.attributes.axle,K2=geo.attributes.look,uv=geo.attributes.uv;
   const C=geo.attributes.color,f=new Float32Array(P.count*3),dst=new THREE.Color('#84735a');
   for(let i=0;i<P.count;i++){const X=P.getX(i),Z=P.getZ(i);let Y=P.getY(i);/* soft tyres: flat and wide where they touch the ground */if(A.getZ(i)>.5&&Y<.07){P.setZ(i,Z+Math.sign(Z)*(.07-Y)*.3);Y=Math.max(Y,.045)}
     const up=Math.max(0,N.getY(i)),plain=uv.getX(i)>.98&&uv.getY(i)<.03;if(plain&&K2.getZ(i)>.5)uv.setXY(i,(X-OLD.xr+.05)*art.v/1024,1-(t0+(Z+.85)*tv)/1024);
     lin.setRGB(C.getX(i),C.getY(i),C.getZ(i));if(K2.getZ(i)<.5)lin.lerp(dst,.34+up*.3);lin.toArray(f,i*3);P.setY(i,Y-.045)}
-  geo.setAttribute('color',new THREE.BufferAttribute(f,3));geo.computeBoundingSphere();for(const n of['look','axle'])geo.deleteAttribute(n);
+  geo.setAttribute('color',new THREE.BufferAttribute(f,3));geo.computeBoundingSphere();for(const n of['look','axle'])geo.deleteAttribute(n);return geo};
   // picture: the car, then sun-bleached paint, dust, rain marks, rust and birds
   const mk=()=>{const c=document.createElement('canvas');c.width=c.height=1024;const q=c.getContext('2d',{willReadFrequently:true});q.fillStyle='#fff';q.fillRect(0,0,1024,1024);return q},q=mk(),I=mk();carArt(q,I,OLD,art,'old');
   const d=q.getImageData(0,0,1024,1024),m0=I.getImageData(0,0,1024,1024).data,B=[84,114,148],px=d.data;for(let i=0;i<px.length;i+=4)if(m0[i]>99&&(i>>2)!==1024*1003+1008)for(let k=0;k<3;k++)px[i+k]=px[i+k]*B[k]/255;q.putImageData(d,0,0);
@@ -308,14 +308,14 @@ export function oldCar(scene,x,y,a){const art={...ART.old,size:1024},g=car(0,OLD
   for(let k=0;k<22;k++){const X=rnd()*1024,Y=(rnd()<.6?1:2)*S0-(.22+rnd()*.16)*art.v,r=4+rnd()*10;dust(X,Y,r,'104,52,26',.9);dust(X+rnd()*9,Y+r*.6,r*.8,'132,70,34',.7)}
   for(let k=0;k<15;k++){const X=60+rnd()*900,Y=t0+20+rnd()*(980-t0);q.fillStyle='rgba(236,236,228,.9)';for(let j=0;j<5;j++){q.beginPath();q.ellipse(X+(rnd()-.5)*14,Y+(rnd()-.5)*8,1+rnd()*5,1+rnd()*2.4,0,0,6.3);q.fill()}}
   q.fillStyle='#fff';q.fillRect(1000,996,24,28);const map=new THREE.CanvasTexture(q.canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;
-  const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.8,metalness:.03,envMapIntensity:.8}));m.castShadow=m.receiveShadow=true;old.add(m);
+  const m=new THREE.Mesh(body(0),new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.8,metalness:.03,envMapIntensity:.8})),far=new THREE.Mesh(body(2),m.material);m.castShadow=m.receiveShadow=far.castShadow=true;near.add(m);old.addLevel(near,0);old.addLevel(far,26);old.addLevel(new THREE.Object3D(),260);
   // leaves: dropped on the car from above, and swept round the wheels
   const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),lp=[],lc=[],li=[],yel=['#c79a1c','#d8b02c','#b98a1a','#8a5a22','#6b4520','#c9a53a','#a7a13a'].map(h=>new THREE.Color(h)),O=new THREE.Object3D(),v=new THREE.Vector3(),n=new THREE.Vector3();m.updateMatrixWorld(true);
   const leaf=(X,Y,Z,nx,ny,nz)=>{O.position.set(X,Y,Z);O.up.set(0,1,0);n.set(nx,ny,nz);O.quaternion.setFromUnitVectors(Vp.set(0,1,0),n);O.rotateY(rnd()*6.283);O.rotateX((rnd()-.5)*.35);O.scale.setScalar(.75+rnd()*.7);O.updateMatrix();const k=lp.length/3,co=pick(yel),b=.7+rnd()*.4;for(const p of[[-.055,.006,0],[-.02,.012,.026],[-.02,.012,-.026],[.025,.014,.022],[.025,.014,-.022],[.06,.004,0],[-.02,.003,0],[.025,.004,0]]){v.set(...p).applyMatrix4(O.matrix);lp.push(v.x,v.y,v.z);lc.push(co.r*b,co.g*b,co.b*b)}li.push(k,k+1,k+6,k,k+6,k+2,k+1,k+3,k+7,k+1,k+7,k+6,k+6,k+7,k+4,k+6,k+4,k+2,k+3,k+5,k+7,k+7,k+5,k+4)};
   const drop=(X,Z)=>{ray.set(v.set(X,3,Z).clone(),down);const h=ray.intersectObject(m,false)[0];if(h&&h.face.normal.y>.35)leaf(X,h.point.y+.004,Z,h.face.normal.x,h.face.normal.y,h.face.normal.z)};
   for(let k=0;k<110;k++)drop(-1.65+rnd()*3.3,(rnd()-.5)*1.45);for(let k=0;k<30;k++)drop(.55+rnd()*.2,(rnd()-.5)*1.25);for(let k=0;k<14;k++)drop(-1.45+rnd()*.3,(rnd()-.5)*1.2);// wipers and rear screen foot collect most
   for(let k=0;k<330;k++){const w=pick([[1.12,.8],[1.12,-.8],[-1.1,.8],[-1.1,-.8],[0,.85],[0,-.85]]),s=Math.sign(w[1]);leaf(w[0]+(rnd()-.5)*(w[0]?.8:2),.022+rnd()*.012,w[1]+s*rnd()*rnd()*1.1-s*.08,0,1,0)}
-  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));lg.setAttribute('color',new THREE.Float32BufferAttribute(lc,3));lg.setIndex(li);lg.computeVertexNormals();const lm=new THREE.Mesh(lg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide}));lm.receiveShadow=true;old.add(lm);
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));lg.setAttribute('color',new THREE.Float32BufferAttribute(lc,3));lg.setIndex(li);lg.computeVertexNormals();const lm=new THREE.Mesh(lg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide}));lm.receiveShadow=true;near.add(lm);
   old.position.set(x,.02,-y);old.rotation.y=a;old.name='old blue car';scene.add(old);
   // walls round it for the walker
   const ca=Math.cos(a),sa=Math.sin(a),at=(s,o)=>[x+ca*s-sa*o,y+sa*s+ca*o],w=[[1.45,.5],[1.45,-.5],[-1.4,-.5],[-1.4,.5]].map(p=>at(...p));return{mesh:old,walls:w.map((p,i)=>[p,w[(i+1)%4]])}}
