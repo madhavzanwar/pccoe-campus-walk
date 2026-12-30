@@ -1,6 +1,6 @@
 # Who does what (this replaces the job list in HANDOVER.md)
 
-**The owner decided on 30 December: railway and parking go to a second session, Claude A does the other open jobs. Please do not start the same job twice.**
+**The owner decided on 30 December: railway and parking go to a second session, talav to a third session, Claude A does the other open jobs. Please do not start the same job twice.**
 | Job | Branch | Who | Merged |
 |---|---|---|---|
 | Badminton | s-badminton | Claude | [x] |
@@ -18,7 +18,7 @@
 | Academic benches, covered drain with parked bikes behind Mechanical, remove open gym | places | Claude A, working now | [ ] |
 | Railway line, train and train sound outside gate 3 | railway | Second session (docs/PROMPT_RAILWAY_PARKING.md) | [ ] |
 | Underground parking under the sports complex, side gate of the Academic Building to study hall and library | parking | Second session (docs/PROMPT_RAILWAY_PARKING.md) | [ ] |
-| Ganesh Talav outside gate 4 | talav | Claude A, working now | [ ] |
+| Ganesh Talav outside gate 4 | talav | Third session (docs/PROMPT_TALAV.md) | [ ] |
 
 Before every merge: pull main, keep both sides' changes, test, push. Never force push.
 Prompts: docs/PROMPT_CLAUDE.md and docs/PROMPT_CODEX.md
