@@ -39,5 +39,5 @@ Funny things, Claude A is working on them again since 30 December 18:35. Rules: 
 | Money system, more tasks and checkpoints, energy, wallet | fun-coins | [ ] working now |
 | Four dogs that chase | dogs | [ ] working now |
 | Boys hostel door on the Gate 4 side, mess life, thali, chai | mess | [ ] working now |
-| Jobs to earn coins, more funny things | jobs | [ ] working now |
+| Jobs to earn coins, 18 funny scenes and awards | jobs | [ ] working now |
 | Prices in the canteen, guard in place of the ATM, students in the study hall | shops | [ ] working now |
