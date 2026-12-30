@@ -7,14 +7,15 @@ import {earn,REWARD} from './money.js';
 import {el} from '../ui/store.js';
 import {Squad} from '../athlete.js';
 import {UNIFORM} from '../details.js';
+import {frame} from '../sports/football.js';
 const {hypot,sin,cos,atan2,min,max,round,ceil,floor,abs,sign,PI,random}=Math,dist=(a,b)=>hypot(a[0]-b[0],a[1]-b[1]);
 const pick=l=>l[random()*l.length|0],clock=s=>`${floor(s/60)}:${String(floor(s%60)).padStart(2,'0')}`;
 
 // ---------- scooter ride: the way (tested on the walking code), RINGS are the numbers of the points that carry a ring
-export const ROUTE=[[31,-184],[37,-155],[17,-139],[17,-133],[10,-115],[10,-94],[33,-60],[50,12],[58,79],[36,150],[69,139],[75,138],[69,66],[70,59],[76,52],[76,50],[72,45],[72,41],[51,39],[45,45],[9,5],[8,5],[-20,-29],[-40,-49],[-33,-118]];
-export const RINGS=[3,5,6,7,8,9,11,15,19,21,23,24],TIMES=[[80,'Gold','rideGold'],[100,'Silver','rideSilver'],[140,'Bronze','rideBronze']];
+export const ROUTE=[[31,-184],[37,-155],[17,-139],[17,-133],[9,-118],[10,-94],[33,-60],[50,12],[58,79],[36,150],[45,121],[57,93],[58,75],[52,50],[84,36],[55,40],[45,45],[40,41],[29,30],[20,20],[8,5],[-11,-17],[-28,-35],[-40,-49],[-55,-67],[-64,-78]];
+export const RINGS=[3,5,6,7,8,9,11,14,16,20,23,25],TIMES=[[80,'Gold','rideGold'],[100,'Silver','rideSilver'],[140,'Bronze','rideBronze']];
 // ---------- lost ID cards: every place is tested to be reachable on foot
-export const CARD_PLACES=[[-84,-112],[-66,-96],[14,-156],[30,-168],[40,-185],[5,-70],[-8,-88],[-30,-70],[-48,-62],[-22,-40],[-2,-48],[46,-70],[52,-30],[56,0],[80,90],[96,130],[58,150],[40,175],[12,130],[30,75],[44,28],[-45,-135],[-24,-110],[0,-92],[45,-75],[52,-48],[58,22],[30,45],[-12,-20],[75,70],[75,100],[90,160],[45,160],[28,185],[-55,-80]];
+export const CARD_PLACES=[[-84,-112],[-66,-96],[14,-156],[30,-168],[40,-185],[5,-70],[-8,-88],[-30,-70],[-48,-62],[-22,-40],[-2,-48],[46,-70],[52,-30],[56,0],[80,90],[96,130],[58,150],[40,175],[12,130],[30,75],[44,28],[-18,-104],[-24,-110],[0,-92],[45,-75],[52,-48],[58,22],[30,45],[-12,-20],[75,70],[75,100],[90,160],[48,150],[28,185],[-55,-80]];
 export const CARD_TIME=240;
 // ---------- photo walk: a building (id) or a point, seen from between near and far metres
 export const PHOTOS=[{t:'the whole Architecture building',id:'central',near:14,far:70},{t:'the whole Academic Building',id:'academic',near:14,far:70},{t:'the whole Mechanical building',id:'mech',near:14,far:65},{t:'the whole Admin and IT building',id:'office',near:14,far:70},{t:'the tall Computer Science building',id:'hostel3',near:18,far:70},{t:'the long Polytechnic block',id:'long',near:14,far:60},{t:'the flag',p:[-25,-47],near:5,far:25},{t:'the tall floodlight pole',p:[53.5,-60],near:12,far:40}];
@@ -36,7 +37,7 @@ export async function build(ctx){
   const seg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=max(0,min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return hypot(x-a[0]-dx*t,y-a[1]-dy*t)};
   const clear=(x,y,r)=>!blocks.some(b=>hypot(x-b.c[0],y-b.c[1])<b.r+r&&(inside(x,y,b.p)||b.p.some((a,i)=>seg(x,y,a,b.p[(i+1)%b.p.length])<r)))&&!solids.some(s=>seg(x,y,s[0],s[1])<r);
   const free=(x,y,r=.9)=>{for(let d=0;d<=7;d+=.5)for(let k=0;k<(d?12:1);k++){const p=[x+cos(k*.5236)*d,y+sin(k*.5236)*d];if(clear(...p,r))return p}return[x,y]};
-  const fmod=()=>G().mods.find(m=>m.goals);
+  const fmod=()=>G().mods.find(m=>m.goals);/* only after the game has started */
 
   // ---------- the three people who hand out work, each with a board
   const WHO=[{id:'ride',at:free(34,-181),name:'Pavan bhai',words:['SCOOTER TIME RIDE','Ask Pavan bhai'],color:'#c2410c',hail:'Pavan bhai here. Race the clock?'},
@@ -80,7 +81,7 @@ export async function build(ctx){
     if(hypot(me.x-c.px,me.y-c.py)>6)return cancel('You jumped somewhere else. Ride cancelled.');
     if(c.count>0){c.count-=dt;[me.x,me.y]=route[0];me.v=0}else c.t+=dt;c.px=me.x;c.py=me.y;
     const k=RINGS[c.i],r=route[k],here=[me.x,me.y];
-    while(c.w<k&&dist(here,route[c.w])<8)c.w++;
+    while(c.w<k&&(dist(here,route[c.w])<5||dist(here,route[c.w+1])<dist(route[c.w],route[c.w+1])-6))c.w++;
     if(dist(here,r)<4.2){c.i++;c.w=k+1;ctx.beep(660+c.i*40,0,.12,.2,'sine',990);if(c.i>=RINGS.length)return finishRide();say(`Ring ${c.i} of ${RINGS.length}. ${pick(PRAISE)}`,1.5)}
     rings.forEach((o,j)=>{const q=RINGS[c.i+j];o.visible=q!=null;if(q==null)return;const p=route[q],a=route[q-1];o.position.set(p[0],2.2,-p[1]);o.rotation.y=atan2(p[0]-a[0],-(p[1]-a[1]))});
     const to=route[c.w],fx=-sin(me.yaw),fy=cos(me.yaw);arrow.visible=true;arrow.position.set(me.x+fx*6,3.3,-(me.y+fy*6));arrow.rotation.y=atan2(to[0]-me.x,-(to[1]-me.y));
@@ -118,8 +119,8 @@ export async function build(ctx){
   // ---------- 3. penalty shootout at the Architecture side goal (football.js). The match waits while you shoot
   const offerText=()=>`Penalty: ${REWARD.penaltyGoal} a goal, ${REWARD.penaltyAll} extra for 5 of 5`;
   let pen=null;
-  const penalty=(()=>{const f=fmod();if(!f)return null;const fr=f.fr,HL=29.5,SPOT=HL-7.5,H=.05,at=(x,y)=>fr.to(x,y),P=(x,y,z,o=new THREE.Vector3())=>{const[X,Y]=at(x,y);return o.set(X,H+z,-Y)};
-    const ball=(f.live.children.find(o=>o.geometry?.type==='SphereGeometry')?.clone())||new THREE.Mesh(new THREE.SphereGeometry(.11,20,14),mat('#eeeeea'));ball.visible=false;scene.add(ball);
+  const penalty=(()=>{const fr=frame(ctx.FIELD);let f=null;const HL=29.5,SPOT=HL-7.5,H=.05,at=(x,y)=>fr.to(x,y),P=(x,y,z,o=new THREE.Vector3())=>{const[X,Y]=at(x,y);return o.set(X,H+z,-Y)};
+    let ball=null;const makeBall=()=>{if(ball)return;f=fmod();ball=f.live.children.find(o=>o.geometry?.type==='SphereGeometry')?.clone()||new THREE.Mesh(new THREE.SphereGeometry(.11,20,14),mat('#eeeeea'));ball.visible=false;scene.add(ball)};
     const keeper=new Squad(ctx.PP,[{k:0,x:0,y:0,h:0,f:fr.a+PI,clip:'crouch',clip2:'idle',mix:.55,shirt:'#d7e32f',shorts:'#17181b',tone:.55,s:1.02}]),pivot=new THREE.Group();pivot.add(keeper.g);pivot.visible=false;scene.add(pivot);
     const mark=new THREE.Mesh(new THREE.RingGeometry(.14,.22,24),glow('#ffd400'));mark.visible=false;mark.rotation.y=atan2(-cos(fr.a),sin(fr.a));scene.add(mark);
     const fwd=new THREE.Vector3(cos(fr.a+PI),0,-sin(fr.a+PI)),cam=ctx.cam,look=new THREE.Vector3();
@@ -131,7 +132,7 @@ export async function build(ctx){
     const shoot=(aim,power)=>{ // aim -1..1 (left to right as you see it), power 0..1
       const y=-aim*2.02,z=.15+power*power*2.35,out=abs(y)>1.75,over=z>2.05,T=7.5/(8+power*10);
       const r=random(),guess=r<.42?sign(y)||1:r<.72?-(sign(y)||1):0;
-      let saved=!out&&!over&&(guess===0?abs(y)<.65&&z<1.9:guess===sign(y)&&abs(y)<(power>.55?1.45:1.75)&&z<(power>.55?1.25:1.9));
+      let saved=!out&&!over&&(guess===0?abs(y)<.65&&z<1.9:guess===sign(y)&&abs(y)<(power>.55?1.65:1.75)&&z<(power>.55?1.45:1.9));
       if(!out&&!over&&power<.3&&random()<.8)saved=true;/* a soft roll: the keeper has time for tea */
       Object.assign(s,{ph:'fly',t:0,y,z,T,guess:saved&&power<.3?sign(y):guess,saved,goal:!saved&&!out&&!over,say:'',power});ui.go.disabled=true;ctx.beep(170,0,.1,.4,'sine',60);draw();return s};
     const press=()=>{if(!s)return;if(s.ph==='aim'){s.aim=s.v;s.ph='power';s.t=0;draw()}else if(s.ph==='power')shoot(s.aim,s.v)};
@@ -140,7 +141,7 @@ export async function build(ctx){
     const finish=()=>{const g=s.goals,n=g*REWARD.penaltyGoal+(g===5?REWARD.penaltyAll:0),got=pay(n,`Penalty shootout: ${g} of 5`,'penalty');s.ph='over';s.say=`${g} of 5 goals. ${paid(n,got)}.`;draw();say(s.say,5)};
     const spot={x:at(SPOT-1,0)[0],y:at(SPOT-1,0)[1],r:3.5,label:'Penalty shootout',
       start(){const b=busy();if(b){say(b,3);queueMicrotask(()=>G().endMatch());return}
-        s=pen={n:0,goals:0,marks:[],t:0,v:0,say:''};oldUpdate=f.update;f.update=dt=>{for(const g of f.goals)g.update(dt)};
+        makeBall();s=pen={n:0,goals:0,marks:[],t:0,v:0,say:''};oldUpdate=f.update;f.update=dt=>{for(const g of f.goals)g.update(dt)};
         const go=el('button',{type:'button',onclick:e=>{if(e.detail)press();/* the keys are read in update */}}),line=el('i'),bar=el('div',{className:'bar'},line),text=el('div'),tip=el('div');ui={go,bar,line,text,tip};ctx.ui.append(el('div',{id:'pen'},text,bar,tip,go));
         ball.visible=pivot.visible=true;oldFov=cam.fov;ready();say(offerText()+note('penalty'),4)},
       update(dt){if(!s)return;f.live.visible=false;s.t+=dt;const k=cam.aspect<1?1.7:1;P(SPOT-4.6*k,0,2.3*k,cam.position);P(HL,0,.7,look);cam.lookAt(look);
@@ -151,7 +152,7 @@ export async function build(ctx){
           const d=max(0,min(1,(s.t-.08)/(s.T*.9))),to=s.saved?s.y*.62:s.guess*1.15;keeperAt(to*d,abs(s.guess)*d*.25,-s.guess*d*(s.z<.8?1.35:1.05));if(u>=1)settle()}
         else if(s.ph==='wait'){if(s.goal){const u=min(1,s.t*1.6);P(HL+.75*u,s.y,max(.11,s.z*(1-u*u)),ball.position)}else{const u=min(1,s.t*1.3),out=!s.saved;P(HL-.4+(out?u*1.6:-u*2.2),s.y*(1+u*.25),max(.11,s.z*(1-u)+(out?u*.6:0)),ball.position)}if(s.t>1.6)s.n<5?ready():finish()}
         keeper.update(dt)},
-      stop(){if(s&&s.ph!=='over'&&s.marks.length)say('Shootout stopped. No coins.',3);s=pen=null;if(oldUpdate)f.update=oldUpdate;oldUpdate=null;ball.visible=pivot.visible=mark.visible=false}};
+      stop(){if(s&&s.ph!=='over'&&s.marks.length)say('Shootout stopped. No coins.',3);s=pen=null;if(oldUpdate)f.update=oldUpdate;oldUpdate=null;if(ball)ball.visible=false;pivot.visible=mark.visible=false}};
     return{spot,shoot,press,fr,keeper,get s(){return s}}})();
   {const f=penalty&&penalty.fr;if(f){const p=f.to(29.5-9.5,4.2),q=board('',1.3,.62,{bg:'#fff6d8',ink:'#14532d',lines:['PENALTY SHOOTOUT','Stand on the spot']});q.position.set(p[0],1.2,-p[1]);q.rotation.y=atan2(-cos(f.a),sin(f.a));const t=q.clone();t.rotation.y+=PI;const m=new THREE.Mesh(post,mat('#4b5563'));m.position.set(p[0],.45,-p[1]);root.add(q,t,m);solids.push([[p[0]-.3,p[1]],[p[0]+.3,p[1]]])}}
 
