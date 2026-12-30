@@ -40,17 +40,19 @@ export function wall({B,G,N},a,b,o){
   const slab=(s,t,h,k,color,d,from=0)=>{const m=(s+t)/2;B.box(...P(m,0,from+d/2).slice(0,2),h,u,t-s,d,k-h,color,true)};
   const tw=(o.towers||[]).map(t=>({...t,s:t.at*L-t.w/2,e:t.at*L+t.w/2})),bay=o.bay||3.2,m=o.margin??.8,nb=L<2.6||o.blank?0:Math.max(1,Math.floor((L-2*m)/bay)),st=(L-2*m)/(nb||1);
   const ww=Math.min(o.ww||2,st-.7),sill=o.sill??1,wh=o.wh||1.5;
+  // openings [from,to,low,high] on the ground floor, for example a parking ramp
+  const cutQ=(s,t,h,k,color)=>{const g=(o.gap||[]).filter(g=>g[0]<t&&g[1]>s&&g[2]<k&&g[3]>h);if(!g.length)return Q(s,t,h,k,color);const xs=[s,t,...g.flatMap(g=>[g[0],g[1]])].filter(x=>x>=s&&x<=t).sort((a,b)=>a-b);for(let i=0;i<xs.length-1;i++){const a=xs[i],b=xs[i+1];if(b-a<1e-4)continue;let y=h;for(const q of g.filter(q=>q[0]<b-1e-4&&q[1]>a+1e-4).sort((p,q)=>p[2]-q[2])){if(q[2]>y)Q(a,b,y,q[2],color);y=Math.max(y,q[3])}if(y<k)Q(a,b,y,k,color)}};
   if(!nb||ww<.5)Q(0,L,0,H,c);
-  else for(let f=0;f<o.floors;f++){const y=f*o.fh,s0=y+sill,s1=s0+wh;Q(0,L,y,s0,c);Q(0,L,s1,y+o.fh,c);let x=0;
-    for(let i=0;i<nb;i++){const W=o.topglass&&f===o.floors-1?st-.18:ww,mid=m+st*(i+.5),l=mid-W/2,r=mid+W/2;if(tw.some(t=>r>t.s-.1&&l<t.e+.1))continue;
-      Q(x,l,s0,s1,c);x=r;const d=-.28,e=[u[0],u[1],0],w=[-u[0],-u[1],0];
+  else for(let f=0;f<o.floors;f++){const y=f*o.fh,s0=y+sill,s1=s0+wh;cutQ(0,L,y,s0,c);cutQ(0,L,s1,y+o.fh,c);let x=0;
+    for(let i=0;i<nb;i++){const W=o.topglass&&f===o.floors-1?st-.18:ww,mid=m+st*(i+.5),l=mid-W/2,r=mid+W/2;if(tw.some(t=>r>t.s-.1&&l<t.e+.1))continue;if((o.gap||[]).some(g=>r>g[0]-.1&&l<g[1]+.1&&g[3]>s0&&g[2]<s1)){rnd();rnd();rnd();rnd();continue}
+      cutQ(x,l,s0,s1,c);x=r;const d=-.28,e=[u[0],u[1],0],w=[-u[0],-u[1],0];
       B.quad(P(l,s0),P(l,s0,d),P(l,s1,d),P(l,s1),e,c);B.quad(P(r,s0),P(r,s0,d),P(r,s1,d),P(r,s1),w,c);
       B.quad(P(l,s0),P(r,s0),P(r,s0,d),P(l,s0,d),[0,0,1],C.white);B.quad(P(l,s1),P(r,s1),P(r,s1,d),P(l,s1,d),[0,0,-1],c);
       Q(l,r,s0,s1,['#3b4a55','#2d3a44','#495a63','#6d7470'][rnd()*4|0],d,rnd()<.42?N:G);
       const fr=(p,q,h,k)=>Q(p,q,h,k,o.frame||C.frame,d+.05),k=Math.max(2,Math.round(W/.8));for(let j=0;j<=k;j++){const z=l+(W-.06)*j/k;fr(z,z+.06,s0,s1)}fr(l,r,s0,s0+.06);fr(l,r,s1-.06,s1);fr(l,r,s0+wh*.68,s0+wh*.68+.05);
       if(o.box){slab(l-.16,l,s0-.16,s1+.16,o.box,.34);slab(r,r+.16,s0-.16,s1+.16,o.box,.34);slab(l,r,s1,s1+.16,o.box,.34);slab(l,r,s0-.16,s0,o.box,.34)}
       if(rnd()<(o.ac??.05))slab(l+.4,l+1.3,s0-.75,s0-.15,'#d9dad7',.35)}
-    Q(x,L,s0,s1,c);
+    cutQ(x,L,s0,s1,c);
     if(o.ledge)slab(0,L,s1+.08,s1+.2,o.ledge,.42);if(o.line)slab(0,L,y+o.fh-.12,y+o.fh+.08,o.line,.12);if(o.rib){slab(0,L,s1+.12,s1+.26,o.rib,.16);slab(0,L,s0-.26,s0-.12,o.rib,.16)}}
   if(o.band)slab(0,L,H-o.band[1],H+.9,o.band[0],.32);
   for(const[at,w,color,d=.4,up=.9]of o.pil||[]){const s=Math.max(0,Math.min(L-w,at*L-w/2));slab(s,s+w,0,H+up,color,d)}

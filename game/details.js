@@ -45,7 +45,7 @@ export function addDetails({scene,pr,ln,solids,M,RED}){
    for(let k=0;k<7;k++)ln.box(...s.P(.5,0,4.2+k*.9),.1,s.u,4.4,.86,.006,k%2?'#7d8f9b':'#a9b6bd');for(const k of[-3.8,3.8])pot(...s.P(.5,k,3.3),1.3);
    for(const[x,y,c]of[[53.6,-44,w],[54.9,-36,'#e6b02c'],[56,-29,'#2aa39a'],[56.6,-17,w],[57.6,-11,'#e6b02c'],[58.9,18,'#2aa39a'],[59.6,24,w]])bench(x,y,[.14,.99],c);for(const[x,y]of[[54.4,-40],[57,-14],[59.2,21]]){pr.cyl(x,y,0,.22,.8,'#2f6f4a',12);pr.cyl(x,y,.8,.25,.08,'#1f4d33',12)}}
   // Sports complex: light blue base, railing, ramp
-  for(const i of[0,2,3]){const s=side('sports',i);box(...s.P(.5,0,.06),0,s.u,s.l-1,.14,2.1,'#a9d3e8')}
+  for(const i of[2,3]){const s=side('sports',i);box(...s.P(.5,0,.06),0,s.u,s.l-1,.14,2.1,'#a9d3e8')}
   {const s=side('sports',3);rail([s.P(0,.5,4.4),s.P(.18,0,4.4)],0);rail([s.P(.82,0,4.4),s.P(1,-.5,4.4)],0);box(...s.P(.88,0,2.4),.02,s.u,4.2,1.6,.22,'#d5d5cf')}
   // Institute of Management: wavy red and yellow paving, pots, benches
   {const s=side('sbp',2);for(let k=0;k<s.l/1.1;k++)for(let j=0;j<5;j++)if((k+j+(j%2?0:1))%3===0)ln.box(...s.P(0,k*1.1+.5+Math.sin(j*1.3)*.4,1.4+j*.95),.045,s.u,.9,.5,.004,(k+j)%2?'#a5402f':'#e0b33a');for(let k=0;k<8;k++)pot(...s.P(.08+k*.12,0,4.4));for(const f of[.2,.8])bench(...s.P(f,0,3.4),s.u,'#e6b02c')}
