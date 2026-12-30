@@ -1,0 +1,27 @@
+// Small jokes on places and people that are already in the game: only talking boxes, bubbles and tiny scripts.
+// Map metres: x = east, y = north. THE WORDS are in the lists below, change them freely.
+import {ask,bubble,talking} from './talk.js';
+import {el} from '../ui/store.js';
+// ---------- words ----------
+const FIVE={wait:'5 minutes, bhaiya',again:'Fresh 5 minutes, sir.',done:'Your food is here. It was worth 10 minutes.',skip:'Skip the wait'};
+//LISTS
+// ---------- end of the words ----------
+
+export async function build(ctx){
+  const{me,ROOMS,say,cam,cv}=ctx,tick=[],G=()=>window.__g,{hypot,sin,cos,min,random,round}=Math;
+  const room=()=>G()?.room,touring=()=>!!document.querySelector('.touring'),quiet=()=>!talking()&&!G()?.match&&!touring()&&document.getElementById('start').hidden;
+  const near=(p,r)=>hypot(me.x-p[0],me.y-p[1])<r,inRoom=id=>room()?.id===id,spot=(id,x,y)=>{const r=ROOMS.find(q=>q.id===id);return[r.c[0]+x,r.c[1]+y]},outside=()=>!room()&&me.x<600;
+  const voice=(p,text,s=4,id=text,h=1.85)=>bubble(()=>[p[0],p[1],h],text,s,id);
+  // the person of a room who is nearest to a place, so that the words sit on a head; the place itself when the room is empty
+  const who=(id,p)=>{let best=p,d=1e9;for(const a of ROOMS.find(q=>q.id===id)?.people||[]){const e=hypot(a.x-p[0],a.y-p[1]);if(e<d){d=e;best=[a.x,a.y]}}return best};
+  // sounds made in code, only when the game sound is on
+  const made=new Set(),sound=(k,make,g=.9)=>{const f=ctx.sfx;if(!f)return;if(!made.has(k)){made.add(k);f.add(k,make)}f.play(k,{x:me.x,y:me.y,g,ref:9})},wave=(s,fn)=>sr=>{const a=new Float32Array(s*sr|0);for(let i=0;i<a.length;i++)a[i]=fn(i/sr);return a};
+  // true once when you come to a place; again only after you have gone away
+  const arrive=(where,fn)=>{let was=false;tick.push(()=>{const is=where();if(is&&!was&&quiet()){was=true;fn()}else if(!is)was=false})};
+  // paid and counted already when ordered, so nothing can be lost: this is only the waiting
+  let timer=null;addEventListener('ordered',e=>{if(e.detail.label!=='Food counter'||timer)return;
+    const text=el('div',{}),skip=el('button',{type:'button'},FIVE.skip),card=el('div',{id:'fivemin',role:'status'},text,skip);card.style.cssText='position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:50;background:#f6f6f1;color:#16202e;border-radius:14px;padding:12px 18px;text-align:center;font:700 18px/1.5 Inter,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35);pointer-events:auto';document.body.append(card);
+    const steps=[...[5,4,3,2,1].map(n=>`${FIVE.wait}: ${n}`),`${FIVE.again} 5`,...[4,3,2,1].map(n=>`${FIVE.wait}: ${n}`)];let i=0;
+    const end=()=>{clearInterval(timer);timer=null;card.remove();say(FIVE.done,4)};skip.onclick=end;text.textContent=steps[0];timer=setInterval(()=>{if(++i<steps.length)text.textContent=steps[i];else end()},700)});
+//JOKES
+  return{always:true,c:[0,0],test:{spot},update(dt){for(const f of tick)f(dt)}}}
