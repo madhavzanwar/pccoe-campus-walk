@@ -46,7 +46,6 @@ export async function build(ctx){
     if(!matchMedia('(prefers-reduced-motion:reduce)').matches)cv.animate([0,-9,8,-6,5,-3,0].map(x=>({transform:`translate(${x}px,${x/2}px)`})),{duration:500})});
   let q=0;arrive(()=>inRoom('phy')&&near(spot('phy',0,2),4.5),()=>{const[text,answers]=VIVA[q++%VIVA.length];ask({name:'Viva!',text,options:[...answers.map(t=>({t,go(){ask({name:'Viva',text:VIVA_END})}})),{t:VIVA_RUN}]})});
   let was=null;tick.push(()=>{const id=room()?.id||null;if(id==='gym'&&was!=='gym'){say(LIFT,4.5);for(let k=0;k<3;k++)ctx.beep(880,k*.3,.18,.12,'square')}was=id});
-  // only while walking outside, and not again for 10 minutes
   // one time in three, never twice in a row; nothing is charged
   let out=false;addEventListener('ordering',e=>{if(e.detail.id!=='chips')return;if(!out&&random()<1/3){out=true;e.preventDefault();G().outOf=CHIPS;say(CHIPS,3)}else out=false});
   // two friends who are already sitting in the canteen, near the coffee kiosk
