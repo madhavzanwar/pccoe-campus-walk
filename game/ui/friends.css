@@ -16,3 +16,5 @@
 body:has(#hud.match) #fbox{top:16px;bottom:auto;flex-direction:column}.photo #fbox{display:none}
 @media(pointer:coarse){#fbox{bottom:196px}}@media(max-width:820px){#fbox{left:10px;bottom:262px}body:has(#hud.match) #fbox{top:16px}#menu .new{outline:2px solid var(--gold)}}
 @media(max-height:480px){#fbox{bottom:130px}body:has(#hud.match) #fbox{top:8px}}
+/* phone in a match: phrases stand under the score and the short notes, not on them */
+@media(max-width:620px) and (min-height:481px){body:has(#hud.match) #fbox .pop[hidden]+.talk{margin-top:124px}}

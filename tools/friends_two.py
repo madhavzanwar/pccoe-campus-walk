@@ -43,7 +43,7 @@ with sync_playwright() as p:
   code=A.evaluate("document.querySelector('.code').getAttribute('aria-label').slice(9).replace(/ /g,'')");press(A,'Copy link');A.wait_for_timeout(300);print('code',code,'link',A.evaluate("document.querySelector('.friends .two button').textContent+' '+(document.querySelector('.friends input[readonly]')?.value.replace(/.*[?]/,'?')||'')"))
   B=page('guest','Ravi',LOOK[1],'#room='+code,{'width':390,'height':780});B.wait_for_function("window.__g",timeout=300000,polling=100);B.evaluate("()=>{__g.setQ(2);__gate=1}");photo(B,'g1_link');print('from the link:',says(B));press(B,'Join');B.wait_for_function("document.querySelector('.friends .on')",timeout=20000,polling=100);print('address after joining has no code:',B.evaluate("location.hash===''"))
   A.wait_for_timeout(500);print('host sees:',says(A));photo(A,'f4_open');photo(B,'g2_open')
-  C=page('third','Third',LOOK[0],'#room='+code);C.wait_for_function("document.querySelector('.friends')?.open",timeout=60000,polling=100);press(C,'Join');C.wait_for_timeout(3000);print('third player:',says(C));C.close(run_before_unload=False)
+  C=page('third','Third',LOOK[0],'#room='+code);C.wait_for_function("document.querySelector('.friends')?.open",timeout=60000,polling=100);press(C,'Join');C.wait_for_function("document.querySelector('.friends .bad')",timeout=150000,polling=100);print('third player:',says(C));C.close(run_before_unload=False)
   A.evaluate("document.querySelector('.friends .sq').click()");press(B,'Good game');A.wait_for_timeout(500);print('phrase:',says(A))
   press(B,'Table tennis');A.wait_for_timeout(700);print('host is asked:',says(A));photo(A,'f5_start_asked');press(A,'Not now');B.wait_for_timeout(500);print('refused:',says(B))
   A.evaluate("()=>document.getElementById('play').click()");press(B,'Table tennis');A.wait_for_timeout(700);print('asked in the campus:',says(A));photo(A,'f6_asked');press(A,'Accept')
@@ -53,7 +53,14 @@ with sync_playwright() as p:
     A.wait_for_timeout(1000)
     if not half and time.time()-t0>20:half=True;press(A,'Say something');photo(A,'f7_say');press(A,'Nice shot');photo(A,'f7_rally');B.wait_for_timeout(300);photo(B,'g3_rally')
   if not A.evaluate(OVER):   # not enough time: the host gives the last points
-    A.evaluate(f"()=>{{const d={T}.duel,s={T}.rally.m.state;s.scores[0]=10;s.scores[1]=5}}");B.evaluate(f"()=>{{const s={T}.rally.m.state;s.scores[0]=5;s.scores[1]=10}}");print('score set to 10 : 5 by the test')
+    for _ in range(300):   # only between two points, when no message is on the way
+      for g in(A,B):g.evaluate("window.__off=1")
+      A.wait_for_timeout(500)
+      if all(g.evaluate(f"()=>{{const r={T}.rally,d={T}.duel;return r.st==='wait'&&d.tossX===null&&!d.srv&&!d.pend}}") for g in(A,B)):
+        A.evaluate(f"()=>{{const s={T}.rally.m.state;s.scores[0]=10;s.scores[1]=5}}");B.evaluate(f"()=>{{const s={T}.rally.m.state;s.scores[0]=5;s.scores[1]=10}}");print('score set to 10 : 5 by the test, before:',A.evaluate("__log.at(-1)"));break
+      for g in(A,B):g.evaluate("window.__off=0")
+      A.wait_for_timeout(700)
+    for g in(A,B):g.evaluate("window.__off=0")
     for g in(A,B):g.wait_for_function(OVER,timeout=240000,polling=200)
   A.wait_for_timeout(1500);la,lb=A.evaluate('__log.slice()'),B.evaluate('__log.slice()');print('scores host ',' '.join(la));print('same on both:',la==[':'.join(s.split(':')[::-1]) for s in lb],'| jump of the ball drawn on the guest, most',B.evaluate(f"Math.max(0,...{T}.duel.stats.jump)"),'m melted away, refused',A.evaluate(f"{T}.duel.stats.refused.length"),'corrected',B.evaluate(f"{T}.duel.stats.fixed"))
   photo(A,'f8_end');photo(B,'g4_end');press(B,'Play again');A.wait_for_timeout(700);print('host after guest wants again:',A.evaluate("document.getElementById('game').innerText.replace(/\\s+/g,' ')"));press(A,'Play again');A.wait_for_timeout(2500);print('rematch',[g.evaluate(f"{T}.rally.m.state.scores.join(':')") for g in(A,B)])
