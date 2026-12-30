@@ -14,10 +14,10 @@ export const RAMP=2,STEPS=1;                       // sports complex: which of t
 export const CS_RAMP=1.75;
 const bay=(k,e)=>[k*35.963/8+e,(k+1)*35.963/8-e];
 const SPORTS={id:'sports',wall:0,D:20.8,bays:8,pil:[7,14],gate:true,range:85,title:'SPORTS COMPLEX PARKING',vent:.75,tubeD:[3.7,10.5,17.2],tubeE:[0],flick:[6,10.5],pipes:[5.15,5.32,12,18.35,18.6],res:78,foot:[.5,2.1,'#a9d3e8'],pboard:.3};
-const CSB={id:'hostel3',wall:1,W:32.1,D:32.5,bays:6,pil:[7.3,14.6,21.9,27.5],ramp:[CS_RAMP,CS_RAMP+4.6],steps:[28.55,30.65],block:[29.4,32.1,21.85,25.5],range:75,near:26,title:'COMPUTER SCIENCE PARKING',vent:.75,tubeD:[3.7,11,18.25,25.6],tubeE:[-1.35,1.35],flick:[4,11],pipes:[5.5,5.68,12,19,19.25],res:56,foot:[1.52,.72,'#e4e3dc'],pboard:.75,plan:csPlan};
+const CSB={id:'hostel3',wall:1,W:32.1,D:32.5,bays:6,pil:[7.3,14.6,21.9,27.5],ramp:[CS_RAMP,CS_RAMP+4.6],steps:[27.9,31.3],sw:1.7,door:22.75,block:[29.4,32.1,21.85,25.5],range:75,near:26,title:'COMPUTER SCIENCE PARKING',vent:.75,tubeD:[3.7,11,18.25,25.6],tubeE:[-1.35,1.35],flick:[4,11],pipes:[5.5,5.68,12,19,19.25],res:56,foot:[1.52,.72,'#e4e3dc'],pboard:.75,plan:csPlan};
 function make(K){
 const S=side(K.id,K.wall),A=K.gate?side('academic',0):null,W=K.W||S.l,D=K.D,NB=K.bays,PS=W/NB,FL=-2.75,CE=.35,TOP=2.5,TH=Math.atan2(S.u[1],S.u[0]);
-const R0=K.ramp?K.ramp[0]:RAMP*PS+.3,R1=K.ramp?K.ramp[1]:(RAMP+1)*PS-.3,RC=(R0+R1)/2,RL=15,SC=K.steps?(K.steps[0]+K.steps[1])/2:(STEPS+.5)*PS,S0=SC-1.05,S1=SC+1.05,ND=17,RUN=.3,RISE=-FL/ND,SD=.15,SL=SD+ND*RUN,IN=.25,BL=K.block;
+const R0=K.ramp?K.ramp[0]:RAMP*PS+.3,R1=K.ramp?K.ramp[1]:(RAMP+1)*PS-.3,RC=(R0+R1)/2,RL=15,SC=K.steps?(K.steps[0]+K.steps[1])/2:(STEPS+.5)*PS,S0=SC-(K.sw||1.05),S1=SC+(K.sw||1.05),ND=17,RUN=.3,RISE=-FL/ND,SD=.15,SL=SD+ND*RUN,IN=.25,BL=K.block;
 const RES=K.res,GC=A?A.l*.7096:0,GW=1.5,GH=2.6;               // side gate: middle, half width, height
 const P=(s,d)=>[S.a[0]+S.u[0]*s-S.n[0]*d,S.a[1]+S.u[1]*s-S.n[1]*d],L2=(x,y)=>{const a=x-S.a[0],b=y-S.a[1];return[a*S.u[0]+b*S.u[1],-(a*S.n[0]+b*S.n[1])]};
 const VENT=[];if(K.gate){for(let k=0;k<8;k++)if(k!==RAMP&&k!==STEPS)VENT.push([k*PS+.75,(k+1)*PS-.75,.08,.33])}else for(const[a,b]of[[1.7,R0-.4],[R1+.6,S0-.5]]){const n=Math.floor((b-a)/3.6);for(let k=0;k<n;k++)VENT.push([a+(b-a)*k/n+.35,a+(b-a)*(k+1)/n-.35,.08,.33])}
@@ -110,6 +110,7 @@ put('exit',210,322,400,100,(g,w,h)=>{g.fillStyle='#1f7a4a';g.fillRect(0,0,w,h);s
 put('helmet',620,322,400,240,(g,w,h)=>{g.fillStyle='#f2c61d';g.fillRect(0,0,w,h);say(g,'WEAR YOUR HELMET',w/2,48,40,'#1a1a1a',w*.92);g.fillStyle='#1c5fae';g.beginPath();g.arc(w/2,158,62,PI,0);g.lineTo(w/2+62,186);g.lineTo(w/2-62,186);g.fill();g.fillStyle='#cfe4f4';g.fillRect(w/2+4,142,60,26);say(g,'Lock your vehicle',w/2,218,26,'#1a1a1a',w*.9,700)});
 PIL.forEach((p,i)=>put('n'+i,(i%8)*124,572+(i/8|0)*110,120,104,(g,w,h)=>{g.fillStyle='#f4f2ea';g.fillRect(0,0,w,h);say(g,'ABCD'[K.pil.indexOf(p[1])]+Math.round(p[0]/PS),w/2,h*.54,70,'#174f7c')}));
 if(A)put('board',0,800,1024,150,(g,w,h)=>{g.fillStyle='#174f7c';g.fillRect(0,0,w,h);g.fillStyle='#ee9f1c';g.fillRect(0,h-10,w,10);say(g,'ACADEMIC BUILDING',w/2,42,50,'#ffffff',w*.94);say(g,'Study hall and library   |   Ground floor',w/2,100,52,'#ffd23c',w*.94)});if(A)put('time',460,430,150,130,(g,w,h)=>{g.fillStyle='#f4f2ea';g.fillRect(0,0,w,h);say(g,'SILENCE',w/2,44,30,'#174f7c',w*.9);say(g,'PLEASE',w/2,86,30,'#174f7c',w*.9)});if(Z)put('way',0,910,1024,110,(g,w,h)=>{g.fillStyle='#1c5fae';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(10,10,90,90);say(g,'P',55,58,84,'#1c5fae');say(g,'PARKING',345,57,76,'#fff',420);say(g,'Computer Science',735,34,42,'#ffd23c',320,700);say(g,'building',735,80,42,'#ffd23c',320,700);g.strokeStyle='#fff';g.lineWidth=13;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(962,92);g.lineTo(962,22);g.moveTo(934,50);g.lineTo(962,20);g.lineTo(990,50);g.stroke()});
+if(K.door)put('csdoor',500,800,520,104,(g,w,h)=>{g.fillStyle='#1f7a4a';g.fillRect(0,0,w,h);say(g,'To Computer Science building',w/2,h*.53,40,'#fff',w*.94)});
 const atlas=tex(ac),uvOf=k=>{const[x,y,w,h]=AT[k];return[(x+1)/1024,1-(y+h-1)/1024,(x+w-1)/1024,1-(y+1)/1024]};
 // ---------- the room
 const B=new Lit(),F=new Lit(),T=new Lit(),E=new Batch(),cream='#d9d6cc',wall='#cfccc2',low='#6f9db8',band=(l,a,b,n,lo,hi)=>{/* long wall in two colours */l.quad([...a,FL],[...b,FL],[...b,FL+1.05],[...a,FL+1.05],n,low,{step:.8});l.quad([...a,FL+1.05],[...b,FL+1.05],[...b,hi],[...a,hi],n,wall,{step:.8})};
@@ -143,6 +144,7 @@ const glowT=new Lit();TUBE.forEach(([s,d,h,f])=>glowT.box(s,d,h,1.22,.05,.05,'#f
 // boards inside
 const show=(k,s,d,h,n,w,H,l=T,o={})=>{const t=[-n[1],n[0]];l.quad([s-t[0]*w/2,d-t[1]*w/2,h-H/2],[s+t[0]*w/2,d+t[1]*w/2,h-H/2],[s+t[0]*w/2,d+t[1]*w/2,h+H/2],[s-t[0]*w/2,d-t[1]*w/2,h+H/2],[n[0],n[1],0],'#ffffff',{uv:uvOf(k),step:9,...o})},br={lm:[.95,.02,0]};
 show('exit',RC,11.62,.02,[0,1],1.7,.4,T,br);B.box(RC,11.55,-.19,1.8,.1,.44,'#d3d7d9');show('exit',SC,4.11,.03,[0,1],1.5,.36,T,br);B.box(SC,4.05,-.16,1.6,.1,.4,'#d3d7d9');show('helmet',RC+5.5,D-IN-.01,-.75,[0,-1],1.5,.9);show('helmet',R1+.21,6,-.95,[1,0],1.2,.72);show('slow',R1-.012,2.6,.75,[-1,0],1,.54);show('slow',W-IN-.01,3.7,-.8,[-1,0],1,.54);show('walk',S0-.9,IN+.01,-.4,[0,1],1.4,.24);
+if(K.door){const s=BL[0],d=K.door;B.box(s-.03,d,FL,.06,1.7,2.3,'#3a2a1e',{lm:[.55,0,0]});for(const e of[-.37,.37]){B.box(s-.07,d+e,FL,.04,.71,2.2,'#a5713f',{lm:[.8,0,0]});B.box(s-.095,d+e,FL+1.3,.012,.36,.55,'#cfe4f4',{lm:[1.1,0,0]});B.box(s-.11,d+e*.2,FL+.95,.04,.04,.3,'#d8dadb',{lm:[1,0,0]})}show('csdoor',s-.09,d,FL+2.57,[-1,0],2.3,.46,T,br)}
 const inner=new THREE.Group();inner.name='parking';scene.add(inner);const mk=(l,m)=>{const q=new THREE.Mesh(l.geo(),m);q.geometry.computeBoundingSphere();inner.add(q);return q};const mWall=litM({map:concrete}),mBoard=litM({map:atlas});mk(B,mWall);mk(F,litM({map:concrete},wide));mk(T,mBoard);mk(glowT,litM({}));
 // one dark sheet over the room keeps sun and sky light away from the things inside
 {const b=new Batch();for(const[a,c,d0,d1]of CEIL)if(c>a)b.quad([...P(a,d0),CE+.02],[...P(c,d0),CE+.02],[...P(c,d1),CE+.02],[...P(a,d1),CE+.02],[0,0,-1],'#555');b.quad([...P(R0-.2,.3),TOP+.02],[...P(R1+.2,.3),TOP+.02],[...P(R1+.2,11.5),CE+.02],[...P(R0-.2,11.5),CE+.02],[0,0,-1],'#555');const m=b.mesh(new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));inner.add(m)}
@@ -208,6 +210,7 @@ const BP=[],face=(k,s,o,h,n,w,H)=>BP.push([k,...out(s,o),h,n,w,H]);face('name',(
 {const c=RC,o=.62;for(const e of[-1.5,1.5]){X(pl,c+e,.45,TOP+.1,.04,.5,.04,'#8d9498');X(pl,c+e,o,2.34,.015,.015,.28,'#8d9498')}X(pl,c,o,2.2,3.5,.07,.14,'#e0ad22');for(const e of[-1,1])face('bar',c,o+e*.037,2.27,[S.n[0]*e,S.n[1]*e],3.5,.14);X(pl,c,o,2.35,1.7,.035,.26,'#f4f2ea');for(const e of[-1,1])face('height',c,o+e*.02,2.48,[S.n[0]*e,S.n[1]*e],1.66,.25)}
 // P board standing out from the wall, seen from both ends of the lane
 {const s=(K.gate?Math.max(R1,S1):R1)+K.pboard,q=out(s,.95);X(pl,s,.55,3.95,.05,1.1,.05,'#8d9498');pl.box(...q,3,S.n,.72,.07,.9,'#e4e7e8',true);for(const e of[-1,1])BP.push(['P',q[0]+u[0]*e*.04,q[1]+u[1]*e*.04,3.45,[u[0]*e,u[1]*e],.68,.86])}
+if(K.door){X(pr,SC,.8,TOP+.18,S1-S0+.5,1.5,.1,'#175a6e');for(const e of[-1,1]){X(bright,SC+e*.9,.8,TOP+.15,.9,.14,.03,'#fff3d6');X(pl,SC+e*1.8,.06,0,.14,.2,TOP+.2,'#175a6e')}}
 if(Z)Z.outside({X,pl,pr,ln,BP,out,solids,S});
 // ---------- side gate of the Academic Building
 if(A){const Q=(a,o)=>A.P(0,GC+a,o),au=A.u,an=A.n,G=(a,o,h,l,w,k,c,b=pr)=>b.box(...Q(a,o),h,au,l,w,k,c,true),GF=.3,LD=3;
@@ -237,6 +240,8 @@ const glowM=new THREE.MeshBasicMaterial({vertexColors:true});scene.add(pr.mesh(M
 // ---------- second way into the study hall and library: the same room, another door
 const lib=A&&ROOMS.find(r=>r.id==='lib');if(lib?.g){const[X0,Y0]=lib.c,wx=8.4,y0=Y0-lib.d/2,b=new Batch(),e=[1,0];b.box(X0+wx,y0+.05,.05,e,2.4,.1,2.4,'#3a2a1e');for(const k of[-.56,.56]){b.box(X0+wx+k,y0+.12,.1,e,1.05,.06,2.25,'#8a5a36');b.box(X0+wx+k*.18,y0+.17,1,e,.04,.04,.3,'#c9ced1');b.box(X0+wx+k,y0+.155,1.45,e,.4,.012,.55,'#bcd3df')}lib.g.add(b.mesh(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6})));const m=ctx.sign('',2.6,.35,{bg:'#1f7a4a',ink:'#ffffff',lines:['EXIT TO SPORTS COMPLEX']});m.position.set(X0+wx,2.75,-(y0+.16));m.rotation.y=PI;lib.g.add(m);
  (ctx.ways||=[]).push(Object.assign(Object.create(lib),{at:['academic',0,GC/A.l,3],out:gateAt,n:A.n,start:[X0+wx,y0+1.4],name:'Study hall and library (ground floor)'}))}
+// ---------- door from the parking into the study hall of the Computer Science building
+if(K.door){const room=ROOMS.find(r=>r.id==='cs'),o=P(BL[0]-.6,K.door);if(room?.g)(ctx.ways||=[]).push(Object.assign(Object.create(room),{at:['parking',0,0],under:true,r:2.2,out:o,n:[-S.u[0],-S.u[1]],start:room.start,name:'Computer Science building'}))}
 // ---------- every frame
 const mouth=P(RC,0);let last=-1,fl=0,on=1;
 const light=()=>{const t=ctx.time();if(t===last)return;last=t;uT.value.setRGB(1,1.0,.95).multiplyScalar([1.25,1.3,1.35,1.3][t]);uD.value.set(['#fff6e6','#ffb27a','#3b4c7a','#dfe8ee'][t]).multiplyScalar([1.5,1.0,.10,.9][t]);boardM.emissiveIntensity=[.1,.4,.75,.3][t];glowM.color.setScalar([.8,1,1.3,.9][t])};light();
@@ -257,11 +262,11 @@ let CONCRETE=null;// the concrete picture is shared
 // ==== layout of the parking below the Computer Science building
 // rows run along the lane wall, two and two back to back with the pillars between them; cars stand along the back wall
 function csPlan({P,W,D,PS,R0,R1,RC,RL,SC,SL,IN,FL,rnd,pick,PIL,TWO,CAR,EMPTY,rect,cross}){
-  const PI=Math.PI,G=.65,BAY=[cross+7.41,15.85],SPOT=[],L1=18.25,L2=11,L3=25.6;
+  const PI=Math.PI,G=.61,BAY=[cross+7.41,15.85],SPOT=[],L1=18.25,L2=11,L3=25.6;
   // long = true: row along the lane wall at depth c. false: row into the building at place c
   const row=(long,c,a,from,to)=>{let run=null;const end=()=>{if(run)long?rect(run[0]-.3,run[1]+.3,c-.85,c+.85):rect(c-.85,c+.85,run[0]-.3,run[1]+.3);run=null};SPOT.push([long,c,a,from,to]);
     for(let t=from;t<to;t+=G){const s=long?t:c,d=long?c:t;if(PIL.some(p=>Math.abs(p[long?0:1]-t)<.6&&Math.abs(p[long?1:0]-c)<1.15)||long&&c===BAY[1]&&Math.abs(t-BAY[0])<.8){end();continue}
-      if(rnd()<.055){EMPTY.push([s,d,a]);if(run&&t-run[1]>.9)end();continue}if(run&&t-run[1]>1.6)end();run?run[1]=t:run=[t,t];const k=rnd();TWO.push([s,d,a,k<.7?'scooter':k<.965?'motorbike':'bicycle'])}end()};
+      if(rnd()<.015){EMPTY.push([s,d,a]);if(run&&t-run[1]>.9)end();continue}if(run&&t-run[1]>1.6)end();run?run[1]=t:run=[t,t];const k=rnd();TWO.push([s,d,a,k<.7?'scooter':k<.965?'motorbike':'bicycle'])}end()};
   row(true,1.35,-PI/2,R1+.95,26.7);
   for(const[d,a,to]of[[6.05,PI/2,26.7],[8.55,-PI/2,28.2],[13.35,PI/2,28.2],[15.85,-PI/2,28.2],[20.65,PI/2,26.5],[23.15,-PI/2,26.5]])row(true,d,a,cross+.35,to);
   row(false,1.35,PI,16.6,26.6);row(false,R1-.85,0,20.2,26.6);
@@ -285,7 +290,7 @@ function csPlan({P,W,D,PS,R0,R1,RC,RL,SC,SL,IN,FL,rnd,pick,PIL,TWO,CAR,EMPTY,rec
    things(B){for(const c of CAR)B.box(c[0],D-IN-.55,FL,1.5,.14,.1,'#e0ad22');
      // red fire buckets on their stand, three times; door of the pump room
      const buckets=(s,d,a,b)=>{const at=t=>[s+a*t,d+b*t];B.box(...at(0),FL+1.32,a?1.7:.05,b?1.7:.05,.05,'#8f1d1a');for(const t of[-.6,-.2,.2,.6]){const q=at(t);B.pipe([...q,FL+.86],[...q,FL+1.12],.12,'#c2261d',9);B.box(...q,FL+1.12,.2,.2,.012,'#8a7a5a');B.box(...q,FL+1.12,.02,.02,.2,'#33383b')}};
-     buckets(W-IN-.2,8.2,0,1);buckets(9.35,D-IN-.2,1,0);buckets(29.2,24.5,0,1);B.box(29.37,22.75,FL,.05,.95,2.05,'#6d7f88');B.box(29.33,23.1,FL+1,.05,.05,.14,'#d8dadb')},
+     buckets(W-IN-.2,8.2,0,1);buckets(9.35,D-IN-.2,1,0);buckets(29.2,24.5,0,1)},
    // signpost between gate 3 and the ramp
    outside({X,pl,BP,out,solids,S}){const s=2.9,o=23.6;for(const e of[-1.35,1.35]){X(pl,s+e,o,0,.07,.07,2.75,'#8d9498');const q=out(s+e,o);solids.push([[q[0]-.03,q[1]],[q[0]+.03,q[1]]])}X(pl,s,o,2.2,3.2,.05,.38,'#e4e7e8');BP.push(['way',...out(s,o+.035),2.39,S.n,3.14,.337])}}}
 const sports=make(SPORTS),cs=make(CSB);
