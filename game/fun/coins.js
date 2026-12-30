@@ -6,12 +6,13 @@ import {ask,bubble,hush,bag,keep,onBag,talking} from './talk.js';
 import {el} from '../ui/store.js';
 import {earn,spend,canPay,shown,PRICE,REWARD,START,FOOD_ENERGY as E,ENERGY} from './money.js';
 import {energy} from './energy.js';
+import {DATE} from './date.js';
 import {Squad} from '../athlete.js';
 import {DRAIN,strip,BENCHES} from '../places.js';
 import {WAYS as TALAV,inLake} from '../talav_plan.js';
 const {hypot,sin,cos,atan2,min,max,sqrt,PI}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),BACK=600,REACH=1.1;
 const on=k=>bag.got[k]===true;
-const GOODS=[
+const GOODS=[DATE,
  {k:'confetti',n:'Confetti',c:60,y:'Press G to throw it. The sweeper bhaiya is already angry.'},
  {k:'hat',n:'Party hat',c:80,y:'Looking sharp. Press V to see yourself.'},
  {k:'horn',n:'Funny horn',c:100,y:'Ride the scooter and press H. Paa paa poo!'},
@@ -83,8 +84,9 @@ export async function build(ctx){const{scene,solids,blocks,me,ROAD,ROOMS,CAN,FIE
   wal.addEventListener('keydown',e=>e.stopPropagation());wal.addEventListener('close',()=>ctx.cv.focus());
   function shop(t=tab){const g=G();if(!g||g.match)return;tab=t;note='';if(!wal.open){for(const k in g.key)g.key[k]=0;g.ctx.stick.x=g.ctx.stick.y=0;me.v=0;document.exitPointerLock?.();wal.showModal()}draw()}
   const row=(a,small,b,cls)=>el('li',{},el('div',{},a,small?el('small',{},small):null),typeof b==='string'?el('b',{className:cls||''},b):b);
-  const buy=q=>{const b=bag.got[q.k];if(b){bag.got[q.k]=b===true?'off':true;note=`${q.n} is ${b===true?'off':'on'}.`;keep()}else if(!canPay(q.c))note=`${q.n} needs ${q.c} coins. ${POOR[Math.random()*POOR.length|0]}`;else if(spend(q.c,q.n)){bag.got[q.k]=true;note=q.y;keep();play('coin ting',.5)}draw()};
-  function body(){if(tab===0)return[el('p',{role:'status'},note||'Fixed price, no bargaining, not even for toppers.'),el('ul',{},GOODS.map(q=>{const b=bag.got[q.k];return row(q.n,b?'Bought':null,el('button',{type:'button',onclick:()=>buy(q)},b?(b===true?'Switch off':'Switch on'):`Buy, ${q.c} coins`))}))];
+  let paid=0;const buy=q=>{const b=bag.got[q.k];if(q.after&&performance.now()-paid<700)return;/* a double click must not switch it off at once */if(b){bag.got[q.k]=b===true?'off':true;note=`${q.sw||q.n} is ${b===true?'off':'on'}.`;keep()}else if(!canPay(q.c))note=`${q.n} needs ${q.c} coins. ${POOR[Math.random()*POOR.length|0]}`;else if(spend(q.c,q.n)){bag.got[q.k]=true;note=q.y;keep();play('coin ting',.5);if(q.after){paid=performance.now();wal.close();q.after()}}draw()};
+  addEventListener('openshop',e=>{shop(0);wal.querySelector(`[data-k="${e.detail}"]`)?.closest('li').scrollIntoView({block:'nearest'})});
+  function body(){if(tab===0)return[el('p',{role:'status'},note||'Fixed price, no bargaining, not even for toppers.'),el('ul',{},GOODS.map(q=>{const b=bag.got[q.k];return row(q.n,b?'Bought':q.s||null,el('button',{type:'button','data-k':q.k,onclick:()=>buy(q)},b?(q.sw?`${q.sw}: ${b===true?'on':'off'}`:b===true?'Switch off':'Switch on'):`Buy, ${q.c} coins`))}))];
     if(tab===1)return[el('p',{},`Earned ${bag.earned} coins, spent ${bag.spent}, in your pocket ${bag.coins}.`),el('ul',{},bag.log.map(l=>row(l.w,`${new Date(l.t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})} · ${l.c} coins after`,(l.n>0?'+':'')+l.n,l.n>0?'up':'down')))];
     if(tab===2)return[el('ul',{},[['Pocket money at the start','Once',START],['Gold coin on the road','Comes back after 10 minutes',REWARD.coin],['Blue attendance coin','Rare, far from the usual ways',REWARD.blueCoin],['New stamp','Once for every place in the Stamp book',REWARD.stamp],['Job from the Jobs list','Once each, harder jobs pay more','20 to 50'],['Race the bell','Up to 3 times in 10 minutes',REWARD.bell],['Win at badminton, table tennis or carrom','Up to 3 times in 10 minutes',REWARD.win],['Rubbish into a dustbin','Small job, always there',REWARD.rubbish],['A delivery or other small job','Ask around the campus',REWARD.job]].map(([a,s,n])=>row(a,s,'+'+n,'up')))];
     return[el('p',{},'1 coin is 1 rupee of the campus. Gate 2 is always free.'),el('p',{},'Energy goes down when you walk, run and play. Food fills it. Below 20 you cannot run. Standing still gives back a little, up to 30.'),el('ul',{},[['Mess thali',PRICE.thali,E.thali],['Coffee',PRICE.coffee,E.coffee],['Chai',PRICE.chai,E.chai],['Biscuits',PRICE.parleg,E.parleg],['Lake pass: scooter in Ganesh Talav',PRICE.lakePass],['Tea',PRICE.tea,E.tea],['Maggi',PRICE.maggi,E.maggi],['Canteen meal',PRICE.meal,E.meal],['Samosa or vada pav',PRICE.samosa,E.samosa],['Sandwich',PRICE.sandwich,E.sandwich],['Fake ID card',PRICE.idCard],['Helmet',PRICE.helmet],['Dog bite',PRICE.dogBite],...GOODS.map(q=>[q.n,q.c])].map(([a,n,e])=>row(a,e?`+${e} energy`:null,n+' coins')))]}
