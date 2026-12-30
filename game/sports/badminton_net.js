@@ -15,7 +15,7 @@ const place=(F,u,s=1)=>{const q=clamp(u/DT,0,F.n-1.001),i=q|0,f=q-i,a=i*6,P=F.p;
 // a flight as it is shown here: sl = seconds it has to lose on the way, off = small jump at the start that melts away
 function shown(raw,sl,off){const W=Object.create(raw),t0=raw.t0;let ref=raw.T*.6;for(let i=0;i<raw.n;i++){const a=i*6,P=raw.p;if(P[a+2]*P[2]<0&&Math.abs(P[a+2])>.45&&P[a+1]<2.8){ref=clamp(i*DT,.12,raw.T);break}}const D=ref+sl;
   W.raw=raw;W.when=u=>t0+(u<ref?u*D/ref:u+sl);W.phi=t=>{const q=t-t0;return q<=0?t:q<D?t0+q*ref/D:t-sl};W.end=W.when(raw.T);if(raw.net)W.net={...raw.net,t:W.when(raw.net.t)-t0};
-  W.at=(t,o)=>{raw.at(W.phi(t),o);if(off){const k=1-(t-off.t)/.16;if(k>0){const e=k>=1?1:k*k*(3-2*k);o.x+=off.x*e;o.y+=off.y*e;o.z+=off.z*e}}return o};W.vel=(t,o)=>raw.vel(W.phi(t),o);return W}
+  W.stop=1e9;/* never fly past a hit that is already planned */W.at=(t,o)=>{t=Math.min(t,W.stop);raw.at(W.phi(t),o);if(off){const k=1-(t-off.t)/.16;if(k>0){const e=k>=1?1:k*k*(3-2*k);o.x+=off.x*e;o.y+=off.y*e;o.z+=off.z*e}}return o};W.vel=(t,o)=>raw.vel(W.phi(t),o);return W}
 export class NetMatch extends Match{
   // send(message) arrives always and in order, fast(message) may get lost, now() = milliseconds
   constructor({host,send,fast,now=()=>performance.now(),seed=Math.random()*1e9|0}){super({teams:[['me'],['me']],human:true,seed});this.net=true;this.host=host;this.out=send;this.quick=fast;this.now=now;this.seed=seed;this.last0=now();this.p[1].me=false;Object.assign(this,EQUAL);
@@ -71,14 +71,14 @@ export class NetMatch extends Match{
     if(!ok(m.u,.05,path.T)||!Object.hasOwn(GRADE,m.g)||!ok(m.p,0,.6)||!ok(m.j,0,.6))return this.no();
     const at=place(path,m.u),z=-at.z;if(z<.28||at.y>2.88||at.y<.17||!kinds(at.y,z).includes(m.ki)||!(m.ki==='over'?SHOTS.over:SHOTS.rest).includes(m.sh))return this.no();
     const body=this.body(f,m.ki,at),g=this.R1;if(g&&hyp(body.x-g.x,body.z-g.z)>2.9+3*this.rtt)return this.no();
-    const T=Math.max(this.t+.01,F.when(m.u));f.stroke={kind:m.ki,shot:m.sh,T,t0:Math.min(this.t,T-.01),at,body,F,ax:m.ax,q:GRADE[m.g]*this.ease,grade:m.g,press:m.p,jump:m.j}}
+    const T=Math.max(this.t+.01,F.when(m.u));f.stroke={kind:m.ki,shot:m.sh,T,t0:Math.min(this.t,T-.01),at,body,F,ax:m.ax,q:GRADE[m.g]*this.ease,grade:m.g,press:m.p,jump:m.j};F.stop=T}
   no(){this.bad++}
   body(p,k,at){const o=OFF[k];return{x:at.x-p.s*o[0],z:at.z+p.s*o[1]}}
   onWhiff(){const p=this.p[1],o=OFF.fore,t=this.t;if(p.stroke)return;p.stroke={kind:'fore',shot:'drive',T:t+.12,t0:t,at:{x:p.x+p.s*o[0],y:1.3,z:p.z-p.s*o[1]},body:{x:p.x,z:p.z},miss:true}}
   // ---- the hit ----
   contact(p){const n=this.shots,F0=this.fl,was=p.me;this.R=rng(this.seed+this.rally*7919+n*104729);p.me=true;if(!p.stroke.serve&&F0)p.stroke.T=Math.min(p.stroke.T,this.t);super.contact(p);p.me=was;p.goal=null;
     if(this.host){const F=this.fl.raw,V=F.v0;this.out({k:'hit',r:this.rally,n,by:p.i,a:[F.p0.x,F.p0.y,F.p0.z],v:[V.x,V.y,V.z],sh:F.shot})}
-    else if(this.cf?.n===n)this.same(this.cf)}
+    else if(this.cf&&this.cf.n===n)this.same(this.cf)}
   launch(at,V,T,p,S){const old=this.fl&&this.phase==='rally'?this.fl.at(T,{x:0,y:0,z:0}):null;super.launch(at,V,T,p,S);const raw=this.fl;raw.p0={...at};raw.v0={...V};this.dress(raw,old,T)}
   dress(raw,old,t=this.t){let off=null;if(old){const a=shown(raw,raw.by===this.p[0]?this.sl:0).at(t,{x:0,y:0,z:0});off={x:old.x-a.x,y:old.y-a.y,z:old.z-a.z,t};this.jump=hyp(off.x,off.y,off.z)}this.fl=shown(raw,raw.by===this.p[0]?this.sl:0,off)}
   // guest: the start values from the host. Only used when they are not the same as ours
@@ -92,11 +92,11 @@ export class NetMatch extends Match{
   // ---- the rally ----
   stepRally(){const t=this.t,F=this.fl,raw=F.raw,me=this.p[0];
     for(const p of this.p){const S=p.stroke;if(S&&!S.done&&!S.miss&&!S.serve&&t>=S.T&&S.F===F){this.contact(p);return}}
-    if(F.net&&!this.netSeen&&t>=F.t0+F.net.t){this.netSeen=true;this.emit('net',{tape:F.net.tape,x:F.net.x,y:F.net.y});for(const p of this.p)if(p!==F.by||!F.net.tape){p.hint=null;if(p.stroke&&!p.stroke.done)p.stroke.miss=p.stroke.done=p.stroke.soft=true}}
+    if(F.net&&!this.netSeen&&t>=F.t0+F.net.t){this.netSeen=true;F.stop=1e9;this.emit('net',{tape:F.net.tape,x:F.net.x,y:F.net.y});for(const p of this.p)if(p!==F.by||!F.net.tape){p.hint=null;if(p.stroke&&!p.stroke.done)p.stroke.miss=p.stroke.done=p.stroke.soft=true}}
     if(F.by.me){if(t>=F.end+(F.net&&!F.net.tape?0:GRACE)&&this.host)this.resolve();return}
     if(t>=F.end){this.want=null;if(this.host)this.resolve();return}
     const path=this.netSeen?raw:raw.ghost,was=me.stroke;if(t>=F.t0)this.humanTurn(me,path);const S=me.stroke;
-    if(S&&S!==was){if(S.miss)this.out({k:'wf',r:this.rally});else{S.F=F;const u=Math.round((S.T-raw.t0)*1e4)/1e4;S.T=raw.t0+u;S.at=place(path,u);S.body=this.body(me,S.kind,S.at);S.ax=clamp(+S.ax||0,-1,1);this.out({k:'sw',r:this.rally,n:this.shots,u,ki:S.kind,sh:S.shot,ax:S.ax,g:S.grade,p:S.press,j:S.jump,ns:this.netSeen?1:0})}}}
+    if(S&&S!==was){if(S.miss)this.out({k:'wf',r:this.rally});else{S.F=F;const u=Math.round((S.T-raw.t0)*1e4)/1e4;F.stop=S.T=raw.t0+u;S.at=place(path,u);S.body=this.body(me,S.kind,S.at);S.ax=clamp(+S.ax||0,-1,1);this.out({k:'sw',r:this.rally,n:this.shots,u,ki:S.kind,sh:S.shot,ax:S.ax,g:S.grade,p:S.press,j:S.jump,ns:this.netSeen?1:0})}}}
   // ---- points: only the host counts ----
   resolve(){super.resolve();const F=this.fl;this.out({k:'pt',r:this.rally,w:this.serving,y:WHY.indexOf(this.why),by:F.by.i,a:this.score[0],b:this.score[1],o:this.over?1:0,n:this.shots})}
   onPoint(m){if(this.phase==='dead'||m.w!==0&&m.w!==1||m.by!==0&&m.by!==1||!ok(m.y,0,2)||!ok(m.a,0,99)||!ok(m.b,0,99))return;const w=1-m.w;this.score=[m.b,m.a];this.serving=w;this.phase='dead';this.pt=0;this.why=WHY[m.y|0];this.want=null;this.waiting=false;this.over=m.o===1?w+1:0;
