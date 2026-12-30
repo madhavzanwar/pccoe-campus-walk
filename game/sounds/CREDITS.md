@@ -36,3 +36,8 @@ Three real recordings, all Creative Commons 0 (free for any use, seen on each pa
 | joints | freesound.org/s/474977, Train Track Joints Slow (Loop) | KayleRustone |
 | roll | freesound.org/s/455774, freight train pass by medium speed heavy rail clacking | kyles |
 | horn | freesound.org/s/799291, Locomotive Train Horn | thet00nedl00n |
+
+## The funny horn (hato.mp3)
+The words "जल्दी वहाँ से हटो!" are spoken by a computer voice, made for this game with tools/make_hato.py. It is not the clip from the meme and does not copy any real person's recording of it. The "pom pom", megaphone sound and echo are made in the same script.
+Voice: Piper, model hi_IN-rohan-medium (huggingface.co/rhasspy/piper-voices, model card read on 31 December 2026), trained on the IIT Madras Indic TTS "Hindi Mono Male" data, royalty free, licence https://www.iitm.ac.in/donlab/indictts/downloads/license.pdf, which asks for this line:
+COPYRIGHT 2016 TTS Consortium, TDIL, Meity represented by Hema A Murthy & S Umesh.
