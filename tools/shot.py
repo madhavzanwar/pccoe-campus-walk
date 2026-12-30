@@ -19,8 +19,9 @@ with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
   g=b.new_page(viewport={'width':1100,'height':680});g.add_init_script("try{localStorage.pccoeHow=1}catch{}");g.route(lambda u:'127.0.0.1' not in u,rt)
   g.on('console',lambda m:m.type in('error','warning') and print(m.type,m.text[:700]));g.on('pageerror',lambda e:print('ERR',str(e)[:500]))
-  g.goto(f'http://127.0.0.1:{srv.server_port}/');g.wait_for_function("window.__g||/could not/.test(document.getElementById('play').textContent)",timeout=200000)
-  g.evaluate("__g.stop();__g.R.setAnimationLoop&&0")
+  g.goto(f'http://127.0.0.1:{srv.server_port}/');# waits until the whole game is built (EARLY=1: only until the Play button works, use __early then)
+  early=os.environ.get('EARLY');g.wait_for_function(("!document.getElementById('play').disabled" if early else "window.__ready")+"||/could not/.test(document.getElementById('play').textContent)",timeout=300000,polling=100)
+  early or g.evaluate("__g.stop()")
   for i,v in enumerate(views):
     if v=="start":pass
     elif "js" in v:print("->",g.evaluate(v["js"] if not v["js"].startswith("@") else open(os.path.join(HERE,v["js"][1:])).read()))
@@ -28,4 +29,4 @@ with sync_playwright() as p:
       g.evaluate("""v=>{if(!document.getElementById('start').hidden)document.getElementById('play').click();if(v.t!=null)__g.setTime(v.t);if(v.q!=null)__g.setQ(v.q);if(v.m)__g.mode(v.m);Object.assign(__g.me,{x:v.x,y:v.y});if(v.h)__g.me.h=v.h;__g.me.yaw=Math.atan2(-(v.X-v.x),v.Y-v.y);__g.me.pitch=v.p||0}""",v)
     g.wait_for_timeout(v.get('w',4000) if v!='start' else 4000)
     g.screenshot(path=f'{OUT}/s{i}.png',timeout=120000)
-  print(g.evaluate("JSON.stringify(__g.R.info.render)"));b.close()
+  print(g.evaluate("window.__g?JSON.stringify(__g.R.info.render):'not ready'"));b.close()
