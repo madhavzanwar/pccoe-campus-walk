@@ -48,7 +48,7 @@ Photo pages: [L] pccoepune.com/library-infrastructure.php, [F] pccoepune.com/fac
 | Text sources | campustimespune.com/pccoe-uniform-story says a uniform is required | old, 2015 |
 
 # Open questions
-ID card print, T-shirt chest logo, how the library parts join, number of admin windows, gym place, ATM place, big auditorium (5th floor of Architecture?), Gate 2 sign text today, Gate 3 exact spot, tower behind the CS building, flagpole spot, outdoor gym spot. Canteen menu and prices, neighbours' heights, tree positions, and the road traffic are made up.
+ID card print, T-shirt chest logo, how the library parts join, number of admin windows, gym place, ATM place, big auditorium (5th floor of Architecture?), Gate 2 sign text today, Gate 3 exact spot, tower behind the CS building, flagpole spot. Canteen menu and prices, neighbours' heights, tree positions, and the road traffic are made up.
 
 
 # Canteen, sports and hostel top floor (Dec 2026)
@@ -83,3 +83,8 @@ ID card print, T-shirt chest logo, how the library parts join, number of admin w
 ## 5. GREEN FOOTBALL GROUND. FrlBF8FJnGY 9:20-9:43
 - Goal small, GUESS about 3 x 2 m and 1 m deep: blue-green box frame #3F7F86 with sagging green-blue net. Only a large white centre circle (12-15 m) seen; no side lines or penalty box. Grass #8C9A4E with brown patches, red soil edge, leafy hedge, white low railing.
 - One goal in front of the IT building (seen), one in front of the Architecture building (from the student). Players in mixed shirts, white ball.
+
+## 6. RAILWAY OUTSIDE GATES 2 AND 3 (Dec 2026)
+- Path follows OpenStreetMap (ODbL, credited in README.md): Mumbai-Pune double electric line past (-127,-144), (-76,-189), (43,-291), bridge to (69,-314), station platforms from near (135,-380).
+- GUESS: embankment height 5.55 m (rail top 6.15 m), train gap 61-89 s alternating directions, horn notes and timing, 12-16 blue coaches, sound fade limit 180 m, clearing outer trees near Gate 3 road so the track and train stay visible.
+
