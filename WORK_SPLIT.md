@@ -11,6 +11,11 @@
 | Play badminton and table tennis with a friend, room code (moved to Claude A on 30 December, the owner asked) | a-friends-tt, a-friends-badminton | Claude A | [ ] |
 | Hostel door and lift, signboards, map name for the gym | a-signs | Claude A | [ ] |
 | Campus sounds | a-sounds | Claude A | [ ] |
+| People in uniform, scooter must not ride through people | people | Claude | [ ] |
+| Better vehicles everywhere, old blue student car | vehicles | Claude | [ ] |
+| Academic benches, covered drain with parked bikes behind Mechanical, remove open gym | places | Claude | [ ] |
+| Railway line, train and train sound outside gate 3 | railway | Claude | [ ] |
+| Ganesh Talav outside gate 4 | talav | Claude | [ ] |
 
 Before every merge: pull main, keep both sides' changes, test, push. Never force push.
 Prompts: docs/PROMPT_CLAUDE.md and docs/PROMPT_CODEX.md
