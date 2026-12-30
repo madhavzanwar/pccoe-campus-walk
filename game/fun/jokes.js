@@ -14,6 +14,7 @@ const SPLIT=['Bro, GPay is not opening.','One tea. Five and five. Where is your 
 const SABZI={name:'Mystery sabzi',text:'Guess the dish at the counter.',answers:['Aloo','Aloo, but red','Aloo, but green'],end:'Correct. It was aloo. Yesterday also aloo.',no:'I brought tiffin'};
 const TOPPER='I studied nothing, bro. Only 14 chapters. Twice.';
 const SLEEPER='I am reading with my forehead.';
+const CODER='It works! Nobody touch anything. Nobody breathe.';
 //LISTS
 // ---------- end of the words ----------
 
@@ -50,5 +51,6 @@ export async function build(ctx){
   arrive(()=>inRoom('cs')&&near(who('cs',spot('cs',-7,-4.6)),3.5),()=>voice(who('cs',spot('cs',-7,-4.6)),TOPPER,5,'topper',1.6));
   const nap=()=>{const a=ROOMS.find(q=>q.id==='cs').people?.find(a=>a.lean>.5);return a?[a.x,a.y]:spot('cs',4,-.4)};
   arrive(()=>inRoom('cs')&&near(nap(),3),()=>voice(nap(),SLEEPER,5,'sleeper',1.5));
+  arrive(()=>inRoom('clab')&&near(spot('clab',0,0),5),()=>voice(who('clab',spot('clab',0,.5)),CODER,6,'coder',1.6));
 //JOKES
   return{always:true,c:[0,0],test:{spot},update(dt){for(const f of tick)f(dt)}}}
