@@ -1,0 +1,7 @@
+// Puts one tiny broken dot (not a number, then endless bright) into the picture and measures how much of it turns black
+document.getElementById('play').click();G.setQ(0);const T=await import('three');view({x:45,y:-70,X:60,Y:-95,h:28,p:-.3,m:'fly',t:1,q:0});await step(3,.02);
+const px=()=>{G.tick?.();const c=document.createElement('canvas');c.width=320;c.height=160;const g=c.getContext('2d');window.__skip=false;__tick(1e-4);g.drawImage(G.R.domElement,0,0,320,160);const d=g.getImageData(0,0,320,160).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]<6)n++;return(n/512).toFixed(1)+'%'};
+log('black before',px());const D=new T.Vector3();G.cam.getWorldDirection(D);
+for(const[k,s,kind]of[['nan own shader','gl_FragColor=vec4(sqrt(-u),0.,0.,1.);',0],['endless own shader','gl_FragColor=vec4(vec3(1./(u+1.)),1.);',0],['nan in a game material','diffuseColor.rgb=vec3(sqrt(-u));',1]]){const U={value:kind||/sqrt/.test(s)?1:-1};let m;
+ if(kind){m=new T.MeshStandardMaterial();m.onBeforeCompile=q=>{q.uniforms.u=U;q.fragmentShader='uniform float u;\n'+q.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+s)}}else m=new T.ShaderMaterial({uniforms:{u:U},fragmentShader:'uniform float u;void main(){'+s+'}'});
+ const o=new T.Mesh(new T.SphereGeometry(.12),m);o.position.copy(G.cam.position).addScaledVector(D,8);o.frustumCulled=false;G.scene.add(o);await step(2,.001);log(k,'black',px());await shot('bad_'+k.replace(/ /g,'_'));G.scene.remove(o)}
