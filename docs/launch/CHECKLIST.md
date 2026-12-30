@@ -65,7 +65,7 @@ Preview deployments cannot be used as production rollback targets. Save the last
 
 ## Checks done for this pack
 
-- Pictures and game checks used game source commit `5ee6144`. Google Chrome 159.0.8154.112 loaded the game. The ten pictures were captured at High quality with photo mode on, at 1920 × 1080. Each JPG is below 400 KB.
+- Game checks and nine pictures used game source commit `5ee6144`. The Architecture studio picture was refreshed after merging main at `470fe73`. Google Chrome 159.0.8154.112 loaded the game. The ten pictures were captured at High quality with photo mode on, at 1920 × 1080. Each JPG is below 400 KB.
 - Walking, scooter mode and drone ascent worked. The big map, badminton, table tennis and carrom opened.
 - The library return-book job completed and added 25 game coins. Rain and Night settings changed correctly.
 - The cover is 1200 × 630 and below 300 KB. Both icon sizes were checked. The README credits were kept exactly.
