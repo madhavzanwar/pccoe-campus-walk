@@ -18,7 +18,7 @@
 | Railway line, train and train sound outside gate 3 | railway | Second session (docs/PROMPT_RAILWAY_PARKING.md) | [x] |
 | Underground parking under the sports complex, side gate of the Academic Building to study hall and library | parking | Second session (docs/PROMPT_RAILWAY_PARKING.md) | [x] |
 | Ganesh Talav outside gate 4 | talav | Third session (docs/PROMPT_TALAV.md) | [x] |
-| Play with a friend by link or code: table tennis and badminton (written, last tests left) | a-friends-tt | Fourth session (docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
+| Play with a friend by link or code: table tennis and badminton | a-friends-tt | Fourth session (docs/PROMPT_CARROM_LIGHT_PARKING.md) | [x] |
 | Carrom to play, alone and with a friend, from open source | carrom | Claude A, working since 30 December 18:35 (the owner asked; rules in docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
 | Sunlight by day and lights at night in the gym and table tennis room | gym-light | Claude A, working since 30 December 18:35 (the owner asked; rules in docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
 | Big underground parking below the new Computer Science building | cs-parking | Claude A, working since 30 December 18:35 (the owner asked; rules in docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
@@ -35,3 +35,4 @@ Funny things, Claude A is working on them again since 30 December 18:35. Rules: 
 | Start outside gate 3, guards, ID card, helmet, Xerox shop | fun-gate | [ ] working now |
 | Vlogger, fake teacher, mess card man | fun-people | [ ] working now |
 | Coins, things to unlock, campus dog, notice boards | fun-coins | [ ] working now |
+| Front of the Architecture building: benches with three square tents, coffee counter moved left, blue truck removed | arch-front | [ ] working now |
