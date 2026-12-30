@@ -19,7 +19,7 @@ Full wishes for 5 to 8 and 10: NEXT_AGENT.md. Working rules: ROUND4_RULES.md (pa
 ## parking (new wish of the owner)
 - Open underground parking below the sports complex. People can enter, walk or ride in, and see many scooties parked.
 - A gate on the side of the Academic Building facing the sports complex: pictures/side-gate-place.jpg shows the place. It opens into the study hall and library on the GROUND floor: that is the hall with white tables with yellow edges we already have (room id `lib`). Name: "Study hall and library". He leaves by the door he came in.
-- Where the ramp goes down is NOT known. The owner was asked with pictures/parking-ramp-question.jpg: A front, B lane, C back. Ask him before building it.
+- The owner answered on 30 December: the scooties are parked at B, the lane side between the sports complex and the Academic Building, under the sports complex. Build the way in there (see pictures/parking-ramp-question.jpg, point B).
 
 ## Playing with a friend
 Needs a public website (for example GitHub Pages); it does not work inside the claude.ai preview. Never tested on two real devices or over real internet.
