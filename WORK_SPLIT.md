@@ -10,7 +10,6 @@
 | Gym, table tennis, carrom (moved to Claude on 29 December, the owner asked) | s-tabletennis | Claude | [x] |
 | Cricket and kabaddi improvements (moved to Claude on 30 December, the owner asked) | cricket, kabaddi | Claude | [x] |
 | Screens and menus | ui-screens | Codex | [x] |
-| Play badminton and table tennis with a friend, room code (moved to Claude A on 30 December, the owner asked) | a-friends-tt, a-friends-badminton | Claude A, working now | [ ] |
 | Hostel door and lift, signboards, map name for the gym | a-signs | Claude A | [x] |
 | Campus sounds | a-sounds | Claude A | [x] |
 | People in uniform, scooter must not ride through people | people | Claude A, working now | [ ] |
