@@ -20,7 +20,7 @@
 | Ganesh Talav outside gate 4 | talav | Third session (docs/PROMPT_TALAV.md) | [x] |
 | Play with a friend by link or code: table tennis and badminton | a-friends-tt | Fourth session (docs/PROMPT_CARROM_LIGHT_PARKING.md) | [x] |
 | Carrom to play, alone and with a friend, from open source | carrom | Claude A, working since 30 December 18:35 (the owner asked; rules in docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
-| Sunlight by day and lights at night in the gym and table tennis room | gym-light | Claude A, working since 30 December 18:35 (the owner asked; rules in docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
+| Sunlight by day and lights at night in the gym and table tennis room | gym-light | Claude A, working since 30 December 18:35 (the owner asked; rules in docs/PROMPT_CARROM_LIGHT_PARKING.md) | [x] |
 | Big underground parking below the new Computer Science building | cs-parking | Claude A, working since 30 December 18:35 (the owner asked; rules in docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
 
 Before every merge: pull main, keep both sides' changes, test, push. Never force push.
