@@ -222,7 +222,7 @@ const take=(m,q)=>{mods.push(q);spots.push(...(q.play||[]).map(p=>Object.assign(
 // a module built late waits until all are built: its update() and its play spots may need the whole game
 const add=async(m,later)=>{const t=performance.now();try{const q=await m.build(ctx);if(q){if(later){if(q.live)q.live.visible=false;late.push([m,q])}else take(m,q)}}catch(e){console.error(e)}
  for(const w of ctx.ways||[])if(!WAYS.includes(w))WAYS.push(w);ms[m===parking.second?'second':NAMES.get(m)||'?']=Math.round(performance.now()-t)};
-const NAMES=new Map(Object.entries({signs,places,parking,talk,gate:funGate,archfront,badminton,tabletennis,football,ground:ground4,canteen,railway,talav,people:funPeople,coins:funCoins,dogs:funDogs,mess:funMess,jobs:funJobs,jokes:funJokes}));
+const NAMES=new Map(Object.entries({signs,places,parking,talk,gate:funGate,archfront,badminton,tabletennis,football,ground:ground4,canteen,railway,talav,people:funPeople,coins:funCoins,dogs:funDogs,mess:funMess,jobs:funJobs,jokes:funJokes}).map(([a,b])=>[b,a]));
 for(const m of[signs,places,parking,talk,funGate,archfront])await add(m);
 const LATE=[[canteen,'the canteen'],[badminton,'the badminton hall'],[tabletennis,'the table tennis room'],[football,'the football ground'],[ground4,'the other games'],[parking.second,'the second parking'],[funPeople,'people'],[funCoins,'coins'],[funDogs,'dogs'],[funMess,'the mess'],[funJobs,'jobs'],[funJokes,'jokes'],[railway,'the railway'],[talav,'the lake']];
 let low=0;// every door into a room, and how deep the ground is under your feet
@@ -273,24 +273,23 @@ function tick(){const dt=Math.min(.05,clock.getDelta());tt+=dt;wind.value=tt;U.t
  if(room?.sq)room.sq.update(dt);
  blades.userData.update(cam.position,!!room);swap(cam);folkG.visible=!room;if(!room)folkG.userData.show(cam);mine.show=bike.visible;if(bike.visible){mine.x=bike.position.x;mine.y=-bike.position.z;mine.a=bike.rotation.y;mine.h=bike.position.y;mine.tip=bike.rotation.z;/* it goes down the ramps with you */mine.roll+=(me.v||0)*dt/.225;fleet.place(mine)}fleet.update(cam,!!room);{const w=wet.material.uniforms;w.uC.value.copy(cam.position);w.uA.value=room||(me.mode!=='fly'&&playing&&(low<-.3||inside(me.x,me.y,deck.p)))?0:U.wet.value}sky.position.copy(cam.position).setY(0);
  cam.getWorldDirection(fw);aim(playing?cam.position.x+fw.x*45:5,playing?cam.position.z+fw.z*45:20);
- comp?comp.render():R.render(scene,cam);if(onFrame){const f=onFrame;onFrame=null;f()}}
-let onFrame=null;
-Object.assign(api,{mine,bars});// your own scooter and its handlebar: fun/coins.js paints them gold
+ const t0=performance.now();if(done||cost<80||t0-drawn>cost*3){comp?comp.render():R.render(scene,cam);drawn=performance.now();cost=drawn-t0}if(onFrame){const f=onFrame;onFrame=null;f()}}
+let onFrame=null,cost=0,drawn=0;
 const api={busy:true,ready,fleet,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},stop:()=>speed.stop(),get speed(){return speed}};
+Object.assign(api,{mine,bars});// your own scooter and its handlebar: fun/coins.js paints them gold
 const groundLast=()=>{const G=new Set([M.asphalt,M.paver,M.grass,M.soil]);scene.traverse(o=>{if(o.isMesh&&G.has(o.material))o.renderOrder=3})};groundLast();
 speed=perf(api);if(speed.soft){const s=$('slow'),msg='Your browser is not using the graphics card, so the game will be slow. In Chrome: Settings, System, turn on graphics acceleration, then restart Chrome.';if(s){s.textContent=msg;s.hidden=false}else{const p=document.createElement('p');p.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff4dc;color:#16202e;font-size:14px';p.textContent=msg;$('play').after(p)}}
-// get every material and picture ready now, so the first look round has no short stops
 $('play').textContent='Drawing the campus…';await new Promise(r=>setTimeout(r,20));
 // get every material and picture ready, so the first look round has no short stops
 const warm=async()=>{const rt=R.getRenderTarget();R.setRenderTarget(comp.renderTarget1);const ready=R.compileAsync(scene,cam);R.setRenderTarget(rt);await Promise.race([ready,new Promise(r=>setTimeout(r,6000))]).catch(()=>{});const t=new Set();scene.traverse(o=>{for(const m of[].concat(o.material||[]))for(const k in m)if(m[k]?.isTexture&&m[k].image)t.add(m[k])});const l=[...t],next=()=>{for(let i=0;i<2&&l.length;i++)R.initTexture(l.pop());if(l.length)requestAnimationFrame(next)};next()};await warm();
-tick();// the first picture is drawn before the button is on, so "Play" answers at once
+tick();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));// the first picture is drawn before the button is on, so "Play" answers at once
 R.setAnimationLoop(tick);bar.style.width='100%';$('play').textContent='Enter the campus';$('play').disabled=false;$('play').focus();
 window.__early={me,key,cam,mods,spots,get room(){return room},get door(){return door},get match(){return match}};
 // now the far places and the games, one at a time, with a picture in between
 const gap=()=>new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(go));setTimeout(go,250)});
-for(const[m]of LATE){await gap();await add(m,true);groundLast();if(!room&&me.mode!=='fly'){free();hit()}}
-done=true;for(const[m,q]of late)take(m,q);cull=makeCull(scene,cam,squads);Squad.all=null;BP.more();await warm();
+const hidden=[];for(const[m]of LATE){await gap();const had=new Set(scene.children);await add(m,true);for(const o of scene.children)if(!had.has(o)&&o.visible&&!o.isLight){o.visible=false;hidden.push(o)}groundLast();if(!room&&me.mode!=='fly'){free();hit()}}
+done=true;window.__g=api;for(const o of hidden)o.visible=true;for(const[m,q]of late)take(m,q);cull=makeCull(scene,cam,squads);Squad.all=null;BP.more();await warm();
 api.kept=keep(cv,()=>{setTime(T);setQ(Q);dispatchEvent(new Event('gfxback'));R.shadowMap.needsUpdate=true});api.renew=fresh();// after a reset of the graphics card, see keep.js
-api.busy=false;window.__g=api;window.__ready=true;readyNow();
+api.busy=false;window.__ready=true;readyNow();
 if(pend){const p=pend;pend=null;$('msg').hidden=true;if(!room&&!match&&me.mode!=='fly'&&Math.hypot(p.out[0]-me.x,p.out[1]-me.y)<(p.r||5.5)+2)openDoor(p)}
 }
