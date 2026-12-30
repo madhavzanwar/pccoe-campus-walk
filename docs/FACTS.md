@@ -97,3 +97,4 @@ ID card print, T-shirt chest logo, how the library parts join, number of admin w
 - GUESS: hostel top floor room, side of the sun. Morning sun looks in on the north windows of the room, evening sun on the south windows (`dir` in game/sports/tt_light.js). The real side is not known.
 
 - GUESS: canteen food prices, the places of the dustbins, rubbish, wallet and delivery students, and all joke words are made up for the game. The ATM and stationery under the tin roof were replaced by a guard chair.
+- Night lamps on the compound wall along the covered drain behind Mechanical: GUESS (real lamps not checked).

@@ -211,6 +211,8 @@ let match=null;const open=q=>!q.own||mods.some(m=>m.room===q.id);await step(96,'
 for(const m of[badminton,tabletennis,football,ground4,canteen,signs,places,railway,talav,parking,talk,funGate,funPeople,funCoins,funDogs,funMess,funJobs,funJokes,archfront])try{const q=await m.build(ctx);if(q)mods.push(q)}catch(e){console.error(e)}
 const WAYS=[...ROOMS,...ctx.ways||[]];let low=0;// every door into a room, and how deep the ground is under your feet
 const spots=mods.flatMap(m=>(m.play||[]).map(p=>Object.assign(p,{mod:m}))),startMatch=p=>{match=p;for(const k in key)key[k]=0;heroS.g.visible=bike.visible=false;$('hud').classList.add('match');$('door').hidden=true;$('game').hidden=false;p.start();cv.focus()},endMatch=()=>{if(!match)return;const p=match;match=null;p.stop?.();$('hud').classList.remove('match');$('game').hidden=true;$('game').textContent='';door=null;me.pitch=0;cv.focus()};$('quit').onclick=endMatch;addEventListener('keydown',e=>{if(e.code==='Escape'&&match)endMatch()});
+// the library and the badminton hall at night: the ceiling lamps are on, so the whole hall is evenly lit
+let litUp=0,was=null;const WARM=new THREE.Color('#f4f1ea'),BOUNCE=new THREE.Color('#d6cdbb'),indoors=()=>{const on=T===2&&(room?.id==='lib'||room?.id==='sport')?1:0;if(on===litUp)return;litUp=on;if(on){was=[hemi.color.clone(),hemi.groundColor.clone(),hemi.intensity];hemi.color.copy(WARM);hemi.groundColor.copy(BOUNCE);hemi.intensity=1.15}else{hemi.color.copy(was[0]);hemi.groundColor.copy(was[1]);hemi.intensity=times[T].h}};
 let deep=false;const live=dt=>{for(const m of mods){const on=m.always||!(deep&&!m.floorAt&&Math.hypot(cam.position.x-m.c?.[0],-cam.position.z-m.c?.[1])>40)&&(m.room?room?.id===m.room:!room&&Math.hypot(cam.position.x-m.c[0],-cam.position.z-m.c[1])<(m.range||140)&&cam.position.y<120);if(m.live)m.live.visible=on;if(on)m.update?.(dt,tt)}};
 for(const q of ROOMS)if(q.people?.length){q.sq=new Squad(ctx.PP,dress(q.people));q.g.add(q.sq.g)}
 const squads=Squad.all,cull=makeCull(scene,cam,squads),BP=bump({me,folk,still,folkG,at,solids,within,cam,squads,room:()=>room,busy:()=>!playing||!!match||!!tour});Squad.all=null;// people in the way: see bump.js
@@ -248,7 +250,7 @@ function tick(){const dt=Math.min(.05,clock.getDelta());tt+=dt;wind.value=tt;U.t
  BP.update(dt);
  // far below the ground: nothing outside can be seen, and the sun's shadows do not reach there
  deep=!room&&low<-2;ctx.deep=deep;cull(dt);for(const f of near2)f();
- ctx.lit?.(room,T);live(dt);
+ ctx.lit?.(room,T);indoors();live(dt);
  birds.visible=T<2;if(T<2){for(let i=0;i<16;i++){const g=i<9?0:1,a=tt*(.16+g*.05)+i*.14+g*2,r=70+g*34+Math.sin(tt*.3+i)*4;dm.position.set(Math.cos(a)*r+g*30-10,34+g*12+Math.sin(tt*.5+i*1.7)*2.4+i*.3,Math.sin(a)*r+10+(i%3)*1.6);dm.rotation.set(0,-a,0);dm.scale.setScalar(1);dm.updateMatrix();birds.setMatrixAt(i,dm.matrix)}birds.instanceMatrix.needsUpdate=true}
  if(room?.sq)room.sq.update(dt);
  blades.userData.update(cam.position,!!room);swap(cam);folkG.visible=!room;if(!room)folkG.userData.show(cam);mine.show=bike.visible;if(bike.visible){mine.x=bike.position.x;mine.y=-bike.position.z;mine.a=bike.rotation.y;mine.roll+=(me.v||0)*dt/.225;fleet.place(mine)}fleet.update(cam,!!room);{const w=wet.material.uniforms;w.uC.value.copy(cam.position);w.uA.value=room||(me.mode!=='fly'&&playing&&(low<-.3||inside(me.x,me.y,deck.p)))?0:U.wet.value}sky.position.copy(cam.position).setY(0);
