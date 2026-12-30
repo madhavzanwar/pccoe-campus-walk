@@ -223,6 +223,8 @@ const take=(m,q)=>{mods.push(q);spots.push(...(q.play||[]).map(p=>Object.assign(
 const add=async(m,later)=>{const t=performance.now();try{const q=await m.build(ctx);if(q){if(later){if(q.live)q.live.visible=false;late.push([m,q])}else take(m,q)}}catch(e){console.error(e)}
  for(const w of ctx.ways||[])if(!WAYS.includes(w))WAYS.push(w);ms[m===parking.second?'second':NAMES.get(m)||'?']=Math.round(performance.now()-t)};
 const NAMES=new Map(Object.entries({signs,places,parking,talk,gate:funGate,archfront,badminton,tabletennis,football,ground:ground4,canteen,railway,talav,people:funPeople,coins:funCoins,dogs:funDogs,mess:funMess,jobs:funJobs,jokes:funJokes}).map(([a,b])=>[b,a]));
+// the canteen's two lamps are made now: a lamp added later would make the computer prepare every surface again
+ctx.canLamps=[0,1].map(()=>{const l=new THREE.PointLight('#fff1dc',0,13,1.5);scene.add(l);return l});
 for(const m of[signs,places,parking,talk,funGate,archfront])await add(m);
 const LATE=[[canteen,'the canteen'],[badminton,'the badminton hall'],[tabletennis,'the table tennis room'],[football,'the football ground'],[ground4,'the other games'],[parking.second,'the second parking'],[funPeople,'people'],[funCoins,'coins'],[funDogs,'dogs'],[funMess,'the mess'],[funJobs,'jobs'],[funJokes,'jokes'],[railway,'the railway'],[talav,'the lake']];
 let low=0;// every door into a room, and how deep the ground is under your feet
@@ -287,7 +289,7 @@ R.setAnimationLoop(tick);bar.style.width='100%';$('play').textContent='Enter the
 window.__early={me,key,cam,mods,spots,get room(){return room},get door(){return door},get match(){return match}};
 // now the far places and the games, one at a time, with a picture in between
 const gap=()=>new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(go));setTimeout(go,250)});
-const hidden=[];for(const[m]of LATE){await gap();const had=new Set(scene.children);await add(m,true);for(const o of scene.children)if(!had.has(o)&&o.visible&&!o.isLight){o.visible=false;hidden.push(o)}groundLast();if(!room&&me.mode!=='fly'){free();hit()}}
+const hidden=[];for(const[m]of LATE){await gap();const had=new Set(scene.children);await add(m,true);for(const o of scene.children)if(!had.has(o)&&o.visible&&!o.isLight){o.visible=false;hidden.push(o)}groundLast();await warm();if(!room&&me.mode!=='fly'){free();hit()}}
 done=true;window.__g=api;for(const o of hidden)o.visible=true;for(const[m,q]of late)take(m,q);cull=makeCull(scene,cam,squads);Squad.all=null;BP.more();await warm();
 api.kept=keep(cv,()=>{setTime(T);setQ(Q);dispatchEvent(new Event('gfxback'));R.shadowMap.needsUpdate=true});api.renew=fresh();// after a reset of the graphics card, see keep.js
 api.busy=false;window.__ready=true;readyNow();
