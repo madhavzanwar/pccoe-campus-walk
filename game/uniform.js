@@ -8,7 +8,6 @@ let atlas;const words=()=>{if(atlas)return atlas;const c=document.createElement(
   // back of the T-shirt, a soft arch: red channel = navy letters, green channel = red first letters
   const line=(t,y,arch)=>{q.font='600 74px Arial, sans-serif';const w=[...t].map(l=>q.measureText(l).width+5),W=w.reduce((a,b)=>a+b);let x=512-W/2;[...t].forEach((l,i)=>{const m=x+w[i]/2,d=(m-512)/512;q.save();q.translate(m,y+d*d*arch);q.rotate(d*arch*.0032);q.fillStyle=i===0||t[i-1]===' '?'#0f0':'#f00';q.fillText(l,0,0);q.restore();x+=w[i]})};
   line('Pimpri Chinchwad College Of',70,70);line('Engineering',178,10);
-  q.fillStyle='#f00';q.font='700 90px Arial, sans-serif';q.fillText('PCCOE',200,330);
   // plain ID card: grey photo box with a simple head shape, a few lines, no emblem
   q.fillStyle='#00f';q.fillRect(420,260,560,46);q.fillStyle='#00a';q.fillRect(440,330,130,150);q.fillStyle='#00f';q.beginPath();q.arc(505,385,30,0,7);q.fill();q.fillRect(462,430,86,50);for(let i=0;i<4;i++)q.fillRect(600,335+i*38,i===0?320:240-i*30,14);
   atlas=new THREE.CanvasTexture(c);atlas.anisotropy=8;return atlas};
@@ -59,7 +58,8 @@ const frag=(name,own)=>{const c=CLOTH[name]||[.4,.3,0,.2],S=/Female/.test(name)?
     // button strip, buttons, pocket and its small word
     if(fr>.5){float l=ST(ax-1.45)*(1.-ST(ax-1.62));c*=1.-.35*l;float bz=mod(z-104.,8.6)-4.3;if(length(vec2(P.x,bz))<.55)c=vec3(.8,.82,.86);
      vec2 k=vec2(P.x-9.6,z-130.5);float e=max(abs(k.x)-4.6,abs(k.y)-5.4);c*=1.-.32*ST(.16-abs(e+.1));if(e<0.&&k.y>4.2)c*=.97;
-     float w=texture2D(uWord,vec2(P.x-9.6,z-137.5)/vec2(3.1,1.5)*vec2(.36,.2)*.5+vec2(.195,.355)).r*step(abs(P.x-9.6),1.5*2.)*step(abs(z-137.5),1.);c=mix(c,vec3(.02,.05,.25),w);}
+     // plain little patch over the pocket, no mark on it
+     vec2 m=abs(vec2(P.x-9.6,z-137.6))-vec2(2.5,.75);float w=max(m.x,m.y);c=mix(c,w>-.28?vec3(.62,.68,.80):vec3(.02,.045,.20),1.-ST(w));}
     // collar with two points
     {float lo=P.y<0.?143.2+abs(ax-5.2)*(ax<5.2?1.05:1.5):147.;float in1=z-lo;if(!arm&&ax<11.&&in1>-.4){c=mix(c,vec3(.70,.79,.95),.75*step(0.,in1));c*=1.-.38*ST(.2-abs(in1));}}
     if(arm&&t>end-2.6){c=mix(c,vec3(.66,.75,.93),.5);if(t<end-2.35||fold&&t>end-.5)c*=.72;}
@@ -70,7 +70,7 @@ const frag=(name,own)=>{const c=CLOTH[name]||[.4,.3,0,.2],S=/Female/.test(name)?
     c=mix(c,vec3(.014,.022,.065),ST(d));c=mix(c,vec3(.55,.03,.03),ST(.28-abs(d+.3)));
     if(z>146.2&&ax<10.&&!arm)c=vec3(.014,.022,.065);
     if(P.y<0.&&!arm){if(z>136.5&&ax<1.1){c=mix(c,vec3(.014,.022,.065),ST(ax-.75)*.0+ST(.32-ax));}if(z>135.8&&ax<1.3&&z<136.5)c=vec3(.014,.022,.065);
-     float w=texture2D(uWord,vec2(P.x-9.4,z-135.)/vec2(3.4,1.6)*vec2(.36,.2)*.5+vec2(.195,.355)).r*step(abs(P.x-9.4),3.)*step(abs(z-135.),1.);c=mix(c,vec3(.02,.05,.25),w);}
+     float w=length(vec2(P.x-9.4,z-133.5))-1.75;c=mix(c,w>-.35?vec3(.55,.03,.03):vec3(.02,.045,.20),1.-ST(w));}
     else if(!arm&&z<140.&&z>125.){vec4 w=texture2D(uWord,vec2(P.x/28.+.5,.555+(z-127.5)/12.*.44));vec2 k=vec2(P.x/28.,(z-127.5)/12.);if(abs(k.x)<.49&&k.y>0.&&k.y<1.)c=mix(mix(c,vec3(.02,.05,.25),w.r),vec3(.6,.02,.02),w.g);}
     if(arm&&t>end-1.4)c=mix(c,vec3(.75),step(end-.9,t)*step(t,end-.45));
     if(!arm&&z<hem+1.2)c*=.86;

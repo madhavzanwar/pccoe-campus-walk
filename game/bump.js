@@ -5,7 +5,7 @@ const FRONT=.9,BACK=.62,HALF=.34,BODY=.24; // scooter: nose, tail and half width
 const {hypot,sin,cos,min,max,abs,atan2,sqrt,PI,random}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x,turn=(a,b,k)=>a+atan2(sin(b-a),cos(b-a))*min(1,k);
 // g: {me, folk (walkers), still (standing), folkG, at(path,d), squads, solids, within, cam, room(), busy()}
 export function bump(g){
-  const{me,folk,still,folkG,at,squads,solids,within,cam}=g,stand=still.filter(s=>s.x<600),near=[];let gx=1e9,gy=0,yaw0=me.yaw;
+  const{me,folk,still,folkG,at,squads,solids,within,cam}=g,stand=still.filter(s=>s.x<600),near=[];let gx=1e9,gy=0,yaw0=me.yaw,dirn=1;/* 1 = the rider wants to go forward, -1 = back */
   for(const s of stand){s.m0=s.m=s.f+PI/2;s.bx=s.x;s.by=s.y}for(const p of[...folk,...stand]){p.st=0;p.t=0;p.ox=p.oy=0;p.gone=0;p.late=.75+random()*.45}
   const riding=()=>me.mode==='ride',off=()=>me.mode==='fly'||g.busy();
   const shown=o=>{for(;o;o=o.parent){if(!o.visible)return false;if(o.isScene)return true}return false};
@@ -30,16 +30,16 @@ export function bump(g){
   const settle=dt=>{for(let i=0;i<4;i++){let hit=null,c=-.002;for(const p of near){const q=gap(me.x,me.y,p);if(q<c){c=q;hit=p}}if(!hit)break;const x=me.x,y=me.y,[nx,ny]=away(hit),d=riding()?-c+.001:min(-c,dt*7);me.x+=nx*d;me.y+=ny*d;
       if(!open(me.x,me.y)||!fine(me.x,me.y,x,y)){me.x=x;me.y=y;if(riding()&&gap(x,y,hit,yaw0)>c)me.yaw=yaw0;break}}yaw0=me.yaw};
   // scooter: how fast may it go with somebody ahead? Called once a frame before it moves
-  const brake=dt=>{if(off())return;if(hypot(me.x-gx,me.y-gy)>2.5)gather();settle(dt);const s=me.v<0?-1:1,ux=-sin(me.yaw)*s,uy=cos(me.yaw)*s;let v=99;
+  const brake=dt=>{if(off())return;if(hypot(me.x-gx,me.y-gy)>2.5)gather();settle(dt);const s=me.v<0?-1:1;if(abs(me.v)>.04)dirn=s;const ux=-sin(me.yaw)*s,uy=cos(me.yaw)*s;let v=99;
     for(const p of near){const dx=p.x-me.x,dy=p.y-me.y,a=dx*ux+dy*uy,l=abs(dy*ux-dx*uy);if(a<0||l>HALF+BODY+.12)continue;const d=a-(s>0?FRONT:BACK)-BODY-.45;v=min(v,d>0?sqrt(12*d):0)}
     if(abs(me.v)>v)me.v=s*max(v,abs(me.v)-26*dt)};
   // ---------- the people ----------
   // is the player coming at person p?
-  const coming=p=>{const dx=p.x-me.x,dy=p.y-me.y,d=hypot(dx,dy);if(riding()){const s=me.v<-.3?-1:1,ux=-sin(me.yaw)*s,uy=cos(me.yaw)*s,a=dx*ux+dy*uy;return a>-.9&&a<2.6+abs(me.v)*1.3&&abs(dy*ux-dx*uy)<.95}
+  const coming=p=>{const dx=p.x-me.x,dy=p.y-me.y,d=hypot(dx,dy);if(riding()){const s=dirn,ux=-sin(me.yaw)*s,uy=cos(me.yaw)*s,a=dx*ux+dy*uy;return a>-.9&&a<2.6+abs(me.v)*1.3&&abs(dy*ux-dx*uy)<.95}
     if(d>1.7)return false;const to=(-dx*cos(p.dir??p.m)-dy*sin(p.dir??p.m))/d;if(p.q&&d<1.35&&to>.5)return true;return d<(p.q?1.2:.8)&&me.v>.4&&(dx*-sin(me.yaw)+dy*cos(me.yaw))/d>.6};
   const may=(p,x,y)=>{if(off()||abs(x-me.x)>3||abs(y-me.y)>3)return true;const c=gap(me.x,me.y,{x,y});return c>.06||c>=gap(me.x,me.y,p)};
   // a free place beside the way of the player
-  const spot=p=>{let dx=p.x-me.x,dy=p.y-me.y,ux,uy,l=0,L=[1.2,1.5];if(riding()){const s=me.v<-.3?-1:1;ux=-sin(me.yaw)*s;uy=cos(me.yaw)*s;l=dy*ux-dx*uy}else{const d=hypot(dx,dy)||1;ux=dx/d;uy=dy/d;L=[.8,1.05]}
+  const spot=p=>{let dx=p.x-me.x,dy=p.y-me.y,ux,uy,l=0,L=[1.2,1.5];if(riding()){const s=dirn;ux=-sin(me.yaw)*s;uy=cos(me.yaw)*s;l=dy*ux-dx*uy}else{const d=hypot(dx,dy)||1;ux=dx/d;uy=dy/d;L=[.8,1.05]}
     const a=l>=0?1:-1;for(const s of[a,-a])for(const w of L)for(const f of[0,.6,-.5]){const k=s*w-l,x=p.x-uy*k+ux*f,y=p.y+ux*k+uy*f;if(!open(x,y)||!open((x+p.x)/2,(y+p.y)/2,.3))continue;if(near.some(q=>q!==p&&hypot(q.x-x,q.y-y)<.62))continue;return[x,y]}return null};
   const toMe=p=>atan2(me.y-p.y,me.x-p.x);
   // one person for one frame. Gives back what the legs do: 1 walk, 0 stand
