@@ -40,21 +40,21 @@ Play: PLAY_LINK
 
 ## 15 things to try
 
-1. Take the drone view and find your next stop before walking there.
-2. Ride the scooter into underground parking and find a bay.
-3. Find the covered drain and its yellow leaves.
-4. Look around the badminton hall, then start a game.
-5. See whether you can return the table tennis ball.
-6. Try carrom and keep an eye on the queen.
-7. Step inside the Architecture studio for a drawing-table tour.
-8. Visit the canteen without asking where the canteen is.
-9. Look at the long tables in the boys mess.
-10. Watch a train pass from a safe place by the railway bank.
-11. Take a sunset picture at Ganesh Talav.
-12. Compare the same place in morning, evening, night and rain.
-13. Open the big map and visit somewhere you have missed.
-14. Complete a small job and watch your game coins change.
-15. Turn the buttons off in photo mode and make your own postcard.
+1. Use the drone to find your building, then open the map anyway.
+2. Park the scooter underground like your attendance depends on it.
+3. Inspect the drain's yellow leaves like this is your final-year project.
+4. Enter the badminton hall with confidence; let the first return decide the rest.
+5. Try table tennis and blame the bat only after your third miss.
+6. Aim carefully in carrom, then watch the queen ignore your plan.
+7. Visit the Architecture studio and admire tables with no pending assignments on them.
+8. Reach the canteen before deciding what you want to eat.
+9. Find your favourite mess table without carrying a plate.
+10. Wait safely by the railway bank and give the passing train your full attention.
+11. Take a sunset picture at Ganesh Talav like your phone has unlimited storage.
+12. Walk from morning to night without waiting for the actual day to end.
+13. Choose Rain and enjoy a campus walk with completely dry socks.
+14. Finish a small job and briefly feel rich in game coins.
+15. Hide the buttons in photo mode and become the campus photographer.
 
 ## Common questions
 

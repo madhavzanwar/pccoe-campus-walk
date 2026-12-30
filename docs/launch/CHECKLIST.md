@@ -22,8 +22,6 @@ This is a student project, not an official PCCOE product. Some places and detail
 9. Use the **Pages** setup that asks for a build output directory. This guide is for Pages. A Workers screen asking for a Wrangler deploy command is a different setup.
 10. Replace PLAY_LINK in the release writing and share tags with the final HTTPS URL. Ask the game developer to deploy the final tags, then test again.
 
-Cloudflare's static-site guide also documents `exit 0` as an optional build command. The blank field above follows this project's no-build Pages setup. If the dashboard requires a command, `exit 0` does no build work.
-
 ## Check the public link on a computer
 
 - [ ] Open the public link in Chrome in a fresh tab. Load the game and walk a short distance.
@@ -64,6 +62,14 @@ Cloudflare's static-site guide also documents `exit 0` as an optional build comm
 5. Tell the code owner which commit failed. A rollback changes the live deployment; it does not undo Git commits. Ask the code owner to fix or revert the bad code before another production push.
 
 Preview deployments cannot be used as production rollback targets. Save the last good production deployment before launch.
+
+## Checks done for this pack
+
+- Pictures and game checks used game source commit `5ee6144`. Google Chrome 159.0.8154.112 loaded the game. The ten pictures were captured at High quality with photo mode on, at 1920 × 1080. Each JPG is below 400 KB.
+- Walking, scooter mode and drone ascent worked. The big map, badminton, table tennis and carrom opened.
+- The library return-book job completed and added 25 game coins. Rain and Night settings changed correctly.
+- The cover is 1200 × 630 and below 300 KB. Both icon sizes were checked. The README credits were kept exactly.
+- No game source files were edited for this pack. No live deployment, real-phone test, listening test or WhatsApp share test is claimed here.
 
 ## Sources and test status
 
