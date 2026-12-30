@@ -66,5 +66,10 @@ export async function build(ctx){
   arrive(()=>outside()&&me.mode==='walk'&&near(BP,3),()=>ask({name:'Hostel friend',text:BORROW[min(want,3)],options:BORROW_YES.map((t,i)=>({t,go(){if(!i)want=(want+1)%4;voice(BP,BORROW_SAY[i],4,'borrow')}}))}));
   let ball=0,pause=0;tick.push(dt=>{pause-=dt;if(pause>0||!outside()||!near(PC,16))return;const i=ball++%4;if(i<3)voice([PC[0]+3,PC[1]-3],(i===1?'Batter: ':'Umpire: ')+UMPIRE[i],2.6,'umpire');pause=3});
   let talk=0,old=null,n=0;tick.push(dt=>{talk-=dt;if(talk>0||!outside())return;old||=G().squads.flatMap(s=>s.a).find(a=>a.shirt==='#e8e3d6');if(!old||!near([old.x,old.y],9))return;voice([old.x,old.y],UNCLE[n++%UNCLE.length],5,'uncle',1.6);talk=9});
+  let last=null,hit=0;tick.push(dt=>{hit-=dt;const v=Math.abs(me.v),was=last;last=me.mode==='ride'?v:null;
+    // fast before, much slower now, and something solid right in front
+    if(was==null||was<6||v>was*.7||hit>0||!quiet()||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const s=Math.sign(me.v||1);
+    if(![.6,1.1,1.6].some(d=>G().within(me.x-sin(me.yaw)*d*s,me.y+cos(me.yaw)*d*s,1.2)))return;hit=20;
+    const fov=cam.fov,to=k=>{cam.fov=k;cam.updateProjectionMatrix()};[.75,.56,.4].forEach((k,i)=>setTimeout(()=>{to(fov*k);sound('dhoom'+i,wave(.45,t=>.8*sin(6.283*(90-15*i)*t*(1-t*.6))*Math.exp(-t*7)),1)},i*330));setTimeout(()=>to(fov),1600)});
 //JOKES
   return{always:true,c:[0,0],test:{spot},update(dt){for(const f of tick)f(dt)}}}
