@@ -53,7 +53,7 @@ export async function build(ctx){
   const onHead=(a,h,out)=>out.multiplyMatrices(a.W,a.M[h.H]).multiply(h.back);
   const navy=new THREE.MeshStandardMaterial({color:'#1b2335',roughness:.85}),shine=new THREE.MeshStandardMaterial({color:'#0c0e13',roughness:.25,side:THREE.DoubleSide}),gold=new THREE.MeshStandardMaterial({color:'#b79a4a',roughness:.4,metalness:.4});
   // the same cap as the guard in places.js
-  const cap=h=>{const g=new THREE.Group(),rx=h.rx+.012,rz=h.rz+.012,crown=new THREE.Mesh(new THREE.LatheGeometry([[1,0],[1,.035],[1.17,.062],[1.12,.08],[.6,.092],[0,.094]].map(q=>new THREE.Vector2(...q)),24),navy),band=new THREE.Mesh(new THREE.CylinderGeometry(1.012,1.012,.014,24,1,true),gold),peak=new THREE.Mesh(new THREE.RingGeometry(.94,1.5,24,1,Math.PI*1.18,Math.PI*.64).rotateX(-Math.PI/2),shine);band.position.y=.012;peak.rotation.x=.16;peak.position.y=-.004;
+  const cap=h=>{const g=new THREE.Group(),rx=h.rx+.022,rz=h.rz+.022,crown=new THREE.Mesh(new THREE.LatheGeometry([[1,0],[1,.035],[1.17,.062],[1.12,.08],[.6,.092],[0,.094]].map(q=>new THREE.Vector2(...q)),24),navy),band=new THREE.Mesh(new THREE.CylinderGeometry(1.012,1.012,.014,24,1,true),gold),peak=new THREE.Mesh(new THREE.RingGeometry(.94,1.5,24,1,Math.PI*1.18,Math.PI*.64).rotateX(-Math.PI/2),shine);band.position.y=.012;peak.rotation.x=.16;peak.position.y=-.004;
     for(const q of[crown,band,peak]){q.scale.set(rx,1,rz);q.castShadow=true;const o=new THREE.Group();o.add(q);o.position.set(h.x,h.top-.075,h.z);g.add(o)}g.matrixAutoUpdate=false;return g};
 
   // ---- guards. home = place at the side of the gate, stop = place in front of you when you may not come in
@@ -101,7 +101,7 @@ export async function build(ctx){
     for(const e of[-1,1]){b(B,e*(HW-.09),DP/2,.05,.18,DP,3.1,wall);b(I,e*(HW-.19),DP/2,.05,.02,DP-.2,2.9,'#cfe0d8')}b(B,0,DP-.09,.05,HW*2,.18,3.1,wall);b(I,0,DP-.19,.05,HW*2-.4,.02,2.9,'#cfe0d8');
     b(B,0,DP/2-.1,3.15,HW*2+.3,DP+.5,.14,'#b9b4a6',true);b(I,0,DP/2,3.12,HW*2-.3,DP-.3,.03,'#f1efe6',true);b(B,0,.09,2.62,HW*2,.18,.55,wall,true);
     b(B,0,.0,2.45,HW*2-.3,.3,.3,'#8d959b',true);for(const e of[-1,1])b(B,e*(HW-.2),.02,.05,.06,.1,2.45,'#7b8388');for(let k=0;k<5;k++)b(B,0,-.155,2.48+k*.055,HW*2-.32,.012,.02,'#6d757b',true);// rolled up shutter
-    b(B,0,-.5,3.29,HW*2+.3,1.5,.05,'#3f6f8f',true);
+    b(B,0,-.35,3.29,HW*2+.3,1.2,.05,'#3f6f8f',true);
     // counter with glass front, things on it
     b(I,-.85,.45,.08,3,.5,.95,'#8a5f3c');b(I,-.85,.45,1.03,3.1,.6,.05,'#e8e2d2');b(I,-.85,.19,.3,2.8,.02,.6,'#a8c4cc');for(let k=0;k<14;k++)b(I,-2.1+k*.19,.175,.36+(k%3)*.17,.13,.01,.12,['#c4281f','#e9c33c','#24578f','#2f7a4b','#f2f2f0'][k%5]);
     for(const[s,h,c]of[[-1.95,.22,'#f6f5ef'],[-1.6,.13,'#fbfaf5'],[-.05,.18,'#f3f1e6']])b(I,s,.5,1.08,.23,.32,h,c);b(I,-1.6,.5,1.21,.2,.28,.03,'#c4281f');b(I,.3,.42,1.08,.09,.2,.07,'#c4281f');I.cyl(...S(-1.2,.35),1.08,.045,.11,'#24578f',10);for(let k=0;k<5;k++)I.cyl(...S(-1.23+k*.015,.33+k%2*.03),1.16,.005,.11,['#c4281f','#16181b','#24578f'][k%3],5);
@@ -121,9 +121,9 @@ export async function build(ctx){
     const im=std({roughness:.75});im.onBeforeCompile=s=>{s.uniforms.uG=glow;s.fragmentShader='uniform float uG;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uG;')};
     const lm=new THREE.MeshStandardMaterial({color:'#f4f6f4',emissive:'#f2fbff',emissiveIntensity:1.4});shop.add(B.mesh(M.plain||std({})),I.mesh(im),L.mesh(lm,false));shop.lm=lm;
     const put=(m,s,o,h)=>{const[x,y]=S(s,o);m.position.set(x,h,-y);m.rotation.y=Math.atan2(sn[0],-sn[1]);m.material.emissive?.set('#ffffff');if(m.material.map&&m.material.emissive){m.material.emissiveMap=m.material.map;m.material.emissiveIntensity=.12}(shop.signs||=[]).push(m);shop.add(m);return m};
-    b(B,0,0,0,.01,.01,.01,wall);const fr=new Batch();fr.box(...S(0,-.02),3.36,su,HW*2+.1,.1,.96,'#1d3f8f',true);shop.add(fr.mesh(std({})));
-    put(sign('',5.1,.86,{bg:'#f7d417',ink:'#b3150f',lines:['LAST MINUTE XEROX','& STATIONERY']}),0,-.08,3.84);
-    put(sign('',1.15,.62,{bg:'#ffffff',ink:'#c4281f',lines:['XEROX','Rs 1']}),2.03,-.02,2.0);
+    b(B,0,0,0,.01,.01,.01,wall);const fr=new Batch();fr.box(...S(0,-.02),3.34,su,HW*2+.1,.1,1.3,'#1d3f8f',true);shop.add(fr.mesh(std({})));
+    put(sign('',5.1,.86,{bg:'#f7d417',ink:'#b3150f',lines:['LAST MINUTE XEROX','& STATIONERY']}),0,-.08,4.15);
+    put(sign('',1.15,.62,{bg:'#ffffff',ink:'#c4281f',lines:['XEROX','Rs 1']}),1.8,-.02,2.05);
     put(sign('',2.3,.3,{bg:'#1c5fae',ink:'#ffffff',lines:['PRINT OUT, LAMINATION, SPIRAL BINDING']}),-1.2,-.02,2.92);
     put(sign('',2.2,.3,{bg:'#fff7d8',ink:'#16202e',lines:['Assignment submitted late? We understand.']}),1.25,-.02,2.92);
     put(sign('',1.5,.26,{bg:'#f2f2f0',ink:'#16202e',lines:['No credit. Only stress.']}),-1.2,.12,.62)}
@@ -131,7 +131,7 @@ export async function build(ctx){
   const lamp=new THREE.Mesh(new THREE.BoxGeometry(.09,.02,.66),new THREE.MeshBasicMaterial({color:'#7dffa0',toneMapped:false})),beam=new THREE.Mesh(new THREE.PlaneGeometry(1,.7),new THREE.MeshBasicMaterial({color:'#4dff86',transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));lamp.visible=beam.visible=false;lamp.rotation.y=beam.rotation.y=Math.atan2(su[1],su[0]);beam.rotation.order='YXZ';beam.rotation.x=-1.1;shop.add(lamp,beam);
   {const p=[S(-HW,0),S(HW,0),S(HW,DP),S(-HW,DP)],c=S(0,DP/2);ctx.blocks.push({p,h:3.6,c,r:Math.hypot(HW,DP/2)+2})}
   ctx.solids.push([S(-2.25,-1.1),S(-2.15,-1.1)],[S(2.9,-.4),S(3,-.4)]);
-  const face=Math.atan2(sn[1],sn[0]),crew=new Squad(PP,[person(...S(-.75,1.15),face,{k:4,clip:'idle',clip2:null,tone:.6,shirt:'#c9772e',shorts:'#3a3d42'}),person(...S(1.55,-1.05),face+Math.PI-.35,{k:3,clip:'talk',clip2:null,tone:.45,shirt:'#4a7fb0',shorts:'#27303f'})]),[owner,buyer]=crew.a;shop.add(crew.g);
+  const face=Math.atan2(sn[1],sn[0]),crew=new Squad(PP,[person(...S(-.75,1.15),face,{k:4,clip:'idle',clip2:null,tone:.6,shirt:'#c9772e',shorts:'#3a3d42'}),person(...S(.62,-1.2),face+Math.PI-.5,{k:3,clip:'talk',clip2:null,tone:.45,shirt:'#4a7fb0',shorts:'#27303f'})]),[owner,buyer]=crew.a;shop.add(crew.g);
   // copy = seconds the machine still works, then = what happens after it
   let copy=0,next=6,then=null,ct=0,bt=2,turn=0,cardT=0;const run=(s,f)=>{copy=s;then=f||null};
   const card=()=>{doc.getElementById('idcard')?.remove();const c=el('div',{id:'idcard',role:'status'},el('h3',{},'STUDENT (PROBABLY)'),el('div.r',{},el('div.f',{},el('i')),el('div',{},el('b',{},store.name||'Unknown Engineer'),'Department of Attendance Shortage',el('br'),'Roll no: ask my friend',el('br'),'Valid till: guard looks closely')),el('em',{},'100% ORIGINAL (COPY)'));doc.body.append(c);cardT=4};
