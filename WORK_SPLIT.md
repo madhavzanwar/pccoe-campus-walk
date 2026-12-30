@@ -12,7 +12,7 @@
 | Screens and menus | ui-screens | Codex | [x] |
 | Hostel door and lift, signboards, map name for the gym | a-signs | Claude A | [x] |
 | Campus sounds | a-sounds | Claude A | [x] |
-| People in uniform, scooter must not ride through people | people | Claude A, working now | [ ] |
+| People in uniform, scooter must not ride through people | people | Claude A | [x] |
 | Better vehicles everywhere, old blue student car | vehicles | Claude A | [x] |
 | Academic benches, covered drain with parked bikes behind Mechanical, remove open gym | places | Claude A | [x] |
 | Railway line, train and train sound outside gate 3 | railway | Second session (docs/PROMPT_RAILWAY_PARKING.md) | [x] |

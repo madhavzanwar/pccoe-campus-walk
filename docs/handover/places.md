@@ -14,3 +14,6 @@ GUESS
 TEST
 - tools/drain_test.js walks and rides from gate 3 round the back of girls hostel 2 to the main road, both ways, 20 times each, and measures the free lane.
 - Parked bikes are added to SCOOTS, so they use the same model as all the other scooters.
+
+# Security guard beside the old blue car (30 December)
+FROM THE OWNER: a security guard sits on a chair right next to the old blue car. GUESS: which side of the car, clothes, stick, bottle and bag. To move him change GUARD in game/places.js.
