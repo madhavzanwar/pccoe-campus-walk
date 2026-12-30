@@ -176,7 +176,7 @@ function messman(ctx){const{scene,PP,me,solids,cam}=ctx,r=ctx.ROOMS.find(q=>q.id
      if(st!=='ask'&&d>want+.08){// the farthest place of that way that he can see from here
        let g=null,gi=-1;if(free(S,a.x,a.y,me.x,me.y,.3))g=[me.x,me.y];else for(let i=trail.length-1;i>=0;i--)if(free(S,a.x,a.y,...trail[i],.3)){g=trail[i];gi=i;break}
        if(g&&gi>0)trail.splice(0,gi);const pace=st==='come'?1.5:clamp((d-want)*2.6,.5,6.2);
-       if(g){const x=a.x,y=a.y;v=step(a,g[0],g[1],gi<0?min(pace,(d-want)/max(dt,.001)):pace,dt);if(gi>=0&&hypot(a.x-x,a.y-y)<.004)trail.splice(gi,1)}
+       if(g){const x=a.x,y=a.y;v=step(a,g[0],g[1],gi<0?min(pace,(d-want)/max(dt,.001)):pace,dt);if(gi>=0&&hypot(g[0]-a.x,g[1]-a.y)<.03&&trail.length>1)trail.shift()}
        stuck=v<.15?stuck+dt:0}else{stuck=0;a.f=turn(a.f,to,dt*6)}
      // too near: he makes room
      if(d<.75&&st==='follow'){const k=min(2.4*dt,.75-d);for(const w of[0,.8,-.8,1.5,-1.5]){const x=a.x-cos(to+w)*k,y=a.y-sin(to+w)*k;if(ok(x,y)){a.x=x;a.y=y;v=max(v,k/dt*.6);break}}}
