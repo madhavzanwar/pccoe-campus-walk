@@ -111,10 +111,10 @@ function vlogger(ctx){const{scene,PP,me,side}=ctx,W=side('boys',2),spot=s=>W.P(.
    P.on('Spine1',shell(P,.86,1.44,.42,PI*2-.42,.028,m,.02));for(const s of['R','L']){const p=P.at(s+' UpperArm'),e=P.at(s+' Forearm'),d=e.clone().sub(p),l=d.length()*.86,z=new THREE.Mesh(new THREE.CylinderGeometry(.07,.086,l,16,1,true),m);z.quaternion.setFromUnitVectors(V(0,-1,0),d.clone().normalize());z.position.copy(p).addScaledVector(d.normalize(),l/2-.015);P.on(s+' UpperArm',z)}}
   // selfie stick, phone and ring light
   const rig=new THREE.Group(),black=mat('#16181c',{roughness:.4}),screen=new THREE.MeshBasicMaterial({color:'#9fd0ff'}),glow=new THREE.MeshBasicMaterial({color:'#fff6df'}),stick=rod(.008,1,mat('#c9ced2',{metalness:.6,roughness:.3})),phone=new THREE.Group();
-  phone.add(box(.078,.16,.01,black),box(.07,.145,.002,screen,0,0,.006));{const r=new THREE.Mesh(new THREE.TorusGeometry(.062,.008,8,28),glow);r.position.set(0,.15,0);phone.add(r)}rig.add(stick,phone);const live=tag(.075,true);live.set(LIVE[0]);rig.add(live);P.g.add(rig);
+  phone.add(box(.078,.16,.01,black),box(.07,.145,.002,screen,0,0,.006));{const r=new THREE.Mesh(new THREE.TorusGeometry(.062,.008,8,28),glow);r.position.set(0,.15,0);phone.add(r)}rig.add(stick,phone);const live=tag(.11,true);live.set(LIVE[0]);rig.add(live);P.g.add(rig);
   // the button
   const b=document.createElement('button');b.type='button';b.className='go';b.id='vlogbtn';b.textContent='Talk to the vlogger (E)';b.hidden=true;b.style.cssText='position:fixed;left:50%;bottom:calc(134px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;width:auto;min-height:46px';document.body.append(b);
-  let s=A,go=B,rest=1,n=0,say=1.5,lv=0,near=false,offered=false,dance=0,t=0,d=99,vis=false;const line=(w,k=4.5)=>{bubble(()=>{const u=P.up();u[2]+=.5;return u},w,k,'vlogger');say=k+1.4};
+  let s=A,go=B,rest=1,n=0,say=1.5,lv=0,near=false,offered=false,dance=0,t=0,d=99,vis=false;const line=(w,k=4.5)=>{bubble(()=>{const u=P.up();u[2]+=.56;return u},w,k,'vlogger');say=k+1.4};
   const open=()=>{if(!offered||b.hidden||talking())return;b.hidden=true;offered='done';ask({name:VLOG_TALK.name,text:VLOG_TALK.text,options:VLOG_TALK.options.map(([w,r],i)=>({t:w,go(){if(i===1)dance=6;line(r,6)}}))})};
   b.onclick=()=>{open();ctx.cv.focus()};addEventListener('keydown',e=>{if(e.code==='KeyE'&&!b.hidden&&!talking()){e.stopImmediatePropagation();open()}},true);
   return{id:'vlogger',P,update(dt){const D=far(ctx,a.x,a.y);vis=me.x<600&&D<70;if(P.g.visible!==vis){P.g.visible=vis;if(!vis){hush('vlogger');b.hidden=true}}if(!vis)return;t+=dt;if(t<(D<25?.03:.1))return;dt=min(t,.25);t=0;n+=dt;
@@ -124,12 +124,14 @@ function vlogger(ctx){const{scene,PP,me,side}=ctx,W=side('boys',2),spot=s=>W.P(.
      const F=V(cos(a.f),0,-sin(a.f)),aim=F.clone().multiplyScalar(.62).add(V(0,.62,0)).normalize();a.R={p:local(a,-.22,1.34+.02*sin(n*2.1),.36),w:1,aim,face:F};
      if((say-=dt)<0&&D<20)line(pick(VLOGGER));if((lv-=dt)<0){lv=9;live.set(pick(LIVE))}
      P.draw(dt);const m=a.hand('R'),f=V().setFromMatrixPosition(m),e=f.clone().addScaledVector(aim,.52);stick.position.copy(f).lerp(e,.44);stick.scale.y=.62;stick.quaternion.setFromUnitVectors(V(0,1,0),aim);phone.position.copy(e).add(V(0,.05,0));
-     if(near)phone.lookAt(me.x,1.6,-me.y);else phone.lookAt(a.x,1.62,-a.y);live.position.copy(e).add(V(0,.33,0))}}}
+     if(near)phone.lookAt(me.x,1.6,-me.y);else phone.lookAt(a.x,1.62,-a.y);live.position.copy(e).add(V(0,.35,0))}}}
 
 // ---------- 2. the "teacher" who is no teacher
 function teacher(ctx){const{scene,PP,me,solids}=ctx,p=WALK[1],q=WALK[2],l=hypot(q[0]-p[0],q[1]-p[1]),u=[(q[0]-p[0])/l,(q[1]-p[1])/l],n0=[u[1],-u[0]],at=s=>[p[0]+u[0]*s-n0[0]*.75,p[1]+u[1]*s-n0[1]*.75],A=5,B=15;
   const P=person(PP,scene,{k:3,x:at(A)[0],y:at(A)[1],tone:.5,shirt:'#dfe8f2',shorts:'#23262d'}),a=P.a,S=solids.filter(([c,d])=>hypot((c[0]+d[0])/2-at(10)[0],(c[1]+d[1])/2-at(10)[1])<30);
-  P.on('Head',dome(P,mat(P.skin().multiply(new THREE.Color(1.22,1.02,.9)),{roughness:.7,envMapIntensity:.6}),.008,.56,-.5));
+  {const o=dome(P,mat(P.skin().multiply(new THREE.Color(1.6,1.42,1.05)),{roughness:.7,envMapIntensity:.6,transparent:true,vertexColors:true}),.014,.58,-.5),G=o.children[0].geometry,u=G.attributes.uv,c=[];
+   // the rim fades out softly, so no line is seen on the forehead
+   for(let i=0;i<u.count;i++)c.push(1,1,1,clamp(u.getY(i)*3.2,0,1));G.setAttribute('color',new THREE.Float32BufferAttribute(c,4));P.on('Head',o)}
   {const red=mat('#8d1f2b',{roughness:.55}),tie=new THREE.Group(),y0=P.at('Neck').y-.045;for(let k=0;k<7;k++){const y=y0-.03-k*.05,z=P.out(0,y)+.012,w=.034+k*.0065;tie.add(box(w,.056,.008,red,0,y,z))}tie.add(box(.042,.036,.02,red,0,y0+.012,P.out(0,y0)+.012));
    const Y=y0-.15,X=.1,z=P.out(X,Y)+.006;tie.add(box(.085,.095,.006,mat('#cfdae6'),X,Y,z),rod(.005,.075,mat('#1d3f94',{roughness:.3}),X+.018,Y+.045,z+.008),rod(.005,.075,mat('#b3202a',{roughness:.3}),X+.003,Y+.045,z+.008));P.on('Spine2',tie);
    const file=new THREE.Group();file.add(box(.035,.33,.25,mat('#2f5f9e')),box(.026,.315,.256,mat('#f2efe6'),0,.002,.004));file.position.set(max(...P.body.filter(r=>abs(r.y-1.12)<.05).map(r=>r.x))+.03,1.1,.05);file.rotation.z=-.05;P.on('Spine1',file)}
