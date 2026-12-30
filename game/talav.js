@@ -16,6 +16,8 @@ const bumps=(t,k=2)=>{const c=t.image,w=c.width,h=c.height,a=c.getContext('2d').
 const masonry=(S,n,mortar,cols)=>pic(S,S,g=>{g.fillStyle=mortar;g.fillRect(0,0,S,S);const c=S/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=(i+.5+(j%2)*.5)*c+(rnd()-.5)*c*.25,y=(j+.5)*c+(rnd()-.5)*c*.2,p=[];for(let k=0;k<7;k++){const a=(k+rnd()*.5)/7*6.283,r=c*(.45+rnd()*.12);p.push([cos(a)*r*1.12,sin(a)*r])}for(const dx of[-S,0,S])for(const dy of[-S,0,S]){if(x+dx<-c||x+dx>S+c||y+dy<-c||y+dy>S+c)continue;g.fillStyle=cols[(i*7+j*5)%cols.length];g.beginPath();p.forEach((q,k)=>g[k?'lineTo':'moveTo'](x+dx+q[0],y+dy+q[1]));g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.09)';g.beginPath();p.forEach((q,k)=>g[k?'lineTo':'moveTo'](x+dx+q[0]*.72-2,y+dy+q[1]*.72-2));g.fill()}}for(let i=0;i<S*14;i++){g.fillStyle=`rgba(${rnd()<.5?'0,0,0':'255,255,255'},${rnd()*.1})`;g.fillRect(rnd()*S,rnd()*S,2,2)}});
 export async function build(ctx){
  const{scene,M,std,Batch,wood,solids,R}=ctx,live=new THREE.Group();scene.add(live);live.name='talav';
+ // built after Play (ctx.gap): in pieces, with a picture in between, so that the game never stands still for long. Hidden till it is complete
+ if(ctx.gap)live.visible=false;const rest=()=>ctx.gap?.();
  const add=(m,p=live)=>(p.add(m),m),wallSeg=(q,shut)=>{for(let i=0;i<q.length-(shut?0:1);i++)solids.push([q[i],q[(i+1)%q.length]])},dot=(x,y,r=.3)=>solids.push([[x-r,y],[x+r,y]]);
  const stoneT=masonry(512,7,'#8d8a83',['#4a4b4c','#575655','#3f4144','#625f5a','#50504e']),stoneN=bumps(stoneT,3);for(const t of[stoneT,stoneN])t.repeat.set(1/2.4,1/2.4);
  const mats={P:weather(std({roughness:.75})),S:weather(std({map:stoneT,normalMap:stoneN,roughness:.9})),G:std({roughness:.32,metalness:.75}),E:new THREE.MeshStandardMaterial({vertexColors:true,emissive:'#ffe3b0',emissiveIntensity:0})};
@@ -26,16 +28,16 @@ export async function build(ctx){
  const dm=new THREE.Object3D(),cc=new THREE.Color(),many=(g,m,l,o={})=>{const q=new THREE.InstancedMesh(g,m,l.length);l.forEach((p,i)=>{dm.position.copy(V(p.x,p.y,p.h||0));dm.rotation.set(p.rx||0,p.a||0,p.rz||0);dm.scale.set(p.s||1,p.sy||p.s||1,p.sz||p.s||1);dm.updateMatrix();q.setMatrixAt(i,dm.matrix);if(p.c)q.setColorAt(i,cc.set(p.c))});dm.rotation.set(0,0,0);q.castShadow=o.shadow??true;q.receiveShadow=true;q.computeBoundingSphere();return add(q,o.to)};
  const paint=(g,c)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,q=new THREE.Color(c),a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([q.r,q.g,q.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
  const ctxP={T,THREE,V,ctx,live,add,bar,B,many,paint,pic,bumps,dot,wallSeg,rnd,pick,mats,mergeGeometries,strips,onWay:(x,y,r=0)=>T.WAYS.some(([q,w])=>T.near(x,y,q)<w/2+r)};
- const water=ctxP.water=lake(ctxP);land(ctxP);
- const {things}=await import('./talav_things.js');const TH=things(ctxP);
- const {garden}=await import('./talav_garden.js');const GD=garden(ctxP);
- const {green}=await import('./talav_green.js');const GR=green(ctxP);
+ const water=ctxP.water=lake(ctxP);await rest();land(ctxP);await rest();
+ const {things}=await import('./talav_things.js');const TH=things(ctxP);await rest();
+ const {garden}=await import('./talav_garden.js');const GD=garden(ctxP);await rest();
+ const {green}=await import('./talav_green.js');const GR=green(ctxP);await rest();
  for(const s of strips)for(const k in s)if(s[k].i.length)add(s[k].mesh(mats[k],k!=='E'));
  const {life}=await import('./talav_life.js');const LI=life(ctxP);
  // the scooter stays on the drive and the parking. Asked for in the garden, or put there from far away: go on foot from here
  let ok=null,told=-99,was='walk';const tell=(now,s)=>{if(now-told>4){told=now;ctx.say(s,3)}};
  const ride=now=>{const me=ctx.me,from=was;was=me.mode;if(me.mode==='fly'){ok=null;return}if(from==='fly'&&(T.inPark(me.x,me.y)||T.inLake(me.x,me.y)))land0();
-  if(me.mode!=='ride'||bag.got.lake||!T.inPark(me.x,me.y)||T.onDrive(me.x,me.y)){ok=me.mode==='ride'?[me.x,me.y]:null;return}
+  if(me.mode!=='ride'||bag.got.lake||ctx.shut?.(me.x,me.y)||!T.inPark(me.x,me.y)||T.onDrive(me.x,me.y)){ok=me.mode==='ride'?[me.x,me.y]:null;return}
   if(ok&&hypot(ok[0]-me.x,ok[1]-me.y)<3){[me.x,me.y]=ok;me.v=0;if(!offer(now))tell(now,'No scooters in the garden without the lake pass. Park here and walk.')}else{ok=null;document.getElementById('walk').click();was='walk';if(!offer(now))tell(now,'No scooters in the garden without the lake pass. You walk from here.')}};
  // the lake pass: paid once, kept for ever. Not asked again for 8 seconds after a no
  let asked=-99;const offer=now=>{if(talking()||now-asked<8)return false;asked=now;ask({name:'Garden guard',text:`Scooters are not allowed in the garden. But with a lake pass you can ride everywhere here. You pay once and it is yours for ever. You have ${bag.coins} coins.`,options:[{t:`Buy the lake pass, ${PRICE.lakePass} coins`,go(){if(bag.got.lake||!spend(PRICE.lakePass,'Lake scooter pass'))return;bag.got.lake=true;keep();document.getElementById('ride').click();ctx.say('Lake pass bought. Ride slowly, the geese have no brakes.',4)}},{t:'No, I will walk'}]});return true};

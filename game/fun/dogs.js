@@ -2,7 +2,7 @@
 // Map metres x = east, y = north. All four are one mesh: the parts are moved by hand every frame, so 1 draw call (+1 shadow).
 import * as THREE from 'three';
 import {bubble,talking} from './talk.js';
-import {spend,lose,earn,PRICE,REWARD} from './money.js';
+import {spend,lose,earn,noMore,PRICE,REWARD} from './money.js';
 import {el} from '../ui/store.js';
 import {BENCHES} from '../places.js';
 import {inLake} from '../talav_plan.js';
@@ -149,7 +149,7 @@ export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=
   const send=k=>dispatchEvent(new CustomEvent('campus',{detail:k}));
   function chase(d){d.st='chase';d.left=60+random()*60;d.ran=0;d.bites=0;d.done=0;d.i=base+max(0,crumbs.length-1);d.path=[[d.x,d.y]];d.mark=[d.x,d.y,0];d.bark=1}
   const stop=(d,why)=>{const escaped=!d.bites&&!d.done&&d.ran>8&&why!=='fed'&&why!=='off'&&why!=='drone';d.st='home';d.wait=60;d.cool=d.bites||d.done?30:6;
-    if(escaped){if(earn(REWARD.job,'Outran a dog',{key:'dogrun',max:3}))ctx.say(`You outran the dog. +${REWARD.job} coins!`,3);send('dogrun')}};
+    if(escaped){ctx.say(earn(REWARD.job,'Outran a dog',{key:'dogrun',max:3})?`You outran the dog. +${REWARD.job} coins!`:`You outran the dog. ${noMore('dogrun',3)}`,3);send('dogrun')}};
   // the player rides into him
   function aside(d){const a=atan2(d.y-me.y,d.x-me.x),/* out of the wheels: to the side of my way first */l=cos(a-me.yaw)<0?PI:0,side=[me.yaw+l,me.yaw+l+PI,a+.8,a-.8,a];for(const q of side){const x=d.x+cos(q)*1.6,y=d.y+sin(q)*1.6;if(see(d.x,d.y,x,y,.4)){d.jump=[d.x,d.y,x,y,0];break}}}
   function hurtNot(d){aside(d);d.st='yelp';d.wait=.8;sound('dog yelp',d,.8);say(d,'Kai kai! (watch where you ride!)',1.6)}

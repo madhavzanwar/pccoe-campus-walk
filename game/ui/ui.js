@@ -18,6 +18,8 @@ $('play').addEventListener('focus',e=>{if(e.relatedTarget===nm&&!nm.dataset.left
 new MutationObserver((_,o)=>{if($('play').textContent==='Enter the campus'){o.disconnect();$('play').textContent='Play';$('bar').hidden=true;setTimeout(()=>$('start').scrollTop=0,60)}}).observe($('play'),{childList:true});
 // waits for the start screen to go away: a click listener here would run before the one in game.js
 new MutationObserver((_,o)=>{if(playing()&&G){o.disconnect();begin()}}).observe($('start'),{attributes:true,attributeFilter:['hidden']});
+// Play pressed while the game is still being built: greet by name now, not when everything is ready
+$('play').addEventListener('click',()=>setTimeout(()=>{if(!G&&S.name)$('msg').textContent=`Welcome, ${S.name}! This is Gate 3. The guards look serious today. Walk to them.`}));
 // ---------- panels: one dialog, one at a time
 const D=el('dialog.panel'),head=el('h2'),body=el('div.body'),shut=el('button.sq',{'aria-label':'Close',onclick:()=>D.close()},icon('close'));D.append(el('header',{},head,shut),body);document.body.append(D);let onShut=null;
 const tidy=()=>{onShut?.();onShut=null;body.replaceChildren()};D.addEventListener('close',()=>{if(D.open)return;tidy();if(playing())cv.focus()});D.addEventListener('click',e=>{if(e.target===D)D.close()});
@@ -70,6 +72,6 @@ function swap(e){const L=['walk','ride','fly'],n=/^(?:Digit|Numpad)([123])$/.exe
   if(!n&&a&&a!==document.body&&a!==$('c')&&!$('tools').contains(a))return false;e.preventDefault();const to=n?L[n[1]-1]:L[(L.indexOf(G.me.mode)+(e.shiftKey?2:1))%3];
   if(to!==G.me.mode){if(G.room)G.ctx.say('Go outside first.',2);else{$(to).click();$('c').focus()}}return true}
 addEventListener('keydown',e=>{if(!playing()||!G||G.match||e.repeat||e.ctrlKey||e.metaKey||e.altKey||D.open)return;const ph=document.body.classList.contains('photo');if(!ph&&swap(e))return;if(e.code==='KeyP')photo(!ph);else if(ph){if(e.code==='Escape')photo(false)}else if(e.code==='KeyM')map()});
-function begin(){if(!G||!playing()||begun)return;begun=true;first?.end();first=null;$('dress').replaceChildren();const s=S.sound,b=S.behind;if(s)press('snd',true);G.setView(b);if(S.time)G.setTime(S.time);if(S.name)G.ctx.say(`Welcome, ${S.name}! This is Gate 3. The guards look serious today. Walk to them.`,5)}
+function begin(){if(!G||!playing()||begun)return;begun=true;first?.end();first=null;$('dress').replaceChildren();const s=S.sound,b=S.behind;if(s)press('snd',true);if(!G.late||b)G.setView(b);if(S.time&&!(G.late&&G.ctx.time()))G.setTime(S.time);/* late = Play was pressed before all was built: keep what the player chose since */if(S.name&&!G.late)G.ctx.say(`Welcome, ${S.name}! This is Gate 3. The guards look serious today. Walk to them.`,5)}
 const wait=setInterval(()=>{if(!window.__g)return;clearInterval(wait);G=window.__g;speed=G.speed;speed.set(S.quality);if(speed.soft){$('slow').textContent=SOFT;$('slow').hidden=false}try{hero=heroSwap(G,S.look)}catch(e){console.error(e)}startQuests(G,()=>{});
   const was=G.scene.onBeforeRender;G.scene.onBeforeRender=function(...q){was?.apply(this,q);if(shot){shot=false;queueMicrotask(snap)}};G.ui={speed,photo,map,jobs,book,settings,character,snap,store:S,close:()=>D.close(),get hero(){return hero}};requestAnimationFrame(frame);if(playing())begin()},120);
