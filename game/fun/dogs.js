@@ -135,7 +135,7 @@ export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=
   function bite(d){lastBite=T;d.bites++;const took=lose(PRICE.dogBite,'Dog bite');red.classList.add('on');setTimeout(()=>red.classList.remove('on'),250);const line=BITE[random()*BITE.length|0];
     ctx.say(took?`${line} -${took} coins.`:`${line} You have no coins. He took your dignity.`,3.5);sound('dog woof',d,.9);send('dogbite');if(d.bites>=5){stop(d,'off');say(d,'Woof (enough, I am full)',3)}}
   const near=()=>{let b=null,r=3.6;for(const d of dogs||[]){const q=hypot(me.x-d.x,me.y-d.y);if(q<r&&!(d.friend>0)){b=d;r=q}}return b};
-  const playing=g=>$('start').hidden&&!g.room&&!g.match&&!$('hud').classList.contains('touring');
+  const playing=g=>$('start').hidden&&!g.room&&!g.ctx?.lv?.under&&!g.match&&!$('hud').classList.contains('touring');
   function feed(){const g=G(),d=g&&playing(g)&&!talking()&&me.mode!=='fly'&&near();if(!d||!spend(PRICE.parleg,'Biscuits for the dog'))return false;
     d.st='rest';d.how='sit';d.wait=8;d.friend=30;d.bark=0;say(d,'Slurp! Best friends for 30 seconds.',3);sound('dog woof',d,.4);feedBtn.hidden=true;return true}
   addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||''))feed()});
