@@ -1,7 +1,11 @@
 // Choices kept on this device only. Nothing is sent anywhere.
 const KEY='pccoeUI',DEF={name:'',look:{k:4,shirt:'#a9bfe0',shorts:'#1b2340',tone:.55,bag:'#2b3a55'},quality:'auto',sound:true,volume:.6,mouse:1,behind:false,text:1,contrast:false,quests:{},track:'coffee'};
 let S;try{const s=JSON.parse(localStorage[KEY]||'{}');S={...DEF,...s,look:{...DEF.look,...s.look},quests:{...s.quests}}}catch{S={...DEF,look:{...DEF.look},quests:{}}}
-export const store=S,save=()=>{try{localStorage[KEY]=JSON.stringify(S)}catch{}};
+let gone=false;export const store=S,save=()=>{if(gone)return;try{localStorage[KEY]=JSON.stringify(S)}catch{}};
+// Start again from zero: coins, stamps, jobs, ID card, helmet, bought things, awards and attendance go. Only the choices in KEEP stay.
+// `gone` and pagehide stop the running game from writing the old progress back before the page has loaded again.
+const KEEP=['name','look','quality','sound','volume','mouse','behind','text','contrast'];
+export const resetGame=()=>{const k=JSON.stringify(Object.fromEntries(KEEP.map(n=>[n,S[n]]))),wipe=()=>{try{localStorage[KEY]=k;localStorage.removeItem('pccoeStamps');localStorage.removeItem('pccoeHow')}catch{}};gone=true;wipe();addEventListener('pagehide',wipe);location.reload()};
 // buildings are saved by game.js, the other places (S.places) by quests.js
 export const stamps=()=>{try{return{...JSON.parse(localStorage.pccoeStamps||'{}'),...S.places}}catch{return{...S.places}}};
 export const $=i=>document.getElementById(i);

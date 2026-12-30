@@ -6,7 +6,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Inter,system-u
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 button,select{font:600 .94rem/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px}
 button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}button:hover{border-color:var(--blue)}:is(button,select,input,canvas,a,summary):focus-visible{outline:3px solid var(--blue);outline-offset:2px}canvas#c:focus-visible{outline:none}
-button[aria-pressed=true],button.go{background:var(--blue);color:#fff;border-color:var(--blue)}button:disabled{cursor:progress;background:var(--line);color:var(--ink);border-color:var(--line)}
+button[aria-pressed=true],button.go{background:var(--blue);color:#fff;border-color:var(--blue)}button.danger{background:#c62828;color:#fff;border-color:#c62828}button.danger:hover{background:#a91f1f;border-color:#a91f1f}button:disabled{cursor:progress;background:var(--line);color:var(--ink);border-color:var(--line)}
 [hidden]{display:none!important}
 .ico{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sq{width:44px;padding:0;display:grid;place-items:center;flex:none}
 h1{font-size:clamp(2rem,4.4vw,2.9rem);line-height:1.04;margin:0 0 8px;letter-spacing:-.025em;text-wrap:balance}h2{font-size:1.4rem;line-height:1.2;margin:0}h3{font-size:1.05rem;margin:20px 0 8px}
