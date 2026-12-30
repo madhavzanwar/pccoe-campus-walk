@@ -5,12 +5,12 @@ import {ask,bubble,bag,keep,talking} from './talk.js';
 import {earn,REWARD} from './money.js';
 import {el} from '../ui/store.js';
 import {Squad} from '../athlete.js';
-import {UNIFORM} from '../details.js';
+import {UNIFORM,side} from '../details.js';
 import {GUARD2} from '../places.js';
 import {inLake} from '../talav_plan.js';
 const {hypot,sin,cos,atan2,min,max,round,ceil,PI,random}=Math,campus=d=>dispatchEvent(new CustomEvent('campus',{detail:d}));
-const css=`#jobbtn{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:8;min-height:48px;padding:10px 18px;border-radius:24px;font-weight:700;pointer-events:auto;white-space:nowrap;max-width:94vw}
-#jobline{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:4;background:#f6f6f1;color:#16202e;border-radius:10px;padding:6px 12px;font:700 14px/1.35 Inter,system-ui,sans-serif;text-align:center;white-space:pre-line;pointer-events:none;max-width:60vw}
+const css=`#jobbtn{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);z-index:8;min-height:48px;padding:10px 18px;border-radius:24px;font-weight:700;pointer-events:auto;white-space:nowrap;max-width:94vw}
+#jobline{position:absolute;left:50%;top:80px;transform:translateX(-50%);z-index:4;background:#f6f6f1;color:#16202e;border-radius:10px;padding:6px 12px;font:700 14px/1.35 Inter,system-ui,sans-serif;text-align:center;white-space:pre-line;pointer-events:none;max-width:60vw}
 @media(max-width:820px){#jobline{top:auto;bottom:150px;max-width:70vw}}`;
 
 export async function build(ctx){
@@ -38,7 +38,11 @@ export async function build(ctx){
   let held=0;
   const take=i=>{if(held>=5||R[i].off>0)return;held++;R[i].off=60;draw(i)};
   const throwIn=()=>{let got=0;const n=held;held=0;for(let i=0;i<n;i++){got+=earn(REWARD.rubbish,'Rubbish in the bin',{key:'bin',max:20});campus('clean')}
-    say(got?`${n} in the bin, +${got} coins`:`${n} in the bin. The bins have paid enough for now.`,3);if(n){bag.binned=(bag.binned||0)+n;keep()}};
+    say(got?`${n} in the bin, +${got} coins`:`${n} in the bin. The bins have paid enough for now.`,3);if(n){bag.binned=(bag.binned||0)+n;keep();award('broom','First broom');if(bag.binned>=10)award('clean','Campus cleaner')}};
+
+  // ---------- 6 awards, 10 coins each, only once
+  bag.awards={...bag.awards};
+  const award=(id,name)=>{if(bag.awards[id])return;bag.awards[id]=name;keep();if(earn(REWARD.award,'Award: '+name,{once:'award-'+id}))say(`Award: ${name}! +${REWARD.award} coins`,4)};
 
   // ---------- people and the arrow
   const lane=(id,o=2.6)=>{const r=ROOMS.find(q=>q.id===id);return free(r.out[0]+r.n[0]*o+r.n[1]*2,r.out[1]+r.n[1]*o-r.n[0]*2,.9)||r.out};
@@ -54,13 +58,20 @@ export async function build(ctx){
   const offer=i=>{const[at,what,why]=JOBS[i],from=P[at][1],far=Object.keys(P).filter(k=>k!==at&&hypot(P[k][1][0]-from[0],P[k][1][1]-from[1])>40),to=far[random()*far.length|0],d=hypot(P[to][1][0]-from[0],P[to][1][1]-from[1]),t=round(min(150,max(90,40+d*.8)));
     ask({name:'Student in a hurry',text:`${why}\nPlease take ${what} to ${P[to][0]}. You have ${t} seconds.\nIn time: ${REWARD.job} coins. Late: ${REWARD.late} coins.`,options:[{t:'Yes, I will take it',go(){run={what,to,t,left:t}}},{t:'Not now'}]})};
   const arrive=()=>{const late=run.left<=0,got=earn(late?REWARD.late:REWARD.job,late?'Late delivery':'Delivery',{key:'job',max:4}),[x,y]=P[run.to][1];campus('delivery');
-    say(got?`${late?'Late, but delivered':'Delivered in time'}: +${got} coins`:'Delivered. No more delivery money for now.',4);bubble(()=>[x,y,1.9],late?'I have grown old waiting.':'Legend! You are faster than the wifi.',5,'job');run=null};
+    say(got?`${late?'Late, but delivered':'Delivered in time'}: +${got} coins`:'Delivered. No more delivery money for now.',4);bubble(()=>[x,y,1.9],late?'I have grown old waiting.':'Legend! You are faster than the wifi.',5,'job');run=null;late?award('late','Better late than never'):award('fast','Express delivery')};
 
   // ---------- lost wallet
   const wallet=new THREE.Group();mesh(new THREE.BoxGeometry(.34,.07,.24),std('#6b3a1b'),0,.05,0,wallet);mesh(new THREE.BoxGeometry(.08,.075,.245),std('#d8b24a'),.1,.052,0,wallet);root.add(wallet);
   const W={p:null,off:0,held:false},drop=()=>{W.p=spots[random()*spots.length|0];wallet.position.set(W.p[0],0,-W.p[1]);W.off=0};drop();wallet.position.y=0;
-  const found=()=>ask({name:'A lost wallet',text:'Somebody dropped a wallet. What will you do?',options:[{t:`Take it to the guard (+${REWARD.wallet} coins)`,go(){W.held=true;W.off=300}},{t:'Keep it',go(){W.off=300;say('It was empty. Karma.',4)}},{t:'Leave it there'}]});
-  const hand=()=>{if(!W.held)return;W.held=false;const got=earn(REWARD.wallet,'Lost wallet returned',{key:'wallet',max:2});say(got?`Wallet returned: +${got} coins`:'Wallet returned. The guard is out of thank-you money.',4);bubble(()=>[GUARD2[0],GUARD2[1],1.75],'Honest student? I must write this down.',5,'guard2')};
+  const found=()=>ask({name:'A lost wallet',text:'Somebody dropped a wallet. What will you do?',options:[{t:`Take it to the guard (+${REWARD.wallet} coins)`,go(){W.held=true;W.off=300}},{t:'Keep it',go(){W.off=300;say('It was empty. Karma.',4);award('karma','Karma collector')}},{t:'Leave it there'}]});
+  const hand=()=>{if(!W.held)return;W.held=false;const got=earn(REWARD.wallet,'Lost wallet returned',{key:'wallet',max:2});award('honest','Honest soul');say(got?`Wallet returned: +${got} coins`:'Wallet returned. The guard is out of thank-you money.',4);bubble(()=>[GUARD2[0],GUARD2[1],1.75],'Honest student? I must write this down.',5,'guard2')};
+
+  // ---------- proxy: a friend of a late student waits near the Academic Building
+  const A=side('academic',29),PX=free(...A.P(.5,9,4),.9)||A.P(.5,9,4);let wait=0;
+  const friend=new Squad(ctx.PP,[{k:4,clip:'idle',x:PX[0],y:PX[1],f:atan2(A.n[1],A.n[0]),h:.03,t:2,...UNIFORM[2],staff:true}]);root.add(friend.g);
+  const proxy=()=>{const right=random()*3|0,say1=i=>()=>{wait=30;const ok=i===right,got=ok?earn(REWARD.proxy,'Proxy attendance',{key:'proxy',max:3}):0;
+      bubble(()=>[PX[0],PX[1],1.9],ok?'Sir said OK! You are a voice artist.':'Sir looked up. Sir is looking at the empty chair.',5,'proxy');say(ok?(got?`It worked: +${got} coins`:'It worked. No more coins for proxy now.'):'It did not work. No coins.',4);if(ok)award('voice','Voice artist')};
+    ask({name:'Proxy please!',text:`Roll number 42 is still sleeping. Answer the roll call for a friend.\nWhich voice? The right one gets ${REWARD.proxy} coins.`,options:[{t:'Deep voice',go:say1(0)},{t:'Squeaky voice',go:say1(1)},{t:'Half asleep voice',go:say1(2)},{t:'No, attendance is sacred'}]})};
 
   // ---------- the one button: the nearest thing you can do
   let act=null;const near=(p,r)=>hypot(me.x-p[0],me.y-p[1])<r;
@@ -69,17 +80,18 @@ export async function build(ctx){
     if(W.held&&near(GUARD2,3.2))return['Give the wallet to the guard',hand];
     if(me.mode!=='walk')return null;
     if(held&&bins.some(b=>near(b,2.2)))return[`Throw ${held} in the bin`,throwIn];
+    if(wait<=0&&near(PX,2.8))return['Proxy please!',proxy];
     if(!run){const i=JOBS.findIndex(([at])=>near(P[at][1],2.8));if(i>=0)return['Talk to the student',()=>offer(i)]}
     if(W.off<=0&&near(W.p,1.6))return['Pick up the wallet',found];
     const i=R.findIndex(q=>q.off<=0&&near(q.p,1.6));if(i>=0)return held<5?[`Pick up rubbish (${held}/5)`,()=>take(i)]:['Hands full. Find a dustbin.',()=>{}];
     return null};
   const press=()=>{if(act&&!talking()){act[1]();refresh()}};
-  const shut=()=>me.x>600||doc.getElementById('hud').classList.contains('match')||!!doc.querySelector('.touring')||!doc.getElementById('door').hidden;
+  const shut=()=>me.x>600||doc.getElementById('hud').classList.contains('match')||!!doc.querySelector('.touring'); // near a door both buttons show, and E does the job first
   const refresh=()=>{act=shut()||talking()?null:todo();btn.hidden=!act;if(act){const t=act[0]+(matchMedia('(pointer:fine)').matches?' (E)':'');if(btn.textContent!==t)btn.textContent=t}};
   btn.onclick=e=>{if(e.detail>1)return;press();ctx.cv.focus()};
   addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat&&act&&!btn.hidden){e.stopImmediatePropagation();press()}},true);
   let clock=0;
-  return{always:true,c:[0,0],update(dt){clock+=dt;
+  return{always:true,c:[0,0],update(dt){clock+=dt;wait-=dt;if(me.x<600){friend.g.visible=true;friend.update(dt);if(wait<=0&&near(PX,9)&&!talking())bubble(()=>[PX[0],PX[1],1.9],'Psst! Proxy please!',1,'proxy')}else friend.g.visible=false;
       R.forEach((q,i)=>{if(q.off>0&&(q.off-=dt)<=0){q.p=place();q.off=0;draw(i)}});
       if(W.off>0&&!W.held&&(W.off-=dt)<=0)drop();wallet.visible=W.off<=0&&!W.held;
       if(run)run.left-=dt;
@@ -90,4 +102,4 @@ export async function build(ctx){
       const text=[];if(goal){const d=round(hypot(me.x-goal[0],me.y-goal[1])),a=atan2(-(goal[0]-me.x),goal[1]-me.y)-me.yaw,dir='↑↖←↙↓↘→↗'[(round(a/(PI/4))%8+8)%8];
         text.push(run?`Take ${run.what} to ${P[run.to][0]}\n${dir} ${d} m · ${run.left>0?ceil(run.left)+' s':'late'}`:`Wallet for the guard\n${dir} ${d} m`)}
       if(held)text.push(`Rubbish in hand: ${held}/5`);line.hidden=!text.length||shut();const s=text.join('\n');if(line.textContent!==s)line.textContent=s},
-    test:{R,bins,P,JOBS,W,take,throwIn,offer,arrive,hand,found,press,state:()=>({held,run,act:act?.[0]}),late:()=>{if(run)run.left=0}}}}
+    test:{PX,proxy,R,bins,P,JOBS,W,take,throwIn,offer,arrive,hand,found,press,state:()=>({held,run,act:act?.[0]}),late:()=>{if(run)run.left=0}}}}
