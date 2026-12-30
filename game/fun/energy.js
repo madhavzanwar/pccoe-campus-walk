@@ -7,7 +7,7 @@ export function energy(ctx){const{me}=ctx,$=id=>document.getElementById(id);
   document.head.append(el('style',{},'#faint{position:fixed;inset:0;z-index:55;background:#000;opacity:0;pointer-events:none;transition:opacity .6s}#faint.on{opacity:1}'));
   const fade=el('div',{id:'faint'});document.body.append(fade);
   addEventListener('campus',e=>{const k=e.detail?.type||e.detail;if(k==='dogbite')spendEnergy(ENERGY.bite);if(k==='badminton-point')spendEnergy(ENERGY.point)});
-  const kind=g=>{const l=g.match.label;return/badminton/i.test(l)||l===''&&g.room?.id==='sport'?'badminton':/table tennis/i.test(l)?'tableTennis':/carrom/i.test(l)?'carrom':null};
+  const kind=g=>{const l=g.match.label;return/badminton/i.test(l)||l===''&&g.room?.id==='sport'?'badminton':/table tennis/i.test(l)?'tableTennis':/carrom/i.test(l)?'carrom':/cricket/i.test(l)?'cricket':null};
   let last=performance.now(),x=me.x,y=me.y,low=false,down=0;
   // wake up at the canteen: a little energy back, a small price only if you have it
   function wake(g){if(g.room||g.match)g.leave();if(g.match)g.endMatch();if(me.mode!=='walk')g.mode('walk');

@@ -80,6 +80,7 @@ ID card print, T-shirt chest logo, how the library parts join, number of admin w
 - Kabaddi: wet dark-red soil #7A3B2C, white powder lines, long side roughly parallel to the hostel, outer box, side lobbies, centre line, two close lines in each half, 13 x 10 m (GUESS). Players barefoot, navy or black numbered shirts and shorts against white-and-navy; people in light-blue shirts watching around.
 - Volleyball: blue-grey hard court #6F7F8E with olive border, white lines, RED-AND-WHITE posts, right beside the sports complex (Q 17:03-17:18). Use this one.
 - Cricket: on the grass in the middle, pale worn strip, fielders spread out. Small white goals at the edges, tall green side netting.
+- Cricket practice net (added Dec 2026, from owner screenshot): long green mesh net cage running north-south right beside the east green shade fence and east/behind the volleyball court, centered at (97.45, 83.75), 26.5 m long × 4.6 m wide × 4.5 m tall (GUESS for exact cage width/height). Coir matting pitch, stumps at both ends, open south entrance for batting practice.
 
 ## 5. GREEN FOOTBALL GROUND. FrlBF8FJnGY 9:20-9:43
 - Goal small, GUESS about 3 x 2 m and 1 m deep: blue-green box frame #3F7F86 with sagging green-blue net. Only a large white centre circle (12-15 m) seen; no side lines or penalty box. Grass #8C9A4E with brown patches, red soil edge, leafy hedge, white low railing.

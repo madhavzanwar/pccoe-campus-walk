@@ -25,6 +25,7 @@ export const ENERGY={
   badminton:8,    // per minute of a game
   tableTennis:6,  // per minute of a game
   carrom:1.5,     // per minute, you sit
+  cricket:5,      // per minute in the practice nets
   point:.5,       // every badminton point you win
   rest:.1,        // per second given back while you stand or sit still ...
   restTo:30,      // ... but only up to here, so you can never be stuck
