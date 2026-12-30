@@ -147,14 +147,16 @@ export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=
     if(!see(d.x,d.y,...d.home,.42)&&hypot(d.x-d.home[0],d.y-d.home[1])>16&&far(d)>50){[d.x,d.y]=d.home}rest(d)};
   const far=d=>hypot(cam.position.x-d.x,cam.position.z+d.y);
   const send=k=>dispatchEvent(new CustomEvent('campus',{detail:k}));
-  function chase(d){d.st='chase';d.left=60+random()*60;d.ran=0;d.bites=0;d.i=base+max(0,crumbs.length-1);d.path=[[d.x,d.y]];d.mark=[d.x,d.y,0];d.bark=1}
-  const stop=(d,why)=>{const escaped=!d.bites&&d.ran>8&&why!=='fed'&&why!=='off'&&why!=='drone';d.st='home';d.wait=60;d.cool=6;
+  function chase(d){d.st='chase';d.left=60+random()*60;d.ran=0;d.bites=0;d.done=0;d.i=base+max(0,crumbs.length-1);d.path=[[d.x,d.y]];d.mark=[d.x,d.y,0];d.bark=1}
+  const stop=(d,why)=>{const escaped=!d.bites&&!d.done&&d.ran>8&&why!=='fed'&&why!=='off'&&why!=='drone';d.st='home';d.wait=60;d.cool=d.bites||d.done?30:6;
     if(escaped){if(earn(REWARD.job,'Outran a dog',{key:'dogrun',max:3}))ctx.say(`You outran the dog. +${REWARD.job} coins!`,3);send('dogrun')}};
   // the player rides into him
   function aside(d){const a=atan2(d.y-me.y,d.x-me.x),/* out of the wheels: to the side of my way first */l=cos(a-me.yaw)<0?PI:0,side=[me.yaw+l,me.yaw+l+PI,a+.8,a-.8,a];for(const q of side){const x=d.x+cos(q)*1.6,y=d.y+sin(q)*1.6;if(see(d.x,d.y,x,y,.4)){d.jump=[d.x,d.y,x,y,0];break}}}
   function hurtNot(d){aside(d);d.st='yelp';d.wait=.8;sound('dog yelp',d,.8);say(d,'Kai kai! (watch where you ride!)',1.6)}
   function bite(d){lastBite=T;d.bites++;const took=lose(PRICE.dogBite,'Dog bite');red.classList.add('on');setTimeout(()=>red.classList.remove('on'),250);const line=BITE[random()*BITE.length|0];
-    ctx.say(took?`${line} -${took} coins.`:`${line} You have no coins. He took your dignity.`,3.5);sound('dog woof',d,.9);send('dogbite');if(d.bites>=5){stop(d,'off');say(d,'Woof (enough, I am full)',3)}}
+    ctx.say(took?`${line} -${took} coins.`:`${line} You have no coins. He took your dignity.`,3.5);sound('dog woof',d,.9);send('dogbite');
+    // one bite is enough: every dog that is after you loses interest in a few seconds
+    for(const o of dogs)if(o.st==='chase'){o.done=1;o.left=min(o.left,4.5)}}
   const near=()=>{let b=null,r=3.6;for(const d of dogs||[]){const q=hypot(me.x-d.x,me.y-d.y);if(q<r&&!(d.friend>0)){b=d;r=q}}return b};
   const playing=g=>$('start').hidden&&!g.room&&!g.ctx?.lv?.under&&!g.match&&!$('hud').classList.contains('touring');
   function feed(){const g=G(),d=g&&playing(g)&&!talking()&&me.mode!=='fly'&&near();if(!d||!spend(PRICE.parleg,'Biscuits for the dog'))return false;
@@ -174,7 +176,7 @@ export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=
     else if(d.st==='hello'){wag=1;face(d,dt);if(r>1.5)step(d,me.x,me.y,TROT*1.3,dt);else sit=1;if((d.b-=dt)<0){d.b=7;say(d,d.friend>0?'Woof (more biscuits? no? ok)':SAY[d.say++%SAY.length],4);sound('dog woof',d,.25)}if(r>6||me.mode!=='walk'||me.v>3){d.cool=4;rest(d,2)}}
     else if(d.st==='yelp'){face(d,dt);if((d.wait-=dt)<0){chase(d);say(d,ANGRY[random()*ANGRY.length|0],3);send('dogchase')}}
     else if(d.st==='chase'){wag=0;d.left-=dt;d.ran+=dt;
-      if(air||r>FAR){stop(d,air?'drone':'far')}else if(d.left<=0){stop(d,'time');say(d,'Woof (I am tired. You win.)',3)}else{
+      if(air||r>FAR){stop(d,air?'drone':'far')}else if(d.left<=0){stop(d,'time');say(d,d.done?'Woof (ok, lesson given. Bye.)':'Woof (I am tired. You win.)',3)}else{
         if((d.bark2-=dt)<0){d.bark2=.7+random()*1.1;d.bark=.45;sound('dog woof',d,.55);if(random()<.15)say(d,ANGRY[random()*ANGRY.length|0],2)}
         const cool=T-lastBite<15,keepBack=cool?2.3:.55;
         if((d.look-=dt)<0){d.look=.15;d.seen=r<30&&see(d.x,d.y,me.x,me.y,.38);if(d.seen)d.i=base+crumbs.length-1;else for(let i=min(base+crumbs.length-1,d.i+10);i>d.i;i--)if(see(d.x,d.y,...crumbs[i-base],.38)){d.i=i;break}}

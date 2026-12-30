@@ -430,7 +430,7 @@ export async function build(ctx){
     // the visitor, if he walks on the grass
     const M=ctx.me,[X,Y]=fr.un(M.x,M.y),on=M.mode!=='fly'&&Math.abs(X)<HL+6&&Math.abs(Y)<HW+4.6;if(on){const f=Math.min(1,dt*12),vx=me.on&&dt?(X-me.x)/dt:0,vy=me.on&&dt?(Y-me.y)/dt:0,ok=hyp(vx,vy)<14;me.vx+=((ok?vx:0)-me.vx)*f;me.vy+=((ok?vy:0)-me.vy)*f;me.x=X;me.y=Y;m.me=me}else m.me=null;me.on=on;m.wet=ctx.time()===3?1:0;
     left+=dt;const b=m.b;let n=0;while(left>1e-4&&n++<4){const h=Math.min(left,1/60);m.step(h);left-=h;if(b.hitNet){goals[b.hitNet.s>0?1:0].hit(b.hitNet);b.hitNet=null}}
-    const totalGoals=m.stat.goal[0]+m.stat.goal[1];if(totalGoals>goalsSeen){goalsSeen=totalGoals;if(ctx.cam.position.distanceTo(bm.position)<90)dispatchEvent(new CustomEvent('campus',{detail:'football-goal'}))}
+    const totalGoals=m.stat.goal[0]+m.stat.goal[1];if(totalGoals>goalsSeen){goalsSeen=totalGoals;/* only for somebody who stands near the pitch, not for somebody who runs past in a race */if(M.mode!=='fly'&&!window.__g?.room&&Math.hypot(Math.max(Math.abs(X)-HL,0),Math.max(Math.abs(Y)-HW,0))<30&&document.getElementById('bell')?.textContent!=='Stop race')dispatchEvent(new CustomEvent('campus',{detail:'football-goal'}))}
     view.update(dt);view.w(b.x,b.y,b.z,bm.position);
     {const w=hyp(b.sx,b.sy,b.sz);if(w>.05){const c=Math.cos(fr.a),s=Math.sin(fr.a),x=b.sx*c-b.sy*s,y=b.sx*s+b.sy*c;ax.set(x/w,b.sz/w,-y/w);spin.setFromAxisAngle(ax,w*dt);bm.quaternion.premultiply(spin)}}
     for(const g of goals)g.update(dt);if((half+=dt)>.03){crowd(half);half=0}};

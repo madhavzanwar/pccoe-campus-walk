@@ -23,7 +23,7 @@ const BOARDS=[// road, metres along it, side, words
  ['main',62,1,['LOST: MY ATTENDANCE','If found, please mark it.'],'#fff6d8','#7a1d16'],
  ['main',128,1,['WIFI PASSWORD','Ask the senior','who asked his senior'],'#dff0ff','#123a6b'],
  ['main',232,-1,['PLEASE DO NOT FEED','THE FIRST YEARS'],'#ffe9e2','#8a1f1a'],
- ['main',300,1,['QUIET PLEASE','Submission is tomorrow.','Soft crying is allowed.'],'#e9f7e4','#1c4a24'],
+ ['main',296.5,1,['QUIET PLEASE','Submission is tomorrow.','Soft crying is allowed.'],'#e9f7e4','#1c4a24'],
  ['two',60,1,['SHORTCUT TO CLASS','Wake up 10 minutes early'],'#fff6d8','#5a3a08'],
  ['two',150,-1,['PROXY IS OUT OF STOCK','Please bring yourself'],'#efe6fb','#41226b']];
 const css=`#coins{position:absolute;right:16px;top:70px;display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;width:148px;min-height:52px;padding:6px 14px;border-radius:10px;font-weight:700}#coins small{flex-basis:100%;font-size:.78rem;font-weight:600;line-height:1.1;white-space:nowrap}#coins .mid b{color:#a85a00}#coins .bad b{color:#c4161c}#coins i{width:20px;height:20px;border-radius:50%;background:#f6b81e;border:3px solid #b97a06;flex:none}
