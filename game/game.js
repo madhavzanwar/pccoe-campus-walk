@@ -237,7 +237,7 @@ function tick(){const dt=Math.min(.05,clock.getDelta());tt+=dt;wind.value=tt;U.t
  }else{const a=tt*.035+3.75;cam.position.set(Math.cos(a)*175-5,78,Math.sin(a)*175+20);cam.lookAt(5,2,20)}
  for(const v of traffic){v.d=(v.d+v.v*dt)%LL;const p=at(lane,v.s>0?v.d:LL-v.d),a=v.s>0?p[2]:p[2]+Math.PI;v.m.x=p[0]+Math.sin(a)*-2.6;v.m.y=p[1]-Math.cos(a)*-2.6;v.m.a=a;v.m.roll+=v.v*dt/v.r;fleet.place(v.m)}
  BP.update(dt);
- live(dt);
+ ctx.lit?.(room,T);live(dt);
  birds.visible=T<2;if(T<2){for(let i=0;i<16;i++){const g=i<9?0:1,a=tt*(.16+g*.05)+i*.14+g*2,r=70+g*34+Math.sin(tt*.3+i)*4;dm.position.set(Math.cos(a)*r+g*30-10,34+g*12+Math.sin(tt*.5+i*1.7)*2.4+i*.3,Math.sin(a)*r+10+(i%3)*1.6);dm.rotation.set(0,-a,0);dm.scale.setScalar(1);dm.updateMatrix();birds.setMatrixAt(i,dm.matrix)}birds.instanceMatrix.needsUpdate=true}
  if(room?.sq)room.sq.update(dt);
  blades.userData.update(cam.position,!!room);swap(cam);folkG.visible=!room;if(!room)folkG.userData.show(cam);mine.show=bike.visible;if(bike.visible){mine.x=bike.position.x;mine.y=-bike.position.z;mine.a=bike.rotation.y;mine.roll+=(me.v||0)*dt/.225;fleet.place(mine)}fleet.update(cam,!!room);{const w=wet.material.uniforms;w.uC.value.copy(cam.position);w.uA.value=room||(me.mode!=='fly'&&playing&&(low<-.3||inside(me.x,me.y,deck.p)))?0:U.wet.value}sky.position.copy(cam.position).setY(0);

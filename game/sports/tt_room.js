@@ -3,23 +3,19 @@
 // GYMNASIUM sign, red-brown and charcoal rubber tiles, mostly black machines with yellow parts, blue tables with red rails, blue barriers, black chairs.
 import * as THREE from 'three';
 import {Kit,canvas} from './tt_kit.js';
+import {roomSun,skyWindow,shinyFloor} from './tt_light.js';
 export const TABLES=[[1.75,3],[6.65,3],[11.55,3]],CARROM=[4.3,-4.3],LANE_Y=3;
 const K='#1a1c1f',Y='#e8b21a',S='#c9ced2',G='#6d7378',RED='#c22a22',W='#efeee9';
 const rs=(()=>{let s=11;return()=>(s=s*16807%2147483647)/2147483647})();
-// light inside the room for shiny things: a small box with bright tubes
-export function roomLight(R){const s=new THREE.Scene(),m=(c,k=1)=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.BackSide});const r=new THREE.Mesh(new THREE.BoxGeometry(24,4,14),[m('#d9d6cc',.62),m('#d9d6cc',.62),m('#c9c8c4',.6),m('#a29a90',.42),m('#d9d6cc',.62),m('#d9d6cc',.62)]);s.add(r);
-  for(const x of[-9,-4.5,0,4.5,9])for(const z of[-4,0,4]){const t=new THREE.Mesh(new THREE.BoxGeometry(1.5,.05,.25),new THREE.MeshBasicMaterial({color:new THREE.Color(9,8.8,8.3)}));t.position.set(x,1.9,z);s.add(t)}for(const z of[-6.9,6.9]){const t=new THREE.Mesh(new THREE.BoxGeometry(20,.8,.1),new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,2.5,2.9)}));t.position.set(0,.9,z);s.add(t)}
-  const p=new THREE.PMREMGenerator(R),t=p.fromScene(s,.03).texture;p.dispose();return t}
 // windows look out to a far painted view, by viewing direction, so it moves like real distance
 function viewMat(){const t=canvas(2048,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h*.62);q.addColorStop(0,'#5d95d0');q.addColorStop(.55,'#a4c8e6');q.addColorStop(1,'#dfe9ee');g.fillStyle=q;g.fillRect(0,0,w,h);
     g.filter='blur(9px)';for(let i=0;i<70;i++){const x=rs()*w,y=h*(.08+rs()*.42),r=30+rs()*90;for(let k=0;k<6;k++){g.fillStyle=`rgba(255,255,255,${.16+rs()*.2})`;g.beginPath();g.ellipse(x+(rs()-.5)*r*2.4,y+(rs()-.5)*r*.3,r*(.4+rs()*.6),r*.2,0,0,7);g.fill()}}
     g.filter='blur(3px)';g.fillStyle='#8fa7a6';g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=16)g.lineTo(x,h*(.6-.03*Math.sin(x/w*6.283*2)-.02*Math.sin(x/w*6.283*5)));g.lineTo(w,h);g.fill();
     for(let i=0;i<130;i++){const x=rs()*w,b=h*(.63+rs()*.1),l=20+rs()*70,k=8+rs()*34;g.fillStyle=['#e7dfc9','#d9c9a4','#e3b45a','#c9ccd0','#b8c4cd','#efe9da'][rs()*6|0];g.fillRect(x,b-k,l,k+60);g.fillStyle='rgba(60,80,95,.35)';for(let j=3;j<l-4;j+=7)for(let n=4;n<k;n+=8)g.fillRect(x+j,b-k+n,3.4,4)}
     g.fillStyle='#4f6f3d';g.fillRect(0,h*.75,w,h);for(let i=0;i<500;i++){g.fillStyle=['#5d7f45','#48683a','#6e8c4c','#3f5c35'][rs()*4|0];g.beginPath();g.arc(rs()*w,h*(.72+rs()*.28),6+rs()*16,0,7);g.fill()}});
-  t.wrapS=THREE.RepeatWrapping;return new THREE.ShaderMaterial({uniforms:{t:{value:t},tint:{value:new THREE.Color(1,1,1)}},vertexShader:'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-   fragmentShader:'uniform sampler2D t;uniform vec3 tint;varying vec3 w;void main(){vec3 d=normalize(w-cameraPosition);float u=atan(d.z,d.x)/6.2831853+.5,v=.4+asin(clamp(d.y,-1.,1.))*.62;gl_FragColor=vec4(textureGrad(t,vec2(u,clamp(v,.01,.99)),vec2(.0008,0.),vec2(0.,.003)).rgb*tint*1.25,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'})}
+  t.wrapS=THREE.RepeatWrapping;return skyWindow(t)}
 export function buildRoom(ctx,r){
-  const{M,sign}=ctx,[CX,CY]=r.c,W2=r.w/2,D2=r.d/2,H=r.h,root=new THREE.Group();root.position.set(CX,0,-CY);r.g.add(root);const env=roomLight(ctx.R);
+  const{M,sign}=ctx,[CX,CY]=r.c,W2=r.w/2,D2=r.d/2,H=r.h,root=new THREE.Group();root.position.set(CX,0,-CY);r.g.add(root);const glows={},env=roomSun(ctx,r,glows);
   const std=(o,i=.85)=>new THREE.MeshStandardMaterial({vertexColors:true,envMap:env,envMapIntensity:i,...o});
   const solid=(x0,y0,x1,y1)=>ctx.solids.push([[CX+x0,CY+y0],[CX+x1,CY+y1]]),rect=(x,y,w,d)=>{solid(x-w/2,y-d/2,x+w/2,y-d/2);solid(x+w/2,y-d/2,x+w/2,y+d/2);solid(x+w/2,y+d/2,x-w/2,y+d/2);solid(x-w/2,y+d/2,x-w/2,y-d/2)};
   // surfaces drawn in code
@@ -28,9 +24,9 @@ export function buildRoom(ctx,r){
   const strip=canvas(256,256,(g,w)=>{const c=g.createLinearGradient(0,0,0,64);c.addColorStop(0,'#8f9395');c.addColorStop(.08,'#e2e3e1');c.addColorStop(.8,'#d8dad8');c.addColorStop(1,'#b4b7b8');for(let i=0;i<4;i++){g.save();g.translate(0,i*64);g.fillStyle=c;g.fillRect(0,0,w,64);g.restore()}},{rep:[1,1/.6]});
   const wallT=canvas(512,512,(g,w)=>{g.fillStyle='#f3f0e6';g.fillRect(0,0,w,w);for(let i=0;i<900;i++){g.fillStyle=`rgba(${rs()<.5?'255,255,255':'170,160,140'},${rs()*.05})`;g.beginPath();g.arc(rs()*w,rs()*w,4+rs()*30,0,7);g.fill()}},{rep:[.25,.25]});
   const wood=canvas(512,128,(g,w,h)=>{g.fillStyle='#b98a55';g.fillRect(0,0,w,h);for(let i=0;i<120;i++){g.strokeStyle=`rgba(${rs()<.5?'92,58,28':'214,170,112'},${.1+rs()*.2})`;g.lineWidth=.6+rs()*1.6;const y=rs()*h;g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x*.012+i)*3);g.stroke()}});
-  const mats={paint:std({roughness:.42,metalness:.15}),chrome:std({roughness:.2,metalness:1},1.15),rubber:std({roughness:.93}),vinyl:std({roughness:.5},.7),matt:std({roughness:.85}),wood:std({map:wood,roughness:.55}),glow:new THREE.MeshStandardMaterial({vertexColors:true,emissive:'#fff6e4',emissiveIntensity:2.2}),screen:new THREE.MeshBasicMaterial({vertexColors:true}),
+  const mats={paint:std({roughness:.42,metalness:.15}),chrome:std({roughness:.2,metalness:1},1.15),rubber:std({roughness:.93}),vinyl:std({roughness:.5},.7),matt:std({roughness:.85}),wood:std({map:wood,roughness:.55}),glow:new THREE.MeshStandardMaterial({vertexColors:true,emissive:'#fff6e4',emissiveIntensity:2.2}),glow2:new THREE.MeshStandardMaterial({vertexColors:true,emissive:'#fff6e4',emissiveIntensity:2.2}),screen:new THREE.MeshBasicMaterial({vertexColors:true}),
     glass:new THREE.MeshStandardMaterial({color:'#cfe3e2',transparent:true,opacity:.16,roughness:.05,metalness:.1,envMap:env,envMapIntensity:1.2,side:THREE.DoubleSide,depthWrite:false}),view:viewMat(),tile:std({map:tile,roughness:.24},.55),rub:std({map:rub,roughness:.9},.6),wall:std({map:wallT,roughness:.9},.9),strip:std({map:strip,roughness:.5,metalness:.25,emissive:'#fff8ea',emissiveIntensity:.16},1)};
-  const k=new Kit();
+  const U={uT1:{value:1},uT2:{value:1},uSkyR:{value:new THREE.Color()}};shinyFloor(mats.tile,CX,-CY,TABLES,U);const k=new Kit();
   // ---- shell. floor and ceiling use metre sizes for their pictures
   const sheet=(mat,x0,y0,x1,y1,h,down)=>{const g=new THREE.PlaneGeometry(x1-x0,y1-y0);const u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,x0+u.getX(i)*(x1-x0),y0+u.getY(i)*(y1-y0));g.rotateX(down?Math.PI/2:-Math.PI/2);k.at().put(mat,g,'#ffffff',new THREE.Matrix4().makeTranslation((x0+x1)/2,h,-(y0+y1)/2))};
   const GX=-2.2;sheet('tile',GX,-D2,W2,D2,.06);sheet('rub',-W2,-D2,GX,D2,.06);sheet('strip',-W2,-D2,W2,D2,H-.03,true);
@@ -44,7 +40,7 @@ export function buildRoom(ctx,r){
   // pillars
   const PIL=[[4.2,-1.55],[9.1,-1.55],[-8.4,.9]];for(const[x,y]of PIL){k.box('wall',x,y,.06,.46,.46,H-.1,'#fbfaf5',{r:.02});k.box('paint',x,y,.06,.5,.5,.11,'#8b8a84');rect(x,y,.46,.46)}
   // tube lights, fans
-  for(const x of[-13,-9,-5,-.2,4.2,9.1,13])for(const y of[-5.4,.4,5.6]){if(x===4.2||x===9.1){k.box('paint',x,y,H-.1,.2,1.5,.05,W);k.box('glow',x,y,H-.125,.09,1.42,.035,'#ffffff')}else{k.box('paint',x,y,H-.1,1.5,.2,.05,W);k.box('glow',x,y,H-.125,1.42,.09,.035,'#ffffff')}}
+  for(const x of[-13,-9,-5,-.2,4.2,9.1,13])for(const y of[-5.4,.4,5.6]){if(x===4.2||x===9.1){k.box('paint',x,y,H-.1,.2,1.5,.05,W);k.box(y===.4?'glow':'glow2',x,y,H-.125,.09,1.42,.035,'#ffffff')}else{k.box('paint',x,y,H-.1,1.5,.2,.05,W);k.box(y===.4?'glow':'glow2',x,y,H-.125,1.42,.09,.035,'#ffffff')}}
   // ---- partition: white panels, glass on top of the front half, wide opening near the door
   {const y0=-4.4,y1=D2,n=8,st=(y1-y0)/n;for(let i=0;i<n;i++){const y=y0+st*(i+.5),full=i>=4;k.box('paint',GX,y,.06,.06,st-.04,full?2.62:1.02,'#f6f6f2');if(!full)k.box('glass',GX,y,1.1,.02,st-.05,1.55,'#ffffff')}for(let i=0;i<=n;i++)k.box('chrome',GX,y0+st*i,.06,.08,.05,2.66,'#d5d8da');for(const h of[1.06,2.66])k.box('chrome',GX,(y0+y1)/2,h,.08,y1-y0,.05,'#d5d8da');solid(GX,y0,GX,y1);solid(GX-.12,y0,GX-.12,y1);solid(GX+.12,y0,GX+.12,y1);
    k.box('paint',GX,-7.35,.06,.06,1.3,2.62,'#f6f6f2');for(const y of[-7.98,-6.7])k.box('chrome',GX,y,.06,.08,.05,2.66,'#d5d8da');solid(GX,-8,GX,-6.7);k.box('paint',GX,-5.55,2.3,.1,2.3,.42,'#1f7a4a')}
@@ -87,7 +83,7 @@ export function buildRoom(ctx,r){
   // soft shadows on the floor
   const sh=canvas(128,128,(g)=>{const q=g.createRadialGradient(64,64,4,64,64,64);q.addColorStop(0,'rgba(0,0,0,.62)');q.addColorStop(.5,'rgba(0,0,0,.3)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,128,128)});
   const shM=new THREE.MeshBasicMaterial({map:sh,transparent:true,depthWrite:false,opacity:.75,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),SG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),stat=[...TABLES.map(([x,y])=>[x,y,2.3,3.6]),[...CARROM,1.7,1.7],...mv.shade],sm=new THREE.InstancedMesh(SG,shM,stat.length);stat.forEach((s,i)=>sm.setMatrixAt(i,new THREE.Matrix4().makeScale(s[2],1,s[3]).setPosition(s[0],.064,-s[1])));sm.renderOrder=1;root.add(sm);
-  const st=k.build(mats,root);for(const n of['view','glass','net'])if(st[n])st[n].receiveShadow=false;if(st.glass)st.glass.renderOrder=3;
+  Object.assign(glows,mats,{U,sh:shM});const st=k.build(mats,root);for(const n of['view','glass','net'])if(st[n])st[n].receiveShadow=false;if(st.glass)st.glass.renderOrder=3;
   return{root,env,mats,MIR,mv,shM,SG,drawScore,view:mats.view,PIL,CH}}
 
 function gym(k,mats,{rect,txt,root,D2,W2,H,E}){
