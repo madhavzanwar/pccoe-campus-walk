@@ -17,9 +17,11 @@ import {ROAD,BOUND,GATES,FIELD,RED,LIST,centre,buildCampus,TOUR,INSIDE,CAN} from
 import {loadAthletes,Squad,Athlete} from './athlete.js';
 import {bump} from './bump.js';
 import {dress,dressWalkers} from './uniform.js';
+import * as studio from './studio.js';
 import {campusSound} from './sound.js';
 import * as badminton from './sports/badminton.js';
 import * as tabletennis from './sports/tabletennis.js';
+import * as funTasks from './fun/tasks.js';
 import * as football from './sports/football.js';
 import * as ground4 from './sports/ground.js';
 import * as canteen from './canteen.js';import * as girlscanteen from './girlscanteen.js';
@@ -38,6 +40,7 @@ import * as funMess from './fun/mess.js';
 import * as funJobs from './fun/jobs.js';
 import * as funJokes from './fun/jokes.js';
 import * as funQuiz from './fun/quiz.js';
+import * as funDate from './fun/date.js';
 import * as TV from './talav_plan.js';import * as talav from './talav.js';
 import * as parking from './parking.js';import * as openpark from './openpark.js';
 import {PALMS,BUSHES,CARS,SCOOTS,ROOMS,UNIFORM,addDetails,buildRooms,side} from './details.js';
@@ -184,7 +187,7 @@ const setTime=k=>{T=k;const t=times[k],e=THREE.MathUtils.degToRad(t.e),a=THREE.M
 let comp,sharp=1.75,Q=0,qn=['high','medium','low'];const setQ=k=>{Q=k;$('qual').textContent='Graphics: '+qn[k];const s=[4096,2048,1024][k];sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(s,s);const d=[95,75,50][k],c=sun.shadow.camera;c.left=c.bottom=-d;c.right=c.top=d;c.near=1;c.far=420;c.updateProjectionMatrix();blades.userData.level(k);sharp=[1.75,1.25,.85][k];size()};
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,sharp,Math.sqrt([2.6e6,1.7e6,9e5][Q]/(w*h))));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();comp?.dispose();comp=null;{const pr=R.getPixelRatio(),rt=new THREE.WebGLRenderTarget(w*pr,h*pr,{type:THREE.HalfFloatType,samples:[0,2,2][Q]});comp=new EffectComposer(R,rt);comp.setPixelRatio(1);comp.setSize(w*pr,h*pr);if(Q===0){const ao=new N8AOPass(scene,cam,w*pr,h*pr);Object.assign(ao.configuration,{aoRadius:2.2,distanceFalloff:1,intensity:2.6,halfRes:true,gammaCorrection:false});ao.setQualityMode('Medium');ao.beautyRenderTarget.samples=4;/* smooth edges: without it lamps, rails and leaves flicker when you turn */comp.addPass(ao)}else comp.addPass(new RenderPass(scene,cam));if(Q<2){const bl=new UnrealBloomPass(new THREE.Vector2(w/2,h/2),.1,.5,1.05);safeGlow(bl);comp.addPass(bl)}comp.addPass(new OutputPass());comp.addPass(new ShaderPass(GRADE));if(Q===0)comp.addPass(new SMAAPass(w*pr,h*pr))}}
 addEventListener('resize',size);setTime(0);
-const kept=keep(cv,()=>{setTime(T);setQ(Q);dispatchEvent(new Event('gfxback'));R.shadowMap.needsUpdate=true}),renew=fresh();// after a reset of the graphics card, see keep.js
+let readyNow;const ready=new Promise(r=>readyNow=r);
 setQ(matchMedia('(pointer:coarse)').matches?2:0);
 // player
 const me={x:funGate.START[0],y:funGate.START[1],h:1.7,yaw:0,pitch:.02,v:0,mode:'walk'},key={},stick={x:0,y:0};let playing=false,stamps={};try{stamps=JSON.parse(localStorage.pccoeStamps||'{}')}catch{}
@@ -212,22 +215,31 @@ mp.onclick=e=>{const r=mp.getBoundingClientRect(),x=((e.clientX-r.left)/r.width*
 // race: reach the academic building before the bell
 let race=0;$('bell').onclick=()=>{stopTour();leave();if(race){race=0;$('bell').textContent='Race the bell';return}if(me.mode==='fly')mode('walk');me.x=-36;me.y=-150.6;face(-20,-131);race=me.mode==='ride'?30:75;say(`Class starts in ${race} seconds. Reach the Academic Building.`,4);cv.focus()};
 const goal=LIST.filter(b=>b.id!=='util'),fw=new THREE.Vector3();let clock=new THREE.Clock(),speed,mt=0,tt=0;
-$('play').onclick=()=>{playing=true;$('start').hidden=true;$('hud').hidden=false;cv.focus();clock.getDelta();say('Welcome! This is Gate 3. The guards look serious today. Walk to them.',5)};
+$('play').onclick=()=>{api.late=!done;playing=true;$('start').hidden=true;$('hud').hidden=false;cv.focus();clock.getDelta();say('Welcome! This is Gate 3. The guards look serious today. Walk to them.',5)};
 // guided flight over the campus
 let room=null,door=null;const rl=new THREE.PointLight('#fffaf2',0,40,1.2);scene.add(rl);
-const leave=()=>{if(match)endMatch();if(!room)return;talk.close();room.g.visible=false;[me.x,me.y]=room.out;me.yaw=Math.atan2(-room.n[0],room.n[1]);me.pitch=.02;rl.intensity=0;room=null},enter=q=>{talk.close();if(me.mode!=='walk')mode('walk');room=q;q.g.visible=true;[me.x,me.y]=q.start;me.yaw=0;me.pitch=0;me.h=1.7;rl.position.set(q.c[0],q.h-.5,-q.c[1]);rl.intensity=q.w*.55;say(q.name+'. '+q.note+'.',3)},use=()=>{if(match)return;if(door?.label){const p=door;door=null;return startMatch(p)}if(room&&door==='out'){room=WAYS.find(q=>q.id===room.id&&Math.hypot(me.x-q.start[0],me.y-q.start[1])<2.2)||room;ctx.lift?.(room,1)||leave()}else if(!room&&door)ctx.lift?.(door)||enter(door);door=null;$('door').hidden=true;cv.focus()};addEventListener('keydown',e=>{if(playing&&e.code==='KeyE'&&door)use()});
+const leave=()=>{if(match)endMatch();if(!room)return;talk.close();room.g.visible=false;[me.x,me.y]=room.out;me.yaw=Math.atan2(-room.n[0],room.n[1]);me.pitch=.02;rl.intensity=0;room=null},enter=q=>{talk.close();if(me.mode!=='walk')mode('walk');room=q;q.g.visible=true;[me.x,me.y]=q.start;me.yaw=0;me.pitch=0;me.h=1.7;rl.position.set(q.c[0],q.h-.5,-q.c[1]);rl.intensity=q.w*.55;say(q.name+'. '+q.note+'.',3)},openDoor=p=>ctx.lift?.(p)||enter(p),use=()=>{if(match)return;if(door?.label){const p=door;door=null;return startMatch(p)}if(room&&door==='out'){room=WAYS.find(q=>q.id===room.id&&Math.hypot(me.x-q.start[0],me.y-q.start[1])<2.2)||room;ctx.lift?.(room,1)||leave()}else if(!room&&door){if(done)openDoor(door);else{pend=door;say('Opening the door…',9);return}}door=null;$('door').hidden=true;cv.focus()};addEventListener('keydown',e=>{if(playing&&e.code==='KeyE'&&door)use()});
 // sports and other live places. Each module gives {room:'id'} or {c:[x,y],range}, a group `live`, update(dt,now) and play spots
-let match=null;const open=q=>!q.own||mods.some(m=>m.room===q.id);await step(96,'Calling the players…');const ctx={roofs:[],fleet,near2,THREE,scene,M,R,cam,cv,me,key,stick,std,ui:$('game'),say,beep:(...a)=>beep(...a),get sfx(){return sfx},get hero(){return heroS},PP:await loadAthletes(TL),wood:{canopy,trunk,fronds,matL,matL2,matP,wind},TL,solids,blocks,light:rl,Fleet:typeof Fleet==='undefined'?null:Fleet,scootG:typeof scootG==='undefined'?null:scootG,carG:typeof carG==='undefined'?null:carG,lv:LV,LIST,ROOMS,FIELD,RED,ROAD,BOUND,side,rnd,inside,ccw,Batch,sign,C,quality:()=>Q,time:()=>T,endMatch:()=>endMatch()},mods=[];
-for(const m of[badminton,tabletennis,football,ground4,canteen,girlscanteen,signs,places,railway,talav,parking,parking.second,openpark,talk,funGate,funPeople,funCoins,funDogs,funMess,funJobs,funJokes,funQuiz,archfront])try{const q=await m.build(ctx);if(q)mods.push(q)}catch(e){console.error(e)}
-const WAYS=[...ROOMS,...ctx.ways||[]];let low=0;// every door into a room, and how deep the ground is under your feet
-const spots=mods.flatMap(m=>(m.play||[]).map(p=>Object.assign(p,{mod:m}))),startMatch=p=>{if(tooTired(p))return;talk.close();match=p;for(const k in key)key[k]=0;heroS.g.visible=bike.visible=false;$('hud').classList.add('match');$('door').hidden=true;$('game').hidden=false;p.start();cv.focus()},endMatch=()=>{if(!match)return;const p=match;match=null;p.stop?.();$('hud').classList.remove('match');$('game').hidden=true;$('game').textContent='';door=null;me.pitch=0;cv.focus()};$('quit').onclick=endMatch;addEventListener('keydown',e=>{if(e.code==='Escape'&&match)endMatch()});
+let match=null;const open=q=>!q.own||!done||mods.some(m=>m.room===q.id);await step(96,'Calling the players…');const ctx={roofs:[],fleet,near2,THREE,scene,M,R,cam,cv,me,key,stick,std,ui:$('game'),say,beep:(...a)=>beep(...a),get sfx(){return sfx},get hero(){return heroS},PP:await loadAthletes(TL),wood:{canopy,trunk,fronds,matL,matL2,matP,wind},TL,solids,blocks,light:rl,Fleet:typeof Fleet==='undefined'?null:Fleet,scootG:typeof scootG==='undefined'?null:scootG,carG:typeof carG==='undefined'?null:carG,lv:LV,LIST,ROOMS,FIELD,RED,ROAD,BOUND,side,rnd,inside,ccw,Batch,sign,C,quality:()=>Q,time:()=>T,endMatch:()=>endMatch()},mods=[];
+// Only what the start needs is built now: walls, gates, floors and talking. The rest comes after "Play" is on (see the end of this file).
+let done=false,pend=null,broke=false;const WAYS=[...ROOMS],spots=[],late=[],ms=window.__ms={};
+const take=(m,q)=>{mods.push(q);spots.push(...(q.play||[]).map(p=>Object.assign(p,{mod:q})))};
+// a module built late waits until all are built: its update() and its play spots may need the whole game
+const add=async(m,later)=>{const t=performance.now();try{const q=await m.build(ctx);if(q){if(later){if(q.live)q.live.visible=false;late.push([m,q])}else take(m,q)}}catch(e){broke=true;console.error(e)}
+ for(const w of ctx.ways||[])if(!WAYS.includes(w))WAYS.push(w);ms[m===parking.second?'second':NAMES.get(m)||'?']=Math.round(performance.now()-t)};
+const NAMES=new Map(Object.entries({girlscanteen,openpark,signs,places,parking,talk,gate:funGate,archfront,badminton,tabletennis,football,ground:ground4,canteen,railway,talav,people:funPeople,coins:funCoins,dogs:funDogs,mess:funMess,jobs:funJobs,jokes:funJokes,quiz:funQuiz,studio,tasks:funTasks,date:funDate}).map(([a,b])=>[b,a]));
+// the canteen's two lamps are made now: a lamp added later would make the computer prepare every surface again
+ctx.canLamps=[0,1].map(()=>{const l=new THREE.PointLight('#fff1dc',0,13,1.5);scene.add(l);return l});
+for(const m of[signs,places,parking,talk,funGate,archfront])await add(m);
+const LATE=[[studio,'the studio'],[canteen,'the canteen'],[girlscanteen,'the hostel canteen'],[badminton,'the badminton hall'],[tabletennis,'the table tennis room'],[football,'the football ground'],[ground4,'the other games'],[parking.second,'the second parking'],[openpark,'the open parking'],[funPeople,'people'],[funCoins,'coins'],[funDogs,'dogs'],[funMess,'the mess'],[funJobs,'jobs'],[funJokes,'jokes'],[funTasks,'small jobs'],[funDate,'the date'],[funQuiz,'the maths quiz'],[railway,'the railway'],[talav,'the lake']];
+let low=0;// every door into a room, and how deep the ground is under your feet
+const startMatch=p=>{if(tooTired(p))return;talk.close();match=p;for(const k in key)key[k]=0;heroS.g.visible=bike.visible=false;$('hud').classList.add('match');$('door').hidden=true;$('game').hidden=false;p.start();cv.focus()},endMatch=()=>{if(!match)return;const p=match;match=null;p.stop?.();$('hud').classList.remove('match');$('game').hidden=true;$('game').textContent='';door=null;me.pitch=0;cv.focus()};$('quit').onclick=endMatch;addEventListener('keydown',e=>{if(e.code==='Escape'&&match)endMatch()});
 // the library and the badminton hall at night: the ceiling lamps are on, so the whole hall is evenly lit
 let litUp=0,was=null;const WARM=new THREE.Color('#f4f1ea'),BOUNCE=new THREE.Color('#d6cdbb'),indoors=()=>{const on=T===2&&(room?.id==='lib'||room?.id==='sport')?1:0;if(on===litUp)return;litUp=on;if(on){was=[hemi.color.clone(),hemi.groundColor.clone(),hemi.intensity];hemi.color.copy(WARM);hemi.groundColor.copy(BOUNCE);hemi.intensity=1.15}else{hemi.color.copy(was[0]);hemi.groundColor.copy(was[1]);hemi.intensity=times[T].h}};
 let deep=false;const live=dt=>{for(const m of mods){const on=m.always||!(deep&&!m.floorAt&&Math.hypot(cam.position.x-m.c?.[0],-cam.position.z-m.c?.[1])>40)&&(m.room?room?.id===m.room:!room&&Math.hypot(cam.position.x-m.c[0],-cam.position.z-m.c[1])<(m.range||140)&&cam.position.y<120);if(m.live)m.live.visible=on;if(on)m.update?.(dt,tt)}};
-for(const q of ROOMS)if(q.people?.length){q.sq=new Squad(ctx.PP,dress(q.people));q.g.add(q.sq.g)}
-const squads=Squad.all,cull=makeCull(scene,cam,squads),BP=bump({me,folk,still,folkG,at,solids,within,cam,squads,room:()=>room,busy:()=>!playing||!!match||!!tour||LV.under});Squad.all=null;// people in the way: see bump.js
+const squads=Squad.all;let cull=()=>{};const BP=bump({me,folk,still,folkG,at,solids,within,cam,squads,room:()=>room,busy:()=>!playing||!!match||!!tour||LV.under});// people in the way: see bump.js
 // your own character seen from behind (key V), on foot and on the scooter
-let third=false,mvA=null;const hero=new Athlete({k:4,...UNIFORM[0],tone:.55,clip:'idle',clip2:'walk'}),heroS=new Squad(ctx.PP,[hero]);heroS.g.visible=false;scene.add(heroS.g);
+let third=false,mvA=null;const hero=new Athlete({k:4,...UNIFORM[0],tone:.55,clip:'idle',clip2:'walk'}),heroS=new Squad(ctx.PP,[hero]);if(squads.includes(heroS))squads.splice(squads.indexOf(heroS),1);/* nobody steps aside for himself, see bump.js */heroS.g.visible=false;scene.add(heroS.g);
 const BIKE='#a3231f',bike=new THREE.Object3D(),mine=fleet.add({kind:'scooter',x:0,y:0,a:0,color:BIKE,dirt:.06,plate:5,roll:0,on:1,full:true,show:false});bike.visible=false;
 const setView=v=>{third=v;$('view').setAttribute('aria-pressed',v);$('view').textContent=v?'View: behind':'View: eyes'};$('view').onclick=()=>{setView(!third);cv.focus()};addEventListener('keydown',e=>{if(playing&&e.code==='KeyV'&&!match)setView(!third)});
 const EYE=new THREE.Vector3(),BACK=new THREE.Vector3(),SIDE=new THREE.Vector3(),turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*Math.min(1,k);
@@ -267,13 +279,36 @@ function tick(){const dt=Math.min(.05,clock.getDelta());tt+=dt;wind.value=tt;U.t
  if(room?.sq)room.sq.update(dt);
  blades.userData.update(cam.position,!!room);swap(cam);folkG.visible=!room;if(!room)folkG.userData.show(cam);mine.show=bike.visible;if(bike.visible){mine.x=bike.position.x;mine.y=-bike.position.z;mine.a=bike.rotation.y;mine.h=bike.position.y;mine.tip=bike.rotation.z;/* it goes down the ramps with you */mine.roll+=(me.v||0)*dt/.225;fleet.place(mine)}fleet.update(cam,!!room);{const w=wet.material.uniforms;w.uC.value.copy(cam.position);w.uA.value=room||(me.mode!=='fly'&&playing&&(low<-.3||inside(me.x,me.y,deck.p)||ctx.roofs.some(f=>f(me.x,me.y))))?0:U.wet.value}sky.position.copy(cam.position).setY(0);
  cam.getWorldDirection(fw);aim(playing?cam.position.x+fw.x*45:5,playing?cam.position.z+fw.z*45:20);
- comp?comp.render():R.render(scene,cam);if(onFrame){const f=onFrame;onFrame=null;f()}}
-let onFrame=null;
-window.__g={fleet,kept,renew,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},stop:()=>speed.stop(),get speed(){return speed}};
-Object.assign(window.__g,{mine,bars});// your own scooter and its handlebar: fun/coins.js paints them gold
-{const G=new Set([M.asphalt,M.paver,M.grass,M.soil]);scene.traverse(o=>{if(o.isMesh&&G.has(o.material))o.renderOrder=3})}// ground after everything that stands on it
-speed=perf(window.__g);if(speed.soft){const s=$('slow'),msg='Your browser is not using the graphics card, so the game will be slow. In Chrome: Settings, System, turn on graphics acceleration, then restart Chrome.';if(s){s.textContent=msg;s.hidden=false}else{const p=document.createElement('p');p.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff4dc;color:#16202e;font-size:14px';p.textContent=msg;$('play').after(p)}}
-// get every material and picture ready now, so the first look round has no short stops
-$('play').textContent='Getting ready…';await new Promise(r=>setTimeout(r));{const rt=R.getRenderTarget();R.setRenderTarget(comp.renderTarget1);const ready=R.compileAsync(scene,cam);R.setRenderTarget(rt);await Promise.race([ready,new Promise(r=>setTimeout(r,6000))]).catch(()=>{});const t=new Set();scene.traverse(o=>{for(const m of[].concat(o.material||[]))for(const k in m)if(m[k]?.isTexture&&m[k].image)t.add(m[k])});const l=[...t],next=()=>{for(let i=0;i<2&&l.length;i++)R.initTexture(l.pop());if(l.length)requestAnimationFrame(next)};next()}
+ const t0=performance.now();if(done||cost<80||t0-drawn>cost*3){comp?comp.render():R.render(scene,cam);drawn=performance.now();cost=drawn-t0}if(onFrame){const f=onFrame;onFrame=null;f()}}
+let onFrame=null,cost=0,drawn=0;
+const api={busy:true,ready,fleet,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},stop:()=>speed.stop(),get speed(){return speed}};
+Object.assign(api,{mine,bars});// your own scooter and its handlebar: fun/coins.js paints them gold
+const groundLast=()=>{const G=new Set([M.asphalt,M.paver,M.grass,M.soil]);scene.traverse(o=>{if(o.isMesh&&G.has(o.material))o.renderOrder=3})};groundLast();
+speed=perf(api);if(speed.soft){const s=$('slow'),msg='Your browser is not using the graphics card, so the game will be slow. In Chrome: Settings, System, turn on graphics acceleration, then restart Chrome.';if(s){s.textContent=msg;s.hidden=false}else{const p=document.createElement('p');p.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff4dc;color:#16202e;font-size:14px';p.textContent=msg;$('play').after(p)}}
+$('play').textContent='Drawing the campus…';await new Promise(r=>setTimeout(r,20));
+// get every material and picture ready, so the first look round has no short stops
+const warm=async()=>{const rt=R.getRenderTarget();R.setRenderTarget(comp.renderTarget1);const ready=R.compileAsync(scene,cam);R.setRenderTarget(rt);await Promise.race([ready,new Promise(r=>setTimeout(r,6000))]).catch(()=>{});const t=new Set();scene.traverse(o=>{for(const m of[].concat(o.material||[]))for(const k in m)if(m[k]?.isTexture&&m[k].image)t.add(m[k])});const l=[...t],next=()=>{for(let i=0;i<2&&l.length;i++)R.initTexture(l.pop());if(l.length)requestAnimationFrame(next)};next()};await warm();
+tick();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));// the first picture is drawn before the button is on, so "Play" answers at once
 R.setAnimationLoop(tick);bar.style.width='100%';$('play').textContent='Enter the campus';$('play').disabled=false;$('play').focus();
+document.body.classList.add('early');// the coin button and friends show when they work, see index.html
+window.__early={ready,me,key,cam,mods,spots,WAYS,ROOMS,get room(){return room},get door(){return door},get match(){return match}};
+// now the far places and the games, one at a time, with a picture in between
+const gap=()=>new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(go));setTimeout(go,250)});
+// walls, tables and cars can appear round the player while the late parts are built: put him on the nearest free ground
+const unstick=from=>{if(room||me.mode==='fly')return;free();hit();const fresh=solids.slice(from).filter(s=>LV.under?s.lv:s.lv!==1),gapTo=(l,x,y)=>l.reduce((m,s)=>{const p=seg(x,y,s[0],s[1]);return Math.min(m,Math.hypot(x-p[0],y-p[1]))},1e9),
+ // an odd number of new short walls both ways = inside a new table, car or box
+ boxed=(x,y)=>{let a=0,b=0;for(const[p,q]of fresh){if(Math.hypot(p[0]-x,p[1]-y)>6||Math.hypot(q[0]-x,q[1]-y)>6)continue;if(p[1]>y!==q[1]>y&&p[0]+(y-p[1])/(q[1]-p[1])*(q[0]-p[0])>x)a^=1;if(p[0]>x!==q[0]>x&&p[1]+(x-p[0])/(q[0]-p[0])*(q[1]-p[1])>y)b^=1}return a&&b};
+ if(gapTo(fresh,me.x,me.y)>.43&&!boxed(me.x,me.y))return;const all=solids.filter(s=>LV.under?s.lv:s.lv!==1);
+ for(let r=.5;r<12;r+=.5)for(let i=0;i<16;i++){const x=me.x+Math.cos(i*Math.PI/8)*r,y=me.y+Math.sin(i*Math.PI/8)*r;if(gapTo(all,x,y)>.5&&!boxed(x,y)&&!blocks.some(k=>!k.under?.(x,y,1.7)&&inside(x,y,k.p))){me.x=x;me.y=y;me.v=0;return}}
+ [me.x,me.y]=near(me.x,me.y)};
+api.unstick=unstick;ctx.gap=gap;// a big module may stop for a picture while it is built (talav.js)
+const hidden=[];for(const[m]of LATE){await gap();const had=new Set(scene.children),from=solids.length;await add(m,true);for(const o of scene.children)if(!had.has(o)&&o.visible&&!o.isLight){o.visible=false;hidden.push(o)}try{groundLast();await warm();unstick(from)}catch(e){console.error(e)}}
+ctx.gap=null;
+// the people of the rooms: after all modules, because some of them bring their own (the hostel canteen)
+for(const q of ROOMS)if(q.people?.length)try{q.sq=new Squad(ctx.PP,dress(q.people));q.g.add(q.sq.g)}catch(e){broke=true;console.error(e)}
+done=true;window.__g=api;for(const o of hidden)o.visible=true;for(const[m,q]of late)take(m,q);cull=makeCull(scene,cam,squads);Squad.all=null;BP.more();await warm();
+api.kept=keep(cv,()=>{setTime(T);setQ(Q);dispatchEvent(new Event('gfxback'));R.shadowMap.needsUpdate=true});api.renew=fresh();// after a reset of the graphics card, see keep.js
+api.busy=false;document.body.classList.remove('early');window.__ready=true;readyNow();
+if(broke)say('One part of the campus could not load. All the rest works. Reload to try again.',7);
+if(pend){const p=pend;pend=null;$('msg').hidden=true;if(!room&&!match&&me.mode!=='fly'&&Math.hypot(p.out[0]-me.x,p.out[1]-me.y)<(p.r||5.5)+2){if(open(p))openDoor(p);else say('This room is closed for now.',3)}}
 }

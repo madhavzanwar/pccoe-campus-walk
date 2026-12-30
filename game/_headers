@@ -4,13 +4,16 @@
 
 /*.webp
   ! Cache-Control
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /*.jpg
   ! Cache-Control
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /*.png
   ! Cache-Control
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /*.mp3
   ! Cache-Control
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/*.bin
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
