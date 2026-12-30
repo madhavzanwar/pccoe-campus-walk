@@ -29,6 +29,9 @@ import * as talk from './fun/talk.js';
 import * as funGate from './fun/gate.js';
 import * as funPeople from './fun/people.js';
 import * as funCoins from './fun/coins.js';
+import * as funDogs from './fun/dogs.js';
+import * as funMess from './fun/mess.js';
+import * as funJobs from './fun/jobs.js';
 import * as TV from './talav_plan.js';import * as talav from './talav.js';
 import * as parking from './parking.js';
 import {PALMS,BUSHES,CARS,SCOOTS,ROOMS,UNIFORM,addDetails,buildRooms,side} from './details.js';
@@ -199,7 +202,7 @@ let room=null,door=null;const rl=new THREE.PointLight('#fffaf2',0,40,1.2);scene.
 const leave=()=>{if(match)endMatch();if(!room)return;room.g.visible=false;[me.x,me.y]=room.out;me.yaw=Math.atan2(-room.n[0],room.n[1]);me.pitch=.02;rl.intensity=0;room=null},enter=q=>{if(me.mode!=='walk')mode('walk');room=q;q.g.visible=true;[me.x,me.y]=q.start;me.yaw=0;me.pitch=0;me.h=1.7;rl.position.set(q.c[0],q.h-.5,-q.c[1]);rl.intensity=q.w*.55;say(q.name+'. '+q.note+'.',3)},use=()=>{if(match)return;if(door?.label){const p=door;door=null;return startMatch(p)}if(room&&door==='out'){room=WAYS.find(q=>q.id===room.id&&Math.hypot(me.x-q.start[0],me.y-q.start[1])<2.2)||room;ctx.lift?.(room,1)||leave()}else if(!room&&door)ctx.lift?.(door)||enter(door);door=null;$('door').hidden=true;cv.focus()};addEventListener('keydown',e=>{if(playing&&e.code==='KeyE'&&door)use()});
 // sports and other live places. Each module gives {room:'id'} or {c:[x,y],range}, a group `live`, update(dt,now) and play spots
 let match=null;const open=q=>!q.own||mods.some(m=>m.room===q.id);await step(96,'Calling the players…');const ctx={THREE,scene,M,R,cam,cv,me,key,stick,std,ui:$('game'),say,beep:(...a)=>beep(...a),get sfx(){return sfx},PP:await loadAthletes(TL),wood:{canopy,trunk,fronds,matL,matL2,matP,wind},TL,solids,blocks,light:rl,Fleet:typeof Fleet==='undefined'?null:Fleet,scootG:typeof scootG==='undefined'?null:scootG,carG:typeof carG==='undefined'?null:carG,LIST,ROOMS,FIELD,RED,ROAD,BOUND,side,rnd,inside,ccw,Batch,sign,C,quality:()=>Q,time:()=>T,endMatch:()=>endMatch()},mods=[];
-for(const m of[badminton,tabletennis,football,ground4,canteen,signs,places,railway,talav,parking,talk,funGate,funPeople,funCoins])try{const q=await m.build(ctx);if(q)mods.push(q)}catch(e){console.error(e)}
+for(const m of[badminton,tabletennis,football,ground4,canteen,signs,places,railway,talav,parking,talk,funGate,funPeople,funCoins,funDogs,funMess,funJobs])try{const q=await m.build(ctx);if(q)mods.push(q)}catch(e){console.error(e)}
 const WAYS=[...ROOMS,...ctx.ways||[]];let low=0;// every door into a room, and how deep the ground is under your feet
 const spots=mods.flatMap(m=>(m.play||[]).map(p=>Object.assign(p,{mod:m}))),startMatch=p=>{match=p;for(const k in key)key[k]=0;heroS.g.visible=bike.visible=false;$('hud').classList.add('match');$('door').hidden=true;$('game').hidden=false;p.start();cv.focus()},endMatch=()=>{if(!match)return;const p=match;match=null;p.stop?.();$('hud').classList.remove('match');$('game').hidden=true;$('game').textContent='';door=null;me.pitch=0;cv.focus()};$('quit').onclick=endMatch;addEventListener('keydown',e=>{if(e.code==='Escape'&&match)endMatch()});
 const live=dt=>{for(const m of mods){const on=m.always||(m.room?room?.id===m.room:!room&&Math.hypot(cam.position.x-m.c[0],-cam.position.z-m.c[1])<(m.range||140)&&cam.position.y<120);if(m.live)m.live.visible=on;if(on)m.update?.(dt,tt)}};
