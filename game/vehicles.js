@@ -2,7 +2,7 @@
 // Own axes of a vehicle: +x = front, y = up, z = right side, wheels stand on y = 0. Sizes in metres.
 // Every kind has three shapes: full (close), middle and simple (far). All vehicles of a kind are drawn together, and all kinds share one material.
 import * as THREE from 'three';
-import {seen} from './speed.js';
+import {seen,lens} from './speed.js';
 import {U} from './look.js';
 const PI=Math.PI,lin=new THREE.Color(),lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 // looks: colour, roughness, metal, kind (0 plain, 1 painted: takes the colour of that vehicle, 2 number plate, 3 lamp)
@@ -252,19 +252,32 @@ let MAT;export const material=()=>{if(MAT)return MAT;const[map,inf]=maps();MAT=n
 // ---------- the whole crowd of vehicles ----------
 let sd=4242;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,pick=l=>l[rnd()*l.length|0],E=new THREE.Euler(),Qn=new THREE.Quaternion(),Vp=new THREE.Vector3(),One=new THREE.Vector3(1,1,1);
 const WHITE='#e9e9e6',COL={scooter:[WHITE,WHITE,'#8f1d1a','#1b2a44','#3a3d41','#9da1a4','#4d1220','#24406e','#14161a'],motorbike:['#101114','#101114','#8f1d1a','#1c2f55','#33363a','#5c1016'],bicycle:['#1d3f7a','#7d1f1b','#16181b','#2d5a3a'],car:[WHITE,WHITE,WHITE,'#a9adb0','#a9adb0','#6b1a18','#23394f','#33363a','#5a5148'],rickshaw:['#d9a514'],bus:['#e0ab1a']};
+const SHAPES={},shape=(name,d)=>{const s=SHAPES[name+d]||=KINDS[name](d).done(),g=new THREE.BufferGeometry();for(const n in s.attributes)g.setAttribute(n,s.attributes[n]);g.setIndex(s.index);g.boundingSphere=s.boundingSphere;return g},shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
+const ROWS=[];let quality0=()=>0;// rows made by parkRow, kept up to date together with the big fleet
 export class Fleet{
-  constructor(scene,quality){this.q=quality;this.k={};this.g=new THREE.Group();this.g.name='vehicles';scene.add(this.g)}
+  constructor(scene,quality){this.q=quality;if(quality)quality0=quality;else this.q=()=>quality0();this.k={};this.g=new THREE.Group();this.g.name='vehicles';scene.add(this.g)}
   // o: kind,x,y (map metres),a = heading,h = ground height,color,dirt 0..1,lean, move (roll angle grows)
   add(o){const p=Object.assign({h:.05,dirt:.12+rnd()*.45,plate:rnd()*8|0,roll:rnd()*6,on:0,show:true,color:pick(COL[o.kind]||COL.car),lean:0,rad:o.kind==='bus'?5:/hatch|sedan|suv/.test(o.kind)?2.3:1.5},o);p.c=new THREE.Color(p.color);p.m=new THREE.Matrix4();this.place(p);const k=this.k[p.kind]||={l:[],lod:null};k.l.push(p);if(k.lod){k.lod.forEach(m=>{this.g.remove(m);m.dispose()});k.lod=null}return p}
   place(p){p.m.compose(Vp.set(p.x,p.h,-p.y),Qn.setFromEuler(E.set(p.lean,p.a,0,'YXZ')),One)}
   two(list){/* parked two wheelers from [x,y,angle,(kind)] */for(const[x,y,a,kind]of list){const k=kind||(rnd()<.62?'scooter':rnd()<.9?'motorbike':'bicycle');this.add({kind:k,x:x+(rnd()-.5)*.1,y:y+(rnd()-.5)*.1,a:a+(rnd()-.5)*.13,lean:-.11-rnd()*.05})}}
   cars(list){for(const[x,y,a,kind]of list)this.add({kind:kind||pick(['hatch','hatch','hatch','sedan','suv','suv']),x,y,a:a+(rnd()<.35?PI:0)+(rnd()-.5)*.04})}
-  build(k,name){k.lod=[0,1,2].map(d=>{const n=k.l.length,g=KINDS[name](d).done(),m=new THREE.InstancedMesh(g,material(),n);m.setColorAt(0,lin.set('#fff'));const iv=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);iv.setUsage(THREE.DynamicDrawUsage);g.setAttribute('iv',iv);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=d<2;m.receiveShadow=true;m.name=name+d;m.count=0;m.visible=false;this.g.add(m);return m})}
+  build(k,name){k.lod=[0,1,2].map(d=>{const n=k.l.length,g=shape(name,d),m=new THREE.InstancedMesh(g,material(),n);m.setColorAt(0,lin.set('#fff'));const iv=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);iv.setUsage(THREE.DynamicDrawUsage);g.setAttribute('iv',iv);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=d<2;m.receiveShadow=true;m.name=name+d;m.count=0;m.visible=false;this.g.add(m);return m})}
   // every frame: choose which ones are on screen and which shape each one gets. Run lens(cam) before.
-  update(cam,hide){this.g.visible=!hide;if(hide)return;const Q=this.q(),near=[15,9,3.4][Q],mid=[52,34,20][Q],end=[420,320,230][Q];
+  update(cam,hide){if(!this.row&&ROWS.length){lens(cam);for(const f of ROWS)f.update(cam,!shown(f.g.parent))}this.g.visible=!hide;if(hide)return;const Q=this.q(),near=[15,9,3.4][Q],mid=[52,34,20][Q],end=[420,320,230][Q];
     for(const name in this.k){const k=this.k[name];if(!k.lod)this.build(k,name);const L=k.lod,n=[0,0,0];for(const p of k.l){if(!p.show)continue;const s=seen(cam,p.x,p.h+.7,-p.y,p.rad,22,end);if(!s)continue;const d=p.full||s<near?0:s<mid?1:2,m=L[d],i=n[d]++;p.m.toArray(m.instanceMatrix.array,i*16);p.c.toArray(m.instanceColor.array,i*3);const v=m.geometry.attributes.iv.array;v[i*4]=p.plate;v[i*4+1]=p.dirt;v[i*4+2]=p.roll;v[i*4+3]=p.on}
       for(let d=0;d<3;d++){const m=L[d];m.count=n[d];m.visible=n[d]>0;if(n[d]){m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=m.geometry.attributes.iv.needsUpdate=true}}}}
 }
+// A row of parked two-wheelers anywhere, also inside an indoor room. Drawn, thinned out far away and hidden together with `parent` by itself: nothing to call each frame.
+// parent = scene, or r.g of a room (it must stand at 0,0,0 like all rooms do). from, to = the two ends in map metres (middle of the first and last vehicle).
+// n = how many (or gap = metres between them, .72 if you give neither). face = heading of the front wheels (0 east, PI/2 north), left out: straight across the row.
+// h = ground height, kinds = {scooter:6,motorbike:3,bicycle:1} shares, skip = part of empty places 0..1, seed = other mix.
+// Gives back {list,walls,remove()}: ctx.solids.push(...walls) stops the walker. Many rows in the same parent share the same draw calls.
+export function parkRow(parent,{from,to,n,gap=.72,face,h=.05,kinds={scooter:6,motorbike:3,bicycle:.5},skip=0,seed=1}){
+  let f=ROWS.find(q=>q.g.parent===parent);if(!f){f=new Fleet(parent);f.row=true;ROWS.push(f)}
+  let s=(seed*7919+4177)%2147483647;const R=()=>(s=s*16807%2147483647)/2147483647,L=Math.hypot(to[0]-from[0],to[1]-from[1]),N=n??Math.floor(L/gap+1e-6)+1,a0=face??Math.atan2(to[1]-from[1],to[0]-from[0])+PI/2,ks=Object.entries(kinds),sum=ks.reduce((q,k)=>q+k[1],0),list=[],walls=[];R();
+  for(let i=0;i<N;i++){const t=N>1?i/(N-1):.5;if(R()<skip)continue;let w=R()*sum,kind=ks[0][0];for(const[k,v]of ks){if(w<v){kind=k;break}w-=v}
+    const o=(R()-.5)*.16,a=a0+(R()-.5)*.12,x=lerp(from[0],to[0],t)+Math.cos(a0)*o,y=lerp(from[1],to[1],t)+Math.sin(a0)*o,cs=COL[kind];list.push(f.add({kind,x,y,a,h,lean:-.11-R()*.05,color:cs[R()*cs.length|0],plate:R()*8|0,roll:R()*6,dirt:.12+R()*.45}));walls.push([[x-Math.cos(a)*.6,y-Math.sin(a)*.6],[x+Math.cos(a)*.6,y+Math.sin(a)*.6]])}
+  return{list,walls,remove(){for(const k in f.k){const q=f.k[k];q.l=q.l.filter(p=>!list.includes(p))}}}}
 // one single copy that does not belong to a crowd (handlebars in front of your eyes)
 const single=(g,color,dirt=.05)=>{const m=new THREE.InstancedMesh(g,material(),1);m.setMatrixAt(0,new THREE.Matrix4());m.setColorAt(0,new THREE.Color(color));g.setAttribute('iv',new THREE.InstancedBufferAttribute(new Float32Array([2,dirt,0,0]),4));m.frustumCulled=false;return m};
 export const KIND=KINDS,studio=single;
@@ -283,10 +296,10 @@ export function oldCar(scene,x,y,a){const art={...ART.old,size:1024},g=car(0,OLD
   geo.setAttribute('color',new THREE.BufferAttribute(f,3));geo.computeBoundingSphere();for(const n of['look','axle'])geo.deleteAttribute(n);
   // picture: the car, then sun-bleached paint, dust, rain marks, rust and birds
   const mk=()=>{const c=document.createElement('canvas');c.width=c.height=1024;const q=c.getContext('2d',{willReadFrequently:true});q.fillStyle='#fff';q.fillRect(0,0,1024,1024);return q},q=mk(),I=mk();carArt(q,I,OLD,art,'old');
-  const d=q.getImageData(0,0,1024,1024),m0=I.getImageData(0,0,1024,1024).data,B=[52,98,158],px=d.data;for(let i=0;i<px.length;i+=4)if(m0[i]>99&&(i>>2)!==1024*1003+1008)for(let k=0;k<3;k++)px[i+k]=px[i+k]*B[k]/255;q.putImageData(d,0,0);
+  const d=q.getImageData(0,0,1024,1024),m0=I.getImageData(0,0,1024,1024).data,B=[66,102,146],px=d.data;for(let i=0;i<px.length;i+=4)if(m0[i]>99&&(i>>2)!==1024*1003+1008)for(let k=0;k<3;k++)px[i+k]=px[i+k]*B[k]/255;q.putImageData(d,0,0);
   const S0=art.h*art.v,dust=(X,Y,r,c,al)=>{const e=q.createRadialGradient(X,Y,0,X,Y,r);e.addColorStop(0,`rgba(${c},${al})`);e.addColorStop(1,`rgba(${c},0)`);q.fillStyle=e;q.fillRect(X-r,Y-r,2*r,2*r)},fade=(y0,y1,c,a0,a1)=>{const e=q.createLinearGradient(0,y0,0,y1);e.addColorStop(0,`rgba(${c},${a0})`);e.addColorStop(1,`rgba(${c},${a1})`);q.fillStyle=e;q.fillRect(0,Math.min(y0,y1),1024,Math.abs(y1-y0))};
   for(let k=0;k<60;k++)dust(rnd()*1024,rnd()*1024,30+rnd()*110,rnd()<.6?'150,172,190':'60,84,120',.2);
-  q.fillStyle='rgba(158,140,110,.17)';q.fillRect(0,0,1024,1024);q.fillStyle='rgba(166,146,114,.26)';q.fillRect(0,t0,1024,1024-t0);// dust everywhere, more on top
+  q.fillStyle='rgba(158,142,114,.27)';q.fillRect(0,0,1024,1024);q.fillStyle='rgba(168,150,120,.44)';q.fillRect(0,t0,1024,1024-t0);// dust everywhere, more on top
   for(const y of[S0,2*S0]){fade(y-.1*art.v,y-.62*art.v,'112,88,60',.85,0);fade(y-S0+.3*art.v,y-S0+.62*art.v,'170,152,122',.4,.05)}
   wheelArt(q,I,'steel',938,2*S0-90,84);q.fillStyle='rgba(120,98,68,.4)';q.fillRect(936,2*S0-92,88,88);
   for(let k=0;k<90;k++)dust(rnd()*1024,rnd()<.45?t0+rnd()*(1024-t0):rnd()*t0,14+rnd()*60,'166,144,110',.3);
@@ -300,8 +313,8 @@ export function oldCar(scene,x,y,a){const art={...ART.old,size:1024},g=car(0,OLD
   const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),lp=[],lc=[],li=[],yel=['#c79a1c','#d8b02c','#b98a1a','#8a5a22','#6b4520','#c9a53a','#a7a13a'].map(h=>new THREE.Color(h)),O=new THREE.Object3D(),v=new THREE.Vector3(),n=new THREE.Vector3();m.updateMatrixWorld(true);
   const leaf=(X,Y,Z,nx,ny,nz)=>{O.position.set(X,Y,Z);O.up.set(0,1,0);n.set(nx,ny,nz);O.quaternion.setFromUnitVectors(Vp.set(0,1,0),n);O.rotateY(rnd()*6.283);O.rotateX((rnd()-.5)*.35);O.scale.setScalar(.75+rnd()*.7);O.updateMatrix();const k=lp.length/3,co=pick(yel),b=.7+rnd()*.4;for(const p of[[-.055,.006,0],[-.02,.012,.026],[-.02,.012,-.026],[.025,.014,.022],[.025,.014,-.022],[.06,.004,0],[-.02,.003,0],[.025,.004,0]]){v.set(...p).applyMatrix4(O.matrix);lp.push(v.x,v.y,v.z);lc.push(co.r*b,co.g*b,co.b*b)}li.push(k,k+1,k+6,k,k+6,k+2,k+1,k+3,k+7,k+1,k+7,k+6,k+6,k+7,k+4,k+6,k+4,k+2,k+3,k+5,k+7,k+7,k+5,k+4)};
   const drop=(X,Z)=>{ray.set(v.set(X,3,Z).clone(),down);const h=ray.intersectObject(m,false)[0];if(h&&h.face.normal.y>.35)leaf(X,h.point.y+.004,Z,h.face.normal.x,h.face.normal.y,h.face.normal.z)};
-  for(let k=0;k<62;k++)drop(-1.65+rnd()*3.3,(rnd()-.5)*1.45);for(let k=0;k<30;k++)drop(.55+rnd()*.2,(rnd()-.5)*1.25);for(let k=0;k<14;k++)drop(-1.45+rnd()*.3,(rnd()-.5)*1.2);// wipers and rear screen foot collect most
-  for(let k=0;k<150;k++){const w=pick([[1.12,.8],[1.12,-.8],[-1.1,.8],[-1.1,-.8],[0,.85],[0,-.85]]),s=Math.sign(w[1]);leaf(w[0]+(rnd()-.5)*(w[0]?.8:2),.022+rnd()*.012,w[1]+s*rnd()*rnd()*.6-s*.08,0,1,0)}
+  for(let k=0;k<110;k++)drop(-1.65+rnd()*3.3,(rnd()-.5)*1.45);for(let k=0;k<30;k++)drop(.55+rnd()*.2,(rnd()-.5)*1.25);for(let k=0;k<14;k++)drop(-1.45+rnd()*.3,(rnd()-.5)*1.2);// wipers and rear screen foot collect most
+  for(let k=0;k<210;k++){const w=pick([[1.12,.8],[1.12,-.8],[-1.1,.8],[-1.1,-.8],[0,.85],[0,-.85]]),s=Math.sign(w[1]);leaf(w[0]+(rnd()-.5)*(w[0]?.8:2),.022+rnd()*.012,w[1]+s*rnd()*rnd()*.6-s*.08,0,1,0)}
   const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));lg.setAttribute('color',new THREE.Float32BufferAttribute(lc,3));lg.setIndex(li);lg.computeVertexNormals();const lm=new THREE.Mesh(lg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide}));lm.receiveShadow=true;old.add(lm);
   old.position.set(x,.02,-y);old.rotation.y=a;old.name='old blue car';scene.add(old);
   // walls round it for the walker
