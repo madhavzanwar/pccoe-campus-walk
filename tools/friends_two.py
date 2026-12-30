@@ -78,5 +78,5 @@ with sync_playwright() as p:
   if NET!='local':   # an open room, then the friends screen on a page where outside connections are forbidden
     def csp(r):
       q=r.fetch();r.fulfill(response=q,headers={**q.headers,'content-security-policy':"connect-src 'self'"})
-    D=c.new_page();D.set_viewport_size({'width':390,'height':780});D.route(lambda u:'net=' in u,csp);D.goto(f'http://127.0.0.1:{srv.server_port}/?net={NET}');D.wait_for_function("window.__g",timeout=300000,polling=100);D.evaluate("__gate=1");press(D,'Play with a friend');press(D,'Make a room');D.wait_for_timeout(2500);print('blocked page:',says(D));photo(D,'g6_blocked')
+    D=c.new_page();D.set_viewport_size({'width':390,'height':780});D.route(lambda u:'net=' in u,csp);D.goto(f'http://127.0.0.1:{srv.server_port}/?net={NET}');D.wait_for_function("window.__g",timeout=300000,polling=100);D.evaluate("__gate=1");press(D,'Play with a friend');press(D,'Make a room');D.wait_for_function("document.querySelector('.friends .bad')",timeout=60000,polling=100);print('blocked page:',says(D));photo(D,'g6_blocked')
   b.close()
