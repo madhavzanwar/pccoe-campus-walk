@@ -21,6 +21,7 @@ const LEGDAY='Today is leg day. So I am leaving.';
 const BORROW=['Bro, give your charger. Five minutes only.','Bro, that shirt. I have an interview. Some day.','Bro, scooter keys. Petrol? What is petrol?','Bro, one last thing...'];
 const BORROW_YES=['OK, take it','No bro'],BORROW_SAY=['You are a real friend. I will return it in the next life.','Wow. After all I took from you.'];
 const UMPIRE=['Out!','We have not started.','Out for arguing.'];
+const UNCLE=['In my time this lake was uphill both ways.','Walk slowly. The fish are watching.'];
 //LISTS
 // ---------- end of the words ----------
 
@@ -64,5 +65,6 @@ export async function build(ctx){
   const m=ROOMS.find(q=>q.id==='mess'),BP=[m.out[0]+m.n[0]*3-m.n[1]*4,m.out[1]+m.n[1]*3+m.n[0]*4];let want=0;
   arrive(()=>outside()&&me.mode==='walk'&&near(BP,3),()=>ask({name:'Hostel friend',text:BORROW[min(want,3)],options:BORROW_YES.map((t,i)=>({t,go(){if(!i)want=(want+1)%4;voice(BP,BORROW_SAY[i],4,'borrow')}}))}));
   let ball=0,pause=0;tick.push(dt=>{pause-=dt;if(pause>0||!outside()||!near(PC,16))return;const i=ball++%4;if(i<3)voice([PC[0]+3,PC[1]-3],(i===1?'Batter: ':'Umpire: ')+UMPIRE[i],2.6,'umpire');pause=3});
+  let talk=0,old=null,n=0;tick.push(dt=>{talk-=dt;if(talk>0||!outside())return;old||=G().squads.flatMap(s=>s.a).find(a=>a.shirt==='#e8e3d6');if(!old||!near([old.x,old.y],9))return;voice([old.x,old.y],UNCLE[n++%UNCLE.length],5,'uncle',1.6);talk=9});
 //JOKES
   return{always:true,c:[0,0],test:{spot},update(dt){for(const f of tick)f(dt)}}}
