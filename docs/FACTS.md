@@ -45,6 +45,7 @@ Photo pages: [L] pccoepune.com/library-infrastructure.php, [F] pccoepune.com/fac
 | Trousers | Navy or black. Jeans with the T-shirt on some days | SEEN li8nneb_F1g, 0qHFR7uQTa0 |
 | Lanyard | Blue with white college name, turns teal near the card | SEEN li8nneb_F1g, qFvbtZGaHjA |
 | ID card | White, wider than tall, hangs at the belly | Shape SEEN Dp6yhN4fwbg, course-feedback photos. What is printed on it is a GUESS |
+| In the game | 7 of 10 people wear it (shirt a little more often than T-shirt), 3 of 10 their own clothes. Plain blue strip instead of the word over the pocket, plain blue dot with red ring instead of the college mark, ID card with a grey head shape and lines | Share: the owner's wish. Tie on 60% of boys and 30% of girls in shirts, folded sleeves on half, jeans on a third of T-shirts, black shoes with the shirt: GUESS |
 | Text sources | campustimespune.com/pccoe-uniform-story says a uniform is required | old, 2015 |
 
 # Open questions

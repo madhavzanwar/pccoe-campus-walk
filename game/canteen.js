@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {Squad,local,ease,clamp} from './athlete.js';
+import {dress} from './uniform.js';
 const O=[-8.6,-25],AX=[.652,.758],AZ=[.758,-.652],F=.135,PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const toMap=(x,z)=>[O[0]+AX[0]*x+AZ[0]*z,O[1]+AX[1]*x+AZ[1]*z];
 const heading=(dx,dz)=>Math.atan2(AX[1]*dx+AZ[1]*dz,AX[0]*dx+AZ[0]*dz);
@@ -265,7 +266,7 @@ for(const[i,j,k]of[[0,'chat',4],[1,'sip',3],[4,'phone',4],[6,'sip',6],[7,'chat',
 const mover=(k,line,i)=>{const n=WALK.length,x=11.4+n*.85,z=-3.6-(n%2)*1.2;WALK.push(per(k,x,z,PI/2,{line,i,home:[x,z],clip:'idle',clip2:'walk',v:0,way:[],px:x,pz:z,a:n%2?-.8:.9,st:'gone',wait:1+i*7,carry:0}))};
 mover(4,'coffee',0);mover(6,'coffee',1);mover(3,'coffee',2);mover(4,'food',0);mover(3,'food',1);mover(6,'food',2);
 const Q={coffee:[[7.2,17.55],[7.05,16.55],[6.8,15.6]],food:[[46.7,12.8],[45.7,12.85],[44.7,12.9]]},FACE={coffee:PI/2,food:0},HOLD={coffee:[null,null,null],food:[null,null,null]};
-const statS=new Squad(ctx.PP,still),walkS=new Squad(ctx.PP,WALK),ST=statS.a,WK=walkS.a;all.add(statS.g,walkS.g);
+dress(still.filter(p=>!/serve|machine|cook|desk|type|paper/.test(p.job)),'canteen');dress(WALK,'canteen');const statS=new Squad(ctx.PP,still),walkS=new Squad(ctx.PP,WALK),ST=statS.a,WK=walkS.a;all.add(statS.g,walkS.g);
 
 // plates, cups and trays that people use
 const mk=l=>mergeGeometries(l.map(([g,c,x=0,y=0,z=0])=>paint(index(g).translate(x,y,z),c))),C3=(r,r2,h,n=16)=>new THREE.CylinderGeometry(r2,r,h,n);
