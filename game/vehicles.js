@@ -250,7 +250,7 @@ let MAT;export const material=()=>{if(MAT)return MAT;const[map,inf]=maps();MAT=n
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vLk.w*iF.b*vOn*(.15+max(uNight-.7,0.)*2.4);')};
   MAT.customProgramCacheKey=()=>'vehicles';return MAT};
 // ---------- the whole crowd of vehicles ----------
-let sd=4242;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,pick=l=>l[rnd()*l.length|0],E=new THREE.Euler(),Qn=new THREE.Quaternion(),Vp=new THREE.Vector3(),One=new THREE.Vector3(1,1,1);
+const dice=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};const rnd=dice(4242),pick=l=>l[rnd()*l.length|0],E=new THREE.Euler(),Qn=new THREE.Quaternion(),Vp=new THREE.Vector3(),One=new THREE.Vector3(1,1,1);
 const WHITE='#e9e9e6',COL={scooter:[WHITE,WHITE,'#8f1d1a','#1b2a44','#3a3d41','#9da1a4','#4d1220','#24406e','#14161a'],motorbike:['#101114','#101114','#8f1d1a','#1c2f55','#33363a','#5c1016'],bicycle:['#1d3f7a','#7d1f1b','#16181b','#2d5a3a'],car:[WHITE,WHITE,WHITE,'#a9adb0','#a9adb0','#6b1a18','#23394f','#33363a','#5a5148'],rickshaw:['#d9a514'],bus:['#e0ab1a']};
 const SHAPES={},shape=(name,d)=>{const s=SHAPES[name+d]||=KINDS[name](d).done(),g=new THREE.BufferGeometry();for(const n in s.attributes)g.setAttribute(n,s.attributes[n]);g.setIndex(s.index);g.boundingSphere=s.boundingSphere;return g},shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
 const ROWS=[];let quality0=()=>0;// rows made by parkRow, kept up to date together with the big fleet
@@ -274,7 +274,7 @@ export class Fleet{
 // Gives back {list,walls,remove()}: ctx.solids.push(...walls) stops the walker. Many rows in the same parent share the same draw calls.
 export function parkRow(parent,{from,to,n,gap=.72,face,h=.05,kinds={scooter:6,motorbike:3,bicycle:.5},skip=0,seed=1}){
   let f=ROWS.find(q=>q.g.parent===parent);if(!f){f=new Fleet(parent);f.row=true;ROWS.push(f)}
-  let s=(seed*7919+4177)%2147483647;const R=()=>(s=s*16807%2147483647)/2147483647,L=Math.hypot(to[0]-from[0],to[1]-from[1]),N=n??Math.floor(L/gap+1e-6)+1,a0=face??Math.atan2(to[1]-from[1],to[0]-from[0])+PI/2,ks=Object.entries(kinds),sum=ks.reduce((q,k)=>q+k[1],0),list=[],walls=[];R();
+  const R=dice(seed*7919+4177),L=Math.hypot(to[0]-from[0],to[1]-from[1]),N=n??Math.floor(L/gap+1e-6)+1,a0=face??Math.atan2(to[1]-from[1],to[0]-from[0])+PI/2,ks=Object.entries(kinds),sum=ks.reduce((q,k)=>q+k[1],0),list=[],walls=[];
   for(let i=0;i<N;i++){const t=N>1?i/(N-1):.5;if(R()<skip)continue;let w=R()*sum,kind=ks[0][0];for(const[k,v]of ks){if(w<v){kind=k;break}w-=v}
     const o=(R()-.5)*.16,a=a0+(R()-.5)*.12,x=lerp(from[0],to[0],t)+Math.cos(a0)*o,y=lerp(from[1],to[1],t)+Math.sin(a0)*o,cs=COL[kind];list.push(f.add({kind,x,y,a,h,lean:-.11-R()*.05,color:cs[R()*cs.length|0],plate:R()*8|0,roll:R()*6,dirt:.12+R()*.45}));walls.push([[x-Math.cos(a)*.6,y-Math.sin(a)*.6],[x+Math.cos(a)*.6,y+Math.sin(a)*.6]])}
   return{list,walls,remove(){for(const k in f.k){const q=f.k[k];q.l=q.l.filter(p=>!list.includes(p))}}}}
