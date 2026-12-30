@@ -90,31 +90,6 @@ function shell(P,y0,y1,A,B,gap,m,flare=0){const N=20,K=8,pos=[],uv=[],ix=[];for(
 const box=(w,h,d,m,x=0,y=0,z=0)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);return b},rod=(r,l,m,x=0,y=0,z=0,r2=r)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(r,r2,l,12),m);b.position.set(x,y,z);return b};
 // top of the head in another colour: an egg shape, tilted so that it covers the back and leaves the face free
 function dome(P,m,grow=.006,down=.56,tilt=-.5){const h=P.head,ry=.125,s=new THREE.Mesh(new THREE.SphereGeometry(1,36,20,0,PI*2,0,PI*down).rotateX(tilt),m),o=new THREE.Group();s.scale.set(h.rx+grow,ry+grow,h.rz+grow);o.position.set(h.x,h.top-ry,h.z);o.add(s);return o}
-// Profile-photo face surface follows the animated head bone.
-function portrait(P, loader, path, crop, bodyWidth = 1) {
-  const place = P.a.W.setPosition;
-  const proportions = new THREE.Vector3(bodyWidth, 1, bodyWidth);
-  P.a.W.setPosition = function (...position) {
-    this.scale(proportions);
-    return place.apply(this, position);
-  };
-  const texture = loader.load(path);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const geometry = new THREE.CircleGeometry(1, 48);
-  const positions = geometry.attributes.position;
-  const uv = geometry.attributes.uv;
-  const head = P.head;
-  const [left, top, right, bottom] = crop;
-  for (let i = 0; i < positions.count; i++) {
-    const x = positions.getX(i), y = positions.getY(i);
-    positions.setXYZ(i, head.x + x * head.rx * .98,
-      head.top - .125 + y * .125,
-      head.z + head.rz + .008 + .012 * (1 - x * x));
-    uv.setXY(i, left + (right-left)*(x+1)/2, 1-(top+(bottom-top)*(1-y)/2));
-  }
-  geometry.computeVertexNormals();
-  P.on('Head', new THREE.Mesh(geometry, mat('#ffffff', {map:texture, roughness:.85})));
-}
 // is the straight way free of tables, benches and walls?
 const free=(S,x0,y0,x1,y1,r=.36)=>{const l=hypot(x1-x0,y1-y0),n=max(1,Math.ceil(l/.2));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;for(const[a,b]of S){const dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);if(hypot(x-a[0]-dx*t,y-a[1]-dy*t)<r)return false}}return true};
 // legs that fit the speed
@@ -127,11 +102,13 @@ const far=(ctx,x,y)=>hypot(ctx.cam.position.x-x,-ctx.cam.position.z-y,ctx.cam.po
 
 // ---------- 1. the vlogger. s = metres beside the hostel door, o = metres out from the wall
 function vlogger(ctx){const{scene,PP,me,side}=ctx,W=side('boys',2),spot=s=>W.P(.5,s,7.9),A=4.6,B=8.2;const[x,y]=spot(A);
-  const P=person(PP,scene,{k:3,x,y,tone:.18,shirt:'#d6a0ad',shorts:'#2b4a78'}),a=P.a,h=P.head;
-  portrait(P,ctx.TL,'fun/portraits/vlogger.jpg',[.235,.20,.745,.83],1.08);
+  const P=person(PP,scene,{k:4,x,y,tone:.35,shirt:'#f4f2ea',shorts:'#2b4a78'}),a=P.a,h=P.head;
   // hair: many small tufts, red and black
-  {const n=230,m=new THREE.InstancedMesh(new THREE.ConeGeometry(.012,.035,6).translate(0,.012,0),mat('#ffffff',{roughness:.6}),n),o=new THREE.Object3D(),c=new THREE.Color(),up=V(0,1,0),ry=.125;let k=0;for(let i=0;i<900&&k<n;i++){const t=i*2.39996,u=1-i/420,r=Math.sqrt(max(0,1-u*u)),d=V(cos(t)*r,u,sin(t)*r);if(u<-.35)break;if(d.y<.42+d.z*.38-(d.z<0?.5*-d.z:0))continue;o.position.set(h.x+d.x*(h.rx+.004),h.top-ry+d.y*(ry+.004),h.z+d.z*(h.rz+.004));o.quaternion.setFromUnitVectors(up,V(d.x*.8,d.y*.8+.55,d.z*.7-.12).normalize());o.scale.setScalar(.85+(i*7%10)*.045);o.updateMatrix();m.setMatrixAt(k,o.matrix);m.setColorAt(k,c.set(((d.x*3.2+9)|0)%2?'#17110f':i%3?'#d3151b':'#ef2a22'));k++}m.count=k;m.frustumCulled=false;
-   P.on('Head',dome(P,mat('#1a1110'),.003,.5,-.45),m)}
+  {const n=230,m=new THREE.InstancedMesh(new THREE.ConeGeometry(.017,.075,5).translate(0,.028,0),mat('#ffffff',{roughness:.6}),n),o=new THREE.Object3D(),c=new THREE.Color(),up=V(0,1,0),ry=.125;let k=0;for(let i=0;i<900&&k<n;i++){const t=i*2.39996,u=1-i/420,r=Math.sqrt(max(0,1-u*u)),d=V(cos(t)*r,u,sin(t)*r);if(u<-.35)break;if(d.y<.42+d.z*.38-(d.z<0?.5*-d.z:0))continue;o.position.set(h.x+d.x*(h.rx+.004),h.top-ry+d.y*(ry+.004),h.z+d.z*(h.rz+.004));o.quaternion.setFromUnitVectors(up,V(d.x*.8,d.y*.8+.55,d.z*.7-.12).normalize());o.scale.setScalar(.85+(i*7%10)*.045);o.updateMatrix();m.setMatrixAt(k,o.matrix);m.setColorAt(k,c.set(((d.x*3.2+9)|0)%2?'#17110f':i%3?'#d3151b':'#ef2a22'));k++}m.count=k;m.frustumCulled=false;
+   const dk=mat('#101114',{roughness:.15,metalness:.3}),gl=new THREE.Group();for(const e of[-1,1]){gl.add(box(.066,.046,.012,dk,e*.038,0,0),box(.056,.036,.004,mat('#2f6fd0',{roughness:.08,metalness:.6}),e*.038,0,.007));gl.add(box(.006,.008,.13,dk,e*(h.rx+.012),0,-.065))}gl.add(box(.02,.008,.01,dk));gl.position.set(h.x,h.top-.05,h.z+h.rz+.016);gl.rotation.x=-.38;P.on('Head',dome(P,mat('#1a1110'),.003,.5,-.45),m,gl)}
+  // open shirt with a loud pattern, and wide short sleeves
+  {const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.fillStyle='#0fa3a3';q.fillRect(0,0,128,128);for(let i=0;i<16;i++){const X=(i%4)*32+((i>>2)%2)*16,Y=(i>>2)*32+12;q.fillStyle=['#ffd23f','#ff5d8f','#ffffff','#ff8c2e'][i*5%4];for(let k=0;k<5;k++){q.beginPath();q.arc(X+cos(k*1.257)*6,Y+sin(k*1.257)*6,4.6,0,7);q.fill()}q.fillStyle='#7a2048';q.beginPath();q.arc(X,Y,3,0,7);q.fill()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.repeat.set(1.6,1.6);const m=mat('#ffffff',{map:t,side:THREE.DoubleSide});
+   P.on('Spine1',shell(P,.86,1.44,.42,PI*2-.42,.028,m,.02));for(const s of['R','L']){const p=P.at(s+' UpperArm'),e=P.at(s+' Forearm'),d=e.clone().sub(p),l=d.length()*.86,z=new THREE.Mesh(new THREE.CylinderGeometry(.07,.086,l,16,1,true),m);z.quaternion.setFromUnitVectors(V(0,-1,0),d.clone().normalize());z.position.copy(p).addScaledVector(d.normalize(),l/2-.015);P.on(s+' UpperArm',z)}}
   // selfie stick, phone and ring light
   const rig=new THREE.Group(),black=mat('#16181c',{roughness:.4}),screen=new THREE.MeshBasicMaterial({color:'#9fd0ff'}),glow=new THREE.MeshBasicMaterial({color:'#fff6df'}),stick=rod(.008,1,mat('#c9ced2',{metalness:.6,roughness:.3})),phone=new THREE.Group();
   phone.add(box(.078,.16,.01,black),box(.07,.145,.002,screen,0,0,.006));{const r=new THREE.Mesh(new THREE.TorusGeometry(.062,.008,8,28),glow);r.position.set(0,.15,0);phone.add(r)}rig.add(stick,phone);const live=tag(.11,true);live.set(LIVE[0]);rig.add(live);P.g.add(rig);
