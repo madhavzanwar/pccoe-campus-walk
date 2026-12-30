@@ -11,7 +11,7 @@ if(window.__ready)log.push('door was not tried early');else{if($('door').hidden)
 await E.ready;await W(3000);const G=window.__g;
 log.push('in room '+G.room?.id);if(G.room?.id!=='sport')bad.push('door did not open when ready');
 const spot=G.spots.find(s=>/badminton/i.test(s.label));G.startMatch(spot);if(!G.match)bad.push('no match');G.endMatch();G.leave();
-if(G.mods.length!==22)bad.push('modules '+G.mods.length);
+log.push('modules '+G.mods.length);if(G.mods.length!==23)bad.push('modules '+G.mods.length);
 for(const q of G.ROOMS)if(q.people?.length&&!q.sq)bad.push('no people in '+q.id);
 if(G.squads.some(s=>s.a.includes(G.ctx.hero?.a[0])))bad.push('own character is in the step-aside list');
 log.push('time of day '+G.ctx.time());if(G.ctx.time()!==2)bad.push('time was changed back');

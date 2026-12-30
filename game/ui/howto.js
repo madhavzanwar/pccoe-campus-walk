@@ -7,7 +7,7 @@ const LINES=[
  ['Move',touch?'Left stick: walk. Drag on the right: look around.':'W A S D: walk. Shift: faster. Drag with the mouse: look around. 1, 2, 3 or Tab: walk, scooter, drone.'],
  ['Do things',touch?'Tap the blue button at doors, people, food and games.':'Press E, or the blue button, at doors, people, food and games.'],
  ['Get in','All gates are open. Only Gate 3 asks for an ID card. On a scooter every gate wants a helmet. The Xerox shop at Gate 3 sells both.'],
- ['Earn coins','You start with 150 coins. Open Jobs to earn more. Open the map to find any place.']];
+ ['Earn coins','You start with 150 coins. Open Jobs to earn more. Open the map to find any place. The Central library has a maths quiz.']];
 const D=el('dialog.panel.howto',{'aria-label':'How to play'},el('header',{},el('h2',{},'How to play')),el('div.body',{},el('ol',{},LINES.map(([a,b])=>el('li',{},el('b',{},a),el('span',{},b)))),el('button.go',{type:'button',onclick:()=>D.close()},'Start walking')));
 D.addEventListener('close',()=>{done();$('c').focus()});D.addEventListener('keydown',e=>{e.stopPropagation()});document.body.append(D);
 export const howto=()=>{if(!D.open)D.showModal()};
