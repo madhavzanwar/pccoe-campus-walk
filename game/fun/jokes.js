@@ -17,6 +17,8 @@ const SLEEPER='I am reading with my forehead.';
 const CODER='It works! Nobody touch anything. Nobody breathe.';
 const WINDOWS=['Window 1: Not here. Go to window 2.','Window 2: Not here. Go to window 3.','Window 3: Who sent you? Go to window 1.','Window 1: Lunch time.'];
 const LEGDAY='Today is leg day. So I am leaving.';
+const BORROW=['Bro, give your charger. Five minutes only.','Bro, that shirt. I have an interview. Some day.','Bro, scooter keys. Petrol? What is petrol?','Bro, one last thing...'];
+const BORROW_YES=['OK, take it','No bro'],BORROW_SAY=['You are a real friend. I will return it in the next life.','Wow. After all I took from you.'];
 //LISTS
 // ---------- end of the words ----------
 
@@ -56,5 +58,8 @@ export async function build(ctx){
   arrive(()=>inRoom('clab')&&near(spot('clab',0,0),5),()=>voice(who('clab',spot('clab',0,.5)),CODER,6,'coder',1.6));
   let step=0;for(let k=0;k<3;k++)arrive(()=>inRoom('admin')&&near(spot('admin',-2.2+k*2.5,-.9),1.2),()=>{if(k!==step%3)return;const p=spot('admin',-2.2+k*2.5,.6);voice(p,WINDOWS[step],6,'window',1.9);step=(step+1)%WINDOWS.length});
   arrive(()=>inRoom('gym'),()=>voice(who('gym',spot('gym',0,-3)),LEGDAY,7,'legs'));
+  // at the boys hostel door side; he asks for things, never for coins
+  const m=ROOMS.find(q=>q.id==='mess'),BP=[m.out[0]+m.n[0]*3-m.n[1]*4,m.out[1]+m.n[1]*3+m.n[0]*4];let want=0;
+  arrive(()=>outside()&&me.mode==='walk'&&near(BP,3),()=>ask({name:'Hostel friend',text:BORROW[min(want,3)],options:BORROW_YES.map((t,i)=>({t,go(){if(!i)want=(want+1)%4;voice(BP,BORROW_SAY[i],4,'borrow')}}))}));
 //JOKES
   return{always:true,c:[0,0],test:{spot},update(dt){for(const f of tick)f(dt)}}}
