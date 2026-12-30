@@ -1,5 +1,5 @@
 // All screens around the game. It talks to the game only through window.__g and the buttons in index.html.
-import {store as S,save,stamps,$,el,icon} from './store.js';
+import {store as S,save,stamps,$,el,icon,resetGame} from './store.js';
 import {preview,BODIES,SHIRTS,TROUSERS,TONES,BAGS,toneColor} from './person.js';
 import {radar,compass,bigMap,spot,GOAL,SHORT} from './map.js';
 import {PLACES,QUESTS,state,target,tracked,start as startQuests} from './quests.js';
@@ -36,7 +36,10 @@ const settings=()=>{const m=el('output',{},S.mouse.toFixed(1)+'×');open('Settin
   seg('Text size',[[1,'Normal'],[1.15,'Large'],[1.3,'Largest']],S.text,v=>{S.text=v;save();looks()}),
   tog('Stronger contrast',S.contrast,v=>{S.contrast=v;save();looks()}),
   el('div.row',{},el('button',{onclick:character},'Change my character')),
-  el('h3',{},'Controls'),el('button',{type:'button',onclick(){D.close();import('./howto.js').then(m=>m.howto())}},'Show "How to play"'),el('dl.keys',{},KEYS.flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)])),el('p.hint',{},'Your choices are kept on this device only.')])};
+  el('h3',{},'Controls'),el('button',{type:'button',onclick(){D.close();import('./howto.js').then(m=>m.howto())}},'Show "How to play"'),el('dl.keys',{},KEYS.flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)])),el('p.hint',{},'Your choices are kept on this device only.'),
+  el('h3',{},'Start again'),el('p.hint',{},'Puts your whole progress back to zero.'),el('button.danger',{type:'button',onclick:askReset},'Reset game')])};
+// asks once, then everything starts from the beginning
+const askReset=()=>{const no=el('button',{type:'button',onclick:settings},'No, keep my game');open('Reset the whole game?','ask',[el('p.lead',{},'You will lose all coins, stamps, finished jobs, awards, your ID card, helmet and everything you bought. This cannot be undone.'),el('p.hint',{},'Your name, character, sound and graphics choices stay.'),el('div.row',{},no,el('button.danger',{type:'button',onclick(){this.disabled=true;resetGame()}},'Yes, reset everything'))]);no.focus()};
 const character=()=>{const d=dresser();open('My character','who',[d.wrap],'',()=>d.end())};
 const foot=b=>{const xs=b.p.map(q=>q[0]),ys=b.p.map(q=>-q[1]),a=Math.min(...xs),c=Math.min(...ys),w=Math.max(...xs)-a,h=Math.max(...ys)-c,s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',`${a-4} ${c-4} ${w+8} ${h+8}`);s.setAttribute('aria-hidden','true');const p=document.createElementNS(s.namespaceURI,'polygon');p.setAttribute('points',b.p.map(q=>q[0]+','+-q[1]).join(' '));s.append(p);return s};
 const book=()=>{const got=stamps(),n=GOAL.filter(b=>got[b.id]).length+PLACES.filter(p=>got[p[0]]).length,all=GOAL.length+PLACES.length;open('Stamp book','book',[el('p.lead',{},n===all?`All ${all} stamps collected. You know the whole campus.`:`${n} of ${all} collected. Walk close to a place to get its stamp. Each new stamp pays 10 coins.`),el('ol.stamps',{},GOAL.map((b,i)=>el('li',{className:got[b.id]?'got':''},foot(b),el('b',{},SHORT[b.id]),got[b.id]?el('span',{},'Collected'):el('button',{onclick(){map({x:0,y:0,b})}},'Find it'))).concat(PLACES.map(([id,name,hint])=>el('li',{className:got[id]?'got':''},el('b',{},name),el('span',{},got[id]?'Collected':hint)))))])};

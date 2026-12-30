@@ -3,7 +3,11 @@ const KEY='pccoeUI',DEF={name:'',look:{k:4,shirt:'#a9bfe0',shorts:'#1b2340',tone
 let S;try{const s=JSON.parse(localStorage[KEY]||'{}');S={...DEF,...s,look:{...DEF.look,...s.look},quests:{...s.quests}}}catch{S={...DEF,look:{...DEF.look},quests:{}}}
 // the game now starts with the view from behind. Older saves get it once too, after that your own choice is kept
 if(!S.behind2){S.behind=S.behind2=true}
-export const store=S,save=()=>{try{localStorage[KEY]=JSON.stringify(S)}catch{}};
+let gone=false;export const store=S,save=()=>{if(gone)return;try{localStorage[KEY]=JSON.stringify(S)}catch{}};
+// Start again from zero: coins, stamps, jobs, ID card, helmet, bought things, awards and attendance go. Only the choices in KEEP stay.
+// `gone` and pagehide stop the running game from writing the old progress back before the page has loaded again.
+const KEEP=['name','look','quality','sound','volume','mouse','behind','behind2','text','contrast'];
+export const resetGame=()=>{const k=JSON.stringify(Object.fromEntries(KEEP.map(n=>[n,S[n]]))),wipe=()=>{try{localStorage[KEY]=k;localStorage.removeItem('pccoeStamps');localStorage.removeItem('pccoeHow')}catch{}};gone=true;wipe();addEventListener('pagehide',wipe);location.reload()};
 // buildings are saved by game.js, the other places (S.places) by quests.js
 export const stamps=()=>{try{return{...JSON.parse(localStorage.pccoeStamps||'{}'),...S.places}}catch{return{...S.places}}};
 export const $=i=>document.getElementById(i);
