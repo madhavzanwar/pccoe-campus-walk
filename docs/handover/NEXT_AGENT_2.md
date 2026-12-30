@@ -1,4 +1,6 @@
 # Continue here (30 December, 11:50). Newer than NEXT_AGENT.md
+
+**The owner decided: only Claude A continues these jobs.**
 `main` works and has none of the work below. Everything below is on its own branch, pushed, syntax-checked. Nothing of it is merged. All helpers were stopped, some in the middle of an edit: read the code before trusting it.
 
 | Order | Branch | State | Left to do |
