@@ -101,7 +101,7 @@ export async function build(ctx){const all=[vlogger(ctx),teacher(ctx),messman(ct
 const far=(ctx,x,y)=>hypot(ctx.cam.position.x-x,-ctx.cam.position.z-y,ctx.cam.position.y),hudOff=()=>document.getElementById('hud').hidden||document.getElementById('hud').classList.contains('match');
 
 // ---------- 1. the vlogger. s = metres beside the hostel door, o = metres out from the wall
-function vlogger(ctx){const{scene,PP,me,side}=ctx,W=side('boys',2),spot=s=>W.P(.5,s,7.9),A=4.6,B=8.2;const[x,y]=spot(A);
+function vlogger(ctx){const{scene,PP,me,side}=ctx,W=side('boys',0),spot=s=>W.P(.5,s,7.9),A=4.6,B=8.2;const[x,y]=spot(A);
   const P=person(PP,scene,{k:4,x,y,tone:.35,shirt:'#f4f2ea',shorts:'#2b4a78'}),a=P.a,h=P.head;
   // hair: many small tufts, red and black
   {const n=230,m=new THREE.InstancedMesh(new THREE.ConeGeometry(.017,.075,5).translate(0,.028,0),mat('#ffffff',{roughness:.6}),n),o=new THREE.Object3D(),c=new THREE.Color(),up=V(0,1,0),ry=.125;let k=0;for(let i=0;i<900&&k<n;i++){const t=i*2.39996,u=1-i/420,r=Math.sqrt(max(0,1-u*u)),d=V(cos(t)*r,u,sin(t)*r);if(u<-.35)break;if(d.y<.42+d.z*.38-(d.z<0?.5*-d.z:0))continue;o.position.set(h.x+d.x*(h.rx+.004),h.top-ry+d.y*(ry+.004),h.z+d.z*(h.rz+.004));o.quaternion.setFromUnitVectors(up,V(d.x*.8,d.y*.8+.55,d.z*.7-.12).normalize());o.scale.setScalar(.85+(i*7%10)*.045);o.updateMatrix();m.setMatrixAt(k,o.matrix);m.setColorAt(k,c.set(((d.x*3.2+9)|0)%2?'#17110f':i%3?'#d3151b':'#ef2a22'));k++}m.count=k;m.frustumCulled=false;
