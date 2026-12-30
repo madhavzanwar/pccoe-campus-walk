@@ -5,7 +5,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {ask,bubble,hush,bag,keep,onBag,talking} from './talk.js';
 import {el} from '../ui/store.js';
 import {Squad} from '../athlete.js';
-import {DRAIN,strip} from '../places.js';
+import {DRAIN,strip,BENCHES} from '../places.js';
 import {WAYS as TALAV,inLake} from '../talav_plan.js';
 const {hypot,sin,cos,atan2,min,max,sqrt,PI}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),BACK=180,REACH=1.1;
 const on=k=>bag.got[k]===true;
@@ -25,11 +25,11 @@ const BOARDS=[// road, metres along it, side, words
  ['main',300,1,['QUIET PLEASE','Submission is tomorrow.','Soft crying is allowed.'],'#e9f7e4','#1c4a24'],
  ['two',60,1,['SHORTCUT TO CLASS','Wake up 10 minutes early'],'#fff6d8','#5a3a08'],
  ['two',150,-1,['PROXY IS OUT OF STOCK','Please bring yourself'],'#efe6fb','#41226b']];
-const css=`#coins{position:absolute;right:16px;top:70px;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;font-weight:700}#coins i{width:20px;height:20px;border-radius:50%;background:#f6b81e;border:3px solid #b97a06;flex:none}
+const css=`#coins{position:absolute;right:16px;top:70px;display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;width:148px;min-height:52px;padding:6px 14px;border-radius:10px;font-weight:700}#coins small{flex-basis:100%;font-size:.78rem;font-weight:600;line-height:1.1;white-space:nowrap}#coins .mid b{color:#a85a00}#coins .bad b{color:#c4161c}#coins i{width:20px;height:20px;border-radius:50%;background:#f6b81e;border:3px solid #b97a06;flex:none}
 #coins.got i{animation:cj .35s}@keyframes cj{50%{transform:translateY(-8px) scale(1.25)}}#coins em{position:absolute;right:100%;margin-right:6px;font:700 1.3rem Inter,system-ui,sans-serif;color:#ffd34d;text-shadow:0 1px 3px #000,0 0 6px #000;animation:cu .9s forwards;pointer-events:none}@keyframes cu{to{transform:translateY(-34px);opacity:0}}
-#funkeys{position:absolute;right:16px;top:124px;display:grid;gap:6px}#funkeys button{width:50px;height:50px;border-radius:50%;padding:0;font-size:.72rem}.match :is(#coins,#funkeys),.touring :is(#coins,#funkeys){display:none!important}
-@media(max-width:820px) and (min-height:481px){#coins{right:10px;top:298px;width:48px;min-height:48px;flex-direction:column;justify-content:center;gap:1px;padding:0;font-size:.8rem}#coins i{width:16px;height:16px}#funkeys{right:10px;top:354px}#funkeys button{width:48px;height:48px}}
-@media(max-height:480px){#coins{right:10px;top:62px}#funkeys{right:10px;top:112px;gap:4px}#funkeys button{width:44px;height:44px;min-height:44px}}@media(prefers-reduced-motion:reduce){#coins.got i{animation:none}}`;
+#funkeys{position:absolute;right:16px;top:130px;display:grid;gap:6px}#funkeys button{width:50px;height:50px;border-radius:50%;padding:0;font-size:.72rem}.match :is(#coins,#funkeys),.touring :is(#coins,#funkeys){display:none!important}
+@media(max-width:820px) and (min-height:481px){#coins{right:4px;top:298px;width:62px;min-height:66px;flex-flow:column;justify-content:center;gap:1px;padding:0;font-size:.8rem}#coins small{flex:none;font-size:.62rem;letter-spacing:-.02em;text-align:center;white-space:normal}#coins small b{display:block;font-size:.8rem}#coins i{width:16px;height:16px}#funkeys{right:10px;top:370px}#funkeys button{width:48px;height:48px}}
+@media(max-height:480px){#coins{right:10px;top:62px}#funkeys{right:10px;top:120px;gap:4px}#funkeys button{width:44px;height:44px;min-height:44px}}@media(prefers-reduced-motion:reduce){#coins.got i{animation:none}}`;
 // one geometry from many simple coloured pieces: [shape, colour, place, size, turn]
 const made=l=>mergeGeometries(l.map(([g,c,p=[0,0,0],s=[1,1,1],r=[0,0,0]])=>{g=g.clone().applyMatrix4(new THREE.Matrix4().compose(V(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),V(...s)));const n=g.attributes.position.count,a=new Float32Array(n*3),k=new THREE.Color(c);for(let i=0;i<n;i++)a.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g}));
 // sounds made in code
@@ -37,6 +37,9 @@ const tone=(sr,s,f)=>{const a=new Float32Array(s*sr|0);for(let i=0;i<a.length;i+
 const ting=sr=>tone(sr,.55,t=>{const n=(f,t)=>t<0?0:(sin(6.283*f*t)+.35*sin(6.283*f*2.01*t))*Math.exp(-t*9)*min(1,t*400);return .3*(n(1568,t)+n(2093,t-.085))});
 const paa=sr=>{const N=[[0,.2,392],[.25,.2,392],[.5,.5,262]];let p=0;return tone(sr,1.05,t=>{const q=N.find(q=>t>=q[0]&&t<q[0]+q[1]);if(!q)return 0;const u=t-q[0],f=q[2]*(q[2]<300?1-.25*u/q[1]:1+.02*sin(40*u));p+=6.283*f/sr;let v=0;for(let k=1;k<8;k++)v+=sin(p*k)/k**.8;return .16*v*min(1,u*80,(q[1]-u)*40)})};
 const pop=sr=>tone(sr,.5,t=>.5*(Math.random()*2-1)*Math.exp(-t*(t<.03?20:14))+(t<.05?.5*sin(6.283*(300-3000*t)*t):0));
+
+// The attendance joke: bag.att in percent. Seconds for one percent down (roaming outside) and up (library, study hall, benches)
+const DOWN=14,UP=4,LOW=35,STUDY=['lib','cs'];bag.att??=74;
 
 export async function build(ctx){const{scene,solids,blocks,me,ROAD,ROOMS,CAN,FIELD,sign,Batch,M,inside,cam}=ctx,W=DRAIN.W;
   document.head.append(el('style',{},css));const G=()=>window.__g,$=i=>document.getElementById(i);
@@ -64,8 +67,8 @@ export async function build(ctx){const{scene,solids,blocks,me,ROAD,ROOMS,CAN,FIE
   cm.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.5;')};
   const coins=new THREE.InstancedMesh(cg,cm,C.length),o=new THREE.Object3D(),col=new THREE.Color();coins.name='coins';coins.frustumCulled=false;C.forEach((c,i)=>{o.position.set(c.x,1,-c.y);o.updateMatrix();coins.setMatrixAt(i,o.matrix);coins.setColorAt(i,col.set(c.v>1?'#1f7bff':'#ffb514'))});scene.add(coins);
   // ---------- counter and shop
-  const num=el('span'),btn=el('button',{type:'button',onclick:()=>shop()},el('i'),num),keys=el('div');btn.id='coins';keys.id='funkeys';$('hud').append(btn,keys);let touch=matchMedia('(pointer:coarse)').matches;
-  const show=()=>{num.textContent=bag.coins;btn.setAttribute('aria-label',`${bag.coins} coins. Open the coin shop`);btn.title='Coin shop (C)';keys.replaceChildren(...(touch?[['horn','Horn',horn],['jump','Jump',jump],['confetti','Party',confetti]]:[]).filter(q=>on(q[0])).map(q=>el('button',{type:'button','aria-label':q[1],onclick:q[2]},q[1])))};onBag(show);
+  const num=el('span'),att=el('small'),btn=el('button',{type:'button',onclick:()=>shop()},el('i'),num,att),keys=el('div');btn.id='coins';keys.id='funkeys';$('hud').append(btn,keys);let touch=matchMedia('(pointer:coarse)').matches;
+  let had='';const show=()=>{num.textContent=bag.coins;att.replaceChildren('Attendance ',el('b',{},bag.att+'%'));att.className=bag.att<60?'bad':bag.att<75?'mid':'';btn.setAttribute('aria-label',`${bag.coins} coins, attendance ${bag.att} percent. Open the coin shop`);btn.title='Coin shop (C)';const k=[touch,on('horn'),on('jump'),on('confetti')].join();if(k===had)return;had=k;/* new buttons only when something changed, so no tap gets lost */keys.replaceChildren(...(touch?[['horn','Horn',horn],['jump','Jump',jump],['confetti','Party',confetti]]:[]).filter(q=>on(q[0])).map(q=>el('button',{type:'button','aria-label':q[1],onclick:q[2]},q[1])))};onBag(show);
   addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){touch=true;show()}},true);
   function shop(pg=0,note=''){if(!G()||G().match)return;const n=Math.ceil(GOODS.length/3),l=GOODS.slice(pg*3,pg*3+3);
     ask({name:'Coin shop',text:(note||'Welcome! Fixed price, no bargaining, not even for toppers.')+`\nYou have ${bag.coins} ${bag.coins===1?'coin':'coins'}.`,options:[...l.map(q=>{const b=bag.got[q.k];return{t:b?`${q.n}: ${b===true?'on':'off'} (tap to switch ${b===true?'off':'on'})`:`${q.n}: ${q.c} coins`,go(){
@@ -109,10 +112,14 @@ export async function build(ctx){const{scene,solids,blocks,me,ROAD,ROOMS,CAN,FIE
     else{const q=hypot(bed[0]-d.x,bed[1]-d.y);if(q>.3&&d.t<40&&!(far>60))walk(...bed,1.7,dt);else{d.x=bed[0];d.y=bed[1];d.st='sleep';d.t=0;d.b=1}}
     if(!dog.visible)return;const z=d.st==='sleep';asleep.visible=z;awake.visible=legs.visible=tail.visible=!z;dog.position.set(d.x,.05,-d.y);dog.rotation.y=d.f;if(z){asleep.scale.y=1+.035*sin(now*1.7);return}tail.rotation.set(sin(now*13)*.6,0,0);awake.position.y=d.w?Math.abs(sin(d.s*7))*.018:0;for(let i=0;i<4;i++){o.position.set(i<2?.22:-.22,.38,i%2?.075:-.075);o.rotation.set(0,0,d.w?sin(d.s*7+(i===0||i===3?0:PI))*.55:0);o.updateMatrix();legs.setMatrixAt(i,o.matrix)}o.rotation.set(0,0,0);legs.instanceMatrix.needsUpdate=true};
   const got=c=>{const first=!bag.coins&&!Object.keys(bag.got).length;bag.coins+=c.v;keep();play('coin ting',c.v>1?.8:.5,{rate:c.v>1?1.25:1});btn.classList.remove('got');void btn.offsetWidth;btn.classList.add('got');const e=el('em',{},'+'+c.v);btn.append(e);setTimeout(()=>e.remove(),900);if(c.v>1)ctx.say('Attendance coin! +10. Your HOD is proud.',3);else if(first)ctx.say(touch?'Your first coin! Tap the coin counter to open the shop.':'Your first coin! Press C to open the coin shop.',4)};
+  let aT=0,ax=me.x,ay=me.y;const told={};const tell=(k,t)=>{if(now<(told[k]||0))return;told[k]=now+60;ctx.say(t,4)};
+  const attend=(dt,g)=>{const v=hypot(me.x-ax,me.y-ay)/max(dt,1e-3);ax=me.x;ay=me.y;if(!$('start').hidden||g.match||me.mode==='fly'||talking())return;
+    const study=g.room?STUDY.includes(g.room.id):BENCHES.some(b=>hypot(b.p[0]-me.x,b.p[1]-me.y)<3.5);if(study)aT=max(0,aT)+dt/UP;else if(!g.room&&v>.4)aT=min(0,aT)-dt/DOWN;else return;if(Math.abs(aT)<1)return;
+    const was=bag.att;bag.att=max(min(LOW,was),min(100,was+(aT>0?1:-1)));aT=0;if(bag.att===was)return;keep();if(was<75&&bag.att>=75)tell('ok','Attendance 75%. You are now legally a student.');else if(was>=60&&bag.att<60)tell('low','Attendance below 60%. The HOD wants to meet your parents.')};
   show();
-  return{always:true,c:[0,0],test:{C,d,boards,shop,jump,confetti,horn,clear,hat,specs,get J(){return J}},update(dt){now+=dt;const g=G();if(!g)return;const f=ctx.sfx;if(f&&sfx!==f){sfx=f;f.add('coin ting',ting);f.add('funny horn',paa);f.add('confetti pop',pop)}
+  return{always:true,c:[0,0],test:{C,d,attend,boards,shop,jump,confetti,horn,clear,hat,specs,get J(){return J}},update(dt){now+=dt;const g=G();if(!g)return;const f=ctx.sfx;if(f&&sfx!==f){sfx=f;f.add('coin ting',ting);f.add('funny horn',paa);f.add('confetti pop',pop)}
     if(!hooked&&g.ui?.hero?.person){hooked=true;const was=scene.onBeforeRender;scene.onBeforeRender=function(...q){was?.apply(this,q);dressMe()}}paint();
     coins.visible=!g.match;const can=$('start').hidden&&me.mode!=='fly'&&!g.match&&!$('hud').classList.contains('touring')&&!(!g.room&&ctx.low?.(me.x,me.y)<-1),X=cam.position.x,Y=-cam.position.z;
     C.forEach((c,i)=>{if(c.off>0){c.off-=dt;c.t+=dt}else if(can&&hypot(c.x-me.x,c.y-me.y)<REACH){c.off=BACK;c.t=0;got(c)}if(hypot(c.x-X,c.y-Y)>110&&!(c.off>0))return;const u=c.off>0?min(1,c.t/.4):0;o.position.set(c.x,1+.05*sin(now*2+i)+u*.9,-c.y);o.rotation.y=now*1.6+i+u*9;o.scale.setScalar(max(1e-4,1-u*u));o.updateMatrix();coins.setMatrixAt(i,o.matrix)});coins.instanceMatrix.needsUpdate=true;o.rotation.set(0,0,0);o.scale.setScalar(1);
     if(Jv||J>0){if(me.mode!=='walk'||g.match)J=Jv=0;else{Jv-=3.4*dt;J=max(0,min(roof(),J+Jv*dt));if(J&&g.within(me.x,me.y,1.7+J))J=0;if(!J&&Jv<0)Jv=0;cam.position.y+=J*($('view').getAttribute('aria-pressed')==='true'?.35:1)}}
-    fall(dt);dogs(dt)}}}
+    fall(dt);dogs(dt);attend(dt,g)}}}
