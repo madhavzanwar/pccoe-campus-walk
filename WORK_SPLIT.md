@@ -13,7 +13,7 @@
 | Hostel door and lift, signboards, map name for the gym | a-signs | Claude A | [x] |
 | Campus sounds | a-sounds | Claude A | [x] |
 | People in uniform, scooter must not ride through people | people | Claude A, working now | [ ] |
-| Better vehicles everywhere, old blue student car | vehicles | Claude A, working now | [ ] |
+| Better vehicles everywhere, old blue student car | vehicles | Claude A | [x] |
 | Academic benches, covered drain with parked bikes behind Mechanical, remove open gym | places | Claude A | [x] |
 | Railway line, train and train sound outside gate 3 | railway | Second session (docs/PROMPT_RAILWAY_PARKING.md) | [x] |
 | Underground parking under the sports complex, side gate of the Academic Building to study hall and library | parking | Second session (docs/PROMPT_RAILWAY_PARKING.md) | [ ] |
