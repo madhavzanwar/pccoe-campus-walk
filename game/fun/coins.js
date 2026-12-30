@@ -52,7 +52,7 @@ export async function build(ctx){const{scene,solids,blocks,me,ROAD,ROOMS,CAN,FIE
   // ---------- notice boards: one drawing each, words on both sides
   const posts=new Batch(),boards=[];for(const[r,d,s,lines,bg,ink]of BOARDS){const q=on1(ROAD[r],d,s*(r==='main'?4.3:3.6)),p=free(...q.p,1.25,6,(x,y)=>Object.values(ROAD).every(l=>l.slice(1).every((b,i)=>seg(x,y,l[i],b)>3.4)));if(!p)continue;
     const a=atan2(q.u[1],q.u[0])+.6*s,u=[cos(a),sin(a)],n=[u[1],-u[0]];/* turned a little towards the people who walk along the road */for(const e of[-.85,.85])posts.box(p[0]+u[0]*e,p[1]+u[1]*e,0,u,.07,.07,2.1,'#5d4a38');posts.box(...p,1.06,u,2.02,.05,1.02,'#4a3a2b',true);
-    const m=sign('',1.92,.92,{bg,ink,lines}),f=m.geometry;f.translate(0,0,.03);m.geometry=mergeGeometries([f,f.clone().rotateY(PI)]);m.position.set(p[0],1.57,-p[1]);m.rotation.y=atan2(n[0],-n[1]);m.name='funny board';scene.add(m);solids.push([[p[0]-u[0]*.9,p[1]-u[1]*.9],[p[0]+u[0]*.9,p[1]+u[1]*.9]]);boards.push([...p,n])}
+    const m=sign('',1.92,.92,{bg,ink,lines}),f=m.geometry;f.translate(0,0,.045);m.geometry=mergeGeometries([f,f.clone().rotateY(PI)]);m.position.set(p[0],1.57,-p[1]);m.rotation.y=atan2(n[0],-n[1]);m.name='funny board';scene.add(m);solids.push([[p[0]-u[0]*.9,p[1]-u[1]*.9],[p[0]+u[0]*.9,p[1]+u[1]*.9]]);boards.push([...p,n])}
   if(boards.length){const m=posts.mesh(M.paint,false);m.name='funny board posts';scene.add(m)}
   // ---------- coins
   const C=[],add=(x,y,v=1,far=4,ok)=>{const p=free(x,y,1.05,far,ok);if(p&&!C.some(c=>hypot(c.x-p[0],c.y-p[1])<2.5))C.push({x:p[0],y:p[1],v,h:1,t:0,off:0})};
@@ -114,7 +114,7 @@ export async function build(ctx){const{scene,solids,blocks,me,ROAD,ROOMS,CAN,FIE
   const got=c=>{const first=!bag.coins&&!Object.keys(bag.got).length;bag.coins+=c.v;keep();play('coin ting',c.v>1?.8:.5,{rate:c.v>1?1.25:1});btn.classList.remove('got');void btn.offsetWidth;btn.classList.add('got');const e=el('em',{},'+'+c.v);btn.append(e);setTimeout(()=>e.remove(),900);if(c.v>1)ctx.say('Attendance coin! +10. Your HOD is proud.',3);else if(first)ctx.say(touch?'Your first coin! Tap the coin counter to open the shop.':'Your first coin! Press C to open the coin shop.',4)};
   let aT=0,ax=me.x,ay=me.y;const told={};const tell=(k,t)=>{if(now<(told[k]||0))return;told[k]=now+60;ctx.say(t,4)};
   const attend=(dt,g)=>{const v=hypot(me.x-ax,me.y-ay)/max(dt,1e-3);ax=me.x;ay=me.y;if(!$('start').hidden||g.match||me.mode==='fly'||talking())return;
-    const study=g.room?STUDY.includes(g.room.id):BENCHES.some(b=>hypot(b.p[0]-me.x,b.p[1]-me.y)<3.5);if(study)aT=max(0,aT)+dt/UP;else if(!g.room&&v>.4)aT=min(0,aT)-dt/DOWN;else return;if(Math.abs(aT)<1)return;
+    const study=g.room?STUDY.includes(g.room.id):BENCHES.some(b=>hypot(b.p[0]-me.x,b.p[1]-me.y)<2.4);if(study)aT=max(0,aT)+dt/UP;else if(!g.room&&v>.4)aT=min(0,aT)-dt/DOWN;else return;if(Math.abs(aT)<1)return;
     const was=bag.att;bag.att=max(min(LOW,was),min(100,was+(aT>0?1:-1)));aT=0;if(bag.att===was)return;keep();if(was<75&&bag.att>=75)tell('ok','Attendance 75%. You are now legally a student.');else if(was>=60&&bag.att<60)tell('low','Attendance below 60%. The HOD wants to meet your parents.')};
   show();
   return{always:true,c:[0,0],test:{C,d,attend,boards,shop,jump,confetti,horn,clear,hat,specs,get J(){return J}},update(dt){now+=dt;const g=G();if(!g)return;const f=ctx.sfx;if(f&&sfx!==f){sfx=f;f.add('coin ting',ting);f.add('funny horn',paa);f.add('confetti pop',pop)}
