@@ -1,0 +1,16 @@
+# For Cloudflare. Code, pages and people data are checked again on every visit, so players get the newest game.
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.webp
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/*.jpg
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/*.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/*.mp3
+  ! Cache-Control
+  Cache-Control: public, max-age=86400

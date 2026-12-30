@@ -2,16 +2,17 @@
 // Three axes: x = east, y = up, z = -north. A person with heading `f` (map angle, 0 = east, PI/2 = north) looks along (cos f, 0, -sin f).
 import * as THREE from 'three';
 import {tailor,dressSquad} from './uniform.js';
-const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),dec=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
+import {loadPack} from './pack.js';
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 export {ease,clamp};
 let kits;
-export const loadAthletes=TL=>kits||=(async()=>{const D=await(await fetch('athletes.json')).json();return Promise.all(D.map(async(d,i)=>{
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(dec(d.pos,Int16Array),4));g.setAttribute('normal',new THREE.BufferAttribute(dec(d.nor,Int8Array),4,true));g.setAttribute('uv',new THREE.BufferAttribute(dec(d.uv,Uint16Array),2,true));g.setIndex(new THREE.BufferAttribute(dec(d.idx,Uint16Array),1));
-  const si=dec(d.si,Uint8Array),sw=dec(d.sw,Uint8Array),n=si.length/4,part=new Float32Array(n),N=d.names,top=N.map(q=>/Spine|Clavicle|UpperArm|Neck/.test(q)||i>2&&i!==5&&/Forearm/.test(q)?1:/Pelvis|Thigh/.test(q)||i>2&&/Calf/.test(q)?2:/Calf|Foot|Toe/.test(q)?3:0);
+export const loadAthletes=TL=>kits||=(async()=>{const D=await loadPack('athletes.bin');return Promise.all(D.map(async(d,i)=>{
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(d.pos,4));g.setAttribute('normal',new THREE.BufferAttribute(d.nor,4,true));g.setAttribute('uv',new THREE.BufferAttribute(d.uv,2,true));g.setIndex(new THREE.BufferAttribute(d.idx,1));
+  const si=d.si,sw=d.sw,n=si.length/4,part=new Float32Array(n),N=d.names,top=N.map(q=>/Spine|Clavicle|UpperArm|Neck/.test(q)||i>2&&i!==5&&/Forearm/.test(q)?1:/Pelvis|Thigh/.test(q)||i>2&&/Calf/.test(q)?2:/Calf|Foot|Toe/.test(q)?3:0);
   for(let v=0;v<n;v++){const t=[0,0,0,0];for(let c=0;c<4;c++)t[top[si[v*4+c]]]+=sw[v*4+c];part[v]=t.indexOf(Math.max(...t))}
   g.setAttribute('bi',new THREE.BufferAttribute(si,4));g.setAttribute('bw',new THREE.BufferAttribute(sw,4,true));g.setAttribute('part',new THREE.BufferAttribute(part,1));
-  const h=dec(d.anim,Uint16Array),a=new Float32Array(h.length);for(let q=0;q<h.length;q++)a[q]=THREE.DataUtils.fromHalfFloat(h[q]);
+  const h=d.anim,a=new Float32Array(h.length);for(let q=0;q<h.length;q++)a[q]=THREE.DataUtils.fromHalfFloat(h[q]);
   const map=await TL.loadAsync(({3:"p0",4:"p2",6:"p6"}[i]||"a"+i)+".webp");map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;
   const b={};N.forEach((q,k)=>b[q]=k);const all=re=>N.map((q,k)=>re.test(q)?k:-1).filter(k=>k>=0);
   return{d,g,a,map,b,J:d.J.map(j=>V(...j)),up:all(/Spine|Neck|Head|Clavicle|Arm|Forearm|Hand/),head:all(/Neck|Head/),

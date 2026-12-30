@@ -21,7 +21,7 @@ export function surface(ctx,group,wear,dark,pitch,off){
   // walking paths across the ground
   for(const p of[[[66,78],[63,96],[62,122],[58,141]],[[97,74],[97.5,100],[92,122],[84,136]]])for(let i=0;i<p.length-1;i++)for(let k=0;k<1;k+=.02)blob(p[i][0]+(p[i+1][0]-p[i][0])*k+rr(-.3,.3),p[i][1]+(p[i+1][1]-p[i][1])*k+rr(-.3,.3),rr(.5,1.1),'255,0,0',.22);
   const mask=new THREE.CanvasTexture(c);mask.anisotropy=8;
-  const tl=(n,k,s=true)=>{const t=ctx.TL.load(n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(k,k);if(s)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t},soil=tl('soil.jpg',1),gm=tl('grass.jpg',.33),nm=tl('soil_n.jpg',.33,false);
+  const tl=(n,k,s=true)=>{const t=ctx.TL.load(n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(k,k);if(s)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t},soil=tl('soil.webp',1),gm=tl('grass.webp',.33),nm=tl('soil_n.jpg',.33,false);
   const sh=new THREE.Shape(RED.map(p=>new THREE.Vector2(...p))),geo=new THREE.ShapeGeometry(sh);geo.rotateX(-Math.PI/2);{const p=geo.attributes.position,u=geo.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i),-p.getZ(i))}
   const mat=new THREE.MeshStandardMaterial({map:gm,normalMap:nm,normalScale:new THREE.Vector2(.7,.7),roughness:1,color:'#ffffff',});
   mat.onBeforeCompile=s=>{Object.assign(s.uniforms,{uSoil:{value:soil},uMask:{value:mask},uP:{value:pitch}});s.fragmentShader='uniform sampler2D uSoil;uniform sampler2D uMask;uniform vec4 uP;\n'+s.fragmentShader.replace('#include <map_fragment>',`
