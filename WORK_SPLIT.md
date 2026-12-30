@@ -19,9 +19,9 @@
 | Underground parking under the sports complex, side gate of the Academic Building to study hall and library | parking | Second session (docs/PROMPT_RAILWAY_PARKING.md) | [x] |
 | Ganesh Talav outside gate 4 | talav | Third session (docs/PROMPT_TALAV.md) | [x] |
 | Play with a friend by link or code: table tennis and badminton (written, last tests left) | a-friends-tt | Fourth session (docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
-| Carrom to play, alone and with a friend, from open source | carrom | Fourth session (docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
-| Sunlight by day and lights at night in the gym and table tennis room | gym-light | Fourth session (docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
-| Big underground parking below the new Computer Science building | cs-parking | Fourth session (docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
+| Carrom to play, alone and with a friend, from open source | carrom | Claude A, working since 30 December 18:35 (the owner asked; rules in docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
+| Sunlight by day and lights at night in the gym and table tennis room | gym-light | Claude A, working since 30 December 18:35 (the owner asked; rules in docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
+| Big underground parking below the new Computer Science building | cs-parking | Claude A, working since 30 December 18:35 (the owner asked; rules in docs/PROMPT_CARROM_LIGHT_PARKING.md) | [ ] |
 
 Before every merge: pull main, keep both sides' changes, test, push. Never force push.
 Prompts: docs/PROMPT_CLAUDE.md and docs/PROMPT_CODEX.md
@@ -29,9 +29,9 @@ Prompts: docs/PROMPT_CLAUDE.md and docs/PROMPT_CODEX.md
 Table tennis: the bat now meets the ball within 8 cm in every tested hit, Hard can be won, phone buttons are tested on two screen sizes. Left: a check of the carrom movement, and a real phone.
 Left in volleyball: a foot sometimes slips, the ball brushes a body about once in 7 rallies.
 
-Funny things, stopped on 30 December at 16:30, to be continued by Claude A when the owner says continue. Rules: docs/handover/FUN_RULES.md
+Funny things, Claude A is working on them again since 30 December 18:35. Rules: docs/handover/FUN_RULES.md
 | Job | Branch | State |
 |---|---|---|
-| Start outside gate 3, guards, ID card, helmet, Xerox shop | fun-gate | [ ] saved, unfinished |
-| Vlogger, fake teacher, mess card man | fun-people | [ ] saved, unfinished |
-| Coins, things to unlock, campus dog, notice boards | fun-coins | [ ] saved, unfinished |
+| Start outside gate 3, guards, ID card, helmet, Xerox shop | fun-gate | [ ] working now |
+| Vlogger, fake teacher, mess card man | fun-people | [ ] working now |
+| Coins, things to unlock, campus dog, notice boards | fun-coins | [ ] working now |
