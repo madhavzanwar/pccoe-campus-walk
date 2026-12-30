@@ -3,7 +3,7 @@ import {store,save,stamps} from './store.js';
 import {FIELD,GATES,centre} from '../campus.js';
 import {spot,GOAL} from './map.js';
 const gate=n=>{const g=GATES.find(q=>q[0]===n);return{x:g[1],y:g[2]}},near=(p,q,r)=>Math.hypot(p.x-q.x,p.y-q.y)<r,out=(G,id)=>{const r=G.ROOMS.find(q=>q.id===id);return r&&{x:r.out[0],y:r.out[1]}};
-const shop=(G,label)=>G.spots?.find(s=>s.label===label),COFFEE={x:9.28,y:-30.89},FOOD={x:31.55,y:2.05},KABADDI={x:75,y:146},PITCH=centre(FIELD);
+const shop=(G,label)=>G.spots?.find(s=>s.label===label),COFFEE={x:-.57,y:-22.41},FOOD={x:31.55,y:2.05},KABADDI={x:75,y:146},PITCH=centre(FIELD);
 export const QUESTS=[
 {id:'coffee',t:'Get coffee before class',how:'Walk to the coffee shop in the canteen, under Architecture, press the blue button and buy a coffee.',at:G=>shop(G,'Coffee shop')||COFFEE,test:(G,s)=>!shop(G,'Coffee shop')&&s.foot&&!G.room&&near(G.me,COFFEE,3.8)},
 {id:'food',t:'Grab a meal at the canteen',how:'Walk to the food counter inside the canteen, press the blue button and buy a meal or snack.',at:G=>shop(G,'Food counter')||FOOD,test:(G,s)=>!shop(G,'Food counter')&&s.foot&&!G.room&&near(G.me,FOOD,3.2)},
