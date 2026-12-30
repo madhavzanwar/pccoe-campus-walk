@@ -69,8 +69,8 @@ export async function build(ctx){
   hostelDoor();
   // boards on the canteen beams, seen from the road, and hanging boards inside
   for(const[i,f]of[[9,.3],[9,.72],[0,.25],[0,.72]]){const s=side('central',i),q=s.P(f,0,.3);box(s.P(f,0,.24),3.24,s.u,3.7,.1,.66,'#f1f1ee',true);show(nameBoard('CANTEEN',i?'Walk in from here':'Under this building',3.6,.6,'#1f7a4a'),...q,3.57,s.n)}
-  for(const[x,z,l,b]of[[3.4,17.6,[['Coffee, snacks',0],['Food counter',0]],[['Way out',0]]],[18.6,14.4,[['Food counter',0],['Tables',0]],[['Coffee, Xerox',0],['Way out',0]]],[36,12.6,[['Food counter',0]],[['Coffee, Xerox',0],['Way out',0]]]]){const q=toMap(x,z),d=[.652,.758],v=[-d[1],d[0]];box(q,2.62,v,2.2,.07,.56,'#f1f1ee',true);for(const e of[-.9,.9])box([q[0]+v[0]*e,q[1]+v[1]*e],3.18,v,.03,.03,.72,'#6d7377');
-    for(const[t,k]of[[l,-1],[b,1]])show(pic(2.12,.48,210,g=>{g.fillStyle='#1f7a4a';g.fillRect(0,0,2.12,.48);const h=.48/t.length;t.forEach(([a],i)=>{arrow(g,.2,h*(i+.5),Math.min(.26,h*.9),0,YEL);word(g,a,.42,h*(i+.53),Math.min(.27,h*.8),'#fff','left',1.6)})}),q[0]+d[0]*k*.045,q[1]+d[1]*k*.045,2.9,[d[0]*k,d[1]*k])}
+  for(const[x,z,l,b]of[[3.4,17.6,[['Coffee, snacks',-Math.PI/2],['Food counter',0]],[['Way out',0]]],[18.6,14.4,[['Food counter',0],['Tables',0]],[['Coffee, Xerox',0],['Way out',0]]],[36,12.6,[['Food counter',0]],[['Coffee, Xerox',0],['Way out',0]]]]){const q=toMap(x,z),d=[.652,.758],v=[-d[1],d[0]];box(q,2.62,v,2.2,.07,.56,'#f1f1ee',true);for(const e of[-.9,.9])box([q[0]+v[0]*e,q[1]+v[1]*e],3.18,v,.03,.03,.72,'#6d7377');
+    for(const[t,k]of[[l,-1],[b,1]])show(pic(2.12,.48,210,g=>{g.fillStyle='#1f7a4a';g.fillRect(0,0,2.12,.48);const h=.48/t.length;t.forEach(([a,r],i)=>{arrow(g,.2,h*(i+.5),Math.min(.26,h*.9),r,YEL);word(g,a,.42,h*(i+.53),Math.min(.27,h*.8),'#fff','left',1.6)})}),q[0]+d[0]*k*.045,q[1]+d[1]*k*.045,2.9,[d[0]*k,d[1]*k])}
   signposts();
   finish();
   const lift=buildLift();
