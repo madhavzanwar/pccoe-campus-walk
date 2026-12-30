@@ -49,7 +49,7 @@ Photo pages: [L] pccoepune.com/library-infrastructure.php, [F] pccoepune.com/fac
 | Text sources | campustimespune.com/pccoe-uniform-story says a uniform is required | old, 2015 |
 
 # Open questions
-ID card print, T-shirt chest logo, how the library parts join, number of admin windows, gym place, ATM place, big auditorium (5th floor of Architecture?), Gate 2 sign text today, Gate 3 exact spot, tower behind the CS building, flagpole spot, outdoor gym spot. Canteen menu and prices, neighbours' heights, tree positions, and the road traffic are made up.
+ID card print, T-shirt chest logo, how the library parts join, number of admin windows, gym place, ATM place, big auditorium (5th floor of Architecture?), Gate 2 sign text today, Gate 3 exact spot, tower behind the CS building, flagpole spot. Canteen menu and prices, neighbours' heights, tree positions, and the road traffic are made up.
 
 
 # Canteen, sports and hostel top floor (Dec 2026)
