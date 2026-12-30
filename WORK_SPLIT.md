@@ -36,3 +36,8 @@ Funny things, Claude A is working on them again since 30 December 18:35. Rules: 
 | Vlogger, fake teacher, mess card man | fun-people | [ ] working now |
 | Coins, things to unlock, campus dog, notice boards | fun-coins | [ ] working now |
 | Front of the Architecture building: benches with three square tents, coffee counter moved left, blue truck removed | arch-front | [ ] working now |
+| Money system, more tasks and checkpoints, energy, wallet | fun-coins | [ ] working now |
+| Four dogs that chase | dogs | [ ] working now |
+| Boys hostel door on the Gate 4 side, mess life, thali, chai | mess | [ ] working now |
+| Jobs to earn coins, more funny things | jobs | [ ] working now |
+| Prices in the canteen, guard in place of the ATM, students in the study hall | shops | [ ] working now |
