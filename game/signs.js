@@ -32,7 +32,7 @@ export const POSTS=[
  {at:[0,-10],road:'two',go:['can','foot','g1','bad','gym']},
  {at:[15.5,-93],road:'main',go:['g2','it','foot','can','lib']},
  {at:[27.5,-62.5],road:'main',go:['foot','can','lib','bad','g2']},
- {at:[51,-9],road:'main',go:['lib','can','bad','gym','g2']},
+ {at:[43,-8],road:'main',go:['lib','can','bad','gym','g2']},
  {at:[47.5,36.5],road:'main',go:['bad','lib','can','gym','g4']},
  {at:[36.5,52.5],road:'two',go:['can','lib','bad','gym','g1']},
  {at:[65.5,70.5],road:'main',go:['gym','bad','girls','can','g4']},
@@ -95,7 +95,7 @@ export async function build(ctx){
       // lamps beside the door
       b(e*(W+.32),O+.02,1.95,.14,.1,.42,dark);b(e*(W+.32),O+.13,1.99,.16,.16,.34,'#fff1cf',L)}
     show(nameBoard('BOYS HOSTEL','',4.6,.56,T),...Q(0,O+.112),3.39,n);show(pic(5.7,.36,200,g=>{g.fillStyle='#f6f4ea';g.fillRect(0,0,5.7,.36);word(g,'Gym and table tennis: top floor   |   Mess: ground floor',2.85,.19,.215,'#14324e','center',5.5)}),...Q(0,O+.112),2.88,n);
-    for(const a of[-1.9,1.9]){b(a,3.05,3.62,1.3,.16,.08,'#d8dadb');b(a,3.05,3.6,1.24,.11,.03,'#fff6de',L)}b(0,2.72,F,2.2,.9,.03,'#2f4a3c');show({...nameBoard('BOYS HOSTEL','',5,.42,T)},...Q(0,4.06),3.925,n);
+    for(const a of[-1.9,1.9]){b(a,3.05,3.62,1.3,.16,.08,'#d8dadb');b(a,3.05,3.6,1.24,.11,.03,'#fff6de',L)}b(0,2.72,F,2.2,.9,.03,'#2f4a3c');show({...nameBoard('GYM AND TABLE TENNIS INSIDE','',5.6,.42,T)},...Q(0,4.06),3.925,n);
     solids.push([Q(-W-.35,O+.1),Q(W+.35,O+.1)],[Q(-W-.35,O+.1),Q(-W-.35,.7)],[Q(W+.35,O+.1),Q(W+.35,.7)]);zones.push([s,.5,3.3,3.3,F])}
 
   // ---- signposts
@@ -145,6 +145,6 @@ export async function build(ctx){
         const w=down?0:ease((t-2.65)/.7),j=k>0&&k<1?Math.sin(t*47)*.0022:0;cam.position.set(X,1.62+.08*w+j,-(y0-1.62+(1.62+1.4)*w));cam.rotation.set(.06*(1-w),0,0,'YXZ');me.x=X;me.y=r.start[1];me.yaw=0;this.dim.style.opacity=down?ease((t-1.9)/.25):0},
       stop(){clean();const G=window.__g;if(G.room!==r)return;if(down)G.leave();else{[me.x,me.y]=r.start;me.yaw=0}}});
     // game.js asks this first when a door is used. true = the lift takes care of it
-    ctx.lift=(q,down)=>{if(q!==r)return false;window.__g.startMatch(ride(!!down));return true};return{doors,cab,clean}}
+    ctx.lift=(q,down)=>{if(q!==r||down&&window.__g.room!==r)return false;window.__g.startMatch(ride(!!down));return true};return{doors,cab,clean}}
 }
 let boards,glow,pool;
