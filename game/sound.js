@@ -56,7 +56,7 @@ const ONCE={
 const room=(sr,s,lp)=>{const L=[0,1].map(()=>{const a=filt(noise(s,sr),sr,'low',lp,.6);for(let i=0;i<a.length;i++){const t=i/sr;a[i]*=t<.008?0:exp(-t*6.9/s)*min(1,(t-.008)/.004)}let e=0;for(const v of a)e+=v*v;const k=1/Math.sqrt(e);for(let i=0;i<a.length;i++)a[i]*=k;return a});return L};
 // ---------------------------------------------------------------- the player of sounds. ac can also be an OfflineAudioContext, for tests
 export function campusSound({traffic=[]}={}){
- let ac=null,N=null,on=false,vol=-1,voices=0,G=null,test=null,acc=0,raw=null,job=0;const bank={},loops={},last={},T={},tm={},L={x:0,y:0,h:1.7,rx:1,ry:0},O={x:0,y:0};
+ let ac=null,N=null,on=false,vol=-1,voices=0,G=null,test=null,acc=0,raw=null,job=0;const MORE={},bank={},loops={},last={},T={},tm={},L={x:0,y:0,h:1.7,rx:1,ry:0},O={x:0,y:0};
  const V=()=>clamp(store.volume??.6,0,1),loud=()=>.8*(V()/.6)**1.5;
  const node=(k,o={},...to)=>{const n=ac['create'+k]();for(const q in o)n[q]?.setValueAtTime?n[q].value=o[q]:n[q]=o[q];for(const t of to)n.connect(t);return n};
  function build(c){ac=c;const lim=node('DynamicsCompressor',{threshold:-14,knee:6,ratio:20,attack:.002,release:.18}),safe=node('WaveShaper',{oversample:'none'}),end=node('Gain',{gain:.62});
@@ -69,7 +69,8 @@ export function campusSound({traffic=[]}={}){
  // recordings are cut out of the one file; code sounds are made one at a time, between frames
  async function fill(wait=true){const sr=ac.sampleRate,j=++job,rest=()=>wait?new Promise(r=>setTimeout(r,30)):0,mine=()=>j===job&&ac;
   const rec=(async()=>{raw||=fetch(new URL('sounds/sounds.mp3',import.meta.url)).then(r=>{if(!r.ok)throw Error('sounds '+r.status);return r.arrayBuffer()});const d=await ac.decodeAudioData((await raw).slice(0));if(!mine())return;const a=d.getChannelData(0);for(const k in LIST){const long=/crowd|rain|crickets|traffic/.test(k),l=[];for(const[s,n]of LIST[k]){let b=a.slice(max(0,(s-.002)*d.sampleRate),(s+n+(long?0:.004))*d.sampleRate);b=long?level(loopy(b.slice(.05*d.sampleRate),d.sampleRate,1.2)):ends(b,d.sampleRate,.0015,.008);l.push(b)}for(const b of l)put(k,b,d.sampleRate);await rest()}})().catch(e=>{raw=null;console.warn('Recorded sounds did not load, using the ones made in code.',e.message)});
-  for(const k in LOOPS){if(!mine())return;put(k,LOOPS[k](sr),sr);await rest()}for(const k in ONCE){if(!mine())return;for(const a of ONCE[k](sr))put(k,a,sr);await rest()}await rec}
+  for(const k in LOOPS){if(!mine())return;put(k,LOOPS[k](sr),sr);await rest()}for(const k in ONCE){if(!mine())return;for(const a of ONCE[k](sr))put(k,a,sr);await rest()}for(const k in MORE){if(!mine())return;own(k);await rest()}await rec}
+ const own=k=>{for(const a of [MORE[k](ac.sampleRate)].flat())put(k,a,ac.sampleRate)};
  // ---- where a sound is, seen from the listener
  const rel=(x,y,P)=>{const dx=x-P.x,dy=y-P.y,d=hypot(dx,dy,P===O?0:L.h-1.2),k=d>.3?(dx*L.rx+dy*L.ry)/d:0;return[d,clamp(k*min(1,d/2),-1,1)*.75]};
  const fall=(d,ref)=>ref/(ref+max(0,d-ref)*1.15)*(d>ref*22?max(0,1-(d-ref*22)/(ref*10)):1),dull=d=>clamp(19000*exp(-d/55),700,19000);
@@ -100,7 +101,7 @@ export function campusSound({traffic=[]}={}){
    if(p)o={x:p[0],y:p[1],d:D(p)};const n={touch:['punch',{rate:1.35,lp:1400}],bounce:['punch',{rate:.8,lp:700}],wall:['punch',{rate:.7,lp:1200}],tap:['punch',{rate:1.7,lp:1800}]}[k]||[k,{}];play(n[0],{g,...o,...n[1]});return true}
   return false}
  // everybody shouts, some clap
- function cheer(x,y,g=1,ref=14){const o={x,y,ref};for(let i=0;i<2;i++)play('crowd',{...o,g:.34*g,rate:R(1.05,1.3),t:i*.18,len:R(1.9,2.9),j:.04});play('clapping',{...o,g:.2*g,t:.35,len:R(2.6,4),j:.05});for(let i=0;i<5;i++)play('hand',{...o,g:R(.1,.25)*g,t:R(.3,2.6),j:.12})}
+ function cheer(x,y,g=1,ref=18){const o={x,y,ref};for(let i=0;i<2;i++)play('crowd',{...o,g:.48*g,rate:R(1.05,1.3),t:i*.18,len:R(1.9,2.9),j:.04});play('clapping',{...o,g:.26*g,t:.35,len:R(2.6,4),j:.05});for(let i=0;i<5;i++)play('hand',{...o,g:R(.1,.25)*g,t:R(.3,2.6),j:.12})}
  function claps(x,y,g){for(let i=0,t=.25;i<7;i++){play('hand',{x,y,ref:5,g:g*R(.6,1),t,j:.1});t+=R(.16,.3)}}
  function beep(f,t,d,v,ty='sine',f2=f){if(!on||!ac||ac.state==='suspended'&&!test)return;let done=false;safe(()=>{done=sport(f,t,d,v,ty,f2)});if(done||voices>=MAX)return;
   const o=ac.createOscillator(),g=ac.createGain(),T=ac.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,T);o.frequency.exponentialRampToValueAtTime(f2,T+d);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+.01);g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g).connect(N.ui);voices++;o.onended=()=>{voices--;g.disconnect()};o.start(T);o.stop(T+d+.02)}
@@ -118,7 +119,7 @@ export function campusSound({traffic=[]}={}){
   if(T.rain){want('rain','rain',.62*(T.deck?.6:1)*(1-.3*high),{lp:T.deck?5200:15000});want('rain2','rain',.26*(1-high),{rate:.72,lp:3000,pan:.2})}
   // living things
   const far=()=>{const a=R(2*PI),d=R(9,48);return{x:O.x+cos(a)*d,y:O.y+sin(a)*d,ref:11,out:1,bus:'out'}},quiet=1-high*.8;
-  if(time<2&&now('bird',time?6.5:2.7,dt))play('bird',{...far(),g:R(.1,.34)*quiet,j:.09});if(time<2&&now('crow',time?13:21,dt)){const o=far(),n=1+R(3.4)|0;for(let i=0;i<n;i++)play('crow',{...o,g:.2*quiet,rate:.86,t:i*R(.55,.8),j:.05})}
+  if(time<2&&now('bird',time?6.5:2.7,dt))play('bird',{...far(),g:R(.1,.34)*quiet,j:.09});if(time<2&&now('crow',time?13:21,dt)){const o=far(),n=1+R(3.4)|0;for(let i=0;i<n;i++)play('crow',{...o,g:.1*quiet,rate:.86,t:i*R(.55,.8),j:.05})}
   if(time===1||time===2){const g=time===2?.17:.055;want('cr1','crickets',g*quiet,{rate:1.02,pan:-.45});want('cr2','crickets',g*.7*quiet,{rate:.86,pan:.5,lp:9000})}
   if(time===2&&now('dog',32,dt)){const o=far();for(let i=0,n=1+R(4)|0,q=0;i<n;i++){play('dog',{...o,g:.17*quiet,ref:7,rate:.9,t:q,lp:2400});q+=R(.3,.75)}}
   // the road outside: many far away, the nearest one by itself, a horn now and then
@@ -128,7 +129,7 @@ export function campusSound({traffic=[]}={}){
   if(m.mode==='ride'&&T.play&&!T.tour&&!G.match){const s=abs(m.v);want('mine','engine',.15+min(.17,s*.014),{bus:'out',rate:.85+s*.145,lp:1300+s*260,tc:.12,steady:1})}
   if(fly&&!T.tour)want('drone','drone',.1+min(.05,(m.v||0)*.002),{rate:1+min(.22,(m.v||0)*.006)+(G.key.Space?.08:0)-(G.key.KeyC?.06:0),tc:.25,lp:5200,steady:1});
   // rooms
-  if(r){want('air','air',r.id==='sport'?.1:.07,{bus:'ins'});if(/^(cs|it|clab|bat|admin|sem|lrdc)$/.test(r.id))want('hum','hum',.05,{bus:'ins',rate:1.5,lp:900});if(r.id==='mess'){want('people','crowd',.13,{bus:'ins',rate:.9,lp:3000});want('people2','crowd',.08,{bus:'ins',rate:1.08,pan:.4,lp:2200});if(now('mess',2.4,dt))play('plates',{x:r.c[0]+R(-12,12),y:r.c[1]+R(-7,7),g:R(.08,.22)})}}
+  if(r){want('air','air',r.id==='sport'?.06:.05,{bus:'ins'});if(/^(cs|it|clab|bat|admin|sem|lrdc)$/.test(r.id))want('hum','hum',.05,{bus:'ins',rate:1.5,lp:900});if(r.id==='mess'){want('people','crowd',.13,{bus:'ins',rate:.9,lp:3000});want('people2','crowd',.08,{bus:'ins',rate:1.08,pan:.4,lp:2200});if(now('mess',2.4,dt))play('plates',{x:r.c[0]+R(-12,12),y:r.c[1]+R(-7,7),g:R(.08,.22)})}}
   else canteen(dt,time,high);
   if(r?.id==='gym')safe(()=>gym(dt));if(!r)safe(()=>grounds(dt));
   // the bell for the next class, every ten minutes in the day
@@ -148,7 +149,11 @@ export function campusSound({traffic=[]}={}){
  let sleep=0;const live=()=>on&&!document.hidden,wake=()=>{clearTimeout(sleep);if(!ac||test)return;if(live()){ac.resume?.().catch?.(()=>{});vol=-1}else{N.master.gain.cancelScheduledValues(ac.currentTime);N.master.gain.setTargetAtTime(0,ac.currentTime,.03);sleep=setTimeout(()=>{if(!live())ac.suspend()},180)}};
  document.addEventListener('visibilitychange',wake);for(const k of['pointerup','keydown'])addEventListener(k,()=>{if(live()&&ac&&!test&&ac.state!=='running')ac.resume()},true);
  const toggle=()=>{on=!on;if(on&&!ac){build(new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}));fill()}wake();return on};
- return{beep,ring,update,play,cheer,toggle,get on(){return on},
+ // For other files (ctx.sfx). add(name, rate=>Float32Array or a list of them, -0.9..0.9) once; then
+ // play(name,{x,y,g,ref,out:1,bus:'out'}) for one short sound, or hold(id,name,{x,y,g,ref,rate}) every frame for a long one: it fades out when you stop calling.
+ // x,y map metres, g loudness 0..1, ref metres where it is still full. Or make your own nodes: ac, and bus('out') to connect to
+ const add=(k,f)=>{MORE[k]=f;if(ac&&!test)own(k)},hold=(id,k,o)=>{if(!on||!ac)return;const P=G?.room?O:L,[d,p]=rel(o.x,o.y,P);want('+'+id,k,(o.g??.3)*fall(d,o.ref||6),{pan:p,lp:dull(d),rate:o.rate,steady:o.steady,bus:o.bus||'out',tc:.15})};
+ return{beep,ring,update,play,cheer,toggle,add,hold,get ac(){return ac},bus:k=>N?.[k||'out'],get on(){return on},
   // for tests: draw the sound of a scene without speakers. step(t) moves the world by 1/20 s
   async render(sec,step,sr=44100){const old={ac,N,on,b:{...bank},l:{...loops},v:voices};for(const o of[bank,loops,tm,T,last])for(const k in o)delete o[k];test=true;voices=0;on=true;G=window.__g;const c=new OfflineAudioContext(2,sec*sr,sr);build(c);await fill(false);let top=0,ms=0,n=0;const go=()=>{const t0=performance.now();update(.05,true);ms+=performance.now()-t0;n++;top=max(top,voices)};step?.(0);go();for(let t=.05;t<sec-.01;t+=.05)c.suspend(t).then(()=>{step?.(t);go();c.resume()});const o=await c.startRendering();for(const k of[bank,loops,tm,T])for(const q in k)delete k[q];job++;ac=old.ac;N=old.N;on=old.on;voices=old.v;Object.assign(bank,old.b);Object.assign(loops,old.l);test=null;vol=-1;return{l:o.getChannelData(0),r:o.getChannelData(1),top,ms:ms/n}},
   synth:sr=>({...Object.fromEntries(Object.entries(LOOPS).map(([k,f])=>['~'+k,[f(sr)]])),...Object.fromEntries(Object.entries(ONCE).map(([k,f])=>[k,f(sr)]))}),info:()=>({voices,loops:Object.keys(loops),bank:Object.keys(bank).length,state:ac?.state})}}
