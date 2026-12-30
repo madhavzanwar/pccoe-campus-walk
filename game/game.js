@@ -45,7 +45,7 @@ const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPrefer
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(68,1,.15,2600);scene.fog=new THREE.Fog('#cfdbe6',140,950);
 await step(8,'Loading surfaces…');
-const TL=new THREE.TextureLoader(),tex=async(n,s)=>{const[a,b]=await Promise.all([TL.loadAsync(n+'.jpg'),TL.loadAsync(n+'_n.jpg')]);for(const t of[a,b]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/s,1/s);t.anisotropy=8}a.colorSpace=THREE.SRGBColorSpace;return{map:a,normalMap:b}};
+const TL=new THREE.TextureLoader(),tex=async(n,s)=>{const[a,b]=await Promise.all([TL.loadAsync(n+(/^(asphalt|grass|paver|soil)$/.test(n)?'.webp':'.jpg')),TL.loadAsync(n+'_n.jpg')]);for(const t of[a,b]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/s,1/s);t.anisotropy=8}a.colorSpace=THREE.SRGBColorSpace;return{map:a,normalMap:b}};
 const one=async(n,srgb=true)=>{const t=await TL.loadAsync(n);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
 const[tA,tG,tP,tS,tW,around,tLa,tLb,tB,tBn,skD,skE,skR,enD,enE,enR,PP]=await Promise.all([tex('asphalt',9),tex('grass',5),tex('paver',2.4),tex('soil',7),tex('plaster',4),fetch('around.json').then(r=>r.json()),one('leaf_a.webp'),one('leaf_b.webp'),one('bark.jpg'),one('bark_n.jpg',false),one('sky_day.webp'),one('sky_eve.webp'),one('sky_rain.webp'),loadEnv('day'),loadEnv('eve'),loadEnv('rain'),loadPeople(TL)]);for(const t of[tB,tBn]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3)};
 const std=o=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,...o}),off=(m,k)=>{m.polygonOffset=true;m.polygonOffsetFactor=-k;m.polygonOffsetUnits=-k*2;return m};
