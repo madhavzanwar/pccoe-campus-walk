@@ -61,11 +61,15 @@ with sync_playwright() as p:
   if ALONE:
     alone('mouse',False);print('after leaving: students',A.evaluate("__g.mods.find(m=>m.room==='gym').test.cq.a.map(a=>a.visible).join()"),'pieces',A.evaluate("__g.mods.find(m=>m.room==='gym').test.car.pieces.filter(p=>!p.in).length"))
     A.set_viewport_size({'width':390,'height':844});A.evaluate("()=>{__g.startMatch(__g.spots.find(s=>s.label==='Play carrom'))}");alone('touch',True);A.set_viewport_size({'width':1100,'height':680})
+  else:A.evaluate("__g.endMatch()")
   if BOTH:
     press(A,'Friend');press(A,'Make a room');A.wait_for_function("document.querySelector('.code')",polling=100,timeout=30000);code=A.evaluate("document.querySelector('.code').getAttribute('aria-label').slice(9).replace(/ /g,'')")
     B=page('guest','Ravi',LOOK[1],'#room='+code);B.set_viewport_size({'width':390,'height':844});press(B,'Join');B.wait_for_function("document.querySelector('.friends .on')",timeout=20000,polling=100);A.wait_for_timeout(500);press(B,'Carrom');A.wait_for_timeout(700);press(A,'Accept')
     for g in(A,B):g.wait_for_function("window.K&&K.phase!=='menu'",timeout=60000,polling=100)
     REST="()=>K.busy===0&&['aim','think','over'].includes(K.phase)?JSON.stringify(K.board.pack()):''";same=diff=0;last=-1;t0=time.time();over=False
+    # END=1: the test puts a nearly finished board, so that the end and the new board are tested too
+    if os.environ.get('END'):
+      A.wait_for_timeout(500);A.evaluate("()=>{const b=new __core.Board(0,0);b.queen=0;b.P.forEach((p,i)=>{if(i!==1&&i<9)p.in=true});b.P[1].u=.25;b.P[1].v=.2;K.host(b.pack())}");A.wait_for_timeout(800)
     while time.time()-t0<BOTH and not over:
       a,z=A.evaluate(REST),B.evaluate(REST)
       if a and z:

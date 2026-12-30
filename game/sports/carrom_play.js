@@ -41,7 +41,7 @@ export function carromPlay(ctx,{car,cq,live,r,look}){
   const ending=()=>{const o=B.over,w=o.win,f=net()?room.peerName:'';panel(w<0?'Nobody wins this board':is(w,'win','wins')+`! ${o.pts} ${o.pts===1?'point':'points'}`,(o.why==='long'?'No piece went in for a long time, so the side with fewer pieces left wins. ':'')+`${name(hot()?0:me)} ${pts[hot()?0:me]} : ${pts[hot()?1:1-me]} ${name(hot()?1:1-me)} after ${boards} ${boards===1?'board':'boards'}.`+(net()?again[0]?` Waiting for ${f}…`:again[1]?` ${f} wants to play again.`:'':''),net()?[...(again[0]?[]:[['Play again',more,1]]),['Leave the game',()=>ctx.endMatch()]]:[['Play again',()=>fresh(1-B.first),1],['Change level',menu],['Leave the game',()=>ctx.endMatch()]])};
   const more=()=>{if(!net())return fresh(1-B.first);if(again[0])return;again[0]=true;room.send('cr.again',{});both()},both=()=>{if(again[0]&&again[1]&&room.host)host();else if(ph==='over'&&el.pn)ending()};
   // ---------- with a friend
-  const host=()=>{const f=B&&on?1-B.first:Math.random()*2|0;fresh(f);room.send('cr.new',{b:B.pack()})};
+  const host=p=>{const f=B&&on?1-B.first:Math.random()*2|0;fresh(f,p);room.send('cr.new',{b:B.pack()})};
   const judge=q=>{const n=truth.n,shot=truth.play(q);room.send('cr.res',{n,shot,b:truth.pack()});Q.push({n,shot,after:truth.pack()})};
   const okShot=d=>d&&typeof d==='object'?{u:num(d.u,-CIRC,CIRC),vu:num(d.vu,-VMAX,VMAX),vv:num(d.vv,-VMAX,VMAX)}:null;
   const wire=()=>{offs=[['ready',()=>{if(room.host&&!on)host()}],['new',d=>{if(!room.host)fresh(0,d?.b)}],['again',()=>{if(ph==='over'||B?.over||Q.length){again[1]=true;both()}}],
@@ -104,6 +104,6 @@ export function carromPlay(ctx,{car,cq,live,r,look}){
     if(duo){live.remove(duo.g);for(const s of duo.set){s.t.dispose();s.m.material.dispose();s.m.customDepthMaterial.dispose();s.m.dispose()}duo=null}for(const p of car.pieces)p.in=false;car.sh=null;car.seat=0;car.str.in=true;car.fill(true);ctx.me.x=ox;ctx.me.y=oy-1.55;ctx.me.yaw=0;ctx.me.pitch=-.35;if(q)room.quit()}
   const spot={x:ox,y:oy,r:1.95,label:'Play carrom',start:()=>start(false),update,stop},friendSpot={x:ox,y:oy,r:0,label:'Carrom with a friend',start:()=>start(true),update,stop};
   room.games.set('carrom',{label:'Carrom',start(){const W=window.__g;friendSpot.mod||=W.mods.find(m=>m.room==='gym');if(W.room!==r){if(W.room)W.leave();W.enter(r)}W.startMatch(friendSpot)},stop(){const W=window.__g;if(W.match===friendSpot)W.endMatch()}});
-  return{spot,stats,update,fire,fresh,get board(){return B},get phase(){return ph},get cur(){return cur},get busy(){return Q.length},get fit(){return place()},set mode(m){mode=m},
+  return{spot,stats,update,fire,fresh,host,get board(){return B},get phase(){return ph},get cur(){return cur},get busy(){return Q.length},get fit(){return place()},set mode(m){mode=m},
     // for tests: a place on the board as a point on the screen
     screen(u,v){cam.updateMatrixWorld();const p=V(ox+u*flip(),TOP,-(oy+v*flip())).project(cam);return[(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]}}}
