@@ -1,3 +1,5 @@
+**Newer notes are in NEXT_AGENT_2.md. Read that first.**
+
 # Continue here (30 December)
 
 ## Done and in main
