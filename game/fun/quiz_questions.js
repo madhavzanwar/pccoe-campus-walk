@@ -23,8 +23,8 @@ export function makeRun(rnd=Math.random){
   const triFig=(A,B,alt)=>{const r=Math.PI/180,x=Math.tan(B*r)/(Math.tan(A*r)+Math.tan(B*r)),h=x*Math.tan(A*r),s=Math.min(170,105/h),x0=(240-s)/2,y=128,top=[x0+x*s,y-h*s];
     return svg(alt,poly([[x0,y],[x0+s,y],top])+t(x0+22,y-7,A+'°','start')+t(x0+s-22,y-7,B+'°','end')+t(top[0],top[1]+30,'?'))};
   const circleFig=(label,alt)=>svg(alt,`<circle cx="120" cy="75" r="62" class="shape"/><path d="M120 75H182"/><circle cx="120" cy="75" r="3" fill="currentColor"/>`+t(151,68,label));
-  const lFig=(W,H,w,h,alt)=>{const x=50,y=14,X=190,Y=122,cx=X-140*Math.max(.3,Math.min(.65,w/W)),cy=y+108*Math.max(.3,Math.min(.65,h/H));
-    return svg(alt,poly([[x,y],[cx,y],[cx,cy],[X,cy],[X,Y],[x,Y]])+t(120,Y+18,W+' cm')+t(x-6,(y+Y)/2+5,H+' cm','end')+t((cx+X)/2,cy-7,w+' cm')+t(cx+6,(y+cy)/2+5,h+' cm','start'))};
+  const lFig=(W,H,w,h,alt)=>{const x=50,y=14,X=190,Y=122,cx=X-140*Math.max(.42,Math.min(.65,w/W)),cy=y+108*Math.max(.42,Math.min(.65,h/H));
+    return svg(alt,poly([[x,y],[cx,y],[cx,cy],[X,cy],[X,Y],[x,Y]])+t(120,Y+18,W+' cm')+t(x-6,(y+Y)/2+5,H+' cm','end')+t((cx+X)/2+10,cy-7,w+' cm')+t(cx+7,(y+cy)/2-4,h+' cm','start'))};
 
   // ---------- kinds, by level ----------
   const plus=(lo,hi)=>{const a=int(lo,hi),b=int(lo,hi);return q(`${a} + ${b} = ?`,a+b,[a+b+10,a+b-10,a+b+1,a+b-1,Math.abs(a-b)])};
