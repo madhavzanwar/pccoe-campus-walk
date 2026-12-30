@@ -17,7 +17,7 @@
 | Better vehicles everywhere, old blue student car | vehicles | Claude A, working now | [ ] |
 | Academic benches, covered drain with parked bikes behind Mechanical, remove open gym | places | Claude A, working now | [ ] |
 | Railway line, train and train sound outside gate 3 | railway | Second session (docs/PROMPT_RAILWAY_PARKING.md) | [x] |
-| Underground parking under the sports complex, side gate of the Academic Building to study hall and library | parking | Second session (docs/PROMPT_RAILWAY_PARKING.md) | [ ] |
+| Underground parking under the sports complex, side gate of the Academic Building to study hall and library | parking | Second session (docs/PROMPT_RAILWAY_PARKING.md) | [x] |
 | Ganesh Talav outside gate 4 | talav | Third session (docs/PROMPT_TALAV.md) | [ ] |
 
 Before every merge: pull main, keep both sides' changes, test, push. Never force push.
