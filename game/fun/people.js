@@ -68,7 +68,7 @@ const turn=(a,b,k)=>a+atan2(sin(b-a),cos(b-a))*min(1,k),diff=(a,b)=>atan2(sin(b-
 const last=new Map(),pick=l=>{let i;do i=Math.random()*l.length|0;while(l.length>1&&i===last.get(l));last.set(l,i);return l[i]};
 const mat=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o});
 // a small sign that always looks at you. set(text) writes new words
-function tag(h,dot){const c=document.createElement('canvas');c.width=512;c.height=64;const q=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false,fog:false}));s.scale.set(h*8,h,1);
+function tag(h,dot){const c=document.createElement('canvas');c.width=512;c.height=64;const q=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false,fog:false}));s.scale.set(h*8,h,1);s.renderOrder=20;
   s.set=w=>{q.clearRect(0,0,512,64);q.font='700 32px Inter,Arial,sans-serif';const l=q.measureText(w).width,p=dot?96:0,W=min(508,l+p+32),x=256-W/2;q.fillStyle='rgba(16,22,34,.82)';q.beginPath();q.roundRect(x,4,W,56,14);q.fill();if(dot){q.fillStyle='#e0242e';q.beginPath();q.roundRect(x+8,12,84,40,8);q.fill();q.fillStyle='#fff';q.font='800 27px Inter,Arial,sans-serif';q.textBaseline='middle';q.fillText('LIVE',x+18,33);q.font='700 32px Inter,Arial,sans-serif'}q.fillStyle='#fff';q.textBaseline='middle';q.fillText(w,x+p+16,33,W-p-24);t.needsUpdate=true};return s}
 // one person with things fixed on the body. Things are made in the standing pose: x = his left, y = up, z = in front, metres
 function person(PP,scene,o){const g=new THREE.Group(),sq=new Squad(PP,[{staff:true,f:0,t:1,...o}]),a=sq.a[0],k=a.kit,G=k.g.attributes,pts=[],fix=[];g.visible=false;g.add(sq.g);scene.add(g);
@@ -113,8 +113,8 @@ function vlogger(ctx){const{scene,PP,me,side}=ctx,W=side('boys',2),spot=s=>W.P(.
   const rig=new THREE.Group(),black=mat('#16181c',{roughness:.4}),screen=new THREE.MeshBasicMaterial({color:'#9fd0ff'}),glow=new THREE.MeshBasicMaterial({color:'#fff6df'}),stick=rod(.008,1,mat('#c9ced2',{metalness:.6,roughness:.3})),phone=new THREE.Group();
   phone.add(box(.078,.16,.01,black),box(.07,.145,.002,screen,0,0,.006));{const r=new THREE.Mesh(new THREE.TorusGeometry(.062,.008,8,28),glow);r.position.set(0,.15,0);phone.add(r)}rig.add(stick,phone);const live=tag(.075,true);live.set(LIVE[0]);rig.add(live);P.g.add(rig);
   // the button
-  const b=document.createElement('button');b.type='button';b.className='go';b.id='vlogbtn';b.textContent='Talk to the vlogger (E)';b.hidden=true;b.style.cssText='position:fixed;left:50%;bottom:calc(190px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;width:auto;min-height:46px';document.body.append(b);
-  let s=A,go=B,rest=1,n=0,say=1.5,lv=0,near=false,offered=false,dance=0,t=0,d=99,vis=false;const line=(w,k=4.5)=>{bubble(()=>{const u=P.up();u[2]+=.12;return u},w,k,'vlogger');say=k+1.4};
+  const b=document.createElement('button');b.type='button';b.className='go';b.id='vlogbtn';b.textContent='Talk to the vlogger (E)';b.hidden=true;b.style.cssText='position:fixed;left:50%;bottom:calc(134px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;width:auto;min-height:46px';document.body.append(b);
+  let s=A,go=B,rest=1,n=0,say=1.5,lv=0,near=false,offered=false,dance=0,t=0,d=99,vis=false;const line=(w,k=4.5)=>{bubble(()=>{const u=P.up();u[2]+=.5;return u},w,k,'vlogger');say=k+1.4};
   const open=()=>{if(!offered||b.hidden||talking())return;b.hidden=true;offered='done';ask({name:VLOG_TALK.name,text:VLOG_TALK.text,options:VLOG_TALK.options.map(([w,r],i)=>({t:w,go(){if(i===1)dance=6;line(r,6)}}))})};
   b.onclick=()=>{open();ctx.cv.focus()};addEventListener('keydown',e=>{if(e.code==='KeyE'&&!b.hidden&&!talking()){e.stopImmediatePropagation();open()}},true);
   return{id:'vlogger',P,update(dt){const D=far(ctx,a.x,a.y);vis=me.x<600&&D<70;if(P.g.visible!==vis){P.g.visible=vis;if(!vis){hush('vlogger');b.hidden=true}}if(!vis)return;t+=dt;if(t<(D<25?.03:.1))return;dt=min(t,.25);t=0;n+=dt;
@@ -124,12 +124,12 @@ function vlogger(ctx){const{scene,PP,me,side}=ctx,W=side('boys',2),spot=s=>W.P(.
      const F=V(cos(a.f),0,-sin(a.f)),aim=F.clone().multiplyScalar(.62).add(V(0,.62,0)).normalize();a.R={p:local(a,-.22,1.34+.02*sin(n*2.1),.36),w:1,aim,face:F};
      if((say-=dt)<0&&D<20)line(pick(VLOGGER));if((lv-=dt)<0){lv=9;live.set(pick(LIVE))}
      P.draw(dt);const m=a.hand('R'),f=V().setFromMatrixPosition(m),e=f.clone().addScaledVector(aim,.52);stick.position.copy(f).lerp(e,.44);stick.scale.y=.62;stick.quaternion.setFromUnitVectors(V(0,1,0),aim);phone.position.copy(e).add(V(0,.05,0));
-     if(near)phone.lookAt(me.x,1.6,-me.y);else phone.lookAt(a.x,1.62,-a.y);live.position.copy(e).add(V(0,.36,0))}}}
+     if(near)phone.lookAt(me.x,1.6,-me.y);else phone.lookAt(a.x,1.62,-a.y);live.position.copy(e).add(V(0,.33,0))}}}
 
 // ---------- 2. the "teacher" who is no teacher
 function teacher(ctx){const{scene,PP,me,solids}=ctx,p=WALK[1],q=WALK[2],l=hypot(q[0]-p[0],q[1]-p[1]),u=[(q[0]-p[0])/l,(q[1]-p[1])/l],n0=[u[1],-u[0]],at=s=>[p[0]+u[0]*s-n0[0]*.75,p[1]+u[1]*s-n0[1]*.75],A=5,B=15;
   const P=person(PP,scene,{k:3,x:at(A)[0],y:at(A)[1],tone:.5,shirt:'#dfe8f2',shorts:'#23262d'}),a=P.a,S=solids.filter(([c,d])=>hypot((c[0]+d[0])/2-at(10)[0],(c[1]+d[1])/2-at(10)[1])<30);
-  P.on('Head',dome(P,mat(P.skin(),{roughness:.5}),.008,.56,-.5));
+  P.on('Head',dome(P,mat(P.skin().multiply(new THREE.Color(1.22,1.02,.9)),{roughness:.7,envMapIntensity:.6}),.008,.56,-.5));
   {const red=mat('#8d1f2b',{roughness:.55}),tie=new THREE.Group(),y0=P.at('Neck').y-.045;for(let k=0;k<7;k++){const y=y0-.03-k*.05,z=P.out(0,y)+.012,w=.034+k*.0065;tie.add(box(w,.056,.008,red,0,y,z))}tie.add(box(.042,.036,.02,red,0,y0+.012,P.out(0,y0)+.012));
    const Y=y0-.15,X=.1,z=P.out(X,Y)+.006;tie.add(box(.085,.095,.006,mat('#cfdae6'),X,Y,z),rod(.005,.075,mat('#1d3f94',{roughness:.3}),X+.018,Y+.045,z+.008),rod(.005,.075,mat('#b3202a',{roughness:.3}),X+.003,Y+.045,z+.008));P.on('Spine2',tie);
    const file=new THREE.Group();file.add(box(.035,.33,.25,mat('#2f5f9e')),box(.026,.315,.256,mat('#f2efe6'),0,.002,.004));file.position.set(max(...P.body.filter(r=>abs(r.y-1.12)<.05).map(r=>r.x))+.03,1.1,.05);file.rotation.z=-.05;P.on('Spine1',file)}
@@ -155,7 +155,7 @@ function messman(ctx){const{scene,PP,me,solids,cam}=ctx,r=ctx.ROOMS.find(q=>q.id
    const ap=mat('#f1eee4',{side:THREE.DoubleSide});P.on('Spine',shell(P,.95,1.3,-1.0,1.0,.016,ap));P.on('Pelvis',shell(P,.52,.97,-1.25,1.25,.022,ap,.03),box(.2,.13,.008,mat('#dcd7c8'),0,.8,P.out(0,.95)+.05),shell(P,.95,.985,0,PI*2,.024,mat('#c9c3b2',{side:THREE.DoubleSide})))}
   const steel=mat('#cfd4d8',{metalness:.75,roughness:.25,side:THREE.DoubleSide}),ladle=new THREE.Group(),bowl=new THREE.Mesh(new THREE.SphereGeometry(.05,18,10,0,PI*2,PI/2,PI/2),steel);bowl.position.set(0,.36,.045);ladle.add(rod(.007,.44,steel,0,.14),bowl);ladle.matrixAutoUpdate=false;
   const book=new THREE.Group();book.add(box(.17,.24,.022,mat('#9c2f2a')),box(.16,.23,.018,mat('#f4f1e6'),.006,0,.004),box(.1,.05,.002,mat('#f1e7c8'),0,.05,-.0125));const name=tag(.13);name.set('Mess Wale Bhaiya');P.g.add(ladle,book,name);
-  let was=false,st='',ts=0,say=0,trail=[],stuck=0,n=0,away=false,t=0,vel=0,px=0,py=0,jumps=0;const line=(w,k=3.4)=>{bubble(()=>{const u=P.up();u[2]+=.2;return u},w,k,'mess');say=k+.6+Math.random()*2};
+  let was=false,st='',ts=0,say=0,trail=[],stuck=0,n=0,away=false,t=0,vel=0,px=0,py=0,jumps=0;const line=(w,k=3.4)=>{bubble(()=>{const u=P.up();u[2]+=.27;return u},w,k,'mess');say=k+.6+Math.random()*2};
   const inside=(x,y)=>abs(x-X)<r.w/2-.4&&abs(y-Y)<r.d/2-.4,ok=(x,y)=>inside(x,y)&&free(S,x,y,x,y);
   const start=()=>{st='come';ts=0;trail=[];away=false;stuck=0;px=me.x;py=me.y;const l=[[X-.5,Y-4.4]];for(let k=0;k<16;k++)for(const R of[3,2.2,1.5])l.push([me.x+cos(PI/2+k*2.4)*R,me.y+sin(PI/2+k*2.4)*R]);const q=l.find(([x,y])=>hypot(x-me.x,y-me.y)<4.5&&ok(x,y)&&free(S,x,y,me.x,me.y))||[me.x,me.y+1.4];a.x=q[0];a.y=q[1];a.f=atan2(me.y-a.y,me.x-a.x)};
   const question=()=>{st='ask';const T=MESS_TALK,l=[...T.options];if(bag.id)l.push(T.idCard);ask({name:T.name,text:T.text,options:l.map(([w,q])=>({t:w,go(){ask({name:T.name,text:q,options:[{t:T.ok}]});st='follow';ts=0;say=2;trail=[]}}))})};
