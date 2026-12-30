@@ -68,10 +68,7 @@ export function start(G,onDone){const reward=q=>earn(q.pay,`Job: ${q.t}`,{once:'
   const collect=()=>{const got=stamps();for(const[id,name,,test]of PLACES)if(!got[id]&&G.me.mode!=='fly'&&test(G)){(store.places||={})[id]=1;got[id]=1;save();G.ctx.say('Stamp collected: '+name,3)}
     for(const id in got){const n=PLACES.find(p=>p[0]===id)?.[1]||G.LIST.find(b=>b.id===id)?.name;if(n)earn(REWARD.stamp,'Stamp: '+n,{once:'stamp-'+id})}
     G.ctx.got=PLACES.filter(p=>got[p[0]]).length;G.ctx.more=PLACES.length};
-  // energy: walking uses it up slowly, riding half as fast
-  let used=0,low=bag.energy<20;const energy=()=>{if(G.me.mode!=='fly'&&state.step>.1&&state.step<8)used+=.2/(G.me.mode==='ride'?24:12);if(used>=1){used-=1;bag.energy=Math.max(0,bag.energy-1);keep()}
-    if(bag.energy<20&&!low)G.ctx.say('Low energy, you walk slower. A chai or a Maggi will help.',4);low=bag.energy<20};
   // game.js shows this line when the race is won
   new MutationObserver(()=>{if(/^You made it/.test(document.getElementById('msg').textContent)){state.won=true;earn(REWARD.bell,'Race the bell',{key:'bell',max:3})}}).observe(document.getElementById('msg'),{childList:true,characterData:true,subtree:true});
   const busy=()=>!document.getElementById('start').hidden||G.match||/^Stop/.test(document.getElementById('tour').textContent);
-  return setInterval(()=>{if(busy()){last=null;return}state.foot=G.me.mode==='walk';state.step=last?Math.hypot(G.me.x-last[0],G.me.y-last[1]):0;last=[G.me.x,G.me.y];energy();collect();for(const q of QUESTS)if(!store.quests[q.id]&&q.test?.(G,state))done(q)},200)}
+  return setInterval(()=>{if(busy()){last=null;return}state.foot=G.me.mode==='walk';state.step=last?Math.hypot(G.me.x-last[0],G.me.y-last[1]):0;last=[G.me.x,G.me.y];collect();for(const q of QUESTS)if(!store.quests[q.id]&&q.test?.(G,state))done(q)},200)}
