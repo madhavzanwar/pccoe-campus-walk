@@ -62,7 +62,7 @@ const OCUP=inst(out,cupG,30),OSTEAM=inst(out,steamG,40,steamM),OPACK=inst(out,pa
 // ---------- buying ----------
 const held=new THREE.Group();scene.add(held);held.visible=false;
 const H={thali:new THREE.Mesh(thaliG,M.paint),chai:new THREE.Mesh(cupG,M.paint),biscuit:new THREE.Group()};H.biscuit.add(new THREE.Mesh(packG,M.paint),new THREE.Mesh(label.geometry,label.material));held.add(...Object.values(H));
-let busy=0,armed=true,open=false;// open: the menu is shown and nothing was chosen yet
+let busy=0,armed=true,open=false;ctx.messMeal=()=>{busy=3;for(const k in H)H[k].visible=k==='thali'};/* the man who asks for the mess card sells a thali too (people.js) */// open: the menu is shown and nothing was chosen yet
 const ahead=()=>[me.x-sin(me.yaw)*1.6,me.y+Math.cos(me.yaw)*1.6,1.75];
 function buy(kind,price,name,food,lines,ev){if(busy>0)return;if(full()){ctx.say('You are full. Keep your coins for later.',3);return}if(!spend(price,name))return;busy=3;eat(food);for(const k in H)H[k].visible=k===kind;const l=pick(lines);bubble(ahead,l,4,'messbuy');if(ev)dispatchEvent(new CustomEvent('campus',{detail:ev}))}
 const biscuits={t:`Biscuits, ${PRICE.parleg} coins, +${E.parleg} energy`,go:()=>buy('biscuit',PRICE.parleg,'Biscuits',E.parleg,BISC)},chai={t:`Chai, ${PRICE.chai} coins, +${E.chai} energy`,go:()=>buy('chai',PRICE.chai,'Chai',E.chai,CHAI,'chai')};
