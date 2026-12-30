@@ -4,7 +4,7 @@
 // holds somebody is put on the surface of the other person's capsule in the same frame. Touches and holds only count when the hand is there.
 import * as THREE from 'three';
 import {Players,V,turn,lerp,clamp,ease} from './ground_people.js';
-import {person,setup,place,perform,drive,spread,Y0,stopAct} from './ground_move.js';
+import {person,setup,place,perform,drive,spread,home,Y0,stopAct} from './ground_move.js';
 export const KC=[74.5,131.2],KA=Math.atan2(14.5,56.3);
 const c0=Math.cos(KA),s0=Math.sin(KA);
 // court places: s along the long side (east +), t to the north
@@ -40,7 +40,7 @@ export function kabaddi(ctx,group,sounds){
   for(const a of every){a.fist={R:0,L:0};a.fw={R:.15,L:.15}}
   const at=(S,p,q)=>[kx(S*p,q),ky(S*p,q)],goto=(a,x,y,o={})=>{a.go={x,y,v:2,...o}},active=S=>team(S).l.filter(a=>!a.isOut),faceMid=S=>KA+(S<0?0:Math.PI),dist=(a,b)=>hyp(a.x-b.x,a.y-b.y);
   for(const t of T)t.l.forEach((a,i)=>{const q=at(t.S,rr(3,5),-3.3+i*1.1);a.x=q[0];a.y=q[1];a.f=faceMid(t.S);a.st=EASY});ref.x=kx(0,6);ref.y=ky(0,6);ref.f=KA-Math.PI/2;ref.st=EASY;for(const a of fans)a.st={w:rr(.26,.36),s:rr(-.1,.12),d:.01,open:.26,lean:.03,knee:.2,arms:null};setup(sq);every.forEach(read);
-  let now=0,tasks=[],phase='wait',att=-1,raider=null,wp=null,tEnd=0,wpT=0,touched=new Set(),hold=[],grips=[],t0=0,nextTouch=0,tryT=null,tReal=0,tk=null,result='',fr=0,lastR={'-1':-1,'1':-1};const log=[],stat={raids:0,res:{},ends:[],bad:0};
+  let now=0,tasks=[],phase='wait',att=-1,raider=null,wp=null,tEnd=0,wpT=0,touched=new Set(),hold=[],grips=[],t0=0,nextTouch=0,tryT=null,tReal=0,tk=null,result='',fr=0,dt0=0,lastR={'-1':-1,'1':-1};const log=[],stat={raids:0,res:{},ends:[],bad:0};
   const later=(t,f)=>{let i=tasks.length;while(i&&tasks[i-1][0]>t)i--;tasks.splice(i,0,[t,f])},show=()=>api.onScore?.(T[0].pts,T[1].pts,`Out: ${T[0].out.length} / ${T[1].out.length}`),mark=(k,a,o)=>{log.push({k,a,t:now,...o});if(log.length>40)log.shift()};
   // people who are out sit in a line beside their half; everyone has an own place, so nobody sits on another
   const seat=a=>at(a.S,1.5+a.seat*.95,-6.75);
@@ -64,20 +64,25 @@ export function kabaddi(ctx,group,sounds){
     if(foot(g)){gF.y=0;gF.normalize();g.W.copy(g.C).addScaledVector(gF,-.2);g.W.y=Math.max(Y0+.1,g.W.y+.05);g.reach=sh.distanceTo(g.W);return}
     // fingers lie along the skin, the back of the hand looks away from the body
     const q=gF.dot(n);gT.copy(gF).addScaledVector(n,-q).normalize().addScaledVector(gF,.45).normalize();gN.copy(n).addScaledVector(gT,-n.dot(gT)).normalize();g.W.copy(g.C).addScaledVector(gT,-.082).addScaledVector(gN,.03);g.aim.crossVectors(gN,gT).multiplyScalar(sd);g.face=(g.face||V()).copy(gN);g.reach=sh.distanceTo(g.W)}
+  const pullAlong=()=>{for(const g of grips)if(g.on&&g.want&&g.b.role&&g.reach>.535){const b=g.b,x=g.C.x-b.x,y=-g.C.z-b.y,l=hyp(x,y)||1,k=Math.min(.05,(g.reach-.535)*.6);if(l>.3){b.x+=x/l*k;b.y+=y/l*k}}};
   function useGrips(dt){// the held people are posed first, so that hands go where the body is now, not where it was
     if(!grips.length)return;const seen=new Set();for(const g of grips)if(!seen.has(g.a)){seen.add(g.a);const s=sq.set.find(s=>s.l.includes(g.a));sq.pose(s.p,g.a);read(g.a)}
-    for(const g of grips){const b=g.b;solve(g,dt);const mx=foot(g)?.8:.565;if(g.want&&!g.on&&g.reach<mx-.01&&now>=(g.from||0)){g.on=true;g.ton=now}if(g.on&&g.want&&g.reach>mx+.015){g.lost+=dt;if(g.lost>.12){g.want=false;g.slipped=true}}else g.lost=0;
+    for(const g of grips){const b=g.b;solve(g,dt);const mx=foot(g)?.8:.565;if(g.want&&!g.on&&g.reach<mx-.01&&now>=(g.from||0)){g.on=true;g.ton=now}if(g.on&&g.want&&g.reach>mx+.015){g.lost+=dt;if(g.lost>.12||g.reach>mx+.07){g.want=false;g.slipped=true}}else g.lost=0;
       const was=g.k;g.k=clamp(g.k+(g.on&&g.want?dt*g.rate:-dt*(g.off||3.2)));if(g.k>=1&&was<1)g.hit?.(g);const k=ease(g.k);if(k<=0)continue;
-      if(foot(g)){const F=b[g.s];(g.P||=V()).copy(F.p).lerp(g.W,k);g.F||={w:1,open:.3};g.F.p=g.P;g.F.yaw=lerp(F.yaw,F.yaw+turn(Math.atan2(-gF.z,gF.x)-F.yaw),k);g.F.pitch=lerp(F.pitch,-.25,k);b.keepF||={};b.keepF[g.s[0]]=F;b[g.s]=g.F;continue}
+      if(foot(g)){const F=b[g.s];if(!g.want){/* the foot comes down under the body, not where it left */const h=home(b,g.s[0]),q=Math.min(1,dt*12);F.sw=null;F.p.x+=(h[0]+b.vx*.1-F.p.x)*q;F.p.z+=(-h[1]-b.vy*.1-F.p.z)*q}(g.P||=V()).copy(F.p).lerp(g.W,k);g.F||={w:1,open:.3};g.F.p=g.P;g.F.yaw=lerp(F.yaw,F.yaw+turn(Math.atan2(-gF.z,gF.x)-F.yaw),k);g.F.pitch=lerp(F.pitch,-.25,k);b.keepF||={};b.keepF[g.s[0]]=F;b[g.s]=g.F;continue}
       const T=b['T'+g.s];b[g.s]=T;if(!T.o)T.o=V(0,-.4,.3);T.p=g.W;T.k=k;T.w=Math.max(T.w,k);T.aim=g.aim;T.face=g.face;T.aw=k;T.pole=V((g.s==='R'?-1:1)*.7,-.6,-.3);b.fw[g.s]=lerp(.05,g.fist??.5,k)}
     grips=grips.filter(g=>g.want||g.k>0)}
+  // a quick step when a leg gets too long (or stands on somebody's foot), so that no planted foot is dragged
+  const quick=(a,s,dx=0,dy=0,far=false)=>{const F=a[s+'F'];if(F.sw||a.air||a.loco>.3||a.sitting>0||a.down||a.hold>now&&(a.solo||a.plan.length))return;const h=home(a,s),o=a[(s==='R'?'L':'R')+'F'].sw;if(o&&now-o.t<.07&&!far)return;F.sw={s,x0:F.p.x,z0:F.p.z,y0:F.yaw,x1:h[0]+a.vx*.15+dx,z1:-(h[1]+a.vy*.15+dy),y1:h[2],t:now,T:.17,lift:.055,pe:0,fix:!!(dx||dy)}};
+  const legs=a=>{if(a.loco>.2||a.down||a.sitting>0)return;for(const s of SD){const F=a[s+'F'];if(F.w<.9||F.sw)continue;const d=a.J[s==='R'?11:14].distanceTo(F.p)/a.s+a.sp*.012;if(d>.745)quick(a,s,0,0,d>.76)}};
   // ---------- bodies push each other away. m = how easily somebody is moved
   function push(){const n=all.length;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=all[i],b=all[j],d=dist(a,b);if(d>(a.down||b.down?2.4:1.35))continue;const ma=a.sitting>0?0:a.down?.12:1,mb=b.sitting>0?0:b.down?.12:1;if(ma+mb===0)continue;
       let sa=0,sb=0;/* arms that hold or link do not count */for(const g of grips)if(g.k>.02||g.on){if(g.b===a&&g.a===b&&!foot(g))sa|=1<<FORE[g.s];if(g.b===b&&g.a===a&&!foot(g))sb|=1<<FORE[g.s];if(g.b===a&&g.a===b&&foot(g))sa|=(g.s[0]==='R'?(1<<9)|(1<<12):(1<<11)|(1<<13));}
       for(const s of SD){if(a.link?.[s+'n']===b)sa|=1<<FORE[s];if(b.link?.[s+'n']===a)sb|=1<<FORE[s]}
-      let best=.004,x=0,z=0;for(let p=0;p<14;p++){if(sa>>p&1)continue;const P=CAP[p],p0=a.J[P[0]],p1=a.J[P[1]];for(let q=0;q<14;q++){if(sb>>q&1)continue;const Q=CAP[q],q0=b.J[Q[0]];const lim=P[2]+Q[2]+best,ex=p0.x-q0.x,ez=p0.z-q0.z;if(ex*ex+ez*ez>1.3)continue;if(near2(p0,p1,q0,b.J[Q[1]])<lim-2*best){const o=P[2]+Q[2]-HIT.d;if(o>best){best=o;x=HIT.x;z=HIT.z}}}}
-      a.ov=Math.max(a.ov||0,best>.004?best:0);if(best<=.004)continue;let l=hyp(x,z);const rx=a.x-b.x,rz=-(a.y-b.y),rl=hyp(rx,rz)||1;/* mostly over each other: use the line between the two people */const w=clamp((l/HIT.d||0)*1.4-.4);x=(l>1e-4?x/l*w:0)+rx/rl*(1.15-w);z=(l>1e-4?z/l*w:0)+rz/rl*(1.15-w);x+=-z*.18;z+=x*.18;l=hyp(x,z)||1;x/=l;z/=l;
-      const k=Math.min(best*.32,.022)/(ma+mb);a.x+=x*k*ma;a.y-=z*k*ma;b.x-=x*k*mb;b.y+=z*k*mb;/* no speed into the other body */for(const[c,e,m]of[[a,1,ma],[b,-1,mb]])if(m){const v=(c.vx*x-c.vy*z)*e;if(v<0){c.vx-=x*v*e*.6;c.vy+=z*v*e*.6}}}}
+      let best=.004,x=0,z=0,bp=0,bq=0;for(let p=0;p<14;p++){if(sa>>p&1)continue;const P=CAP[p],p0=a.J[P[0]],p1=a.J[P[1]];for(let q=0;q<14;q++){if(sb>>q&1)continue;const Q=CAP[q],q0=b.J[Q[0]];const lim=P[2]+Q[2]+best,ex=p0.x-q0.x,ez=p0.z-q0.z;if(ex*ex+ez*ez>1.3)continue;if(near2(p0,p1,q0,b.J[Q[1]])<lim-2*best){const o=P[2]+Q[2]-HIT.d;if(o>best){best=o;x=HIT.x;z=HIT.z;bp=p;bq=q}}}}
+      a.ov=Math.max(a.ov||0,best>.004?best:0);if(best<=.004)continue;let l=hyp(x,z);const rx=a.x-b.x,rz=-(a.y-b.y),rl=hyp(rx,rz)||1;/* mostly over each other: use the line between the two people */const w=clamp((l/HIT.d||0)*1.4-.4);x=(l>1e-4?x/l*w:0)+rx/rl*(1.15-w);z=(l>1e-4?z/l*w:0)+rz/rl*(1.15-w);if(a.down||b.down){/* beside a lying body: to that side of it where you are */const D=a.down?a:b,e=D===a?1:-1,sx=-Math.sin(D.f),sz=-Math.cos(D.f),q=(rx*sx+rz*sz)*e>0?e:-e;/* q: way of a from b across the body */if(D.J[0].y<Y0+.45){x=-sx*q*-1;z=-sz*q*-1;x=x*.9+rx/rl*.1;z=z*.9+rz/rl*.1}}else{x+=-z*.18;z+=x*.18}l=hyp(x,z)||1;x/=l;z/=l;
+      if(best>.03&&bp>7&&bq>7){/* shins or feet: the one who holds nobody steps aside */const c=b.role&&!a.role||mb<ma?a:b,e=c===a?1:-1,p=c===a?bp:bq;quick(c,p===8||p===9||p===12?'R':'L',x*e*.14,-z*e*.14)}
+      const k=Math.min(best*(best>.05?.45:.32),.032)/(ma+mb);a.x+=x*k*ma;a.y-=z*k*ma;b.x-=x*k*mb;b.y+=z*k*mb;/* no speed into the other body */for(const[c,e,m]of[[a,1,ma],[b,-1,mb]])if(m){const v=(c.vx*x-c.vy*z)*e;if(v<0){c.vx-=x*v*e*.6;c.vy+=z*v*e*.6}}}}
   // nobody sinks into the soil: people who are low are lifted by what is missing
   const LOW=[[0,.14],[2,.12],[3,.09],[4,.1],[6,.05],[9,.05],[7,.03],[10,.03],[12,.06],[15,.06]];
   const lift=(a,dt)=>{let m=9;if(a.down||a.role||a.gu>.001)for(const[j,r]of LOW)m=Math.min(m,a.J[j].y-r-Y0);a.gu=m>8?0:lerp(a.gu||0,clamp((a.gu||0)-m,0,.3),Math.min(1,dt*22))};
@@ -102,52 +107,54 @@ export function kabaddi(ctx,group,sounds){
     // a chain is also a rope: neighbours cannot get further apart than their arms
     if(phase==='raid')for(let i=1;i<n;i++){const a=l[i-1],b=l[i];if(a.role||b.role)continue;const d=dist(a,b);if(d>1.13&&d<1.4){const k=Math.min(.012,(d-1.13)*.25)/d,x=(b.x-a.x)*k,y=(b.y-a.y)*k;a.x+=x;a.y+=y;b.x-=x;b.y-=y}}}
   const linkArms=a=>{if(a.act||!a.link||a.isOut||a.S===att||a.role)return;for(const s of SD){const k=ease(a.link['k'+s]||0);if(k<=0||!a.link[s+'n']||!a.link[s])continue;const T=a['T'+s],g=s==='R'?-1:1,p=a.link[s].clone(),h=a.J[s==='R'?5:8];jv.subVectors(h,p);jv.y*=.6;p.addScaledVector(jv.normalize(),.075);a[s]={o:T.o&&T.w>.3?T.o:V(g*.12,-.45,.2),p,k,w:Math.max(T.w,k),pole:V(g*.5,-.8,-.4)};a.fw[s]=lerp(.15,.75,k)}};
-  // place on b that the raider can reach best
-  const spot=(a,b,low)=>{let m=9,c=null;const h=a.J[low?11:5];for(const i of low?[9,11]:[1,4,5,6,7,8,10]){const C=CAP[i];jv.addVectors(b.J[C[0]],b.J[C[1]]).multiplyScalar(.5);const d=jv.distanceTo(h)+(i===5||i===7?.08:0);if(d<m){m=d;c=C}}return c};
+  // the hand (or foot) and the place on b that the raider can reach best right now: [distance, side, capsule]
+  const spot=(a,b,low)=>{const m=[9,'R',null];for(const s of SD){const h=a.J[low?(s==='R'?11:14):(s==='R'?5:8)];for(const i of low?[9,11]:[1,4,5,6,7,8,10]){const C=CAP[i];jv.addVectors(b.J[C[0]],b.J[C[1]]).multiplyScalar(.5);const d=jv.distanceTo(h)-C[2]+(i===5||i===7?.06:0);if(d<m[0]){m[0]=d;m[1]=s;m[2]=C}}}return m};
   function raidStep(){const S=-att,a=raider,rp=S*kS(a.x,a.y),rq=kT(a.x,a.y),l=defs();
     const near=l.reduce((m,b)=>{const d=dist(a,b);return d<m[1]?[b,d]:m},[null,99]),b=near[0];
     if(tryT)return doTry();
     if(now>wpT){const home2=now>tEnd,deep=now-t0<2?rr(1,2):rr(2.3,4);wp=at(S,home2?0:deep,clamp(rq+(rq>1.6?-1:rq<-1.6?1:R()<.5?-1:1)*rr(1.1,2.6),-3.4,3.4));wpT=now+rr(.7,1.25)}
-    const f=b?Math.atan2(b.y-a.y,b.x-a.x):faceMid(att);goto(a,...wp,{v:2.3,face:faceMid(att)+clamp(turn(f-faceMid(att)),-.9,.9)});a.st=RAID;
+    const f=b?Math.atan2(b.y-a.y,b.x-a.x):faceMid(att);if(a.still>now)return;goto(a,...wp,{v:2.2,face:faceMid(att)+clamp(turn(f-faceMid(att)),-.9,.9)});a.st=RAID;
     // the raider keeps out of arm's length until he goes for a touch
     if(near[1]<1.35){const e=(1.35-near[1])*1.4;a.go.x+=(a.x-b.x)/near[1]*e;a.go.y+=(a.y-b.y)/near[1]*e}
     if(!a.act&&now>tReal&&b){
       if(result==='touch'&&near[1]<2.1&&rp>.8)return startTry(b);
-      if(/tackle|slip/.test(result)&&rp>(result==='slip'?1.35:2.1)&&rp<(result==='slip'?1.95:4.6)&&near[1]<2.3)return tackle();
+      if(/tackle|slip/.test(result)&&rp>(result==='slip'?1.35:2.55)&&rp<(result==='slip'?1.95:4.6)&&near[1]<2.3)return tackle();
       if(result==='slip'){wp=at(S,1.65,rq*.8);wpT=now+.3}else if(result!=='empty')wpT=Math.min(wpT,now+.4)}
     if(now>nextTouch&&near[1]<1.75&&!a.act&&now<tReal-.9){nextTouch=now+rr(1.1,2.2);const toe=R()<.3&&near[1]>1.3,an=Math.atan2(b.y-a.y,b.x-a.x);mark(toe?'feint toe':'feint hand',a,{b});
-      if(toe){const g=R()<.5?'R':'L',L=clamp(near[1]-.75,.5,.8);a.hold=now+.62;a.plan=[{s:g,x:a.x+Math.cos(an)*L,y:a.y+Math.sin(an)*L,yaw:an,t0:now,t1:now+.2,lift:.12,pitch:.1},{s:g,x:a.x+Math.cos(an)*.25,y:a.y+Math.sin(an)*.25,yaw:an,t0:now+.32,t1:now+.55,lift:.1}];a.go={x:a.x,y:a.y,v:.5,face:an};wpT=now+.62;perform(a,now,{lean:[[now+.2,.1],[now+.4,.2],[now+.7,.5]],crouch:[[now+.2,.36],[now+.65,.28]]})}
+      if(toe){const g=R()<.5?'R':'L',L=clamp(near[1]-.75,.5,.8);a.hold=now+.62;a.plan=[{s:g,x:a.x+Math.cos(an)*L,y:a.y+Math.sin(an)*L,yaw:an,t0:now,t1:now+.2,lift:.12,pitch:.1},{s:g,x:a.x+Math.cos(an)*.25,y:a.y+Math.sin(an)*.25,yaw:an,t0:now+.32,t1:now+.55,lift:.1}];a.go={x:a.x,y:a.y,v:.5,face:an};a.acc=12;a.still=now+.6;later(now+.3,()=>{if(a===raider&&!a.solo)a.acc=7});wpT=now+.62;perform(a,now,{lean:[[now+.2,.1],[now+.4,.2],[now+.7,.5]],crouch:[[now+.2,.36],[now+.65,.28]]})}
       else{const g=R()<.6?'R':'L',w=g==='R'?-1:1;wpT=Math.max(wpT,now+.35);perform(a,now,{[g]:[[now+.22,{o:[w*.05,-.12,.5]},'out'],[now+.3,{o:[w*.03,-.14,.5]}],[now+.7,{o:[w*.26,-.26,.38]}]],lean:[[now+.22,.78],[now+.75,.56]],twist:[[now+.22,g==='R'?.35:-.35],[now+.7,0]]})}
       later(now+.16,()=>{if(phase!=='raid'||tryT)return;const d=Math.atan2(b.y-a.y,b.x-a.x);b.recoil=now+.5;b.go={x:b.x+Math.cos(d)*.3,y:b.y+Math.sin(d)*.3,v:3,face:d+Math.PI}})}
     if(now>tEnd&&!a.act||now>t0+24)return away()}
   // a real touch: he goes in, the hand (or the toe) lands on the body, and only then it counts
-  function startTry(b){const a=raider,toe=R()<.3&&dist(a,b)>1.1,w=kT(b.x,b.y)>kT(a.x,a.y)===(att<0)?'L':'R';if(a.act)stopAct(a);tryT={a,b,real:true,toe,t:now,s:w};a.st=toe?KICK:{...LUNGE,s:w==='L'?.55:-.55};b.recoil=now+1.3;b.go={x:b.x,y:b.y,v:1.2,face:Math.atan2(a.y-b.y,a.x-b.x)};b.st=GUARD;
-    tryT.g=grab(a,toe?w+'F':w,b,spot(a,b,toe),{u:.5,rate:toe?6:7,off:4,fist:.05,from:now+.14,hit:g=>{touched.add(b);b.touched=now;mark(toe?'toe':'hand',a,{b,g});sounds?.('slap',V(b.x,1,-b.y));tryT.done=now;const d=Math.atan2(b.y-a.y,b.x-a.x);later(now+.09,()=>{g.want=false;b.go={x:b.x+Math.cos(d)*.35,y:b.y+Math.sin(d)*.35,v:2.4,face:d+Math.PI};tryT=null;/* sometimes the next man too */const n=defs().filter(c=>c!==b&&dist(a,c)<1.6)[0];if(n&&touched.size<2&&R()<.35&&phase==='raid')startTry(n);else away()})}})}
-  function doTry(){const{a,b,toe,g}=tryT;if(tryT.done){a.go={x:a.x,y:a.y,v:.6,face:a.go.face};return}const an=Math.atan2(b.y-a.y,b.x-a.x),D=toe?.92:.72;goto(a,b.x-Math.cos(an)*D,b.y-Math.sin(an)*D,{v:3,face:an});a.acc=10;if(toe&&g.on)a.hold=now+.3;
-    if(g.slipped||now-tryT.t>1.5){g.want=false;tryT=null;mark('missed',a,{b});a.acc=7;tReal=now+rr(.8,2);nextTouch=now+.5;a.st=RAID}}
+  function startTry(b){const a=raider,toe=R()<.3&&dist(a,b)>1.1;if(a.act)stopAct(a);tryT={a,b,real:true,toe,t:now,D:toe?1:.86,g:null};a.st=toe?KICK:LUNGE;b.recoil=now+1.9;b.go={x:b.x,y:b.y,v:1.2,face:Math.atan2(a.y-b.y,a.x-b.x)};b.st=GUARD}
+  const landed=g=>{const a=raider,b=g.a,toe=foot(g);touched.add(b);mark(toe?'toe':'hand',a,{b,g});sounds?.('slap',V(b.x,1,-b.y));tryT.done=now;const d=Math.atan2(b.y-a.y,b.x-a.x);later(now+.09,()=>{g.want=false;b.go={x:b.x+Math.cos(d)*.35,y:b.y+Math.sin(d)*.35,v:2.4,face:d+Math.PI};tryT=null;/* sometimes the next man too */const n=defs().filter(c=>c!==b&&dist(a,c)<1.6)[0];if(n&&touched.size<2&&R()<.35&&phase==='raid')startTry(n);else away()})};
+  function doTry(){const T=tryT,{a,b,toe}=T;let g=T.g;if(T.done){a.go={x:a.x,y:a.y,v:.6,face:a.go.face};return}const an=Math.atan2(b.y-a.y,b.x-a.x),d=dist(a,b);if(!g&&d<T.D+.12)T.D=Math.max(toe?.75:.5,T.D-dt0*.6);if(!g)goto(a,b.x-Math.cos(an)*T.D,b.y-Math.sin(an)*T.D,{v:3,face:an});a.acc=10;
+    if(!g&&now>T.t+.14){const m=spot(a,b,toe);if(m[0]<(toe?.98:.62)){g=T.g=grab(a,toe?m[1]+'F':m[1],b,m[2],{rate:toe?6:7,off:4,fist:.05,hit:landed});if(!toe){a.st={...LUNGE,s:m[1]==='L'?.55:-.55,twist:m[1]==='R'?.3:-.3}}}}
+    if(g){if(toe)a.hold=now+.3;/* the body follows the hand */const m=g.reach-(toe?.74:.52);if(m>0){a.go.x=a.x+Math.cos(an)*m*1.5;a.go.y=a.y+Math.sin(an)*m*1.5;a.go.v=2.2}else a.go={x:a.x,y:a.y,v:.6,face:an}}
+    if(g?.slipped||now-T.t>1.9){if(g)g.want=false;tryT=null;mark('missed',a,{b});a.acc=7;tReal=now+rr(.8,2);nextTouch=now+.5;a.st=RAID}}
   // raider runs home over the middle line, defenders chase to the line
   function away(){phase='away';const a=raider;drop(a);if(a.act)stopAct(a);tryT=null;a.noLoco=false;a.st=EASY;a.hold=0;a.plan=[];a.acc=9;a.solo=false;goto(a,...at(att,2.2,kT(a.x,a.y)*.6),{v:4.6,face:null});for(const b of defs()){b.noLoco=false;b.st=GUARD;const d=dist(a,b);if(touched.has(b)){b.st=EASY;b.go={x:b.x,y:b.y,v:1,face:b.f};later(now+.25,()=>{if(!b.act)perform(b,now,both(s=>[[now+.3,{o:[s*.05,-.3,.24]}],[now+.7,{o:[s*.05,-.3,.24]}],[now+1.2,{o:[s*.05,-.48,.12]}]],{lean:[[now+.4,.3],[now+1.1,.08]]}))})}
       else later(now+rr(.08,.3),()=>{if(d<3.2&&phase==='away')goto(b,...at(-att,.8,clamp(kT(b.x,b.y),-3.4,3.4)),{v:3.8,face:faceMid(-att)})})}t0=now}
   // ---------- tackle. roles: what each defender holds, where he stands and how low he goes. dn = 0 raider up, 1 raider on the ground
-  const ROLE={ankle:{cap:s=>[s==='R'?12:15,s==='R'?13:16,.055],u:.78,wrap:.75,du:.09,fist:.75,r:.56,way:Math.PI,off:.18,st:dn=>({w:.34,s:.66,d:.5,lean:1.02,knee:.4,open:.25})},
-    thigh:{cap:s=>[s==='R'?11:14,s==='R'?12:15,.09],u:.55,wrap:1.0,du:.16,fist:.45,r:.5,way:2.05,off:0,st:dn=>({w:.4,s:.6,d:lerp(.36,.5,dn),lean:lerp(.92,1.05,dn),knee:.4,open:.25})},
-    waist:{cap:()=>[0,1,.14],u:.4,wrap:.85,du:.24,fist:.3,r:.52,way:-1.75,off:0,st:dn=>({w:.44,s:.5,d:lerp(.2,.5,dn),lean:lerp(.72,1.0,dn),knee:.4,open:.25})},
-    back:{cap:()=>[1,3,.125],u:.45,wrap:.6,du:.22,fist:.2,r:.56,way:-2.5,off:0,late:.35,st:dn=>({w:.44,s:-.5,d:lerp(.14,.48,dn),lean:lerp(.5,.95,dn),knee:.4,open:.25})},
+  const ROLE={ankle:{cap:s=>[s==='R'?12:15,s==='R'?13:16,.055],u:.8,wrap:.75,du:.09,fist:.75,r:.5,way:Math.PI,off:.18,st:dn=>({w:.34,s:.66,d:.5,lean:lerp(1.12,1.25,dn),knee:.4,open:.25})},
+    thigh:{cap:s=>[s==='R'?11:14,s==='R'?12:15,.09],u:.55,wrap:.8,du:.16,fist:.45,r:.5,way:2.05,off:0,st:dn=>({w:.4,s:lerp(.6,.34,dn),d:lerp(.36,.5,dn),lean:lerp(.92,1.26,dn),knee:.4,open:.25})},
+    waist:{cap:()=>[0,1,.14],u:.4,wrap:.7,du:.24,fist:.3,r:.52,way:-1.75,off:0,st:dn=>({w:.44,s:lerp(.5,.34,dn),d:lerp(.2,.5,dn),lean:lerp(.72,1.22,dn),knee:.4,open:.25})},
+    back:{cap:()=>[1,3,.125],u:.45,wrap:.6,du:.22,fist:.2,r:.56,way:-2.5,off:0,late:.35,st:dn=>({w:.44,s:lerp(-.5,-.34,dn),d:lerp(.14,.48,dn),lean:lerp(.5,1.15,dn),knee:.4,open:.25})},
     block:{cap:()=>[1,2,.15],u:.5,wrap:.65,du:.1,fist:.1,r:.66,way:0,off:0,st:dn=>({w:.6,s:.45,d:.24,lean:.5,knee:.4,open:.3})}};
   function tackle(){phase='tackle';const a=raider,slip=result==='slip',l=defs(),x=R(),kind=slip?(x<.6?'ankle':'thigh'):l.length<3?(x<.5?'ankle':'thigh'):x<.36?'ankle':x<.7?'thigh':'block',f=faceMid(-att);
-    let want={ankle:['ankle','thigh','waist','back'],thigh:['thigh','waist','ankle','back'],block:['block','waist','thigh']}[kind];if(slip)want=want.slice(0,2);tk={kind,slip,t:now,step:'catch',first:0};mark(result,a,{kind});drop();if(a.act)stopAct(a);a.plan=[];a.hold=0;a.solo=true;a.tr=9;a.st=PULL;a.dn=0;
+    let want={ankle:['ankle','thigh','waist'],thigh:['thigh','waist','ankle','back'],block:['block','waist','thigh']}[kind];if(slip)want=want.slice(0,2);tk={kind,slip,t:now,step:'catch',first:0};mark(result,a,{kind});drop();if(a.act)stopAct(a);a.plan=[];a.hold=0;a.solo=true;a.tr=9;a.st=PULL;a.dn=0;
     const home=kind==='block'?f:f;goto(a,...at(-att,-6,kT(a.x,a.y)),{v:kind==='block'?.5:slip?1.1:.8,face:home});hold=[];
-    for(const r of want){const Q=ROLE[r];let b=null,m=99;for(const c of l){if(c.role)continue;const w=Q.way*1+f,d=hyp(a.x+Math.cos(w)*.6-c.x,a.y+Math.sin(w)*.6-c.y);if(d<m){m=d;b=c}}if(!b||m>3.6)continue;const sd=turn(Math.atan2(b.y-a.y,b.x-a.x)-f)>0?'L':'R';hold.push(b);b.role=r;b.way=Q.way;if(b.act)stopAct(b);b.solo=true;b.plan=[];b.hold=0;b.acc=11;b.noLoco=false;b.tr=8;b.rx=b.ry=0;
+    for(const r of want){const Q=ROLE[r];let b=null,m=99;for(const c of l){if(c.role)continue;const w=Q.way*1+f,d=hyp(a.x+Math.cos(w)*.6-c.x,a.y+Math.sin(w)*.6-c.y);if(d<m){m=d;b=c}}if(!b||m>3.6)continue;const sd=turn(Math.atan2(b.y-a.y,b.x-a.x)-f)>0?'L':'R';hold.push(b);b.role=r;b.way=Q.way;if(b.act)stopAct(b);b.solo=true;b.plan=[];b.hold=0;b.acc=11;b.noLoco=false;b.tr=8;b.rx=b.ry=b.dl=0;
       /* sides: thigh and waist holder stand on different sides */if(r==='thigh'||r==='waist'||r==='back')b.way=(sd==='L'?1:-1)*Math.abs(Q.way);if(r==='waist'&&hold.some(c=>c.role==='thigh'))b.way=-Math.sign(hold.find(c=>c.role==='thigh').way)*Math.abs(Q.way);if(r==='back')b.way=-Math.sign(hold.find(c=>c.role==='waist')?.way||1)*2.3;
       if(r==='thigh'&&hold.some(c=>c.role==='waist'))b.way=-Math.sign(hold.find(c=>c.role==='waist').way)*Math.abs(Q.way);
       const side=r==='ankle'?(hold.some(c=>c.role==='thigh'&&c.way>0)?'R':hold.some(c=>c.role==='thigh')?'L':sd):b.way>0?'L':'R';b.leg=side;b.cap=Q.cap(side);b.g=SD.map(s=>grab(b,s,a,b.cap,{u:Q.u,wrap:Q.wrap,du:Q.du,fist:Q.fist,kind:r,from:now+.12+(Q.late||0),rate:6,hit:g=>{if(!tk.first){tk.first=now;tk.by=r;sounds?.('tap',V(a.x,.6,-a.y))}b.tg=b.tg||now}}))}
-    for(const b of l)if(!b.role){b.noLoco=false;b.st=GUARD;/* the others come round, but stay out of the way he falls */const w=f+Math.PI+rr(-1.1,1.1);b.ring=w}}
+    /* the others come round in the order they stand in, but stay out of the way he falls */const rest=l.filter(b=>!b.role).map(b=>[turn(Math.atan2(b.y-a.y,b.x-a.x)-f-Math.PI),b]).sort((x,y)=>x[0]-y[0]);rest.forEach(([w,b],i)=>{b.noLoco=false;b.st=GUARD;b.ring=f+Math.PI+clamp(w,-1.2,1.2)*.4+(i-(rest.length-1)/2)*.5})}
   const holding=()=>grips.filter(g=>g.a===raider&&g.b.role&&g.want&&g.k>.9);
-  function tackleStep(dt){const a=raider,f=a.f,c=Math.cos(f),n=Math.sin(f);a.dn=lerp(a.dn,a.down?1:0,Math.min(1,dt*4));
+  function tackleStep(dt){const a=raider,f=a.f,c=Math.cos(f),n=Math.sin(f);a.dn=lerp(a.dn,a.down?1:0,Math.min(1,dt*8));
     // helpers: stand at the right place round what they hold, and move in until both arms are long enough
-    for(const b of hold){if(!b.role)continue;const Q=ROLE[b.role],A=a.J[b.cap[0]],B=a.J[b.cap[1]],px=lerp(A.x,B.x,Q.u),py=-lerp(A.z,B.z,Q.u);let w=f+b.way;if(b.role==='ankle')w=f+Math.PI+(b.leg==='L'?1:-1)*.35;let r=Q.r+(b.role==='waist'||b.role==='back'||b.role==='block'?0:0);
-      let ex=0,ey=0;for(const g of b.g)if(g.want&&g.reach){const m=g.reach-.5;if(m>0){ex+=g.C.x-b.x;ey+=-g.C.z-b.y;const l=hyp(ex,ey)||1;b.rx+=ex/l*m*dt*5;b.ry+=ey/l*m*dt*5}}b.rx*=1-dt*.8;b.ry*=1-dt*.8;const rl=hyp(b.rx,b.ry);if(rl>.3){b.rx*=.3/rl;b.ry*=.3/rl}
-      const gx=px+Math.cos(w)*r+b.rx,gy=py+Math.sin(w)*r+b.ry,far=hyp(gx-b.x,gy-b.y);b.near=far<1.1?Math.min(1,(b.near||0)+dt/.28):Math.max(0,(b.near||0)-dt*2);goto(b,gx,gy,{v:far>.5?4.6:2.2,face:Math.atan2(py-b.y,px-b.x)});const s=Q.st(a.dn),k=b.near;b.noLoco=far<.7;b.st={...s,d:lerp(.2,s.d,k),lean:lerp(.45,s.lean,k),s:s.s*k*(b.num%2?1:-1),arms:arm(.12,-.25,.45)};
+    for(const b of hold){if(!b.role)continue;const Q=ROLE[b.role],A=a.J[b.cap[0]],B=a.J[b.cap[1]],px=lerp(A.x,B.x,Q.u),py=-lerp(A.z,B.z,Q.u);let w=f+b.way;if(b.role==='ankle')w=f+Math.PI+(b.leg==='L'?-1:1)*.85;const r=lerp(Q.r,b.role==='ankle'?Q.r:.64,a.dn);
+      let ex=0,ey=0;for(const g of b.g)if(g.want&&g.reach){const m=g.reach-.5;if(m>0){b.dl=Math.min(.3,(b.dl||0)+m*dt*3);ex+=g.C.x-b.x;ey+=-g.C.z-b.y;const l=hyp(ex,ey)||1;b.rx+=ex/l*m*dt*5;b.ry+=ey/l*m*dt*5}}b.rx*=1-dt*.8;b.ry*=1-dt*.8;const rl=hyp(b.rx,b.ry);if(rl>.4){b.rx*=.4/rl;b.ry*=.4/rl}
+      const gx=px+Math.cos(w)*r+b.rx,gy=py+Math.sin(w)*r+b.ry,far=hyp(gx-b.x,gy-b.y);b.near=far<1.1?Math.min(1,(b.near||0)+dt/.28):Math.max(0,(b.near||0)-dt*2);goto(b,gx,gy,{v:far>.5?4.6:2.2,face:Math.atan2(py-b.y,px-b.x)});const s=Q.st(a.dn),k=b.near;b.noLoco=far<.7;b.st={...s,d:lerp(.2,s.d,k),lean:lerp(.45,s.lean+(b.dl||0),k),s:s.s*k*(b.num%2?1:-1),arms:arm(.12,-.25,.45)};
       const kn=b.st.d>.42&&b.crouch>.33;for(const q of SD)b[q+'F'].keep=kn&&(b.st.s>0)===(q==='R')?1.0:0;if(b.role==='block'&&a.down)for(const g of b.g)g.want=false}
     for(const b of active(-att))if(!b.role){const w=b.ring;goto(b,a.x+Math.cos(w)*2.3,a.y+Math.sin(w)*2.3,{v:2.6,face:Math.atan2(a.y-b.y,a.x-b.x)})}
     const h=holding(),men=new Set(h.map(g=>g.b)).size,first=tk.first;
@@ -195,7 +202,7 @@ export function kabaddi(ctx,group,sounds){
   const eye=V(),api={sq,all,players:pl,stat,log,team:T,ref,crowd:fans,fans:null,onScore:null,CAP,JN,get now(){return now},get phase(){return phase},get raider(){return raider},get result(){return result},set result(v){result=v},get step(){return tk?.step},get kind(){return tk?.kind},grips:()=>grips,read,full,cq:0,
     start(){// a game that is already going
       T[0].pts=11;T[1].pts=9;for(const[S,n]of[[-1,1],[1,2]])for(let i=0;i<n;i++){const a=team(S).l[6-i];goOut(a);place(a,...seat(a),KA+Math.PI/2);a.sitting=1}setSlots();show();ready()},
-    update(dt,t){now=t;fr++;while(tasks.length&&tasks[0][0]<=now)tasks.shift()[1]();for(const a of pl)unsit(a);
+    update(dt,t){now=t;dt0=dt;fr++;while(tasks.length&&tasks[0][0]<=now)tasks.shift()[1]();for(const a of pl)unsit(a);
       if(phase==='ready'){chain(dt);if(now-t0>1&&(now-t0>7||raider.sp<.2&&Math.abs(kS(raider.x,raider.y))<1&&defs().every(a=>a.sp<.7))){setSlots();begin()}}
       else if(phase==='raid'){chain(dt);raidStep()}
       else if(phase==='away'){const p=att*kS(raider.x,raider.y);if(p>.5)finish(touched.size?'touch':'empty')}
@@ -204,7 +211,7 @@ export function kabaddi(ctx,group,sounds){
       for(const a of pl){sitDown(a,dt);a.gaze=a===raider?null:eye;if(a===raider&&(phase==='raid'||phase==='ready')){let b=tryT?.b;if(!b){const l=defs();b=l[2]||l[0]}if(b){a.gzp||=V(b.x,1.2,-b.y);a.gaze=a.gzp.lerp(jv.set(b.x,1.2,-b.y),Math.min(1,dt*6))}}}
       const rs=c?clamp(kS(c.x,c.y),-4,4):0;if(!ref.act)goto(ref,kx(rs*.8,5.9),ky(rs*.8,5.9),{v:1.5,walk:true,face:KA-Math.PI/2});ref.gaze=eye;
       if(phase!=='wait')linkHands(dt);
-      for(const a of all){drive(a,dt,now);if(a.down)legsDown(a,dt);else a.RF.drag=a.LF.drag=false}spread(all,.55);push();
+      for(const a of all){drive(a,dt,now);if(a.down)legsDown(a,dt);else a.RF.drag=a.LF.drag=false;legs(a)}spread(all,phase==='raid'?.55:.64);pullAlong();push();
       // the people outside move little, so they are worked out every third time
       fans.forEach((a,i)=>{a.gaze=eye;a.skip=(fr+i)%3>0;if(!a.skip)drive(a,dt*3,now)});
       for(const a of pl){linkArms(a);sitPose(a);if(a.gu>.0005)a.up=(a.up||0)+a.gu}useGrips(dt);
