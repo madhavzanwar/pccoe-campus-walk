@@ -11,7 +11,7 @@ export const PALMS=[...row('hostel',7,4.5,3.2),...row('sbp',2,7,5.2),[61,-46],[6
 // round bushes [x,y,size,colour]: g green, r red leaves, p pink flowers
 export const BUSHES=[...row('poly',2,1.4,1.3,.05,.45).map(q=>[...q,.13,'r']),...row('sports',3,1.2,5.6,0,.24).map((q,i)=>[...q,.16,i%3?'g':'r']),...row('sports',3,1.2,5.6,.78,1).map((q,i)=>[...q,.16,i%3?'g':'r']),...row('mech',6,1.3,1.2,.36,.58).map(q=>[...q,.15,'g']),...row('academic',25,1.3,1.2).map(q=>[...q,.16,'g']),...row('academic',21,1.3,1.2).map(q=>[...q,.16,'g']),...row('central',9,2.2,1.6,.05,.3).map(q=>[...q,.24,'p']),[37,12.2,.3,'p'],[39,10,.28,'p']];
 export const CARS=[...row('mech',6,3,8.6,.3,.64).map(q=>[...q,.13]),...row('boys',2,3.2,7,.08,.42).map(q=>[...q,1.8]),[62,146,.3],[70,148.6,.3],[90,151,.2]];
-export const SCOOTS=[...row('poly',3,.85,4.6),...row('long',2,.9,3.4,.12,.4),...row('central',0,.9,-2.4,.55,.92),...row('boys',2,.9,1.7,.55,.92),...row('mech',9,.9,3)].map((q,i)=>[...q,-.7+(i%5)*.04]);
+export const SCOOTS=[...row('poly',3,.85,4.6),...row('long',2,.9,3.4,.12,.4),...row('central',0,.9,-2.4,.55,.92),...row('boys',2,.9,1.7,.55,.92)].map((q,i)=>[...q,-.7+(i%5)*.04]);
 
 export function addDetails({scene,pr,ln,solids,M,RED}){
   const box=(...a)=>pr.box(...a),board=(q,h,n,w,H,o)=>{const m=sign('',w,H,o);m.position.set(q[0],h,-q[1]);m.rotation.y=Math.atan2(n[0],-n[1]);scene.add(m);return m},wallSign=(s,f,h,d,w,H,o)=>scene.add(hang(sign('',w,H,o),s.a,s.b,f,h,d));
