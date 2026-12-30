@@ -166,5 +166,5 @@ return live.userData.green={hard,pools,counts:{A:A.length,B:Bt.length,pal:pal.le
  far(on){if(warm<4&&++warm===4)ready();if(on){out=false;return}if(!out){out=true;lq=-1}},
  update(){const cam=ctx.cam,e=cam.position,me=ctx.me,q=ctx.quality(),t=ctx.time();if(t!==day){day=t;glow.value=[.75,.32,.012,.4][t];mBo.color.setRGB(...[[1,1,1],[.9,.85,.85],[.3,.34,.24],[.9,.9,.9]][t])}/* the flowers are dark at night */
   // trunks are solid: the player slides round them
-  if(me.mode==='walk'){if(hypot(me.x-hx,me.y-hy)>4){hx=me.x;hy=me.y;close=hard.filter(t=>near(t,hx,hy))}for(const t of close){const dx=me.x-t.x,dy=me.y-t.y,d=hypot(dx,dy);if(d<t.r&&d>1e-4){me.x=t.x+dx/d*t.r;me.y=t.y+dy/d*t.r}}}
+  if(me.mode!=='fly'){if(hypot(me.x-hx,me.y-hy)>4){hx=me.x;hy=me.y;close=hard.filter(t=>near(t,hx,hy))}for(const t of close){const dx=me.x-t.x,dy=me.y-t.y,d=hypot(dx,dy);if(d<t.r&&d>1e-4){me.x=t.x+dx/d*t.r;me.y=t.y+dy/d*t.r}}}
   cam.getWorldDirection(FD);if(q===lq&&F0.distanceToSquared(e)<1.4&&FD.dot(lastF)>.9992)return;lq=q;F0.copy(e);lastF=(lastF||v3()).copy(FD);const F=lens(cam),z=[1.12,1,.68][q];zoom.value=z;for(const p of pools)fill(p,e,F,z)}}};

@@ -4,6 +4,8 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {U,ground,weather} from './look.js';
 import {Squad} from './athlete.js';
 import * as T from './talav_plan.js';
+import {ask,bag,keep,talking} from './fun/talk.js';
+import {spend,PRICE} from './fun/money.js';
 let sd=91;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,{sin,cos,hypot,atan2,PI,max,min,floor}=Math,V=(x,y,h)=>new THREE.Vector3(x,h,-y);
 const pick=l=>l[floor(rnd()*l.length)],WET=-.98;
 // picture drawn in code
@@ -33,8 +35,10 @@ export async function build(ctx){
  // the scooter stays on the drive and the parking. Asked for in the garden, or put there from far away: go on foot from here
  let ok=null,told=-99,was='walk';const tell=(now,s)=>{if(now-told>4){told=now;ctx.say(s,3)}};
  const ride=now=>{const me=ctx.me,from=was;was=me.mode;if(me.mode==='fly'){ok=null;return}if(from==='fly'&&(T.inPark(me.x,me.y)||T.inLake(me.x,me.y)))land0();
-  if(me.mode!=='ride'||!T.inPark(me.x,me.y)||T.onDrive(me.x,me.y)){ok=me.mode==='ride'?[me.x,me.y]:null;return}
-  if(ok&&hypot(ok[0]-me.x,ok[1]-me.y)<3){[me.x,me.y]=ok;me.v=0;tell(now,'No scooters in the garden. Park here and walk.')}else{ok=null;document.getElementById('walk').click();was='walk';tell(now,'No scooters in the garden. You walk from here.')}};
+  if(me.mode!=='ride'||bag.got.lake||!T.inPark(me.x,me.y)||T.onDrive(me.x,me.y)){ok=me.mode==='ride'?[me.x,me.y]:null;return}
+  if(ok&&hypot(ok[0]-me.x,ok[1]-me.y)<3){[me.x,me.y]=ok;me.v=0;if(!offer(now))tell(now,'No scooters in the garden without the lake pass. Park here and walk.')}else{ok=null;document.getElementById('walk').click();was='walk';if(!offer(now))tell(now,'No scooters in the garden without the lake pass. You walk from here.')}};
+ // the lake pass: paid once, kept for ever. Not asked again for 8 seconds after a no
+ let asked=-99;const offer=now=>{if(talking()||now-asked<8)return false;asked=now;ask({name:'Garden guard',text:`Scooters are not allowed in the garden. But with a lake pass you can ride everywhere here. You pay once and it is yours for ever. You have ${bag.coins} coins.`,options:[{t:`Buy the lake pass, ${PRICE.lakePass} coins`,go(){if(bag.got.lake||!spend(PRICE.lakePass,'Lake scooter pass'))return;bag.got.lake=true;keep();document.getElementById('ride').click();ctx.say('Lake pass bought. Ride slowly, the geese have no brakes.',4)}},{t:'No, I will walk'}]});return true};
  // the drone came down here. In the lake or in a corner with no way out the player is put on the nearest path
  const land0=()=>{const me=ctx.me,n=80,s=.5,X=me.x-n*s/2,Y=me.y-n*s/2,N=solids.filter(([a,b])=>T.near(me.x,me.y,[a,b])<30),W=(GR.hard||[]).filter(t=>hypot(t.x-me.x,t.y-me.y)<32),open=(x,y)=>!T.inLake(x,y)&&!N.some(q=>T.near(x,y,q)<.46)&&!W.some(t=>hypot(t.x-x,t.y-y)<t.r);
   if(!T.inLake(me.x,me.y)){let st=null,d=1.6;for(let j=-3;j<4;j++)for(let i=-3;i<4;i++){const h=hypot(i,j)*s;if(h<d&&open(me.x+i*s,me.y+j*s)){d=h;st=[n/2+i,n/2+j]}}
