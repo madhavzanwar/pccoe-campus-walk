@@ -1,22 +1,23 @@
-// Coins, the coin shop, the sleepy dog and the funny notice boards. All places in map metres (x = east, y = north).
+// Coins on the road, the wallet (shop, history, how to earn, prices) and the funny notice boards. All places in map metres (x = east, y = north).
 // Money and bought things live in the bag of talk.js: bag.coins, bag.got = {name:true} is bought and on, {name:'off'} is bought and switched off.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {ask,bubble,hush,bag,keep,onBag,talking} from './talk.js';
 import {el} from '../ui/store.js';
+import {earn,spend,canPay,PRICE,REWARD,START} from './money.js';
 import {Squad} from '../athlete.js';
 import {DRAIN,strip,BENCHES} from '../places.js';
 import {WAYS as TALAV,inLake} from '../talav_plan.js';
-const {hypot,sin,cos,atan2,min,max,sqrt,PI}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),BACK=180,REACH=1.1;
+const {hypot,sin,cos,atan2,min,max,sqrt,PI}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),BACK=600,REACH=1.1;
 const on=k=>bag.got[k]===true;
 const GOODS=[
- {k:'hat',n:'Party hat',c:20,y:'Looking sharp. Press V to see yourself.'},
- {k:'glasses',n:'Cool sunglasses',c:30,y:'Now even the 8 am lecture looks cool. Press V to see yourself.'},
- {k:'horn',n:'Funny horn',c:25,y:'Ride the scooter and press H. Paa paa poo!'},
- {k:'confetti',n:'Confetti',c:15,y:'Press G to throw it. The sweeper bhaiya is already angry.'},
- {k:'heads',n:'Big head mode',c:40,y:'Everybody near you now has a big head. Same as after one good test.'},
- {k:'jump',n:'Moon jump',c:50,y:'Walk and press Space. Gravity is out of syllabus.'},
- {k:'gold',n:'Golden scooter',c:60,y:'Your scooter is gold now. The mileage is still bad.'}];
+ {k:'confetti',n:'Confetti',c:60,y:'Press G to throw it. The sweeper bhaiya is already angry.'},
+ {k:'hat',n:'Party hat',c:80,y:'Looking sharp. Press V to see yourself.'},
+ {k:'horn',n:'Funny horn',c:100,y:'Ride the scooter and press H. Paa paa poo!'},
+ {k:'glasses',n:'Cool sunglasses',c:120,y:'Now even the 8 am lecture looks cool. Press V to see yourself.'},
+ {k:'heads',n:'Big head mode',c:200,y:'Everybody near you now has a big head. Same as after one good test.'},
+ {k:'jump',n:'Moon jump',c:250,y:'Walk and press Space. Gravity is out of syllabus.'},
+ {k:'gold',n:'Golden scooter',c:500,y:'Your scooter is gold now. The mileage is still bad.'}];
 const POOR=['Even the canteen does not give udhaar.','Try again after your pocket money comes.','UPI is down. It is always down.','Your balance is like your attendance: too low.'];
 const BOARDS=[// road, metres along it, side, words
  ['main',62,1,['LOST: MY ATTENDANCE','If found, please mark it.'],'#fff6d8','#7a1d16'],
@@ -26,7 +27,12 @@ const BOARDS=[// road, metres along it, side, words
  ['two',60,1,['SHORTCUT TO CLASS','Wake up 10 minutes early'],'#fff6d8','#5a3a08'],
  ['two',150,-1,['PROXY IS OUT OF STOCK','Please bring yourself'],'#efe6fb','#41226b']];
 const css=`#coins{position:absolute;right:16px;top:70px;display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;width:148px;min-height:52px;padding:6px 14px;border-radius:10px;font-weight:700}#coins small{flex-basis:100%;font-size:.78rem;font-weight:600;line-height:1.1;white-space:nowrap}#coins .mid b{color:#a85a00}#coins .bad b{color:#c4161c}#coins i{width:20px;height:20px;border-radius:50%;background:#f6b81e;border:3px solid #b97a06;flex:none}
-#coins.got i{animation:cj .35s}@keyframes cj{50%{transform:translateY(-8px) scale(1.25)}}#coins em{position:absolute;right:100%;margin-right:6px;font:700 1.3rem Inter,system-ui,sans-serif;color:#ffd34d;text-shadow:0 1px 3px #000,0 0 6px #000;animation:cu .9s forwards;pointer-events:none}@keyframes cu{to{transform:translateY(-34px);opacity:0}}
+#coins.got i{animation:cj .35s}@keyframes cj{50%{transform:translateY(-8px) scale(1.25)}}#coins em{position:absolute;right:100%;margin-right:6px;font:700 1.3rem Inter,system-ui,sans-serif;color:#ffd34d;text-shadow:0 1px 3px #000,0 0 6px #000;animation:cu 2.2s forwards;pointer-events:none}@keyframes cu{to{transform:translateY(-34px);opacity:0}}
+#wallet{width:min(560px,calc(100vw - 20px));height:min(640px,calc(100dvh - 24px));padding:0;border:0;border-radius:16px;background:#f6f6f1;color:#16202e;font:400 16px/1.4 Inter,system-ui,sans-serif;overflow:hidden}#wallet[open]{display:flex;flex-direction:column}#wallet::backdrop{background:rgba(10,16,28,.6)}
+#wallet header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px 8px}#wallet h2{margin:0;font-size:1.25rem}#wallet button{min-height:44px;padding:8px 12px;border:1px solid #c9cdd4;border-radius:10px;background:#fff;color:#16202e;font:600 .95rem/1.25 Inter,system-ui,sans-serif;cursor:pointer}#wallet button:focus-visible{outline:2px solid #2563eb}
+#wallet nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 16px 10px}#wallet nav button{padding:6px 2px;font-size:.85rem}#wallet nav button[aria-selected=true]{background:#1d4ed8;border-color:#1d4ed8;color:#fff}#wallet>div{flex:1;overflow:auto;padding:0 16px 16px}#wallet p{margin:0 0 10px}
+#wallet ul{list-style:none;margin:0;padding:0}#wallet li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #dcdfe4}#wallet li small{display:block;color:#566274}#wallet li>b{flex:none;text-align:right}#wallet .up{color:#146c2e}#wallet .down{color:#b3141a}
+#coins em{white-space:nowrap;font-size:1rem}
 #funkeys{position:absolute;right:16px;top:130px;display:grid;gap:6px}#funkeys button{width:50px;height:50px;border-radius:50%;padding:0;font-size:.72rem}.match :is(#coins,#funkeys),.touring :is(#coins,#funkeys){display:none!important}
 @media(max-width:820px) and (min-height:481px){#coins{right:4px;top:298px;width:62px;min-height:66px;flex-flow:column;justify-content:center;gap:1px;padding:0;font-size:.8rem}#coins small{flex:none;font-size:.62rem;letter-spacing:-.02em;text-align:center;white-space:normal}#coins small b{display:block;font-size:.8rem}#coins i{width:16px;height:16px}#funkeys{right:10px;top:370px}#funkeys button{width:48px;height:48px}}
 @media(max-height:480px){#coins{right:10px;top:62px}#funkeys{right:10px;top:120px;gap:4px}#funkeys button{width:44px;height:44px;min-height:44px}}@media(prefers-reduced-motion:reduce){#coins.got i{animation:none}}`;
@@ -55,27 +61,37 @@ export async function build(ctx){const{scene,solids,blocks,me,ROAD,ROOMS,CAN,FIE
     const m=sign('',1.92,.92,{bg,ink,lines}),f=m.geometry;f.translate(0,0,.045);m.geometry=mergeGeometries([f,f.clone().rotateY(PI)]);m.position.set(p[0],1.57,-p[1]);m.rotation.y=atan2(n[0],-n[1]);m.name='funny board';scene.add(m);solids.push([[p[0]-u[0]*.9,p[1]-u[1]*.9],[p[0]+u[0]*.9,p[1]+u[1]*.9]]);boards.push([...p,n])}
   if(boards.length){const m=posts.mesh(M.paint,false);m.name='funny board posts';scene.add(m)}
   // ---------- coins
-  const C=[],add=(x,y,v=1,far=4,ok)=>{const p=free(x,y,1.05,far,ok);if(p&&!C.some(c=>hypot(c.x-p[0],c.y-p[1])<2.5))C.push({x:p[0],y:p[1],v,h:1,t:0,off:0})};
-  for(const[k,st,o]of[['main',18,1.7],['two',19,1.3],['one',26,1.2],['sports',18,1]])for(let d=6,i=0;d<len(ROAD[k]);d+=st,i++)add(...on1(ROAD[k],d,i%2?o:-o).p,1,3);
+  const C=[],add=(x,y,v=REWARD.coin,far=4,ok)=>{const p=free(x,y,1.05,far,ok);if(p&&!C.some(c=>hypot(c.x-p[0],c.y-p[1])<2.5))C.push({x:p[0],y:p[1],v,i:C.length,h:1,t:0,off:0})};
+  for(const[k,st,o]of[['main',18,1.7],['two',19,1.3],['one',26,1.2],['sports',18,1]])for(let d=6,i=0;d<len(ROAD[k]);d+=st,i++)add(...on1(ROAD[k],d,i%2?o:-o).p,REWARD.coin,3);
   for(const[x,y]of[[3.5,-33.3],[8,-28],[-3,-42],[4,-52],[-42,-108],[-20,-83],[1,-58],[58.5,-24],[60.5,14],[53,-49],[80,100],[70,130]])add(x,y);// canteen, football goals, benches, courts
   for(const s of[64,84,104,122])add(...W(s,8.7));for(let d=12;d<150;d+=30)add(...on1(TALAV[0][0],d,.6).p);
   // some rooms: a few steps in from the door
-  for(const id of['lib','mess','sport','admin','innov']){const q=ROOMS.find(q=>q.id===id);if(!q)continue;const d=hypot(q.c[0]-q.start[0],q.c[1]-q.start[1])||1,k=min(5,d*.7)/d;add(q.start[0]+(q.c[0]-q.start[0])*k,q.start[1]+(q.c[1]-q.start[1])*k,1,5,(x,y)=>Math.abs(x-q.c[0])<q.w/2-1&&Math.abs(y-q.c[1])<q.d/2-1)}
+  for(const id of['lib','mess','sport','admin','innov']){const q=ROOMS.find(q=>q.id===id);if(!q)continue;const d=hypot(q.c[0]-q.start[0],q.c[1]-q.start[1])||1,k=min(5,d*.7)/d;add(q.start[0]+(q.c[0]-q.start[0])*k,q.start[1]+(q.c[1]-q.start[1])*k,REWARD.coin,5,(x,y)=>Math.abs(x-q.c[0])<q.w/2-1&&Math.abs(y-q.c[1])<q.d/2-1)}
   // attendance coins: rare, blue, far from the usual ways
-  for(const[x,y]of[[104,200],[98.5,151],[38.5,-203],W(133.5,8.7),TALAV[4][0][60]||[-55,335]])add(x,y,10,6);
+  for(const[x,y]of[[104,200],[98.5,151],[38.5,-203],W(133.5,8.7),TALAV[4][0][60]||[-55,335]])add(x,y,REWARD.blueCoin,6);
   const D=.175,cg=mergeGeometries([new THREE.CylinderGeometry(D*.88,D*.88,.026,24).rotateX(PI/2),new THREE.TorusGeometry(D*.9,.02,8,28),new THREE.CylinderGeometry(.075,.075,.042,5).rotateX(PI/2)]),cm=new THREE.MeshStandardMaterial({roughness:.28,metalness:.55});
   cm.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.5;')};
-  const coins=new THREE.InstancedMesh(cg,cm,C.length),o=new THREE.Object3D(),col=new THREE.Color();coins.name='coins';coins.frustumCulled=false;C.forEach((c,i)=>{o.position.set(c.x,1,-c.y);o.updateMatrix();coins.setMatrixAt(i,o.matrix);coins.setColorAt(i,col.set(c.v>1?'#1f7bff':'#ffb514'))});scene.add(coins);
+  const coins=new THREE.InstancedMesh(cg,cm,C.length),o=new THREE.Object3D(),col=new THREE.Color();coins.name='coins';coins.frustumCulled=false;C.forEach((c,i)=>{o.position.set(c.x,1,-c.y);o.updateMatrix();coins.setMatrixAt(i,o.matrix);coins.setColorAt(i,col.set(c.v>REWARD.coin?'#1f7bff':'#ffb514'))});scene.add(coins);
   // ---------- counter and shop
   const num=el('span'),att=el('small'),btn=el('button',{type:'button',onclick:()=>shop()},el('i'),num,att),keys=el('div');btn.id='coins';keys.id='funkeys';$('hud').append(btn,keys);let touch=matchMedia('(pointer:coarse)').matches;
-  let had='';const show=()=>{num.textContent=bag.coins;att.replaceChildren('Attendance ',el('b',{},bag.att+'%'));att.className=bag.att<60?'bad':bag.att<75?'mid':'';btn.setAttribute('aria-label',`${bag.coins} coins, attendance ${bag.att} percent. Open the coin shop`);btn.title='Coin shop (C)';const k=[touch,on('horn'),on('jump'),on('confetti')].join();if(k===had)return;had=k;/* new buttons only when something changed, so no tap gets lost */keys.replaceChildren(...(touch?[['horn','Horn',horn],['jump','Jump',jump],['confetti','Party',confetti]]:[]).filter(q=>on(q[0])).map(q=>el('button',{type:'button','aria-label':q[1],onclick:q[2]},q[1])))};onBag(show);
+  let had='';const show=()=>{num.textContent=bag.coins;att.replaceChildren('Attendance ',el('b',{},bag.att+'%'));att.className=bag.att<60?'bad':bag.att<75?'mid':'';btn.setAttribute('aria-label',`${bag.coins} coins, attendance ${bag.att} percent. Open the wallet`);btn.title='Wallet (C)';const k=[touch,on('horn'),on('jump'),on('confetti')].join();if(k===had)return;had=k;/* new buttons only when something changed, so no tap gets lost */keys.replaceChildren(...(touch?[['horn','Horn',horn],['jump','Jump',jump],['confetti','Party',confetti]]:[]).filter(q=>on(q[0])).map(q=>el('button',{type:'button','aria-label':q[1],onclick:q[2]},q[1])))};onBag(show);
   addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){touch=true;show()}},true);
-  function shop(pg=0,note=''){if(!G()||G().match)return;const n=Math.ceil(GOODS.length/3),l=GOODS.slice(pg*3,pg*3+3);
-    ask({name:'Coin shop',text:(note||'Welcome! Fixed price, no bargaining, not even for toppers.')+`\nYou have ${bag.coins} ${bag.coins===1?'coin':'coins'}.`,options:[...l.map(q=>{const b=bag.got[q.k];return{t:b?`${q.n}: ${b===true?'on':'off'} (tap to switch ${b===true?'off':'on'})`:`${q.n}: ${q.c} coins`,go(){
-      if(b){bag.got[q.k]=b===true?'off':true;keep();return shop(pg,`${q.n} is ${b===true?'off':'on'}.`)}if(bag.coins<q.c)return shop(pg,`${q.n} needs ${q.c} coins. ${POOR[Math.random()*POOR.length|0]}`);
-      bag.coins-=q.c;bag.got[q.k]=true;keep();play('coin ting',.5);shop(pg,q.y)}}}),{t:'More things',go:()=>shop((pg+1)%n)},{t:'Close'}]})}
+  const wal=el('dialog',{id:'wallet','aria-label':'Wallet'}),TABS=['Shop','History','How to earn','Prices'];let tab=0,note='';document.body.append(wal);
+  wal.addEventListener('keydown',e=>e.stopPropagation());wal.addEventListener('close',()=>G()?.cv.focus());
+  function shop(t=tab){const g=G();if(!g||g.match)return;tab=t;note='';if(!wal.open){for(const k in g.key)g.key[k]=0;g.stick.x=g.stick.y=0;me.v=0;document.exitPointerLock?.();wal.showModal()}draw()}
+  const row=(a,small,b,cls)=>el('li',{},el('div',{},a,small?el('small',{},small):null),typeof b==='string'?el('b',{className:cls||''},b):b);
+  const buy=q=>{const b=bag.got[q.k];if(b){bag.got[q.k]=b===true?'off':true;note=`${q.n} is ${b===true?'off':'on'}.`;keep()}else if(!canPay(q.c))note=`${q.n} needs ${q.c} coins. ${POOR[Math.random()*POOR.length|0]}`;else if(spend(q.c,q.n)){bag.got[q.k]=true;note=q.y;keep();play('coin ting',.5)}draw()};
+  function body(){if(tab===0)return[el('p',{role:'status'},note||'Fixed price, no bargaining, not even for toppers.'),el('ul',{},GOODS.map(q=>{const b=bag.got[q.k];return row(q.n,b?'Bought':null,el('button',{type:'button',onclick:()=>buy(q)},b?(b===true?'Switch off':'Switch on'):`Buy, ${q.c} coins`))}))];
+    if(tab===1)return[el('p',{},`Earned ${bag.earned} coins, spent ${bag.spent}, in your pocket ${bag.coins}.`),el('ul',{},bag.log.map(l=>row(l.w,`${new Date(l.t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})} · ${l.c} coins after`,(l.n>0?'+':'')+l.n,l.n>0?'up':'down')))];
+    if(tab===2)return[el('ul',{},[['Pocket money at the start','Once',START],['Gold coin on the road','Comes back after 10 minutes',REWARD.coin],['Blue attendance coin','Rare, far from the usual ways',REWARD.blueCoin],['New stamp','Once for every place in the Stamp book',REWARD.stamp],['Job from the Jobs list','Once each, harder jobs pay more','20 to 50'],['Race the bell','Up to 3 times in 10 minutes',REWARD.bell],['Win a badminton or table tennis game','Up to 3 times in 10 minutes',REWARD.win],['Rubbish into a dustbin','Small job, always there',REWARD.rubbish],['A delivery or other small job','Ask around the campus',REWARD.job]].map(([a,s,n])=>row(a,s,'+'+n,'up')))];
+    return[el('p',{},'1 coin is 1 rupee of the campus. Gate 2 is always free.'),el('ul',{},[['Mess thali',PRICE.thali],['Coffee',PRICE.coffee],['Chai',PRICE.chai],['Parle-G',PRICE.parleg],['Maggi',PRICE.maggi],['Fake ID card',PRICE.idCard],['Helmet',PRICE.helmet],['Dog bite',PRICE.dogBite],...GOODS.map(q=>[q.n,q.c])].map(([a,n])=>row(a,null,n+' coins')))]}
+  function draw(){if(!wal.open)return;const top=wal.lastElementChild?.scrollTop||0,at=[...wal.querySelectorAll('button')].indexOf(document.activeElement);
+    wal.replaceChildren(el('header',{},el('h2',{},`Wallet: ${bag.coins} coins`),el('button',{type:'button',onclick:()=>wal.close()},'Close')),el('nav',{role:'tablist'},TABS.map((t,i)=>el('button',{type:'button',role:'tab','aria-selected':String(i===tab),onclick(){tab=i;note='';wal.lastElementChild.scrollTop=0;draw()}},t))),el('div',{},body()));wal.lastElementChild.scrollTop=top;if(at>=0)wal.querySelectorAll('button')[at]?.focus()}
+  onBag(draw);
+  // a short line at the counter for every change of money
+  addEventListener('money',e=>{const{n,w}=e.detail,i=btn.querySelectorAll('em').length,m=el('em',{},`${n>0?'+':''}${n} ${w}`);m.style.top=i*22+10+'px';if(n<0)m.style.color='#ff9a9a';btn.append(m);setTimeout(()=>m.remove(),2200);btn.classList.remove('got');void btn.offsetWidth;btn.classList.add('got')});
   let sfx=null;const play=(k,g,x)=>ctx.sfx?.play(k,{g,bus:'ui',j:0,...x});
-  const ready=()=>$('start').hidden&&!G().match&&!talking()&&!document.body.classList.contains('photo');
+  const ready=()=>$('start').hidden&&!G().match&&!talking()&&!wal.open&&!document.body.classList.contains('photo');
   addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!G()||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||'')||!ready())return;if(e.code==='KeyC'&&me.mode!=='fly'){e.preventDefault();shop()}else if(e.code==='KeyH')horn();else if(e.code==='KeyG')confetti();else if(e.code==='Space'&&e.target?.tagName!=='BUTTON')jump()});
   // ---------- things from the shop
   let hornT=0,now=0;function horn(){if(!on('horn')||me.mode!=='ride'||now<hornT)return;hornT=now+1.1;play('funny horn',.7);const f=()=>[me.x-sin(me.yaw)*1.6,me.y+cos(me.yaw)*1.6,1.35];bubble(f,'Paa paa poo!',1.1,'horn')}
@@ -98,28 +114,15 @@ export async function build(ctx){const{scene,solids,blocks,me,ROAD,ROOMS,CAN,FIE
     hat.position.set(x,top-.035,mid('z'));hat.rotation.set(-.1,0,.12);specs.position.set(x,nose.y+.036,nose.z-.014)};
   const dressMe=()=>{const p=G()?.ui?.hero?.person;if(!p?.sq)return;const a=p.a;if(a.kit!==kit)fit(a,p.sq);if(wear.parent!==p.g)p.g.add(wear);const helmet=bag.helmet&&me.mode==='ride';hat.visible=on('hat')&&!helmet;specs.visible=on('glasses')&&!helmet;wear.matrix.multiplyMatrices(a.W,a.M[kit.b.Head]).multiply(back);p.g.position.y=(G().room||me.mode==='fly'?0:ctx.low?.(me.x,me.y)||0)+J;p.g.updateMatrixWorld(true)};
   let gold=null;const paint=()=>{const g=G();if(!g.mine||gold===on('gold'))return;gold=on('gold');const c=gold?'#ffae00':g.mine.color;g.mine.c.set(c);g.bars.traverse(m=>{if(m.isInstancedMesh){m.setColorAt(0,col.set(c));m.instanceColor.needsUpdate=true}})};
-  // ---------- the dog. He looks along +x of his own group
-  const dog=new THREE.Group(),TAN='#b9824c',PALE='#e6cda6',DARK='#2a1c14',cone=new THREE.ConeGeometry(1,1,7),leg=new THREE.CylinderGeometry(.034,.026,.34,8).translate(0,-.17,0),dm=vm(.9),head=(x,y,z,shut)=>[[S,TAN,[x,y,z],[.12,.1,.095]],[S,PALE,[x+.12,y-.025,z],[.085,.05,.05]],[S,DARK,[x+.2,y-.01,z],[.021,.018,.022]],...[1,-1].flatMap(e=>[[cone,'#7d5230',[x-.04,y+.1,z+e*.065],[.035,.1,.022],[e*.35,0,.2]],[S,DARK,[x+.085,y+.032,z+e*.05],shut?[.018,.004,.012]:[.014,.017,.014]]])];
-  const awake=new THREE.Mesh(made([[S,TAN,[0,.43,0],[.33,.135,.12]],[S,PALE,[.02,.385,0],[.27,.105,.1]],[S,TAN,[.24,.46,0],[.14,.16,.12]],[S,TAN,[.34,.57,0],[.09,.15,.08],[0,0,-.6]],[new THREE.TorusGeometry(.085,.014,6,16),'#c8252c',[.36,.58,0],[1,1,1],[PI/2,.6,0]],...head(.43,.7,0)]),dm),
-   legs=new THREE.InstancedMesh(made([[leg,TAN],[S,PALE,[.015,-.335,0],[.045,.022,.032]]]),dm,4),tail=new THREE.Mesh(made([[new THREE.TorusGeometry(.11,.024,7,12,3.6),TAN,[-.03,.11,0],[1,1,1],[0,0,-1.4]]]),dm),
-   asleep=new THREE.Mesh(made([[S,TAN,[-.06,.13,0],[.31,.135,.2]],[S,TAN,[-.22,.13,.07],[.16,.13,.17]],[S,PALE,[.02,.09,.1],[.24,.085,.13]],...head(.25,.095,.15,true),...[[.12,.2],[-.02,.24]].map(([x,z])=>[S,PALE,[x,.035,z],[.13,.03,.03],[0,.3,0]]),[new THREE.TorusGeometry(.2,.022,7,14,2.2),TAN,[-.16,.035,.06],[1,1,1],[PI/2,0,1.4]]]),dm);
-  legs.frustumCulled=false;tail.position.set(-.31,.5,0);dog.add(awake,legs,tail,asleep);dog.name='dog';for(const m of[awake,asleep])m.castShadow=true;scene.add(dog);
-  const bed=free(-4,-43,1.1,8)||[-4,-43],d={x:bed[0],y:bed[1],f:.8,st:'sleep',t:0,s:0,w:0,b:0},mouth=()=>[d.x,d.y,d.st==='sleep'?.75:1.15],SAY=['Woof! (translation: do you have Parle-G?)','Woof woof (translation: I also bunked today)','Bhow! (translation: canteen uncle is my best friend)','Woof (translation: attendance? I have 100 percent)'];
-  const walk=(tx,ty,sp,dt)=>{const a=atan2(ty-d.y,tx-d.x),n=max(1,Math.ceil(sp*dt/.25));for(let i=0;i<n;i++)for(const k of[0,.6,-.6,1.2,-1.2,1.7,-1.7]){const x=d.x+cos(a+k)*sp*dt/n,y=d.y+sin(a+k)*sp*dt/n;if(!clear(x,y,.35))continue;d.x=x;d.y=y;d.f+=atan2(sin(a+k-d.f),cos(a+k-d.f))*min(1,dt*7);d.s+=sp*dt/n;d.w=1;break}};
-  const dogs=dt=>{const g=G(),far=hypot(cam.position.x-d.x,cam.position.z+d.y),out=!g.room&&!g.match;dog.visible=out&&far<90;d.w=0;const r=hypot(me.x-d.x,me.y-d.y),playing=$('start').hidden;d.t+=dt;
-    if(d.st==='sleep'){if(far<20&&(d.b-=dt)<0){d.b=5;bubble(mouth,'Zzz... 5 more minutes...',2.4,'dog')}if(playing&&out&&r<2.6&&me.mode!=='fly'&&d.t>6){d.st='up';d.t=0;d.b=0;d.k=0;play('dog',.35,{x:d.x,y:d.y})}}
-    else if(d.st==='up'){if((d.b-=dt)<0){bubble(mouth,SAY[d.k++%4],4,'dog');d.b=5}if(!out||d.t>20||r>35){d.st='home';d.t=0;if(out&&r<20)bubble(mouth,'No Parle-G? Ok, going back to sleep.',3,'dog')}else if(r>1.7)walk(me.x,me.y,min(6.5,.8+(r-1.5)*1.6),dt);else if(d.t>.8)d.f+=atan2(sin(atan2(me.y-d.y,me.x-d.x)-d.f),cos(atan2(me.y-d.y,me.x-d.x)-d.f))*min(1,dt*4)}
-    else{const q=hypot(bed[0]-d.x,bed[1]-d.y);if(q>.3&&d.t<40&&!(far>60))walk(...bed,1.7,dt);else{d.x=bed[0];d.y=bed[1];d.st='sleep';d.t=0;d.b=1}}
-    if(!dog.visible)return;const z=d.st==='sleep';asleep.visible=z;awake.visible=legs.visible=tail.visible=!z;dog.position.set(d.x,.05,-d.y);dog.rotation.y=d.f;if(z){asleep.scale.y=1+.035*sin(now*1.7);return}tail.rotation.set(sin(now*13)*.6,0,0);awake.position.y=d.w?Math.abs(sin(d.s*7))*.018:0;for(let i=0;i<4;i++){o.position.set(i<2?.22:-.22,.38,i%2?.075:-.075);o.rotation.set(0,0,d.w?sin(d.s*7+(i===0||i===3?0:PI))*.55:0);o.updateMatrix();legs.setMatrixAt(i,o.matrix)}o.rotation.set(0,0,0);legs.instanceMatrix.needsUpdate=true};
-  const got=c=>{const first=!bag.coins&&!Object.keys(bag.got).length;bag.coins+=c.v;keep();play('coin ting',c.v>1?.8:.5,{rate:c.v>1?1.25:1});btn.classList.remove('got');void btn.offsetWidth;btn.classList.add('got');const e=el('em',{},'+'+c.v);btn.append(e);setTimeout(()=>e.remove(),900);if(c.v>1)ctx.say('Attendance coin! +10. Your HOD is proud.',3);else if(first)ctx.say(touch?'Your first coin! Tap the coin counter to open the shop.':'Your first coin! Press C to open the coin shop.',4)};
+  const got=c=>{const first=!bag.once.road;bag.once.road=1;if(!earn(c.v,c.v>REWARD.coin?'Attendance coin':'Coin on the road',{key:'coin'+c.i,max:1}))return;play('coin ting',c.v>REWARD.coin?.8:.5,{rate:c.v>REWARD.coin?1.25:1});if(c.v>REWARD.coin)ctx.say(`Attendance coin! +${c.v}. Your HOD is proud.`,3);else if(first)ctx.say(touch?'Your first road coin! Tap the coin counter to open your wallet.':'Your first road coin! Press C to open your wallet.',4)};
   let aT=0,ax=me.x,ay=me.y;const told={};const tell=(k,t)=>{if(now<(told[k]||0))return;told[k]=now+60;ctx.say(t,4)};
   const attend=(dt,g)=>{const v=hypot(me.x-ax,me.y-ay)/max(dt,1e-3);ax=me.x;ay=me.y;if(!$('start').hidden||g.match||me.mode==='fly'||talking())return;
     const study=g.room?STUDY.includes(g.room.id):BENCHES.some(b=>hypot(b.p[0]-me.x,b.p[1]-me.y)<2.4);if(study)aT=max(0,aT)+dt/UP;else if(!g.room&&v>.4)aT=min(0,aT)-dt/DOWN;else return;if(Math.abs(aT)<1)return;
     const was=bag.att;bag.att=max(min(LOW,was),min(100,was+(aT>0?1:-1)));aT=0;if(bag.att===was)return;keep();if(was<75&&bag.att>=75)tell('ok','Attendance 75%. You are now legally a student.');else if(was>=60&&bag.att<60)tell('low','Attendance below 60%. The HOD wants to meet your parents.')};
   show();
-  return{always:true,c:[0,0],test:{C,d,attend,boards,shop,jump,confetti,horn,clear,hat,specs,get J(){return J}},update(dt){now+=dt;const g=G();if(!g)return;const f=ctx.sfx;if(f&&sfx!==f){sfx=f;f.add('coin ting',ting);f.add('funny horn',paa);f.add('confetti pop',pop)}
+  return{always:true,c:[0,0],test:{C,attend,boards,shop,jump,confetti,horn,clear,hat,specs,get J(){return J}},update(dt){now+=dt;const g=G();if(!g)return;const f=ctx.sfx;if(f&&sfx!==f){sfx=f;f.add('coin ting',ting);f.add('funny horn',paa);f.add('confetti pop',pop)}
     if(!hooked&&g.ui?.hero?.person){hooked=true;const was=scene.onBeforeRender;scene.onBeforeRender=function(...q){was?.apply(this,q);dressMe()}}paint();
     coins.visible=!g.match;const can=$('start').hidden&&me.mode!=='fly'&&!g.match&&!$('hud').classList.contains('touring')&&!(!g.room&&ctx.low?.(me.x,me.y)<-1),X=cam.position.x,Y=-cam.position.z;
     C.forEach((c,i)=>{if(c.off>0){c.off-=dt;c.t+=dt}else if(can&&hypot(c.x-me.x,c.y-me.y)<REACH){c.off=BACK;c.t=0;got(c)}if(hypot(c.x-X,c.y-Y)>110&&!(c.off>0))return;const u=c.off>0?min(1,c.t/.4):0;o.position.set(c.x,1+.05*sin(now*2+i)+u*.9,-c.y);o.rotation.y=now*1.6+i+u*9;o.scale.setScalar(max(1e-4,1-u*u));o.updateMatrix();coins.setMatrixAt(i,o.matrix)});coins.instanceMatrix.needsUpdate=true;o.rotation.set(0,0,0);o.scale.setScalar(1);
     if(Jv||J>0){if(me.mode!=='walk'||g.match)J=Jv=0;else{Jv-=3.4*dt;J=max(0,min(roof(),J+Jv*dt));if(J&&g.within(me.x,me.y,1.7+J))J=0;if(!J&&Jv<0)Jv=0;cam.position.y+=J*($('view').getAttribute('aria-pressed')==='true'?.35:1)}}
-    fall(dt);dogs(dt);attend(dt,g)}}}
+    fall(dt);attend(dt,g)}}}
