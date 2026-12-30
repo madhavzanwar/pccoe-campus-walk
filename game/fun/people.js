@@ -105,7 +105,7 @@ function vlogger(ctx){const{scene,PP,me,side}=ctx,W=side('boys',2),spot=s=>W.P(.
   const P=person(PP,scene,{k:4,x,y,tone:.35,shirt:'#f4f2ea',shorts:'#2b4a78'}),a=P.a,h=P.head;
   // hair: many small tufts, red and black
   {const n=230,m=new THREE.InstancedMesh(new THREE.ConeGeometry(.017,.075,5).translate(0,.028,0),mat('#ffffff',{roughness:.6}),n),o=new THREE.Object3D(),c=new THREE.Color(),up=V(0,1,0),ry=.125;let k=0;for(let i=0;i<900&&k<n;i++){const t=i*2.39996,u=1-i/420,r=Math.sqrt(max(0,1-u*u)),d=V(cos(t)*r,u,sin(t)*r);if(u<-.35)break;if(d.y<.42+d.z*.38-(d.z<0?.5*-d.z:0))continue;o.position.set(h.x+d.x*(h.rx+.004),h.top-ry+d.y*(ry+.004),h.z+d.z*(h.rz+.004));o.quaternion.setFromUnitVectors(up,V(d.x*.8,d.y*.8+.55,d.z*.7-.12).normalize());o.scale.setScalar(.85+(i*7%10)*.045);o.updateMatrix();m.setMatrixAt(k,o.matrix);m.setColorAt(k,c.set(((d.x*3.2+9)|0)%2?'#17110f':i%3?'#d3151b':'#ef2a22'));k++}m.count=k;m.frustumCulled=false;
-   const dk=mat('#101114',{roughness:.15,metalness:.3}),gl=new THREE.Group();for(const e of[-1,1]){gl.add(box(.058,.042,.012,dk,e*.036,0,0));gl.add(box(.006,.008,.13,dk,e*(h.rx+.012),0,-.065))}gl.add(box(.02,.008,.01,dk));gl.position.set(h.x,h.top-.022,h.z+h.rz*.93);gl.rotation.x=-.5;P.on('Head',dome(P,mat('#1a1110'),.003,.5,-.45),m,gl)}
+   const dk=mat('#101114',{roughness:.15,metalness:.3}),gl=new THREE.Group();for(const e of[-1,1]){gl.add(box(.066,.046,.012,dk,e*.038,0,0),box(.056,.036,.004,mat('#2f6fd0',{roughness:.08,metalness:.6}),e*.038,0,.007));gl.add(box(.006,.008,.13,dk,e*(h.rx+.012),0,-.065))}gl.add(box(.02,.008,.01,dk));gl.position.set(h.x,h.top-.05,h.z+h.rz+.016);gl.rotation.x=-.38;P.on('Head',dome(P,mat('#1a1110'),.003,.5,-.45),m,gl)}
   // open shirt with a loud pattern, and wide short sleeves
   {const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.fillStyle='#0fa3a3';q.fillRect(0,0,128,128);for(let i=0;i<16;i++){const X=(i%4)*32+((i>>2)%2)*16,Y=(i>>2)*32+12;q.fillStyle=['#ffd23f','#ff5d8f','#ffffff','#ff8c2e'][i*5%4];for(let k=0;k<5;k++){q.beginPath();q.arc(X+cos(k*1.257)*6,Y+sin(k*1.257)*6,4.6,0,7);q.fill()}q.fillStyle='#7a2048';q.beginPath();q.arc(X,Y,3,0,7);q.fill()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.repeat.set(1.6,1.6);const m=mat('#ffffff',{map:t,side:THREE.DoubleSide});
    P.on('Spine1',shell(P,.86,1.44,.42,PI*2-.42,.028,m,.02));for(const s of['R','L']){const p=P.at(s+' UpperArm'),e=P.at(s+' Forearm'),d=e.clone().sub(p),l=d.length()*.86,z=new THREE.Mesh(new THREE.CylinderGeometry(.07,.086,l,16,1,true),m);z.quaternion.setFromUnitVectors(V(0,-1,0),d.clone().normalize());z.position.copy(p).addScaledVector(d.normalize(),l/2-.015);P.on(s+' UpperArm',z)}}
@@ -127,8 +127,11 @@ function vlogger(ctx){const{scene,PP,me,side}=ctx,W=side('boys',2),spot=s=>W.P(.
      if(near)phone.lookAt(me.x,1.6,-me.y);else phone.lookAt(a.x,1.62,-a.y);live.position.copy(e).add(V(0,.35,0))}}}
 
 // ---------- 2. the "teacher" who is no teacher
-function teacher(ctx){const{scene,PP,me,solids}=ctx,p=WALK[1],q=WALK[2],l=hypot(q[0]-p[0],q[1]-p[1]),u=[(q[0]-p[0])/l,(q[1]-p[1])/l],n0=[u[1],-u[0]],at=s=>[p[0]+u[0]*s-n0[0]*.75,p[1]+u[1]*s-n0[1]*.75],A=5,B=15;
-  const P=person(PP,scene,{k:3,x:at(A)[0],y:at(A)[1],tone:.5,shirt:'#dfe8f2',shorts:'#23262d'}),a=P.a,S=solids.filter(([c,d])=>hypot((c[0]+d[0])/2-at(10)[0],(c[1]+d[1])/2-at(10)[1])<30);
+function teacher(ctx){const{scene,PP,me,solids}=ctx,line_=(k,o)=>{const p=WALK[k],q=WALK[k+1],l=hypot(q[0]-p[0],q[1]-p[1]),u=[(q[0]-p[0])/l,(q[1]-p[1])/l];const f=s=>[p[0]+u[0]*s-u[1]*o,p[1]+u[1]*s+u[0]*o];f.l=l;return f};let at=line_(1,.75),A=5,B=15,still=null;
+  // students who stand and talk there: he takes a piece of the path where he meets nobody
+  const plan=()=>{still=(window.__g?.bump.people||[]).filter(p=>!p.q&&p.x<600);let best=-1;for(const k of[1,2,3,0,4])for(const o of[.75,0,-.75]){const f=line_(k,o);if(!(f.l>8))continue;for(let s0=0;s0<=f.l-8;s0++){const s1=min(s0+10,f.l);let m=9;for(let s=s0;s<=s1&&m>best;s+=.4){const[x,y]=f(s);if(!free(S,x,y,x,y,.5))m=-1;for(const e of still)m=min(m,hypot(e.x-x,e.y-y))}m=min(m,2);if(m>best+.05){best=m;at=f;A=s0;B=s1}}}go=B;[a.x,a.y]=at(A);trail=[]};
+  const room_=(x,y)=>still.every(e=>{const d=hypot(e.x-x,e.y-y);return d>.65||d>hypot(e.x-a.x,e.y-a.y)});
+  const P=person(PP,scene,{k:3,x:at(A)[0],y:at(A)[1],tone:.5,shirt:'#dfe8f2',shorts:'#23262d'}),a=P.a,S=solids.filter(([c,d])=>WALK.some(w=>hypot((c[0]+d[0])/2-w[0],(c[1]+d[1])/2-w[1])<30));
   {const o=dome(P,mat(P.skin().multiply(new THREE.Color(1.6,1.42,1.05)),{roughness:.7,envMapIntensity:.6,transparent:true,vertexColors:true}),.014,.58,-.5),G=o.children[0].geometry,u=G.attributes.uv,c=[];
    // the rim fades out softly, so no line is seen on the forehead
    for(let i=0;i<u.count;i++)c.push(1,1,1,clamp(u.getY(i)*3.2,0,1));G.setAttribute('color',new THREE.Float32BufferAttribute(c,4));P.on('Head',o)}
@@ -136,11 +139,11 @@ function teacher(ctx){const{scene,PP,me,solids}=ctx,p=WALK[1],q=WALK[2],l=hypot(
    const Y=y0-.15,X=.1,z=P.out(X,Y)+.006;tie.add(box(.085,.095,.006,mat('#cfdae6'),X,Y,z),rod(.005,.075,mat('#1d3f94',{roughness:.3}),X+.018,Y+.045,z+.008),rod(.005,.075,mat('#b3202a',{roughness:.3}),X+.003,Y+.045,z+.008));P.on('Spine2',tie);
    const file=new THREE.Group();file.add(box(.035,.33,.25,mat('#2f5f9e')),box(.026,.315,.256,mat('#f2efe6'),0,.002,.004));file.position.set(max(...P.body.filter(r=>abs(r.y-1.12)<.05).map(r=>r.x))+.03,1.1,.05);file.rotation.z=-.05;P.on('Spine1',file)}
   let go=B,st='walk',ts=0,cool=0,meet=0,n=0,t=0,say=0,arm=0,trail=[];const line=(w,k=4)=>{bubble(P.up,w,k,'teacher');say=k-.4};
-  return{id:'teacher',P,get state(){return st},update(dt){const D=far(ctx,a.x,a.y),vis=me.x<600&&D<70;if(P.g.visible!==vis){P.g.visible=vis;if(!vis){hush('teacher');st='walk';trail=[]}}if(!vis)return;t+=dt;if(t<(D<25?.03:.1))return;dt=min(t,.25);t=0;n+=dt;ts+=dt;say-=dt;cool-=dt;
+  return{id:'teacher',P,get state(){return st},update(dt){const D=far(ctx,a.x,a.y),vis=me.x<600&&D<70;if(vis&&!still)plan();if(P.g.visible!==vis){P.g.visible=vis;if(!vis){hush('teacher');st='walk';trail=[]}}if(!vis)return;t+=dt;if(t<(D<25?.03:.1))return;dt=min(t,.25);t=0;n+=dt;ts+=dt;say-=dt;cool-=dt;
      const d=me.mode==='fly'||hudOff()?99:hypot(me.x-a.x,me.y-a.y),to=atan2(me.y-a.y,me.x-a.x);let v=0,point=0;
      if(st==='walk'||st==='back'){if(d>8)cool=min(cool,0);if(d<5&&cool<=0&&!talking()){st='scold';ts=0;meet++;line(me.mode==='ride'?pick(TEACHER_RIDE):meet%3===0?pick(TEACHER_HINT):pick(TEACHER),4)}}
      if(st==='scold'){a.f=turn(a.f,to,dt*6);point=1;if(ts>1.8){st='follow';ts=0;trail=[[a.x,a.y]]}}
-     else if(st==='follow'){a.f=turn(a.f,to,dt*6);point=ts<1.2||sin(ts*3)>.2?1:0;if(d>1.9){const k=min(1.7*dt,d-1.9),x=a.x+cos(to)*k,y=a.y+sin(to)*k;if(free(S,x,y,x,y,.4)){a.x=x;a.y=y;v=k/dt;const e=trail.at(-1);if(hypot(e[0]-x,e[1]-y)>.3)trail.push([x,y])}}
+     else if(st==='follow'){a.f=turn(a.f,to,dt*6);point=ts<1.2||sin(ts*3)>.2?1:0;if(d>1.9){const k=min(1.7*dt,d-1.9),x=a.x+cos(to)*k,y=a.y+sin(to)*k;if(free(S,x,y,x,y,.4)&&room_(x,y)){a.x=x;a.y=y;v=k/dt;const e=trail.at(-1);if(hypot(e[0]-x,e[1]-y)>.3)trail.push([x,y])}}
        if(say<0&&ts<2.5&&d<7)line(me.mode==='ride'?pick(TEACHER_RIDE):pick(TEACHER),3.4);if(ts>4){st='back';cool=25;line(pick(TEACHER_END),3.6)}}
      else if(st==='back'){const e=trail.at(-1);if(!e)st='walk';else{v=step(a,e[0],e[1],1,dt);if(hypot(e[0]-a.x,e[1]-a.y)<.15)trail.pop()}}
      else{const e=at(go);v=step(a,e[0],e[1],.7,dt);if(hypot(e[0]-a.x,e[1]-a.y)<.2)go=go===B?A:B}
@@ -157,10 +160,12 @@ function messman(ctx){const{scene,PP,me,solids,cam}=ctx,r=ctx.ROOMS.find(q=>q.id
    const ap=mat('#f1eee4',{side:THREE.DoubleSide});P.on('Spine',shell(P,.95,1.3,-1.0,1.0,.016,ap));P.on('Pelvis',shell(P,.52,.97,-1.25,1.25,.022,ap,.03),box(.2,.13,.008,mat('#dcd7c8'),0,.8,P.out(0,.95)+.05),shell(P,.95,.985,0,PI*2,.024,mat('#c9c3b2',{side:THREE.DoubleSide})))}
   const steel=mat('#cfd4d8',{metalness:.75,roughness:.25,side:THREE.DoubleSide}),ladle=new THREE.Group(),bowl=new THREE.Mesh(new THREE.SphereGeometry(.05,18,10,0,PI*2,PI/2,PI/2),steel);bowl.position.set(0,.36,.045);ladle.add(rod(.007,.44,steel,0,.14),bowl);ladle.matrixAutoUpdate=false;
   const book=new THREE.Group();book.add(box(.17,.24,.022,mat('#9c2f2a')),box(.16,.23,.018,mat('#f4f1e6'),.006,0,.004),box(.1,.05,.002,mat('#f1e7c8'),0,.05,-.0125));const name=tag(.13);name.set('Mess Wale Bhaiya');P.g.add(ladle,book,name);
-  let was=false,st='',ts=0,say=0,trail=[],stuck=0,n=0,away=false,t=0,vel=0,px=0,py=0,jumps=0;const line=(w,k=3.4)=>{bubble(()=>{const u=P.up();u[2]+=.27;return u},w,k,'mess');say=k+.6+Math.random()*2};
+  let was=false,st='',ts=0,say=0,trail=[],stuck=0,n=0,away=false,t=0,vel=0,px=0,py=0,jumps=0,mv=0;const line=(w,k=3.4)=>{bubble(()=>{const u=P.up();u[2]+=.27;return u},w,k,'mess');say=k+.6+Math.random()*2};
   const inside=(x,y)=>abs(x-X)<r.w/2-.4&&abs(y-Y)<r.d/2-.4,ok=(x,y)=>inside(x,y)&&free(S,x,y,x,y);
   const start=()=>{st='come';ts=0;trail=[];away=false;stuck=0;px=me.x;py=me.y;const l=[[X-.5,Y-4.4]];for(let k=0;k<16;k++)for(const R of[3,2.2,1.5])l.push([me.x+cos(PI/2+k*2.4)*R,me.y+sin(PI/2+k*2.4)*R]);const q=l.find(([x,y])=>hypot(x-me.x,y-me.y)<4.5&&ok(x,y)&&free(S,x,y,me.x,me.y))||[me.x,me.y+1.4];a.x=q[0];a.y=q[1];a.f=atan2(me.y-a.y,me.x-a.x)};
   const question=()=>{st='ask';const T=MESS_TALK,l=[...T.options];if(bag.id)l.push(T.idCard);ask({name:T.name,text:T.text,options:l.map(([w,q])=>({t:w,go(){ask({name:T.name,text:q,options:[{t:T.ok}]});st='follow';ts=0;say=2;trail=[]}}))})};
+  // how long the way to the player still is
+  const way=(g,i)=>{if(!g||i<0)return hypot(me.x-a.x,me.y-a.y);let l=hypot(g[0]-a.x,g[1]-a.y);for(;i<trail.length-1;i++)l+=hypot(trail[i+1][0]-trail[i][0],trail[i+1][1]-trail[i][1]);return l};
   // seen by the camera?
   const v3=V(),seen=(x,y)=>{v3.set(x,1.2,-y).project(cam);return v3.z<1&&abs(v3.x)<1.15&&abs(v3.y)<1.3};
   return{id:'mess',P,get state(){return st},get jumps(){return jumps},get trail(){return trail},update(dt){const now=in_();
@@ -168,7 +173,7 @@ function messman(ctx){const{scene,PP,me,solids,cam}=ctx,r=ctx.ROOMS.find(q=>q.id
      if(hudOff())return;if(!was){was=true;P.g.visible=true;start()}
      t+=dt;if(t<.025)return;dt=min(t,.25);t=0;n+=dt;ts+=dt;if(!talking())say-=dt;
      const d=hypot(me.x-a.x,me.y-a.y),to=atan2(me.y-a.y,me.x-a.x);let v=0;
-     if(hypot(me.x-px,me.y-py)>3)trail=[];px=me.x;py=me.y;
+     {const q=hypot(me.x-px,me.y-py);if(q>3)trail=[];else mv+=(q/dt-mv)*min(1,dt*8)}px=me.x;py=me.y;
      // the way the player walked: he can always walk there too
      const e=trail.at(-1);if(!e||hypot(e[0]-me.x,e[1]-me.y)>.2)trail.push([me.x,me.y]);if(trail.length>400)trail.shift();
      const atDoor=hypot(me.x-r.start[0],me.y-r.start[1])<2.3;if(!atDoor&&hypot(me.x-r.start[0],me.y-r.start[1])>5)away=true;
@@ -176,9 +181,9 @@ function messman(ctx){const{scene,PP,me,solids,cam}=ctx,r=ctx.ROOMS.find(q=>q.id
      if(st==='follow'&&away&&atDoor){away=false;line(MESS_BYE,4)}
      if(st==='ask'&&!talking()){st='follow';say=2}
      if(st!=='ask'&&d>want+.08){// the farthest place of that way that he can see from here
-       let g=null,gi=-1;if(free(S,a.x,a.y,me.x,me.y,.3))g=[me.x,me.y];else for(let i=trail.length-1;i>=0;i--)if(free(S,a.x,a.y,...trail[i],.3)){g=trail[i];gi=i;break}
-       if(g&&gi>0)trail.splice(0,gi);const pace=st==='come'?1.5:clamp((d-want)*2.6,.5,6.2);
-       if(g){const x=a.x,y=a.y;v=step(a,g[0],g[1],gi<0?min(pace,(d-want)/max(dt,.001)):pace,dt);if(gi>=0&&hypot(g[0]-a.x,g[1]-a.y)<.03&&trail.length>1)trail.shift()}
+       let g=null,gi=-1;for(const w of[.32,.22,.12]){if(free(S,a.x,a.y,me.x,me.y,w)){g=[me.x,me.y];break}for(let i=trail.length-1;i>=0;i--)if(free(S,a.x,a.y,...trail[i],w)){g=trail[i];gi=i;break}if(g)break}
+       const pace=st==='come'?1.5:clamp(mv+(way(g,gi)-want)*2.6,.5,8.4);
+       if(g){const x=a.x,y=a.y;v=step(a,g[0],g[1],gi<0?min(pace,(d-want)/max(dt,.001)):pace,dt);if(gi>0){trail.splice(0,gi);gi=0}if(gi>=0&&hypot(g[0]-a.x,g[1]-a.y)<.03&&trail.length>1)trail.shift()}
        stuck=v<.15?stuck+dt:0}else{stuck=0;a.f=turn(a.f,to,dt*6)}
      // too near: he makes room
      if(d<.75&&st==='follow'){const k=min(2.4*dt,.75-d);for(const w of[0,.8,-.8,1.5,-1.5]){const x=a.x-cos(to+w)*k,y=a.y-sin(to+w)*k;if(ok(x,y)){a.x=x;a.y=y;v=max(v,k/dt*.6);break}}}
