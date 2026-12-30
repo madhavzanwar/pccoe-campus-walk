@@ -40,7 +40,8 @@ function realLink(){let peer,csp=false,dead=false,stop=null;const see=e=>{if(e.e
 const ons=new Map();let link=null,pipe=null,beat=0,heard=0,ticked=0,seqOut=0,seqIn=new Map(),bucket=0,filled=0,best=[],asked='',wanted='',job=0;
 const emit=(t,d)=>{for(const f of[...ons.get(t)||[]])try{f(d)}catch(e){console.error(e)}};
 const lag=()=>FAKE||OWN?num(+Q.get('lag'),0,2000)+Math.random()*num(+Q.get('shake'),0,500):0;   // ?lag=80: extra delay each way, for tests
-const late=[];const out=(t,d,fast)=>{const p=pipe;if(!p)return;const m=JSON.stringify(fast?{t,d,n:++seqOut}:{t,d}),w=lag();if(m.length>BIG){console.warn('message too long',t);return}if(!w)return fast?p.fast(m):p.send(m);
+const drop=()=>(FAKE||OWN)&&Math.random()*100<num(+Q.get('loss'),0,50);   // ?loss=3: 3 of 100 messages get lost, for tests. The ones that must arrive come later, as on a real line
+const late=[];const out=(t,d,fast)=>{const p=pipe;if(!p)return;const lose=drop();if(fast&&lose)return;const m=JSON.stringify(fast?{t,d,n:++seqOut}:{t,d}),w=lag()+(lose?350:0);if(m.length>BIG){console.warn('message too long',t);return}if(!w)return fast?p.fast(m):p.send(m);
   if(fast)return setTimeout(()=>p.fast(m),w);const at=Math.max(performance.now()+w,late.at(-1)?.at||0),go=()=>{while(late[0]&&late[0].at<=performance.now()+1){const q=late.shift();q.p.send(q.m)}if(late[0])setTimeout(go,late[0].at-performance.now())};late.push({at,p,m});if(late.length===1)setTimeout(go,w)};
 const mine=()=>({v:PROTO,name:text(S.name),look:cleanLook(S.look)});
 const them=d=>{room.peerName=text(d?.name)||'Your friend';room.peerLook=cleanLook(d?.look)};
@@ -82,6 +83,7 @@ export const room={
   unask(){if(asked){asked='';out('~unask',{})}},
   get asked(){return asked},get wanted(){return wanted},
   answer(yes){const id=wanted;if(!id)return;wanted='';if(!yes){out('~no',{id});return}out('~me',mine());out('~yes',{id});startGame(id)},
+  get local(){return LOCAL},           // the game runs from your own computer: a link to it does not work for anybody else
   get address(){const u=new URL(location.href);u.hash='room='+this.code;return u.href},
   async make(){const my=busy();this.state='making';this.host=true;for(let k=0;;k++){const code=newCode(),l=link=FAKE?fakeLink():realLink();let t;
       try{await Promise.race([l.host(code,p=>this.friend(p,l)),new Promise((_,no)=>t=patience(()=>no(err('offline'))))]);if(my!==job){l.end();return''}this.code=code;this.state='waiting';return code}

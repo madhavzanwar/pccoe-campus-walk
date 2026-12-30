@@ -22,7 +22,7 @@ with sync_playwright() as p:
   for i,(nm,look) in enumerate([('Asha','{"k":6,"shirt":"#2f6b4f","shorts":"#17181b","tone":0.55,"bag":null}'),('Ravi','{"k":3,"shirt":"#e0a526","shorts":"#1b2340","tone":0.9,"bag":null}')]):
     g=c.new_page();P.append(g);g.on('console',lambda m,i=i:m.type in('error','warning') and 'GPU' not in m.text and 'GL Driver' not in m.text and print(i,m.type,m.text[:400]));g.on('pageerror',lambda e,i=i:print(i,'ERR',str(e)[:600]))
     g.add_init_script("localStorage.pccoeUI=JSON.stringify({name:'%s',look:%s})"%(nm,look))
-    g.goto(f'http://127.0.0.1:{srv.server_port}/?net=local&lag={LAG}&shake=10');g.wait_for_function("window.__g",timeout=300000,polling=100);g.wait_for_timeout(1500);g.evaluate("async()=>{window.room=(await import('./net/room.js')).room}")
+    g.goto(f'http://127.0.0.1:{srv.server_port}/?net=local&lag={LAG}&shake=10&loss={os.environ.get('LOSS','0')}');g.wait_for_function("window.__g",timeout=300000,polling=100);g.wait_for_timeout(1500);g.evaluate("async()=>{window.room=(await import('./net/room.js')).room}")
     g.evaluate("()=>{window.__gate=1;document.getElementById('play').click();__g.setQ(2);Object.defineProperty(document,'hidden',{get:()=>false})}")
   A,B=P;code=A.evaluate("()=>room.make()");B.evaluate("c=>room.join(c)",code);A.wait_for_function("room.open",polling=100);print('room open, extra files before the game:',A.evaluate("performance.getEntriesByType('resource').map(e=>e.name).filter(n=>/badminton_|net\\//.test(n)).map(n=>n.split('/').pop()).join(' ')"))
   A.evaluate("()=>{room.on('ask',()=>0);room.ask('badminton')}");B.wait_for_function("room.wanted",polling=100);B.evaluate("()=>room.answer(true)")

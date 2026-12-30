@@ -28,7 +28,7 @@ with sync_playwright() as p:
   def page(i,nm,look,hash='',vp=None):
     g=c.new_page();vp and g.set_viewport_size(vp);g.on('console',lambda m:m.type in('error','warning') and not any(w in m.text for w in('GPU','GL Driver','ERR_FAILED')) and print(i,m.type,m.text[:400]));g.on('pageerror',lambda e:print(i,'ERR',str(e)[:600]))
     g.add_init_script("localStorage.pccoeUI=JSON.stringify({name:'%s',look:%s})"%(nm,look));g.add_init_script("Object.defineProperty(document,'hidden',{get:()=>false})")
-    g.goto(f'http://127.0.0.1:{srv.server_port}/?net={NET}&lag={LAG}&shake=10{hash}');return g
+    g.goto(f'http://127.0.0.1:{srv.server_port}/?net={NET}&lag={LAG}&shake=10&loss={os.environ.get('LOSS','0')}{hash}');return g
   def photo(g,n):
     g.evaluate("()=>{window.__off=1;try{window.__frame()}catch(e){console.error(e)}}");g.screenshot(path=f'{OUT}/{n}.png',timeout=120000,animations='disabled');g.evaluate("window.__off=0")
   def press(g,t,must=True):
@@ -40,7 +40,7 @@ with sync_playwright() as p:
   press(A,'Join a room');A.fill('#fcode','ABC');press(A,'Join');print('short code:',says(A))
   if NET!='local':A.fill('#fcode','QQQQQ');press(A,"Join");A.wait_for_function("document.querySelector(\".friends .bad\")",timeout=15000,polling=100);print('wrong code:',says(A));photo(A,'f2_wrong')
   press(A,'Back');press(A,'Make a room');A.wait_for_function("document.querySelector('.code')",polling=100,timeout=30000);photo(A,'f3_wait')
-  code=A.evaluate("document.querySelector('.code').getAttribute('aria-label').slice(9).replace(/ /g,'')");press(A,'Copy link');A.wait_for_timeout(300);print('code',code,'link',A.evaluate("document.querySelector('.friends .two button').textContent+' '+(document.querySelector('.friends input[readonly]')?.value.replace(/.*[?]/,'?')||'')"))
+  code=A.evaluate("document.querySelector('.code').getAttribute('aria-label').slice(9).replace(/ /g,'')");press(A,'Copy code');A.wait_for_timeout(300);print('code',code,'link',A.evaluate("document.querySelector('.friends .two button').textContent+' '+(document.querySelector('.friends input[readonly]')?.value.replace(/.*[?]/,'?')||'')"))
   B=page('guest','Ravi',LOOK[1],'#room='+code,{'width':390,'height':780});B.wait_for_function("window.__g",timeout=300000,polling=100);B.evaluate("()=>{__g.setQ(2);__gate=1}");photo(B,'g1_link');print('from the link:',says(B));press(B,'Join');B.wait_for_function("document.querySelector('.friends .on')",timeout=20000,polling=100);print('address after joining has no code:',B.evaluate("location.hash===''"))
   A.wait_for_timeout(500);print('host sees:',says(A));photo(A,'f4_open');photo(B,'g2_open')
   C=page('third','Third',LOOK[0],'#room='+code);C.wait_for_function("document.querySelector('.friends')?.open",timeout=60000,polling=100);press(C,'Join');C.wait_for_function("document.querySelector('.friends .bad')",timeout=150000,polling=100);print('third player:',says(C));C.close(run_before_unload=False)
