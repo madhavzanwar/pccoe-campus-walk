@@ -9,6 +9,7 @@ const VIVA=[['What is the unit of force?',['Newton','Joule','I forgot']],['What 
 const VIVA_END='Correct. But not the answer I wanted.',VIVA_RUN='Run away';
 const LIFT='Beep beep. Overload. Please remove your backlogs.';
 const MOM={name:'Mom is calling',text:'Did you eat?',answers:['Yes, I ate','Not yet','I am eating right now'],decline:'Cut the call',end:'You did not eat.'};
+const CHIPS='Out of chips. Please take emotional support.';
 //LISTS
 // ---------- end of the words ----------
 
@@ -36,5 +37,7 @@ export async function build(ctx){
   // only while walking outside, and not again for 10 minutes
   let walked=0,mom=0;tick.push(dt=>{mom-=dt;if(!outside()||me.mode!=='walk'||me.v<.5||!quiet())return;if((walked+=dt)<45||mom>0)return;mom=600;
     ask({name:MOM.name,text:MOM.text,options:[...MOM.answers.map(t=>({t,go(){ask({name:'Mom',text:MOM.end})}})),{t:MOM.decline}]})});
+  // one time in three, never twice in a row; nothing is charged
+  let out=false;addEventListener('ordering',e=>{if(e.detail.id!=='chips')return;if(!out&&random()<1/3){out=true;e.preventDefault();G().outOf=CHIPS;say(CHIPS,3)}else out=false});
 //JOKES
   return{always:true,c:[0,0],test:{spot},update(dt){for(const f of tick)f(dt)}}}
