@@ -1,5 +1,5 @@
 // The funny gates and the copy shop beside Gate 3.
-// Gate 3 asks for an ID card, every gate asks a scooter rider for a helmet, and SHREE GANESH XEROX (invented) solves both problems.
+// Gate 3 asks for an ID card, every gate asks a scooter rider for a helmet, and LAST MINUTE XEROX (invented) solves both problems.
 // Map metres: x = east, y = north. At a gate: s = metres along the gate, o = metres to the inside (below 0 = outside).
 import {Batch,C,sign,inside} from '../build.js';
 import {GATES,BOUND} from '../campus.js';
@@ -31,7 +31,7 @@ const W={
 const U={'Side gate':[.79,-.61],'Gate 1':[.79,-.61],'Gate 2':[.83,-.56],'Gate 3':[.814,-.581],'Gate 4':[.977,.214]};
 const G=GATES.map(([name,x,y])=>{const u=U[name];let v=[-u[1],u[0]];if(!inside(x+v[0]*4+u[0],y+v[1]*4+u[1],BOUND))v=[-v[0],-v[1]];return{name,x,y,u,v,w:name==='Side gate'?4.2:7.5,P:(s,o)=>[x+u[0]*s+v[0]*o,y+u[1]*s+v[1]*o],so:(a,b)=>[(a-x)*u[0]+(b-y)*u[1],(a-x)*v[0]+(b-y)*v[1]]}});
 const g3=G.find(g=>g.name==='Gate 3'),g2=G.find(g=>g.name==='Gate 2');
-export const START=[...g3.P(0,-10.2),g3.x,g3.y];
+export const START=[...g3.P(0,-9),g3.x,g3.y];
 // ---- shop: on the right when you stand outside Gate 3, at the corner behind the small lane. s = to the right for a customer who looks at it, o = into the shop
 const SH=[56.6,-213.6],sn=[-.5,-.866],su=[.866,-.5],S=(s,o)=>[SH[0]+su[0]*s-sn[0]*o,SH[1]+su[1]*s-sn[1]*o],HW=2.6,DP=4.1;
 SCOOTS.push([...S(-4,-.6),Math.atan2(-sn[1],-sn[0])+.15]);
@@ -79,7 +79,7 @@ export async function build(ctx){
   const need=g=>g===g3&&!bag.got.gate3?'card':me.mode==='ride'&&!bag.helmet?'helmet':null;
   const who=g=>g.name+' guard';
   const showCard=g=>ask({name:who(g),text:pick('look',W.look),options:[{t:pick('excuse',W.excuse),go(){ask({name:who(g),text:pick('look',W.look)+'\n\n'+pick('ok',W.ok),options:[{t:'Thank you, sir!',go(){bag.got.gate3=true;keep();g.salute=2.6;bubble(()=>[g.men[0].a.x,g.men[0].a.y,2.15],'Salute! 🫡',3,'g'+g.name+0);if(need(g))g.arm=true}}]})}}]});
-  const stopBox=g=>{g.arm=false;g.calm=5;const k=need(g);if(k==='card')ask({name:who(g),text:'Stop! Do you have an ID card?',options:bag.id?[{t:'Yes, here it is',go:()=>showCard(g)},{t:'One minute, I will find it'}]:[{t:'No...',go(){ask({name:who(g),text:pick('noCard',W.noCard),options:[{t:'Get one from the Xerox shop on the right',go:toShop},{t:'Go through Gate 2',go:toGate2}]})}}]});
+  const stopBox=g=>{g.arm=false;g.calm=5;const k=need(g);if(k==='card')ask({name:who(g),text:'Stop! Do you have an ID card?',options:bag.id?[{t:'Yes, here it is',go:()=>showCard(g)},{t:'One minute, I will find it'}]:[{t:'No...',go(){ask({name:who(g),text:pick('noCard',W.noCard),options:[{t:'Buy one from the Xerox shop on the right',go:toShop},{t:'Go in through Gate 2',go:toGate2}]})}}]});
     else if(k==='helmet')ask({name:who(g),text:pick('noHelmet',W.noHelmet),options:[{t:'Borrow one from the Xerox shop next to Gate 3',go:toShop},{t:'Park it, I will walk',go(){doc.getElementById('walk').click();say('Scooter parked. Now you are on foot.',3)}}]})};
   onBag(()=>{for(const g of G)g.arm=true});
 
@@ -122,7 +122,7 @@ export async function build(ctx){
     const lm=new THREE.MeshStandardMaterial({color:'#f4f6f4',emissive:'#f2fbff',emissiveIntensity:1.4});shop.add(B.mesh(M.plain||std({})),I.mesh(im),L.mesh(lm,false));shop.lm=lm;
     const put=(m,s,o,h)=>{const[x,y]=S(s,o);m.position.set(x,h,-y);m.rotation.y=Math.atan2(sn[0],-sn[1]);m.material.emissive?.set('#ffffff');if(m.material.map&&m.material.emissive){m.material.emissiveMap=m.material.map;m.material.emissiveIntensity=.12}(shop.signs||=[]).push(m);shop.add(m);return m};
     b(B,0,0,0,.01,.01,.01,wall);const fr=new Batch();fr.box(...S(0,-.02),3.36,su,HW*2+.1,.1,.96,'#1d3f8f',true);shop.add(fr.mesh(std({})));
-    put(sign('',5.1,.86,{bg:'#f7d417',ink:'#b3150f',lines:['SHREE GANESH XEROX','& STATIONERY']}),0,-.08,3.84);
+    put(sign('',5.1,.86,{bg:'#f7d417',ink:'#b3150f',lines:['LAST MINUTE XEROX','& STATIONERY']}),0,-.08,3.84);
     put(sign('',1.15,.62,{bg:'#ffffff',ink:'#c4281f',lines:['XEROX','Rs 1']}),2.03,-.02,2.0);
     put(sign('',2.3,.3,{bg:'#1c5fae',ink:'#ffffff',lines:['PRINT OUT, LAMINATION, SPIRAL BINDING']}),-1.2,-.02,2.92);
     put(sign('',2.2,.3,{bg:'#fff7d8',ink:'#16202e',lines:['Assignment submitted late? We understand.']}),1.25,-.02,2.92);
@@ -183,4 +183,4 @@ export async function build(ctx){
     if(copy<=0&&(next-=dt)<=0)run(2.2);const on=copy>0;lamp.visible=beam.visible=on;if(on){const p=S(1.65+Math.sin(now*3.2)*.42,1.02);lamp.position.set(p[0],1.105,-p[1]);beam.position.set(S(1.65,1.02)[0],1.28,-S(1.65,1.02)[1]);beam.material.opacity=.16+.1*Math.abs(Math.sin(now*3.2))}
     if(d<55){ct+=dt;if(ct>.04){const a=Math.atan2(me.y-owner.y,me.x-owner.x),rel=Math.atan2(Math.sin(a-face),Math.cos(a-face));owner.look+=((d<9&&Math.abs(rel)<1.4?rel*.7:on?-.8:.3*Math.sin(now*.4))-owner.look)*Math.min(1,ct*4);crew.update(ct);ct=0}}
     if(free&&d<13&&(bt-=dt)<=0){bt=6.5;turn^=1;if(turn)bubble(ownerAt,pick('owner',W.owner),4.5,'owner');else bubble(()=>[buyer.x,buyer.y,2.12],pick('student',W.student),4.5,'buyer')}};
-  ctx.gates=G;ctx.bag=bag;return{always:true,c:[g3.x,g3.y],update,play:[spot]}}
+  ctx.gates=G;ctx.bag=bag;ctx.gateStart=START;ctx.shopAt=S;return{always:true,c:[g3.x,g3.y],update,play:[spot]}}
