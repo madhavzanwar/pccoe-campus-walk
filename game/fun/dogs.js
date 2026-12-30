@@ -25,33 +25,49 @@ const tube=(pts,paint,seg=10,fluff=0)=>{const P=pts.map(p=>({p:new THREE.Vector3
   R.push(...cap(0,-1),...P.map((q,i)=>({...q,t:d(i)})),...cap(n-1,1).reverse());const pos=[],col=[],idx=[],k=new THREE.Color(),Z=new THREE.Vector3(0,0,1),Y=new THREE.Vector3(0,1,0);
   R.forEach((r,i)=>{const side=new THREE.Vector3().crossVectors(r.t,abs(r.t.y)>.99?Z:Y).normalize(),up=new THREE.Vector3().crossVectors(side,r.t);
     for(let j=0;j<seg;j++){const a=j/seg*2*PI,f=1+fluff*((i*7+j*3)%5/2-1+(j&1?.5:-.5)),v=r.p.clone().addScaledVector(up,cos(a)*r.a*f).addScaledVector(side,sin(a)*r.b*f);pos.push(v.x,v.y,v.z);k.set(typeof paint==='string'?paint:paint(v,cos(a)));col.push(k.r,k.g,k.b)}
-    if(i)for(let j=0;j<seg;j++){const a=(i-1)*seg+j,b=(i-1)*seg+(j+1)%seg;idx.push(a,a+seg,b,b,a+seg,b+seg)}});
+    if(i)for(let j=0;j<seg;j++){const a=(i-1)*seg+j,b=(i-1)*seg+(j+1)%seg;idx.push(a,b,a+seg,b,b+seg,a+seg)}});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g};
 const ball=(x,y,z,r,c,sy=1,sz=1)=>tube([[x-r*.25,y,z,r*sy*.9,r*sz*.9],[x+r*.25,y,z,r*sy*.9,r*sz*.9]],c,8);
+
+// ---------- soft joints: a part that grows out of another (leg, tail, neck, head) gets a small fillet and the other's
+// normals where the two meet, so no step or seam shows. The host is taken as the oval rings of its tube.
+const HIT={},onHost=(pts,x,y,z)=>{const o=HIT;o.d=1e9;for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i];let tx=q[0]-p[0],ty=q[1]-p[1];const len=hypot(tx,ty)||1;tx/=len;ty/=len;
+  const t=clamp(((x-p[0])*tx+(y-p[1])*ty)/len,0,1),a0=p[3],b0=p[4]??a0,a=a0+(q[3]-a0)*t,b=b0+((q[4]??q[3])-b0)*t,m=(a+b)/2,rx=x-p[0]-(q[0]-p[0])*t,ry=y-p[1]-(q[1]-p[1])*t,ax=rx*tx+ry*ty,u=ry*tx-rx*ty,n=Math.sqrt((ax/m)**2+(u/a)**2+(z/b)**2),d=(n-1)*m;
+  if(d<o.d){const i2=ax/(m*m),j=u/(a*a),nz=z/(b*b),nx=tx*i2-ty*j,ny=ty*i2+tx*j,l=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;o.d=d;o.x=nx/l;o.y=ny/l;o.z=nz/l;o.up=n?u/(a*n):0}}return o};
+// g grows out of host (tube points and paint), at off in the host's own place; k = width of the joint; tint: take its colour there
+const soft=(g,name,host,off,k,tint,below)=>{const p=g.attributes.position.array,c=g.attributes.color.array,list=[],col=new THREE.Color();
+  for(let i=0,n=0;i<p.length;i+=3,n++){if(below&&p[i+1]<below)continue;list.push(n);if(!tint)continue;const x=p[i]+off[0],y=p[i+1]+off[1],z=p[i+2]+off[2],h=onHost(host.pts,x,y,z),t=clamp(1-h.d/(k*1.6),0,1);if(!t)continue;
+    col.set(typeof host.paint==='string'?host.paint:host.paint({x,y,z},h.up));c[i]+=(col.r-c[i])*t;c[i+1]+=(col.g-c[i+1])*t;c[i+2]+=(col.b-c[i+2])*t}
+  g.userData.soft={host:name,pts:host.pts,k,list}};
 
 // ---------- the parts of one dog: {name: [geometries]}
 function shape(B){const{h,L,g,c,pale,dark,fluff=0}=B,S=B.id==='shepherd',seg=fluff?16:12,H=B.head,m=B.muz,T={};
   const coat=(v,up)=>S&&up>.1&&v.x<L*.3?dark:up<-.55?pale:c;
-  T.body=[tube([[-L*.48,0,0,g*.72,g*.7],[-L*.3,.0,0,g*.95,g*.9],[0,-g*.03,0,g*.86,g*.82],[L*.24,-g*.05,0,g*1.08,g],[L*.45,g*.05,0,g*.82,g*.78]],coat,seg,fluff)];
-  T.neck=[tube([[-g*.35,-g*.2,0,g*.7,g*.62],[h*.1,h*.07,0,H*.72,H*.68],[h*.19,h*.17,0,H*.66,H*.64]],(v,up)=>up<-.4?pale:S&&up>.5?dark:c,seg,fluff)];
+  const body={pts:[[-L*.48,0,0,g*.72,g*.7],[-L*.3,0,0,g*.95,g*.9],[0,-g*.03,0,g*.86,g*.82],[L*.24,-g*.05,0,g*1.08,g],[L*.45,g*.05,0,g*.82,g*.78]],paint:coat};
+  T.body=[tube(body.pts,coat,seg,fluff)];
+  const neck={pts:[[-g*.35,-g*.2,0,g*.7,g*.62],[(h*.1-g*.35)/2,(h*.07-g*.2)/2,0,(g*.7+H*.72)/2,(g*.62+H*.68)/2],[h*.1,h*.07,0,H*.72,H*.68],[h*.19,h*.17,0,H*.66,H*.64]],paint:(v,up)=>up<-.4?pale:S&&up>.5?dark:c};
+  T.neck=[tube(neck.pts,neck.paint,seg,fluff)];soft(T.neck[0],'body',body,[L*.4,g*.35,0],g*.45,true);
   const face=(v,up)=>S?(v.x>H*.7?dark:up>.75?dark:c):up<-.5&&v.x>0?pale:c;
-  T.head=[tube([[-H*.45,0,0,H*.8,H*.82],[H*.1,H*.08,0,H*.9,H*.9],[H*.55,0,0,H*.62,H*.68]],face,seg,fluff*.7),
+  T.head=[tube([[-H*.45,0,0,H*.8,H*.82],[-H*.18,H*.045,0,H*.86,H*.87],[H*.1,H*.08,0,H*.9,H*.9],[H*.55,0,0,H*.62,H*.68]],face,seg,fluff*.7),
     tube([[H*.55,-H*.18,0,H*.42,H*.46],[H*.6+m*.6,-H*.2,0,H*.33,H*.34],[H*.6+m,-H*.19,0,H*.26,H*.27]],S?dark:pale,10),
     ball(H*.66+m+H*.22,-H*.1,0,H*.19,'#16100d'),
-    ...[1,-1].flatMap(e=>[ball(H*.68,H*.22,e*H*.45,H*.14,'#140d09'),ball(H*.76,H*.27,e*H*.47,H*.04,'#ffffff'),ball(H*.45,H*.34,e*H*.46,H*.2,S?c:B.id==='desi'?pale:c,.35,.8)])];
+    ...[1,-1].flatMap(e=>[ball(H*.74,H*.25,e*H*.5,H*.14,'#140d09'),ball(H*.82,H*.3,e*H*.54,H*.04,'#ffffff'),ball(H*.45,H*.34,e*H*.46,H*.2,S?c:B.id==='desi'?pale:c,.35,.8)])];
   T.jaw=[tube([[H*.3,0,0,H*.24,H*.4],[H*.3+m,0,0,H*.14,H*.22]],S?dark:pale,8),tube([[H*.45,H*.14,0,H*.04,H*.2],[H*.2+m,H*.14,0,H*.04,H*.14]],'#d9606c',8)];
+  soft(T.head[0],'neck',neck,[h*.19,h*.19,0],H*.4);
   const e=B.es*H;for(const s of[1,-1]){const n=s>0?'earL':'earR';
     T[n]=B.ear==='flop'?[tube([[0,0,0,H*.3,H*.14],[-H*.05,-H*.4,s*H*.3,H*.46,H*.12],[0,-H*.95,s*H*.36,H*.3,H*.09]],dark,10)]:
-      [tube([[0,0,0,e*.3,e*.34],[-e*.05,e*.45,s*e*.1,e*.2,e*.24],[-e*.08,e*.95,s*e*.2,e*.04,e*.04]],S?dark:B.id==='desi'?'#8a5a31':c,10),...(S||fluff?[]:[tube([[e*.14,e*.08,s*e*.03,e*.14,e*.18],[e*.05,e*.62,s*e*.14,e*.02,e*.02]],'#d7a58c',8)])]}
+      [tube([[0,0,0,e*.3,e*.34],[-e*.05,e*.45,s*e*.1,e*.2,e*.24],[-e*.08,e*.95,s*e*.2,e*.04,e*.04]],S?dark:B.id==='desi'?'#8a5a31':c,10),...(S||fluff?[]:[tube([[e*.21,e*.08,s*e*.03,e*.14,e*.18],[e*.11,e*.62,s*e*.14,e*.03,e*.03]],'#d7a58c',8)])]}
   T.tail=B.tail==='curl'?[tube([[0,0,0,.028],[-.11,.05,0,.025],[-.14,.17,0,.022],[-.07,.24,0,.019],[.02,.22,0,.014]],(v)=>v.y>.2?pale:c,10)]:
     B.tail==='brush'?[tube([[0,0,0,.04],[-.13,-.08,0,.075],[-.24,-.21,0,.07],[-.34,-.29,0,.026]],(v,up)=>v.x<-.27||up>0?dark:c,12,.14)]:
     B.tail==='otter'?[tube([[0,0,0,.065],[-.16,-.01,0,.05],[-.36,.04,0,.02]],c,12)]:
     [tube([[0,0,0,.05],[-.08,.08,0,.085],[-.04,.17,0,.09],[.06,.19,0,.065],[.13,.16,0,.03]],c,16,.22)];
+  soft(T.tail[0],'body',body,[-L*.5,g*.4,0],min(.045,g*.3),true);
   // legs hang down -y from the hip. Each leg is ONE skin over its three bones, so no joint shows
   const w=B.leg,l=LEG(B);
   for(const k of['FL','FR','BL','BR']){const back=k[0]==='B',q=l[k[0]],a=q[0],b=a+q[1],e1=min(w*1.3,q[1]*.45),e2=min(w*1.1,q[2]*.8),r0=w*(back?1.55:1.3);
-    const leg=tube([[0,0,0,r0],[0,-a*.45,0,(r0+w)*.53],[0,-a+e1,0,w*1.08],[0,-a,0,w*1.03],[0,-a-e1,0,w*.95],[0,-a-q[1]*.55,0,w*.82],[0,-b+e2,0,w*.75],[0,-b,0,w*.76],[0,-b-e2,0,w*.7],[0,-b-q[2],0,w*.68]],
+    const m1=(r0+w)*.53,leg=tube([[0,0,0,r0*.74,r0],[0,-a*.15,0,r0*.33+m1*.55,r0*.66+m1*.34],[0,-a*.3,0,r0*.16+m1*.82,r0*.34+m1*.66],[0,-a*.45,0,m1],[0,-a+e1,0,w*1.08],[0,-a,0,w*1.03],[0,-a-e1,0,w*.95],[0,-a-q[1]*.55,0,w*.82],[0,-b+e2,0,w*.75],[0,-b,0,w*.76],[0,-b-e2,0,w*.7],[0,-b-q[2],0,w*.68]],
       v=>v.y>-a?(S&&back&&v.y>-a*.45?dark:c):S?pale:c,10,fluff*.6);leg.userData.leg=[k,a,b,e1,e2];T[k+'s']=[leg];
+    soft(leg,'body',body,[back?-L*.34:L*.34,-g*.35,(k[1]==='L'?-1:1)*g*.62],w*1.3,true,-a*.9);
     T[k+'p']=[tube([[-w*.3,0,0,w*.72,w*.95],[w*.9,-w*.12,0,w*.62,w*.9]],B.id==='desi'||S?pale:c,9)]}
   return T}
 const LEG=B=>({F:[B.h*.34,B.h*.34,B.h*.09],B:[B.h*.34,B.h*.33,B.h*.18]});
@@ -75,7 +91,7 @@ export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=
   // ---------- the one mesh
   const parts=[],pos=[],nor=[],col=[],idx=[];let V=0;
   BREEDS.forEach((B,n)=>{for(const[name,list]of Object.entries(shape(B)))for(const g of list){const p=g.attributes.position.array,c=g.attributes.color.array;const L=g.userData.leg;let bone=null,mix=null;if(L){const[,a,b,e1,e2]=L;bone=[];mix=[];for(let i=1;i<p.length;i+=3){const d=-p[i],j=d<(a+b)/2?0:1,at=j?b:a,e=j?e2:e1;bone.push(j);mix.push(clamp((d-at+e)/(2*e),0,1))}}
-    parts.push({dog:n,name,at:V,p:p.slice(),n:g.attributes.normal.array.slice(),leg:L,bone,mix});for(const i of g.index.array)idx.push(i+V);for(let i=0;i<c.length;i++){col.push(c[i]);pos.push(0);nor.push(0)}V+=p.length/3}});
+    parts.push({dog:n,name,at:V,p:p.slice(),n:g.attributes.normal.array.slice(),leg:L,bone,mix,soft:g.userData.soft});for(const i of g.index.array)idx.push(i+V);for(let i=0;i<c.length;i++){col.push(c[i]);pos.push(0);nor.push(0)}V+=p.length/3}});
   const geo=new THREE.BufferGeometry(),P=new THREE.BufferAttribute(new Float32Array(pos),3),N=new THREE.BufferAttribute(new Float32Array(nor),3);P.setUsage(THREE.DynamicDrawUsage);N.setUsage(THREE.DynamicDrawUsage);geo.setAttribute('position',P);geo.setAttribute('normal',N);geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);
   const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92}));mesh.name='campus dogs';mesh.frustumCulled=false;mesh.castShadow=true;scene.add(mesh);
   // ---------- posing
@@ -110,7 +126,12 @@ export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=
       // a leg: every point follows its bone, and near a joint a mix of the two bones
       const[k,l1,l2]=p.leg,drop=[0,l1,l2];['a','b','c'].forEach((c,i)=>SEG[i].multiplyMatrices(W,pose[k+c]));
       for(let i=0,n=0,j=p.at*3;i<p.p.length;i+=3,j+=3,n++){const x=p.p[i],z=p.p[i+2],u=p.n[i],v=p.n[i+1],q=p.n[i+2],s0=p.bone[n],t=p.mix[n],e=SEG[s0].elements,f=SEG[s0+1].elements,y=p.p[i+1]+drop[s0],y2=p.p[i+1]+drop[s0+1],o=1-t;
-        for(let c=0;c<3;c++){a[j+c]=o*(e[c]*x+e[4+c]*y+e[8+c]*z+e[12+c])+t*(f[c]*x+f[4+c]*y2+f[8+c]*z+f[12+c]);b[j+c]=o*(e[c]*u+e[4+c]*v+e[8+c]*q)+t*(f[c]*u+f[4+c]*v+f[8+c]*q)}}}}
+        for(let c=0;c<3;c++){a[j+c]=o*(e[c]*x+e[4+c]*y+e[8+c]*z+e[12+c])+t*(f[c]*x+f[4+c]*y2+f[8+c]*z+f[12+c]);b[j+c]=o*(e[c]*u+e[4+c]*v+e[8+c]*q)+t*(f[c]*u+f[4+c]*v+f[8+c]*q)}}}
+    // the joints: points near the host take its normal and fill the corner a little
+    for(const p of parts){const s=p.soft;if(p.dog!==d.n||!s)continue;const e=Q.multiplyMatrices(W,pose[s.host]).elements,k=s.k;
+      for(const n of s.list){const j=(p.at+n)*3,x=a[j]-e[12],y=a[j+1]-e[13],z=a[j+2]-e[14],h=onHost(s.pts,e[0]*x+e[1]*y+e[2]*z,e[4]*x+e[5]*y+e[6]*z,e[8]*x+e[9]*y+e[10]*z);if(h.d>=k)continue;
+        const f=h.d>0?1-h.d/k:1,t=f*f*(3-2*f),push=max(0,k-abs(h.d))**2/(4*k),l=hypot(b[j],b[j+1],b[j+2])||1;
+        for(let c=0;c<3;c++){const m=e[c]*h.x+e[4+c]*h.y+e[8+c]*h.z;a[j+c]+=m*push;b[j+c]=b[j+c]/l*(1-t)+m*t}}}}
   const gone=d=>{for(const p of parts)if(p.dog===d.n)P.array.fill(0,p.at*3,p.at*3+p.p.length)};
   // ---------- sounds made in code
   const noise=(sr,s,f)=>{const a=new Float32Array(s*sr|0);for(let i=0;i<a.length;i++)a[i]=f(i/sr);return a};
