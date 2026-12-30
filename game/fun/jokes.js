@@ -22,6 +22,7 @@ const BORROW=['Bro, give your charger. Five minutes only.','Bro, that shirt. I h
 const BORROW_YES=['OK, take it','No bro'],BORROW_SAY=['You are a real friend. I will return it in the next life.','Wow. After all I took from you.'];
 const UMPIRE=['Out!','We have not started.','Out for arguing.'];
 const UNCLE=['In my time this lake was uphill both ways.','Walk slowly. The fish are watching.'];
+const REPORT={name:'Report card',end:'Overall: excellent student.'};
 //LISTS
 // ---------- end of the words ----------
 
@@ -71,5 +72,11 @@ export async function build(ctx){
     if(was==null||was<6||v>was*.7||hit>0||!quiet()||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const s=Math.sign(me.v||1);
     if(![.6,1.1,1.6].some(d=>G().within(me.x-sin(me.yaw)*d*s,me.y+cos(me.yaw)*d*s,1.2)))return;hit=20;
     const fov=cam.fov,to=k=>{cam.fov=k;cam.updateProjectionMatrix()};[.75,.56,.4].forEach((k,i)=>setTimeout(()=>{to(fov*k);sound('dhoom'+i,wave(.45,t=>.8*sin(6.283*(90-15*i)*t*(1-t*.6))*Math.exp(-t*7)),1)},i*330));setTimeout(()=>to(fov),1600)});
+  // real numbers of this visit
+  const seen=new Set();let metres=0,samosas=0,bites=0,paid=0,got=0,px=me.x,py=me.y;
+  addEventListener('money',({detail:d})=>{if(d.n>0)got+=d.n;else paid-=d.n;if(d.w==='Samosa')samosas++;if(/bite|bit /i.test(d.w))bites++});
+  tick.push(()=>{const d=hypot(me.x-px,me.y-py);px=me.x;py=me.y;if(d<5&&me.mode==='walk'&&!touring())metres+=d;if(room())seen.add(room().id)});
+  const card=()=>`Walked ${metres<1000?round(metres)+' m':(metres/1000).toFixed(1)+' km'}.\nSamosas ${samosas}.\nLectures 0.\nRooms visited ${seen.size}.\nDog bites ${bites}.\nCoins earned ${got}, spent ${paid}.\n${REPORT.end}`;
+  addEventListener('report',()=>ask({name:REPORT.name,text:card()}));
 //JOKES
   return{always:true,c:[0,0],test:{spot},update(dt){for(const f of tick)f(dt)}}}
