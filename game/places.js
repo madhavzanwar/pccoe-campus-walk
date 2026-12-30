@@ -1,5 +1,7 @@
 // Two places on campus: the long line of benches under the white round cover in front of the Academic Building, and the covered drain with parked bikes behind Mechanical.
 // Map units are metres: x = east, y = north. In 3D: (x, height, -y).
+import {side} from './details.js';
+import {bubble} from './fun/talk.js';
 import * as THREE from 'three';
 import {Batch,inside} from './build.js';
 import {ROAD,BOUND} from './campus.js';
@@ -104,18 +106,23 @@ export function build(ctx){const{scene,M,std,solids,PP}=ctx;
   // a few students on the benches
   const list=BENCHES.map((b,i)=>i).filter(i=>i%4!==1&&i%5<2||i%9===5).flatMap((i,j)=>{const b=BENCHES[i],v=[-b.u[1],b.u[0]],f=Math.atan2(-v[1],-v[0]),one=(s,k)=>({k:[3,6,4,6][k%4],clip:'sit',x:b.p[0]+b.u[0]*s+v[0]*.1,y:b.p[1]+b.u[1]*s+v[1]*.1,f,h:0,t:k*1.7,look:s?-Math.sign(s)*.35:0,pitch:s?0:.3,...UNIFORM[k%UNIFORM.length]});return j%2?[one(-.4,j),one(.4,j+1)]:[one(.2,j)]});
   const sq=new Squad(PP,dress(list,'benches'));g.add(sq.g);scene.add(g);let t=0;
-  const watchman=guard(ctx);
+  const watchman=guard(ctx),second=guard(ctx,GUARD2);let line=Math.random()*6|0,wait=0;
   // always on, because the drain is far from the benches: the students are only there near the benches, the water is only heard near the drain
   const C=R(52,6).p,{cam,me}=ctx;let heard=null;
   return{always:true,c:C,update(dt){const x=cam.position.x,y=-cam.position.z,out=me.x<600;g.visible=out&&cam.position.y<120&&Math.hypot(x-C[0],y-C[1])<85;if(g.visible){t+=dt;if(t>.1){sq.update(t);t=0}}
-    watchman(dt,x,y,out);
+    watchman(dt,x,y,out);second(dt,x,y,out);
+    if((HUSH.t-=dt)>0)wait=Math.max(wait,1);
+    if(out&&(wait-=dt)<0&&Math.hypot(me.x-GUARD2[0],me.y-GUARD2[1])<8){bubble(()=>[GUARD2[0],GUARD2[1],1.75],LINES[line++%LINES.length],4.5,'guard2');wait=7}
     const f=ctx.sfx;if(!f)return;if(heard!==f){heard=f;f.add('drain water',flow)}if(!out)return;
     // the nearest point of the water
     const s=Math.min(DRAIN.to,Math.max(DRAIN.from,(x-wa[0])*wu[0]+(y-wa[1])*wu[1])),o=Math.min(DRAIN.out,Math.max(DRAIN.in,(x-wa[0])*wn[0]+(y-wa[1])*wn[1])),p=W(s,o);if(Math.hypot(x-p[0],y-p[1],cam.position.y)<32)f.hold('drain water','drain water',{x:p[0],y:p[1],g:.34,ref:3.2,steady:true})}}}
 
 // The security guard on a plastic chair beside the old blue car. To move him change GUARD: x, y, way he looks (0 = east, PI/2 = north).
 export const GUARD=[38.75,-74.35,1.95];
-function guard({scene,M,PP,solids}){const[x,y,a]=GUARD,g=new THREE.Group(),B=new Batch(),f=[Math.cos(a),Math.sin(a)],l=[-f[1],f[0]],P=(s,t)=>[x+f[0]*s+l[0]*t,y+f[1]*s+l[1]*t],c='#7c2a2c';scene.add(g);
+// The guard at the Polytechnic end wall, and what he says when you come near
+const WALL=side('long',1),GUARD2=[...WALL.P(.5,0,5.4),Math.atan2(WALL.n[1],WALL.n[0])];export{GUARD2};export const HUSH={t:0};// seconds in which the guard says no line of his own
+const LINES=['ATM? There was never an ATM here. Go to class.','Stationery? Borrow a pen like everyone else.','I guard this wall. So far nobody has stolen it.','No money comes out of me. Do not press anything.','Looking for the ATM? It left. Even it wanted a holiday.','Why are you standing? Attendance is that side.'];
+export function guard({scene,M,PP,solids},at=GUARD){const[x,y,a]=at,g=new THREE.Group(),B=new Batch(),f=[Math.cos(a),Math.sin(a)],l=[-f[1],f[0]],P=(s,t)=>[x+f[0]*s+l[0]*t,y+f[1]*s+l[1]*t],c='#7c2a2c';scene.add(g);
   B.box(...P(0,0),.43,f,.45,.45,.035,c);for(let k=0;k<4;k++)B.box(...P(-.215-k*.014,0),.53+k*.1,f,.025,.43-k*.02,.075,c);for(const e of[-.24,.24]){B.box(...P(-.02,e),.64,f,.43,.05,.03,c);B.box(...P(.19,e),.03,f,.036,.036,.61,c);B.box(...P(-.215,e),.03,f,.036,.036,.87,c)}
   // his water bottle and lunch bag on the ground, his stick against the chair
   B.cyl(...P(.12,-.5),.03,.036,.2,'#7fb0c8',10,.032);B.cyl(...P(.12,-.5),.23,.02,.03,'#24508c',8);B.box(...P(-.12,-.52),.03,f,.24,.13,.22,'#3b4a3a');B.box(...P(-.12,-.52),.25,f,.1,.02,.07,'#262d25');
