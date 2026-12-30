@@ -15,6 +15,8 @@ export const cleanLook=l=>{l=l&&typeof l==='object'?l:{};const one=(L,v,d)=>L.so
 export const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,5);
 const SAY={wrong:'No room with this code. Check the letters and try again.',timeout:'Nobody answered. Ask your friend if the room is still open.',full:'This room is full.',version:'You and your friend have different versions of the game. Both of you, please load the page again.',blocked:'Playing with a friend does not work on this page. Open the game from its own website.',offline:'Could not reach the meeting server. Check your internet and try again.'};
 const err=why=>Object.assign(new Error(SAY[why]||SAY.offline),{why});
+// waits in small steps, so that a page that is busy loading the campus does not give up before it could hear the answer
+const patience=f=>{let n=0;const t=setInterval(()=>{if(++n>=WAIT/500){clearInterval(t);f()}},500);return t};
 const newCode=()=>[...crypto.getRandomValues(new Uint32Array(5))].map(n=>ABC[n%ABC.length]).join('');
 // ---------- two kinds of link. Both give: host(code,onFriend), join(code) → pipe {send(text),fast(text),shut()} and call pipe.got(text), pipe.gone()
 function fakeLink(){let ch,dead=false;const end=()=>{dead=true;ch?.close()};
@@ -82,12 +84,12 @@ export const room={
   answer(yes){const id=wanted;if(!id)return;wanted='';if(!yes){out('~no',{id});return}out('~me',mine());out('~yes',{id});startGame(id)},
   get address(){const u=new URL(location.href);u.hash='room='+this.code;return u.href},
   async make(){const my=busy();this.state='making';this.host=true;for(let k=0;;k++){const code=newCode(),l=link=FAKE?fakeLink():realLink();let t;
-      try{await Promise.race([l.host(code,p=>this.friend(p,l)),new Promise((_,no)=>t=setTimeout(()=>no(err('offline')),WAIT))]);if(my!==job){l.end();return''}this.code=code;this.state='waiting';return code}
-      catch(e){l.end();if(my!==job)return'';if(e.type==='unavailable-id'&&k<4)continue;wipe();throw e.why?e:err('offline')}finally{clearTimeout(t)}}},
+      try{await Promise.race([l.host(code,p=>this.friend(p,l)),new Promise((_,no)=>t=patience(()=>no(err('offline'))))]);if(my!==job){l.end();return''}this.code=code;this.state='waiting';return code}
+      catch(e){l.end();if(my!==job)return'';if(e.type==='unavailable-id'&&k<4)continue;wipe();throw e.why?e:err('offline')}finally{clearInterval(t)}}},
   // somebody knocks at our room
   friend(p,l){if(link!==l)return;p.got=m=>{const o=take(m);if(o?.t!=='~hi')return;if(this.open||link!==l){p.send(JSON.stringify({t:'~full'}));p.shut();return}p.send(JSON.stringify({t:'~hi',d:mine()}));if(num(o.d?.v,0,1e6,-1)!==PROTO){p.shut();emit('version',{});return}opened(p,o.d)}},
   async join(raw){const code=cleanCode(raw);if(code.length!==5)throw err('wrong');const my=busy();this.state='joining';this.host=false;const l=link=FAKE?fakeLink():realLink();let t;
-    try{await Promise.race([(async()=>{const p=await l.join(code);if(my!==job)return p.shut();await new Promise((ok,no)=>{p.gone=()=>no(err('timeout'));p.got=m=>{const o=take(m);if(o?.t==='~full'){p.gone=()=>{};no(err('full'))}else if(o?.t==='~hi'){if(num(o.d?.v,0,1e6,-1)!==PROTO){p.gone=()=>{};return no(err('version'))}this.code=code;opened(p,o.d);ok()}};p.send(JSON.stringify({t:'~hi',d:mine()}))})})(),new Promise((_,no)=>t=setTimeout(()=>no(err('timeout')),WAIT))])}
-    catch(e){l.end();if(my===job)wipe();throw e.why?e:err('offline')}finally{clearTimeout(t)}},
+    try{await Promise.race([(async()=>{const p=await l.join(code);if(my!==job)return p.shut();await new Promise((ok,no)=>{p.gone=()=>no(err('timeout'));p.got=m=>{const o=take(m);if(o?.t==='~full'){p.gone=()=>{};no(err('full'))}else if(o?.t==='~hi'){if(num(o.d?.v,0,1e6,-1)!==PROTO){p.gone=()=>{};return no(err('version'))}this.code=code;opened(p,o.d);ok()}};p.send(JSON.stringify({t:'~hi',d:mine()}))})})(),new Promise((_,no)=>t=patience(()=>no(err('timeout'))))])}
+    catch(e){l.end();if(my===job)wipe();throw e.why?e:err('offline')}finally{clearInterval(t)}},
   leave(){job++;if(this.open){pipe.send(JSON.stringify({t:'~bye'}));stopGame();const name=this.peerName;pipe.shut();wipe();emit('close',{why:'me',name})}else wipe()}};
 bucket=400;addEventListener('pagehide',()=>{if(room.open)pipe.send('{"t":"~bye"}')});
