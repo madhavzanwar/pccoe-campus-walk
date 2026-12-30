@@ -270,7 +270,7 @@ for(const[i,j,k]of[[0,'chat',4],[1,'sip',3],[4,'phone',4],[6,'sip',6],[7,'chat',
 const mover=(k,line,i)=>{const n=WALK.length,x=11.4+n*.85,z=-3.6-(n%2)*1.2;WALK.push(per(k,x,z,PI/2,{line,i,home:[x,z],clip:'idle',clip2:'walk',v:0,way:[],px:x,pz:z,a:n%2?-.8:.9,st:'gone',wait:1+i*7,carry:0}))};
 mover(4,'coffee',0);mover(6,'coffee',1);mover(3,'coffee',2);mover(4,'food',0);mover(3,'food',1);mover(6,'food',2);
 const Q={coffee:[[7.2,4.55],[8.05,4],[8.9,3.45]],food:[[46.7,12.8],[45.7,12.85],[44.7,12.9]]},FACE={coffee:PI/2,food:0},HOLD={coffee:[null,null,null],food:[null,null,null]};
-dress(still.filter(p=>!/serve|machine|cook|desk|type|paper/.test(p.job)),'canteen');dress(WALK,'canteen');const statS=new Squad(ctx.PP,still),walkS=new Squad(ctx.PP,WALK),ST=statS.a,WK=walkS.a;all.add(statS.g,walkS.g);
+dress(still.filter(p=>!/serve|machine|cook|desk|type|paper/.test(p.job)),'canteen');dress(WALK,'canteen');const statS=new Squad(ctx.PP,still,{shadow:false}),walkS=new Squad(ctx.PP,WALK,{shadow:false}),ST=statS.a,WK=walkS.a;all.add(statS.g,walkS.g);
 
 // plates, cups and trays that people use
 const mk=l=>mergeGeometries(l.map(([g,c,x=0,y=0,z=0])=>paint(index(g).translate(x,y,z),c))),C3=(r,r2,h,n=16)=>new THREE.CylinderGeometry(r2,r,h,n);
@@ -279,7 +279,7 @@ const G_={cup:()=>mk([[C3(.026,.036,.085),'#f3efe6',0,.0425],[C3(.0305,.034,.03)
  plate:()=>mk([[C3(.07,.11,.02,24),'#f4f4f0',0,.01],...curls(.085,['#f2c14e','#e6a93a','#f7d57c']),...[0,1,2,3,4,5,6].map(k=>[new THREE.BoxGeometry(.018,.008,.01),['#3f8f35','#d8432b','#f08a24'][k%3],Math.cos(k*2.1)*.045,.042,Math.sin(k*2.1)*.045])]),
  tray:()=>mk([[new RoundedBoxGeometry(.42,.014,.3,2,.006),'#b0482a',0,.007],[C3(.07,.105,.02,22),'#f4f4f0',-.07,.024],...curls(.075,['#f2c14e','#e6a93a']).map(q=>[q[0],q[1],q[2]-.07,q[3]+.014,q[4]]),[C3(.028,.034,.1),'#c9ced0',.13,.064,.05]])};
 const itemM=std({roughness:.5}),cups=new THREE.InstancedMesh(G_.cup(),itemM,WK.length+8),trays=new THREE.InstancedMesh(G_.tray(),itemM,WK.length),plates=new THREE.InstancedMesh(G_.plate(),itemM,16),zero=new THREE.Matrix4().makeScale(0,0,0);
-for(const m of[cups,trays,plates]){m.frustumCulled=false;m.castShadow=true;for(let i=0;i<m.count;i++)m.setMatrixAt(i,zero);all.add(m)}
+for(const m of[cups,trays,plates]){m.frustumCulled=false;for(let i=0;i<m.count;i++)m.setMatrixAt(i,zero);all.add(m)}
 const world=(x,y,z,out=V())=>{const q=toMap(x,z);return out.set(q[0],y,-q[1])};
 {let n=0;for(const p of ST)if(p.job==='eat'&&n<16){const[x,z,a]=p.seat,w=world(x+Math.cos(a)*.42,F+.772,z+Math.sin(a)*.42);plates.setMatrixAt(n++,mX.makeTranslation(w.x,w.y,w.z))}}
 
@@ -294,7 +294,7 @@ const RT=new THREE.WebGLRenderTarget(640,400,{type:THREE.HalfFloatType}),rU={tR:
 mat.FL=std({roughness:.34,envMapIntensity:.35},1,s=>{Object.assign(s.uniforms,rU);s.vertexShader='uniform mat4 mR;varying vec4 vR;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvR=mR*modelMatrix*vec4(transformed,1.);');
  s.fragmentShader='uniform sampler2D tR;uniform float kR;varying vec4 vR;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`if(kR>0.){vec2 c=vR.xy/vR.w;vec3 r=vec3(0.);float w=0.;for(int i=-2;i<=2;i++)for(int j=-3;j<=3;j++){float g=exp(-float(i*i)*.3-float(j*j)*.18);r+=min(texture2D(tR,c+vec2(float(i)*.0022,float(j)*.0048)).rgb,vec3(4.))*g;w+=g;}r/=w;float fr=1.-clamp(dot(normalize(vViewPosition),normal),0.,1.);outgoingLight=mix(outgoingLight,r,kR*(.1+.62*fr*fr*fr));}
 #include <opaque_fragment>`)});
-let floor;for(const[k,l]of Object.entries(bk)){const m=new THREE.Mesh(mergeGeometries(l),mat[k]);m.castShadow=/^[PSWGL]$/.test(k);m.receiveShadow=!/^(E|EA)$/.test(k);if(k==='T')m.renderOrder=3;base.add(m);if(k==='FL')floor=m;for(const g of l)g.dispose()}
+let floor;for(const[k,l]of Object.entries(bk)){const m=new THREE.Mesh(mergeGeometries(l),mat[k]);m.castShadow=/^[PGL]$/.test(k);/* steel and wood furniture stands under the roof, where the sun makes no shadow */m.receiveShadow=!/^(E|EA)$/.test(k);if(k==='T')m.renderOrder=3;base.add(m);if(k==='FL')floor=m;for(const g of l)g.dispose()}
 for(const[k,g,m]of[['bag',bagG,goodsM],['box',boxG,goodsM],['bot',botG,std({roughness:.12},1.2)]]){const l=many[k],q=new THREE.InstancedMesh(g.clone(),m,l.length),o=new Float32Array(l.length*2);l.forEach(([x,y,z,ry,w,h,d,c,t],i)=>{dm.position.set(x,y,z);dm.rotation.set(t,ry,0,'YXZ');dm.scale.set(w,h,d);dm.updateMatrix();q.setMatrixAt(i,dm.matrix);if(k==='bot')q.setColorAt(i,cN.set(c));else{o[i*2]=(c%4)*.25;o[i*2+1]=.75-(c>>2)*.25}});if(k!=='bot')q.geometry.setAttribute('off',new THREE.InstancedBufferAttribute(o,2));q.receiveShadow=true;live.add(q)}
 // two real lamps that move to the closest bright places at evening and night
 const LP=[[6,2.5,3.6],[6,2.7,18],[15,2.7,15.4],[24,2.9,14],[33,2.9,13],[41,2.9,12.5],[46,2.9,14]].map(p=>world(...p)),lamps=[0,1].map(()=>{const l=new THREE.PointLight('#fff1dc',0,13,1.5);scene.add(l);return l});
@@ -363,6 +363,9 @@ const update=(dt,now)=>{fr++;setLight();const c=ctx.cam.position,mx=c.x-O[0],my=
  const k=[0,1.1,1.5,.5][nT];if(k){const o=LP.map(p=>[p.distanceToSquared(c),p]).sort((a,b)=>a[0]-b[0]).slice(0,2).map(q=>q[1]);for(const l of lamps){if(!o.includes(l.userData.p)){if(l.intensity>.3){l.intensity*=1-Math.min(1,dt*8);continue}const p=o.find(p=>!lamps.some(q=>q.userData.p===p));l.userData.p=p;l.position.copy(p)}l.intensity+=(k*7-l.intensity)*Math.min(1,dt*3)}}else for(const l of lamps)l.intensity=0;
  if(ctx.quality()===0)mirror();else rU.kR.value=0};
 live.visible=all.visible=false;setLight();
+// the tables and the many things on them are far too small to see from across the campus
+const big=base.children.filter(m=>m.geometry.attributes.position.count>12000);let far=false;
+ctx.near2.push(()=>{const c=ctx.cam.position,q=toMap(26,15),f=Math.hypot(c.x-q[0],-c.z-q[1])>130&&c.y<30;if(f!==far){far=f;for(const m of big)f?m.layers.disable(0):m.layers.enable(0)}});
 const shown={get visible(){return live.visible},set visible(v){if(v===live.visible)return;live.visible=all.visible=v;if(!v){rU.kR.value=0;for(const l of lamps)l.intensity=0}}};
 // Food is paid with game coins (fun/money.js), no real money. [words on the button, price name, energy, extra event]
 const FOOD={coffee:['Coffee','coffee',10],tea:['Tea','tea',10],maggi:['Maggi','maggi',20,'maggi'],pasta:['Pasta','pasta',45],puff:['Veg puff','puff',20],chips:['Chips','chips',20],cold:['Cold drink','coldDrink',10],water:['Water','water',10],
