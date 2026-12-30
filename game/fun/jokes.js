@@ -8,6 +8,7 @@ const SHH='SHHHHH!';
 const VIVA=[['What is the unit of force?',['Newton','Joule','I forgot']],['What does Ohm law say?',['V = IR','Current is shy','Ask my partner']],['Why is the sky blue?',['Scattering','Paint','Out of syllabus']]];
 const VIVA_END='Correct. But not the answer I wanted.',VIVA_RUN='Run away';
 const LIFT='Beep beep. Overload. Please remove your backlogs.';
+const MOM={name:'Mom is calling',text:'Did you eat?',answers:['Yes, I ate','Not yet','I am eating right now'],decline:'Cut the call',end:'You did not eat.'};
 //LISTS
 // ---------- end of the words ----------
 
@@ -32,5 +33,8 @@ export async function build(ctx){
     if(!matchMedia('(prefers-reduced-motion:reduce)').matches)cv.animate([0,-9,8,-6,5,-3,0].map(x=>({transform:`translate(${x}px,${x/2}px)`})),{duration:500})});
   let q=0;arrive(()=>inRoom('phy')&&near(spot('phy',0,2),4.5),()=>{const[text,answers]=VIVA[q++%VIVA.length];ask({name:'Viva!',text,options:[...answers.map(t=>({t,go(){ask({name:'Viva',text:VIVA_END})}})),{t:VIVA_RUN}]})});
   let was=null;tick.push(()=>{const id=room()?.id||null;if(id==='gym'&&was!=='gym'){say(LIFT,4.5);for(let k=0;k<3;k++)ctx.beep(880,k*.3,.18,.12,'square')}was=id});
+  // only while walking outside, and not again for 10 minutes
+  let walked=0,mom=0;tick.push(dt=>{mom-=dt;if(!outside()||me.mode!=='walk'||me.v<.5||!quiet())return;if((walked+=dt)<45||mom>0)return;mom=600;
+    ask({name:MOM.name,text:MOM.text,options:[...MOM.answers.map(t=>({t,go(){ask({name:'Mom',text:MOM.end})}})),{t:MOM.decline}]})});
 //JOKES
   return{always:true,c:[0,0],test:{spot},update(dt){for(const f of tick)f(dt)}}}
