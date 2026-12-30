@@ -1,9 +1,21 @@
 # PCCOE campus walk
 An unofficial 3D game of the PCCOE campus (Nigdi, Pune), made by a student. Runs in the browser with Three.js. No build step.
 
-Walk, ride a scooter or fly a drone, go inside 14 rooms, and press V to see your own character. Sports you can watch and play are being added now.
+Start at Gate 3, talk your way past the guard, and spend a day on the campus: walk, ride a scooter or fly a drone, go inside the library, labs, mess and hostel, park underground, sit by Ganesh Talav, earn coins with small jobs and meet some funny people.
 
-Play on your computer: `cd game && python3 -m http.server 8000`, then open http://localhost:8000
+**Play yourself:** badminton, table tennis and carrom, against the computer or with a friend (press "Play with a friend" and send the code). Football, cricket, volleyball and kabaddi are there to watch.
+
+## How to play
+1. Walk with W A S D (phone: left stick). Look around by dragging.
+2. Press E or the blue button at doors, people, food and games.
+3. Gate 3 wants an ID card and, on a scooter, a helmet. The Xerox shop beside it sells both. Gate 2 is always free.
+4. You start with 150 coins (1 coin = 1 rupee of the game, no real money). Open Jobs to earn more, and the map to find places.
+
+## Start it on your computer
+`cd game && python3 -m http.server 8000`, then open http://localhost:8000. On Windows: `cd game`, then `python -m http.server 8000`.
+
+## Put it online
+There is no build step. Any host for plain files works; the folder to publish is `game`. Cloudflare Pages: connect this repository, branch `main`, framework preset "None", empty build command, output folder `game`. Playing with a friend by link needs such a public https address.
 
 | File | What it does |
 |---|---|
@@ -14,7 +26,10 @@ Play on your computer: `cd game && python3 -m http.server 8000`, then open http:
 | `game/build.js` | tools that make walls, windows, signs |
 | `game/campus.js` | every building, sign, tour text |
 | `game/details.js` | small details and inside rooms |
-| `game/canteen.js`, `game/sports/` | canteen and sports, one file each (being built) |
+| `game/canteen.js`, `game/sports/` | canteen and sports |
+| `game/fun/` | gate guards, coins, jobs, funny people |
+| `game/net/`, `game/ui/` | playing with a friend; menus and screens |
+| `game/parking.js`, `game/railway.js`, `game/talav*.js` | underground parking, railway, Ganesh Talav |
 | `game/sound.js`, `game/sounds/` | everything you hear; where each recording comes from |
 | `docs/FACTS.md` | what is known about each place and how sure we are |
 | `docs/TASKS.md` | who is doing what, and the rules |

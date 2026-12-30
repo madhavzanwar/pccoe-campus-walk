@@ -17,7 +17,7 @@ def rt(r):
   else:r.abort()
 with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
-  g=b.new_page(viewport={'width':1100,'height':680});g.route(lambda u:'127.0.0.1' not in u,rt)
+  g=b.new_page(viewport={'width':1100,'height':680});g.add_init_script("try{localStorage.pccoeHow=1}catch{}");g.route(lambda u:'127.0.0.1' not in u,rt)
   g.on('console',lambda m:m.type in('error','warning') and print(m.type,m.text[:700]));g.on('pageerror',lambda e:print('ERR',str(e)[:500]))
   g.goto(f'http://127.0.0.1:{srv.server_port}/');g.wait_for_function("window.__g||/could not/.test(document.getElementById('play').textContent)",timeout=200000)
   g.evaluate("__g.stop();__g.R.setAnimationLoop&&0")

@@ -1,0 +1,16 @@
+// "How to play": four short lines for a new player, shown once when Play is pressed the first time. Can be skipped.
+import {$,el} from './store.js';
+import {room} from '../net/room.js';
+const KEY='pccoeHow',seen=()=>{try{return localStorage[KEY]==='1'}catch{return true}},done=()=>{try{localStorage[KEY]='1'}catch{}};
+const touch=matchMedia('(pointer:coarse)').matches;
+const LINES=[
+ ['Move',touch?'Left stick: walk. Drag on the right: look around.':'W A S D: walk. Shift: faster. Drag with the mouse: look around.'],
+ ['Do things',touch?'Tap the blue button at doors, people, food and games.':'Press E, or the blue button, at doors, people, food and games.'],
+ ['Get in','Gate 3 wants an ID card, and a helmet on a scooter. The Xerox shop beside it sells both. Gate 2 is always free.'],
+ ['Earn coins','You start with 150 coins. Open Jobs to earn more. Open the map to find any place.']];
+const D=el('dialog.panel.howto',{'aria-label':'How to play'},el('header',{},el('h2',{},'How to play')),el('div.body',{},el('ol',{},LINES.map(([a,b])=>el('li',{},el('b',{},a),el('span',{},b)))),el('button.go',{type:'button',onclick:()=>D.close()},'Start walking')));
+D.addEventListener('close',()=>{done();$('c').focus()});D.addEventListener('keydown',e=>{e.stopPropagation()});document.body.append(D);
+export const howto=()=>{if(!D.open)D.showModal()};
+// not over a game with a friend, and not over another screen
+$('play').addEventListener('click',()=>{if(!seen()&&!room.open&&!location.hash.startsWith('#room=')&&!document.querySelector('dialog[open]'))howto()});
+room.on('start',()=>{if(D.open)D.close()});

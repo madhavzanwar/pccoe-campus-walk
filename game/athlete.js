@@ -12,7 +12,7 @@ export const loadAthletes=TL=>kits||=(async()=>{const D=await(await fetch('athle
   for(let v=0;v<n;v++){const t=[0,0,0,0];for(let c=0;c<4;c++)t[top[si[v*4+c]]]+=sw[v*4+c];part[v]=t.indexOf(Math.max(...t))}
   g.setAttribute('bi',new THREE.BufferAttribute(si,4));g.setAttribute('bw',new THREE.BufferAttribute(sw,4,true));g.setAttribute('part',new THREE.BufferAttribute(part,1));
   const h=dec(d.anim,Uint16Array),a=new Float32Array(h.length);for(let q=0;q<h.length;q++)a[q]=THREE.DataUtils.fromHalfFloat(h[q]);
-  const map=await TL.loadAsync(`a${i}.webp`);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;
+  const map=await TL.loadAsync(({3:"p0",4:"p2",6:"p6"}[i]||"a"+i)+".webp");map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;
   const b={};N.forEach((q,k)=>b[q]=k);const all=re=>N.map((q,k)=>re.test(q)?k:-1).filter(k=>k>=0);
   return{d,g,a,map,b,J:d.J.map(j=>V(...j)),up:all(/Spine|Neck|Head|Clavicle|Arm|Forearm|Hand/),head:all(/Neck|Head/),
    lim:{R:[[b['R UpperArm']],[b['R Forearm']],[b['R Hand']]],L:[[b['L UpperArm']],[b['L Forearm']],[b['L Hand']]],RF:[[b['R Thigh']],[b['R Calf']],[b['R Foot'],b['R Toe0']]],LF:[[b['L Thigh']],[b['L Calf']],[b['L Foot'],b['L Toe0']]]}}}))})();
