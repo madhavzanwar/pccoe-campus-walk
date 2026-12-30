@@ -2,7 +2,6 @@
 // Map metres: x = east, y = north. THE WORDS are in the lists below, change them freely.
 import {ask,bubble,talking} from './talk.js';
 import {el} from '../ui/store.js';
-import {PC} from '../sports/ground_cricket.js';
 // ---------- words ----------
 const FIVE={wait:'5 minutes, bhaiya',again:'Fresh 5 minutes, sir.',done:'Your food is here. It was worth 10 minutes.',skip:'Skip the wait'};
 const SHH='SHHHHH!';
