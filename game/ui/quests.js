@@ -1,6 +1,6 @@
 // Small jobs. Sports and canteen files can finish one by sending: dispatchEvent(new CustomEvent('campus',{detail:'coffee'}))
 import {store,save,stamps} from './store.js';
-import {earn,REWARD} from '../fun/money.js';
+import {earn,noMore,REWARD} from '../fun/money.js';
 import {bag,keep} from '../fun/talk.js';
 import {inside} from '../build.js';
 import {BOUND} from '../campus.js';
@@ -62,13 +62,13 @@ export const tracked=()=>{const q=QUESTS.find(q=>q.id===store.track);return q&&!
 export function start(G,onDone){const reward=q=>earn(q.pay,`Job: ${q.t}`,{once:'job-'+q.id});
   const done=q=>{if(!q||store.quests[q.id])return;store.quests[q.id]=1;reward(q);if(store.track===q.id)store.track=(QUESTS.find(z=>!store.quests[z.id]&&(!z.ready||z.ready(G)))||{}).id||'';save();const n=Object.keys(store.quests).length;G.ctx.say(n===QUESTS.length?`All ${QUESTS.length} jobs done. Well played!`:`Job done: ${q.t}. +${q.pay} coins`,3);[660,880,1320].forEach((f,i)=>G.ctx.beep(f,i*.1,.25,.12,'triangle'));onDone(q)};
   for(const q of QUESTS)if(store.quests[q.id])reward(q);// jobs finished before jobs paid coins
-  addEventListener('campus',e=>{const k=e.detail?.type||e.detail;(store.count||={})[k]=count(k)+1;save();if(k==='match-won')earn(REWARD.win,'Won a match',{key:'win',max:3});done(QUESTS.find(q=>q.id===k))});
+  addEventListener('campus',e=>{const k=e.detail?.type||e.detail;(store.count||={})[k]=count(k)+1;save();if(k==='match-won'&&!earn(REWARD.win,'Won a match',{key:'win',max:3}))G.ctx.say('Well played! '+noMore('win',3),4);done(QUESTS.find(q=>q.id===k))});
   addEventListener('money',e=>{if(e.detail.w==='Coin on the road'){(store.count||={}).road=count('road')+1;save()}});
   // every stamp pays once, also the ones collected earlier; places that are not buildings are stamped here
   const collect=()=>{const got=stamps();for(const[id,name,,test]of PLACES)if(!got[id]&&G.me.mode!=='fly'&&test(G)){(store.places||={})[id]=1;got[id]=1;save();G.ctx.say('Stamp collected: '+name,3)}
     for(const id in got){const n=PLACES.find(p=>p[0]===id)?.[1]||G.LIST.find(b=>b.id===id)?.name;if(n)earn(REWARD.stamp,'Stamp: '+n,{once:'stamp-'+id})}
     G.ctx.got=PLACES.filter(p=>got[p[0]]).length;G.ctx.more=PLACES.length};
   // game.js shows this line when the race is won
-  new MutationObserver(()=>{if(/^You made it/.test(document.getElementById('msg').textContent)){state.won=true;earn(REWARD.bell,'Race the bell',{key:'bell',max:3})}}).observe(document.getElementById('msg'),{childList:true,characterData:true,subtree:true});
+  new MutationObserver(()=>{if(/^You made it/.test(document.getElementById('msg').textContent)){state.won=true;if(!earn(REWARD.bell,'Race the bell',{key:'bell',max:3}))G.ctx.say('Great run! '+noMore('bell',3),5)}}).observe(document.getElementById('msg'),{childList:true,characterData:true,subtree:true});
   const busy=()=>!document.getElementById('start').hidden||G.match||/^Stop/.test(document.getElementById('tour').textContent);
   return setInterval(()=>{if(busy()){last=null;return}state.foot=G.me.mode==='walk';state.step=last?Math.hypot(G.me.x-last[0],G.me.y-last[1]):0;last=[G.me.x,G.me.y];collect();for(const q of QUESTS)if(!store.quests[q.id]&&q.test?.(G,state))done(q)},200)}
