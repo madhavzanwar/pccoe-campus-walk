@@ -23,7 +23,7 @@ BOT="""()=>{const G=window.__g,M=G.mods.find(m=>m.room==='gym'),P=M.test.play,hi
   if(G.match){G.match.update?.(dt,n/1000);M.update(dt,n/1000)}},16)}"""
 CLICK="t=>{const b=[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()===t&&b.offsetParent!==null&&!b.disabled).at(-1);if(b)b.click();return !!b}"
 with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-features=WebRtcHideLocalIpsWithMdns','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows'])
+  b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-features=WebRtcHideLocalIpsWithMdns','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows'])
   c=b.new_context(viewport={'width':1100,'height':680});c.add_init_script(GATE);c.route(lambda u:'127.0.0.1' not in u,rt);P=[]
   def page(i,nm,look,hash='',vp=None):
     g=c.new_page();vp and g.set_viewport_size(vp);g.on('console',lambda m:m.type in('error','warning') and not any(w in m.text for w in('GPU','GL Driver','ERR_FAILED')) and print(i,m.type,m.text[:400]));g.on('pageerror',lambda e:print(i,'ERR',str(e)[:600]))
