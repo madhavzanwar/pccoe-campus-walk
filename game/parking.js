@@ -14,7 +14,9 @@ export const RAMP=2,STEPS=1;                       // sports complex: which of t
 export const CS_RAMP=1.75;
 const bay=(k,e)=>[k*35.963/8+e,(k+1)*35.963/8-e];
 const SPORTS={id:'sports',wall:0,D:20.8,bays:8,pil:[7,14],gate:true,range:85,title:'SPORTS COMPLEX PARKING',vent:.75,tubeD:[3.7,10.5,17.2],tubeE:[0],flick:[6,10.5],pipes:[5.15,5.32,12,18.35,18.6],res:78,foot:[.5,2.1,'#a9d3e8'],pboard:.3};
-const CSB={id:'hostel3',wall:1,W:32.1,D:32.5,bays:6,pil:[7.3,14.6,21.9,27.5],ramp:[CS_RAMP,CS_RAMP+4.6],steps:[27.9,31.3],sw:1.7,door:22.75,block:[29.4,32.1,21.85,25.5],range:75,near:26,title:'COMPUTER SCIENCE PARKING',vent:.75,tubeD:[3.7,11,18.25,25.6],tubeE:[-1.35,1.35],flick:[4,11],pipes:[5.5,5.68,12,19,19.25],res:56,foot:[1.52,.72,'#e4e3dc'],pboard:.75,plan:csPlan};
+const CSB={id:'hostel3',wall:1,W:32.1,D:32.5,bays:6,pil:[7.3,14.6,21.9,27.5],ramp:[CS_RAMP,CS_RAMP+4.6],steps:[27.9,31.3],sw:1.7,door:22.75,block:[29.4,32.1,21.85,25.5],range:75,near:26,title:'COMPUTER SCIENCE PARKING',vent:.75,tubeD:[3.7,11,18.25,25.6],tubeE:[-1.35,1.35],flick:[4,11],pipes:[5.5,5.68,12,19,19.25],res:56,foot:[1.52,.72,'#e4e3dc'],pboard:.75,plan:csPlan,
+// the second hall: under the gap and Girls hostel no. 2. s = e0..e1, d = d0..dj (below zero = towards the hostel); pa..pb = the wide passage through the lane wall
+ext:{e0:4.7,e1:33.7,d0:-21.3,dj:-6.1,pa:11.2,pb:20.8,top:-.12,pil:[10.7,16.05,21.4,26.75],pilD:-13.95,rows:[[-20.3,PI/2,5.2,33.2],[-15.2,-PI/2,7.2,31.2],[-12.7,PI/2,7.2,31.2],[-7.2,-PI/2,5.2,10.4],[-7.2,-PI/2,21.6,33.2]]}};
 function make(K){
 const S=side(K.id,K.wall),A=K.gate?side('academic',0):null,W=K.W||S.l,D=K.D,NB=K.bays,PS=W/NB,FL=-2.75,CE=.35,TOP=2.5,TH=Math.atan2(S.u[1],S.u[0]);
 const R0=K.ramp?K.ramp[0]:RAMP*PS+.3,R1=K.ramp?K.ramp[1]:(RAMP+1)*PS-.3,RC=(R0+R1)/2,RL=15,SC=K.steps?(K.steps[0]+K.steps[1])/2:(STEPS+.5)*PS,S0=SC-(K.sw||1.05),S1=SC+(K.sw||1.05),ND=17,RUN=.3,RISE=-FL/ND,SD=.15,SL=SD+ND*RUN,IN=.25,BL=K.block;
@@ -33,8 +35,10 @@ const rampH=d=>FL*clamp(d/RL),stepH=d=>clamp(-((d-SD)/RUN+.5)*RISE,FL,0),inRamp=
 const insideP=(s,d)=>!(BL&&s>BL[0]&&d>BL[2]&&d<BL[3])&&(s>IN&&s<W-IN&&d>IN&&d<D-IN||d>-.01&&d<=IN&&(s>R0&&s<R1||s>S0&&s<S1));
 const soff=d=>Math.max(CE,TOP+(CE-TOP)*Math.max(0,d-.3)/11.2),soffS=d=>Math.max(CE,TOP+(CE-TOP)*Math.max(0,d-.3)/3.7);
 
+const XT=K.ext,inE=(s,d)=>!!XT&&d<=.35&&(s>XT.e0&&s<XT.e1&&d>XT.d0&&d<=XT.dj||s>XT.pa&&s<XT.pb&&d>XT.dj);
+
 async function build(ctx){
-const{scene,solids,M}=ctx;let sd=5;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pick=a=>a[rnd()*a.length|0],canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]},tex=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const{scene,solids,M}=ctx,n0=solids.length,upOnly=new Set;let sd=5;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pick=a=>a[rnd()*a.length|0],canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]},tex=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
 // ---------- who stands where
 const PIL=[];for(let i=1;i<NB;i++)for(const d of K.pil)if(!(i*PS>R0-.4&&i*PS<R1+.4&&d<RL))PIL.push([i*PS,d]);
 const walls=(q,shut=true)=>{for(let i=0;i<q.length-(shut?0:1);i++)solids.push([P(...q[i]),P(...q[(i+1)%q.length])])},rect=(a,b,c,d)=>walls([[a,c],[b,c],[b,d],[a,d]]);
@@ -46,21 +50,32 @@ const Z=K.plan?.(X0);if(!Z){row(1.35,-PI/2,R1+.9,W-.5);row(5.95,PI/2,cross,W-.6)
 const BAY=Z?.BAY||[cross+7.41,15.05];if(!Z){row(15.05,-PI/2,cross,BAY[0]-.8);row(15.05,-PI/2,BAY[0]+.8,W-.6);row(19.45,PI/2,5,W-.5);
 if(S0>4.8){for(let d=1.1;d<7.6;d+=.92)TWO.push([1.4,d,PI,d>4&&d<5?'bicycle':'motorbike']);rect(.4,2.3,.6,7.8);for(let k=0;k<4;k++){const d=9.4+k*2.75;CAR.push([2.55,d,k%2?PI:0,['hatch','sedan','suv','hatch'][k]]);rect(.5,4.6,d-.85,d+.85)}}}
 // ---------- walls for the walker (they take the place of the plain building outline)
-{const o=-.25,i=IN,ring=[];if(K.block){/* the real outline of the building, 25 cm further out */const q=ccw(LIST.find(b=>b.id===K.id).p).map(p=>L2(...p)),n=q.length,k=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[1]-a[1])/l,-(b[0]-a[0])/l]};q.forEach((p,j)=>{const e=k(q[(j+n-1)%n],p),f=k(p,q[(j+1)%n]),m=1+e[0]*f[0]+e[1]*f[1];ring.push([p[0]+(e[0]+f[0])/m*.25,p[1]+(e[1]+f[1])/m*.25])});const z=ring.reduce((m,p,j)=>Math.hypot(p[0]+.25,p[1]+.25)<Math.hypot(ring[m][0]+.25,ring[m][1]+.25)?j:m,0),a=ring[z],t=[...ring.slice(z+1),...ring.slice(0,z)];walls([...t,a],false);walls([[W-.05,t[0][1]],t[0]],false);rect(BL[0],BL[1],BL[2],BL[3])}else walls([[W-o,o],[W-o,D-o],[o,D-o],[o,o]],false);for(const[a,b]of[[o,Math.min(S0,R0)],[Math.min(S1,R1),Math.max(S0,R0)],[Math.max(S1,R1),W-o]])walls([[a,o],[b,o]],false);
- walls([[i,i],[i,D-i],[W-i,D-i],[W-i,i]],false);for(const[a,b]of[[i,Math.min(S0,R0)],[Math.min(S1,R1),Math.max(S0,R0)],[Math.max(S1,R1),W-i]])walls([[a,i],[b,i]],false);
+{const o=-.25,i=IN,ring=[];if(K.block){/* the real outline of the building, 25 cm further out */const q=ccw(LIST.find(b=>b.id===K.id).p).map(p=>L2(...p)),n=q.length,k=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[1]-a[1])/l,-(b[0]-a[0])/l]};q.forEach((p,j)=>{const e=k(q[(j+n-1)%n],p),f=k(p,q[(j+1)%n]),m=1+e[0]*f[0]+e[1]*f[1];ring.push([p[0]+(e[0]+f[0])/m*.25,p[1]+(e[1]+f[1])/m*.25])});const z=ring.reduce((m,p,j)=>Math.hypot(p[0]+.25,p[1]+.25)<Math.hypot(ring[m][0]+.25,ring[m][1]+.25)?j:m,0),a=ring[z],t=[...ring.slice(z+1),...ring.slice(0,z)];walls([...t,a],false);walls([[W-.05,t[0][1]],t[0]],false);rect(BL[0],BL[1],BL[2],BL[3])}else walls([[W-o,o],[W-o,D-o],[o,D-o],[o,o]],false);for(const[a,b]of[[o,Math.min(S0,R0)],...(XT?[[R1,XT.pa],[XT.pb,S0]]:[[Math.min(S1,R1),Math.max(S0,R0)]]),[Math.max(S1,R1),W-o]])walls([[a,o],[b,o]],false);
+ if(XT){walls([[XT.pa,o],[XT.pb,o]],false);upOnly.add(solids.at(-1))}// stops you from the lane, not from below
+
+ walls([[i,i],[i,D-i],[W-i,D-i],[W-i,i]],false);for(const[a,b]of[[i,Math.min(S0,R0)],...(XT?[[R1,XT.pa],[XT.pb,S0]]:[[Math.min(S1,R1),Math.max(S0,R0)]]),[Math.max(S1,R1),W-i]])walls([[a,i],[b,i]],false);
  for(const s of[R0,R1])walls([[s,o],[s,RL]],false);for(const s of[R0-.2,R1+.2])walls([[s,i],[s,RL]],false);for(const s of[S0,S1])walls([[s,o],[s,SL]],false);for(const[s,d]of PIL)rect(s-.12,s+.12,d-.12,d+.12)}
-const block=ctx.blocks?.find(b=>b.p===LIST.find(q=>q.id===K.id).p);if(block)block.under=(x,y,h)=>{const[s,d]=L2(x,y);return h<2.4&&insideP(s,d)};
-const low0=ctx.low,tilt0=ctx.tilt,deep=(x,y)=>{const[s,d]=L2(x,y);return d>0&&insideP(s,d)?floorAt(s,d)-.05*clamp(d/2):0};ctx.low=(x,y)=>deep(x,y)||low0?.(x,y)||0;
+const PIL2=XT?XT.pil.map(s=>[s,XT.pilD]):[];if(XT){const k=solids.length;walls([[XT.pa,IN],[XT.pa,XT.dj],[XT.e0,XT.dj],[XT.e0,XT.d0],[XT.e1,XT.d0],[XT.e1,XT.dj],[XT.pb,XT.dj],[XT.pb,IN]],false);for(const[s,d]of PIL2)rect(s-.12,s+.12,d-.12,d+.12);
+ for(const[d,a,from,to]of XT.rows){let run=null;const end=()=>{if(run)rect(run[0]-.3,run[1]+.3,d-.85,d+.85);run=null};for(let s=from+.3;s<=to-.3;s+=.8){if(rnd()<.15){end();continue}run?run[1]=s:run=[s,s];const t=rnd();TWO.push([s,d,a,t<.7?'scooter':t<.96?'motorbike':'bicycle'])}end()}
+ for(let i=k;i<solids.length;i++)solids[i].lv=1}// lv 1: only in your way below ground
+const block=ctx.blocks?.find(b=>b.p===LIST.find(q=>q.id===K.id).p);const LV=ctx.lv||{},me=ctx.me;let below=false,was=[me.x,me.y];
+if(block)block.under=(x,y,h)=>{const[s,d]=L2(x,y);return h<2.4&&(insideP(s,d)||!!LV.under&&inE(s,d))};
+if(XT){const t=ctx.blocks?.find(b=>b.p===LIST.find(q=>q.id==='tower').p);if(t)t.below=(x,y)=>inE(...L2(x,y))}
+// under the gap there are two floors, the lane and the hall: you are below only when you walked there from below
+const level=()=>{const[s,d]=L2(me.x,me.y);if(Math.hypot(me.x-was[0],me.y-was[1])>3||me.mode==='fly')below=false;was=[me.x,me.y];
+  if(d>.35&&insideP(s,d)){const f=floorAt(s,d);if(f<-1.8)below=true;else if(f>-.8)below=false}else if(!inE(s,d))below=false;LV.under=below&&d<1.2}
+const low0=ctx.low,tilt0=ctx.tilt,deep=(x,y)=>{const[s,d]=L2(x,y);return below&&inE(s,d)?FL:d>0&&insideP(s,d)?floorAt(s,d)-.05*clamp(d/2):0};ctx.low=(x,y)=>{if(XT&&x===me.x&&y===me.y)level();return deep(x,y)||low0?.(x,y)||0};
 ctx.tilt=(x,y,f)=>{const[s,d]=L2(x,y);return d>0&&d<RL&&inRamp(s,d)?Math.atan(FL/RL)*Math.sin(f-TH):tilt0?.(x,y,f)||0};
 // ---------- light worked out once for every corner point: x = tube lights, y = daylight, z = the tube that flickers
 const TUBE=[];for(let k=0;k<NB;k++)for(const d of K.tubeD)for(const e of K.tubeE){const s=(k+.5)*PS+e;if(K.gate?k===RAMP&&d<RL||k===STEPS&&d<5:s>R0-.9&&s<R1+.9&&d<RL||s>S0-.9&&s<S1+.9&&d<5||BL&&s>BL[0]-.9&&d>BL[2]&&d<BL[3]+.4)continue;TUBE.push([s,d,CE-.13,k===K.flick[0]&&d===K.flick[1]&&e<=0?1:0])}
+if(XT){for(let k=0;k<5;k++)for(const d of[-17.9,-9.6])TUBE.push([XT.e0+2.9+k*5.8,d,XT.top-.13,0]);for(const s of[13.6,18.4])TUBE.push([s,-2.8,XT.top-.13,0])}
 TUBE.push([RC,3.4,soff(3.4)-.1,0],[RC,9,soff(9)-.1,0],[SC,2.2,soffS(2.2)-.1,0]);
 const DAY=[];for(const h of[.5,1.2,1.9])for(const s of[R0+.8,RC,R1-.8])DAY.push([s,-.1,h,1.15]);for(const h of[.6,1.6])DAY.push([SC,-.1,h,1.4]);for(const v of VENT)for(const e of[.25,.75])DAY.push([v[0]+(v[1]-v[0])*e,-.05,.2,.34]);
-const shut=(s,d,h,a,b,c)=>{for(const w of[R0-.1,R1+.1])if((s-w)*(a-w)<0){const t=(w-s)/(a-s),q=d+(b-d)*t,z=h+(c-h)*t;if(q<8.2||q<RL&&z<rampH(q)+.95)return true}return false};
+const shut=(s,d,h,a,b,c)=>{if(XT&&d<0&&b<0)return false;for(const w of[R0-.1,R1+.1])if((s-w)*(a-w)<0){const t=(w-s)/(a-s),q=d+(b-d)*t,z=h+(c-h)*t;if(q<8.2||q<RL&&z<rampH(q)+.95)return true}return false};
 const lamp=(s,d,h,n)=>{let t=.2+.06*n[2],y=0,z=0;for(const[a,b,c,f]of TUBE)for(const e of[-.4,.4]){const v=[a+e-s,b-d,c-h],r2=v[0]*v[0]+v[1]*v[1]+v[2]*v[2];if(r2>110)continue;const r=Math.sqrt(r2),q=(v[0]*n[0]+v[1]*n[1]+v[2]*n[2])/r;if(q<=0||shut(s+n[0]*.02,d,h,a,b,c))continue;const I=.92*q*(.3+.7*Math.max(0,v[2]/r))/Math.max(.5,r2);f?z+=I:t+=I}
   for(const[a,b,c,k]of DAY){const v=[a-s,b-d,c-h],r2=v[0]*v[0]+v[1]*v[1]+v[2]*v[2],r=Math.sqrt(r2)||1,q=(v[0]*n[0]+v[1]*n[1]+v[2]*n[2])/r;if(shut(s,d,h,a,b,c))continue;y+=k*(.12+Math.max(0,q))*Math.max(0,-v[1]/r)/Math.max(.7,r2)}
   // corners get less
-  const e=Math.min(1,.55+.45*Math.min(1,(n[2]>.5?Math.min(Math.abs(s-IN),W-IN-s,D-IN-d,inRamp(s,d)||inSteps(s,d)?9:d-IN+.0):Math.max(0,h-FL)+.15)/.9));return[t*e,y*e+.012,z*e]};
+  const e=Math.min(1,.55+.45*Math.min(1,(n[2]>.5?d<0?9:Math.min(Math.abs(s-IN),W-IN-s,D-IN-d,inRamp(s,d)||inSteps(s,d)?9:d-IN+.0):Math.max(0,h-FL)+.15)/.9));return[t*e,y*e+.012,z*e]};
 class Lit{constructor(){this.p=[];this.c=[];this.l=[];this.u=[];this.i=[]}
   // a,b,c,d = corners [s,d,h] in a ring, n = way it looks, cut = pieces along ab and ad
   quad(a,b,c,d,n,color,o={}){const k=new THREE.Color(color),len=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]),st=o.step||1.1,N=Math.max(1,Math.ceil(len(a,b)/st)),K=Math.max(1,Math.ceil(len(a,d)/st)),i0=this.p.length/3,uv=o.uv;
@@ -118,8 +133,20 @@ F.quad([IN,RL,FL],[W-IN,RL,FL],[W-IN,D-IN,FL],[IN,D-IN,FL],[0,0,1],'#ffffff',{st
 // ceiling, left open over the ramp and the steps
 const CEIL=BL?[[IN,W-IN,11.5,BL[2]],[IN,BL[0],BL[2],BL[3]],[IN,W-IN,BL[3],D-IN]]:[[IN,W-IN,11.5,D-IN]],xs=[IN,...[[R0-.2,R1+.2],[S0-.12,S1+.12]].sort((a,b)=>a[0]-b[0]).flat(),W-IN];for(let i=0;i<xs.length;i+=2)CEIL.push([xs[i],xs[i+1],IN,11.5]);CEIL.push([S0-.12,S1+.12,4,11.5]);for(const[a,b,c,d]of CEIL)if(b>a)B.quad([a,c,CE],[b,c,CE],[b,d,CE],[a,d,CE],[0,0,-1],'#e6e4dc',{step:.8});
 band(B,[IN,IN],[IN,D-IN],[1,0,0],0,CE);if(BL){const[a,,c,d]=BL;band(B,[W-IN,IN],[W-IN,c],[-1,0,0],0,CE);band(B,[W-IN,d],[W-IN,D-IN],[-1,0,0],0,CE);band(B,[a,c],[a,d],[-1,0,0],0,CE);band(B,[a,c],[W-IN,c],[0,-1,0],0,CE);band(B,[a,d],[W-IN,d],[0,1,0],0,CE)}else band(B,[W-IN,IN],[W-IN,D-IN],[-1,0,0],0,CE);band(B,[IN,D-IN],[W-IN,D-IN],[0,-1,0],0,CE);
-{const f=(a,b)=>{if(b-a<.05)return;B.quad([a,IN,FL],[b,IN,FL],[b,IN,FL+1.05],[a,IN,FL+1.05],[0,1,0],low,{step:.8});B.quad([a,IN,FL+1.05],[b,IN,FL+1.05],[b,IN,.08],[a,IN,.08],[0,1,0],wall,{step:.8})};f(IN,Math.min(R0,S0));f(Math.min(R1,S1),Math.max(R0,S0));f(Math.max(R1,S1),W-IN);let x=IN;const solid=(a,b)=>{if(b-a>.01)B.quad([a,IN,.08],[b,IN,.08],[b,IN,CE],[a,IN,CE],[0,1,0],wall)};for(const[a,b,h0,h1]of[...VENT,[R0,R1],[S0,S1]].sort((p,q)=>p[0]-q[0])){solid(x,a);x=b;if(h0)for(const[z,n]of[[h0,1],[h1,-1]])B.quad([a,0,z],[b,0,z],[b,IN,z],[a,IN,z],[0,0,n],wall,{lm:[.3,.5,0]});if(h0)solidTop(a,b,h1)}solid(x,W-IN)}
+{const f=(a,b)=>{if(b-a<.05)return;B.quad([a,IN,FL],[b,IN,FL],[b,IN,FL+1.05],[a,IN,FL+1.05],[0,1,0],low,{step:.8});B.quad([a,IN,FL+1.05],[b,IN,FL+1.05],[b,IN,.08],[a,IN,.08],[0,1,0],wall,{step:.8})};f(IN,Math.min(R0,S0));if(XT){f(Math.min(R1,S1),XT.pa);f(XT.pb,Math.max(R0,S0))}else f(Math.min(R1,S1),Math.max(R0,S0));f(Math.max(R1,S1),W-IN);let x=IN;const solid=(a,b)=>{if(b-a>.01)B.quad([a,IN,.08],[b,IN,.08],[b,IN,CE],[a,IN,CE],[0,1,0],wall)};for(const[a,b,h0,h1]of[...VENT,[R0,R1],[S0,S1]].sort((p,q)=>p[0]-q[0])){solid(x,a);x=b;if(h0)for(const[z,n]of[[h0,1],[h1,-1]])B.quad([a,0,z],[b,0,z],[b,IN,z],[a,IN,z],[0,0,n],wall,{lm:[.3,.5,0]});if(h0)solidTop(a,b,h1)}solid(x,W-IN)}
 function solidTop(a,b,h){B.quad([a,IN,h],[b,IN,h],[b,IN,CE],[a,IN,CE],[0,1,0],wall)}
+// the second hall under the gap and the hostel
+if(XT){const{e0,e1,d0,dj,pa,pb,top}=XT,up=[0,0,1],dn=[0,0,-1],flat=(l,a,b,c,d,h,n,col,o)=>l.quad([a,c,h],[b,c,h],[b,d,h],[a,d,h],n,col,o);
+ for(const[a,b,c,d]of[[e0,e1,d0,dj],[pa,pb,dj,IN]]){flat(B,a,b,c,d,FL,up,'#b4b4ac',{step:.8});flat(B,a,b,c,d,top,dn,'#e6e4dc',{step:.8})}
+ for(const[a,b,n]of[[[pa,IN],[pa,dj],[1,0,0]],[[pa,dj],[e0,dj],[0,-1,0]],[[e0,dj],[e0,d0],[1,0,0]],[[e0,d0],[e1,d0],[0,1,0]],[[e1,d0],[e1,dj],[-1,0,0]],[[e1,dj],[pb,dj],[0,-1,0]],[[pb,dj],[pb,IN],[-1,0,0]]])band(B,a,b,n,0,top);
+ B.quad([pa,IN,top],[pb,IN,top],[pb,IN,CE],[pa,IN,CE],[0,-1,0],wall).quad([pa,IN,top],[pb,IN,top],[pb,IN,.08],[pa,IN,.08],[0,1,0],wall);
+ for(let k=0;k<10;k++)B.quad([pa+k*(pb-pa)/10,IN,top-.001],[pa+(k+1)*(pb-pa)/10,IN,top-.001],[pa+(k+1)*(pb-pa)/10,IN+.12,top-.001],[pa+k*(pb-pa)/10,IN+.12,top-.001],dn,k%2?'#e0ad22':'#1d1d1c');
+ for(const s of XT.pil)B.box(s,(d0+dj)/2,top-.24,.3,dj-d0,.24,'#dedbd1',{step:1.4,open:true});
+ PIL2.forEach(([s,d])=>{B.box(s,d,FL,.5,.5,top-FL,'#ebe9e2',{step:.7,open:true});for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const w=[-b,a],q=(e,z)=>[s+a*.254+w[0]*e,d+b*.254+w[1]*e,FL+z],[u0,v0,u1,v1]=uvOf('bar');for(const z of[.12,.62])T.quad(q(-.25,z),q(.25,z),q(.25,z+.3),q(-.25,z+.3),[a,b,0],'#ffffff',{uv:[u0,v0,u0+(u1-u0)*.055,v1],step:.6})}});
+ // painted bays, a darker strip under every row, arrows
+ for(const[d,a,from,to]of XT.rows){const e=Math.sin(a),b=d+e*.95,f=d-e*.95;flat(B,from,to,d-.55,d+.55,FL+.004,up,'#8c8c85');flat(B,from,to,b-.04,b+.04,FL+.008,up,'#dcae32');for(let s=from-.1;s<=to+.01;s+=1.6)flat(B,s-.035,s+.035,Math.min(b,f),Math.max(b,f),FL+.008,up,'#dcae32')}
+ const arrow=(s,d,u,v)=>{const q=(x,y)=>[s+u*x-v*y,d+v*x+u*y,FL+.01],w='#eeeee6';B.quad(q(-.8,-.07),q(.2,-.07),q(.2,.07),q(-.8,.07),up,w);B.quad(q(.2,-.26),q(.85,0),q(.85,0),q(.2,.26),up,w)};
+ for(const s of[9,16,23,29]){arrow(s,-17.7,1,0);arrow(s,-9.6,-1,0)}arrow(14,-2.8,0,-1);arrow(18,-2.8,0,1);}
 // ramp and steps: side walls from the slope up to the slanting roof
 const strip=(s,n,d0,d1,lo,hi,c,o={})=>{const N=Math.ceil((d1-d0)/.75);for(let i=0;i<N;i++){const a=d0+(d1-d0)*i/N,b=d0+(d1-d0)*(i+1)/N;if(hi(a)-lo(a)<.004&&hi(b)-lo(b)<.004)continue;B.quad([s,a,lo(a)],[s,b,lo(b)],[s,b,Math.max(lo(b),hi(b))],[s,a,Math.max(lo(a),hi(a))],[n,0,0],typeof c==='function'?c(i):c,o)}},DS=8.2,par=d=>rampH(d)+.95;
 for(const[s,n]of[[R0,1],[R1,-1]]){const o=s-n*.2,z=d=>rampH(d)+.03*(1-d/RL);strip(s,n,0,DS,z,d=>z(d)+.95,'#dcd9cf');strip(s,n,0,DS,d=>z(d)+.95,soff,cream);strip(s,n,DS,11.5,()=>CE,soff,cream);strip(s,n,DS,RL,z,par,'#dcd9cf');strip(o,-n,IN,DS,()=>FL,()=>FL+1.05,low);strip(o,-n,IN,DS,()=>FL+1.05,()=>CE,wall);strip(o,-n,DS,RL,()=>FL,par,'#c9c6bb');
@@ -144,10 +171,11 @@ const glowT=new Lit();TUBE.forEach(([s,d,h,f])=>glowT.box(s,d,h,1.22,.05,.05,'#f
 // boards inside
 const show=(k,s,d,h,n,w,H,l=T,o={})=>{const t=[-n[1],n[0]];l.quad([s-t[0]*w/2,d-t[1]*w/2,h-H/2],[s+t[0]*w/2,d+t[1]*w/2,h-H/2],[s+t[0]*w/2,d+t[1]*w/2,h+H/2],[s-t[0]*w/2,d-t[1]*w/2,h+H/2],[n[0],n[1],0],'#ffffff',{uv:uvOf(k),step:9,...o})},br={lm:[.95,.02,0]};
 show('exit',RC,11.62,.02,[0,1],1.7,.4,T,br);B.box(RC,11.55,-.19,1.8,.1,.44,'#d3d7d9');show('exit',SC,4.11,.03,[0,1],1.5,.36,T,br);B.box(SC,4.05,-.16,1.6,.1,.4,'#d3d7d9');show('helmet',RC+5.5,D-IN-.01,-.75,[0,-1],1.5,.9);show('helmet',R1+.21,6,-.95,[1,0],1.2,.72);show('slow',R1-.012,2.6,.75,[-1,0],1,.54);show('slow',W-IN-.01,3.7,-.8,[-1,0],1,.54);show('walk',S0-.9,IN+.01,-.4,[0,1],1.4,.24);
+if(XT){B.box(16,XT.dj+.05,XT.top-.45,1.8,.08,.44,'#d3d7d9');show('exit',16,XT.dj,XT.top-.23,[0,-1],1.7,.4,T,br)}
 if(K.door){const s=BL[0],d=K.door;B.box(s-.03,d,FL,.06,1.7,2.3,'#3a2a1e',{lm:[.55,0,0]});for(const e of[-.37,.37]){B.box(s-.07,d+e,FL,.04,.71,2.2,'#a5713f',{lm:[.8,0,0]});B.box(s-.095,d+e,FL+1.3,.012,.36,.55,'#cfe4f4',{lm:[1.1,0,0]});B.box(s-.11,d+e*.2,FL+.95,.04,.04,.3,'#d8dadb',{lm:[1,0,0]})}show('csdoor',s-.09,d,FL+2.57,[-1,0],2.3,.46,T,br)}
 const inner=new THREE.Group();inner.name='parking';scene.add(inner);const mk=(l,m)=>{const q=new THREE.Mesh(l.geo(),m);q.geometry.computeBoundingSphere();inner.add(q);return q};const mWall=litM({map:concrete}),mBoard=litM({map:atlas});mk(B,mWall);mk(F,litM({map:concrete},wide));mk(T,mBoard);mk(glowT,litM({}));
 // one dark sheet over the room keeps sun and sky light away from the things inside
-{const b=new Batch();for(const[a,c,d0,d1]of CEIL)if(c>a)b.quad([...P(a,d0),CE+.02],[...P(c,d0),CE+.02],[...P(c,d1),CE+.02],[...P(a,d1),CE+.02],[0,0,-1],'#555');b.quad([...P(R0-.2,.3),TOP+.02],[...P(R1+.2,.3),TOP+.02],[...P(R1+.2,11.5),CE+.02],[...P(R0-.2,11.5),CE+.02],[0,0,-1],'#555');const m=b.mesh(new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));inner.add(m)}
+{const b=new Batch();for(const[a,c,d0,d1]of CEIL)if(c>a)b.quad([...P(a,d0),CE+.02],[...P(c,d0),CE+.02],[...P(c,d1),CE+.02],[...P(a,d1),CE+.02],[0,0,-1],'#555');if(XT)for(const[a,c,d0,d1]of[[XT.e0,XT.e1,XT.d0,XT.dj],[XT.pa,XT.pb,XT.dj,IN]])b.quad([...P(a,d0),XT.top+.02],[...P(c,d0),XT.top+.02],[...P(c,d1),XT.top+.02],[...P(a,d1),XT.top+.02],[0,0,-1],'#555');b.quad([...P(R0-.2,.3),TOP+.02],[...P(R1+.2,.3),TOP+.02],[...P(R1+.2,11.5),CE+.02],[...P(R0-.2,11.5),CE+.02],[0,0,-1],'#555');const m=b.mesh(new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));inner.add(m)}
 const fan=(()=>{const g=new Batch();for(let k=0;k<6;k++){const a=k/6*2*PI,u=[Math.cos(a),Math.sin(a)],v=[-u[1],u[0]],q=(r,w,z)=>[u[0]*r+v[0]*w,u[1]*r+v[1]*w,z];for(const e of[1,-1])g.quad(q(.08,-.05,0),q(.5,-.12,.05),q(.5,.14,-.05),q(.08,.05,0),[0,0,e],'#7f878b')}g.cyl(0,0,-.05,.1,.1,'#33383b',12);const m=g.mesh(new THREE.MeshBasicMaterial({vertexColors:true,color:'#8a8d8c'}),false),h=new THREE.Group(),p=P(W-IN-.17,10.5);h.position.set(p[0],-.3,-p[1]);h.rotation.set(0,TH,PI/2);h.add(m);inner.add(h);return m})();
 // ---------- vehicles: the better models of vehicles.js when they are there, else the plain ones
 const wheels=new THREE.Group();// the scooter of the rider who comes from far outside is not part of the room
@@ -157,7 +185,7 @@ const tm=new THREE.Matrix4(),cars=fleet([...TWO,...CAR]);
 // ---------- people
 const live=new THREE.Group();scene.add(live);live.add(inner);if(K.near)live.add(wheels);
 const near=EMPTY.filter(e=>e[1]>15&&e[0]>cross).concat(EMPTY),U=k=>UNIFORM[k%4],m2=(s,d)=>{const q=P(s,d);return{x:q[0],y:q[1]}},H=.0;
-const HELM=[[cross-.55,Z?13.4:13.2,0],[cross-.5,Z?6.05:5.4,.3]],TK=Z?.talk||[W-5,17.6];// two students beside the ends of the rows
+const HELM=[[cross-(Z?.15:.55),Z?13.4:13.2,0],[cross-(Z?.15:.5),Z?6.05:5.4,.3]],TK=Z?.talk||[W-5,17.6];// two students beside the ends of the rows
 const ppl=[{k:4,...m2(...GUARD),f:TH,h:FL+.0,clip:'sit',shirt:'#9db4cf',shorts:'#20283c',tone:.7,pitch:.1},{k:3,...m2(...HELM[0]),f:TH+PI*.62,h:FL,clip:'idle',...U(0)},{k:6,...m2(...HELM[1]),f:TH-PI*.55,h:FL,clip:'idle',...U(1)},{k:3,...m2(...TK),f:TH+.2,h:FL,clip:'talk',...U(1)},{k:6,...m2(TK[0]+.9,TK[1]+.2),f:TH+PI+.2,h:FL,clip:'idle',...U(0)},{k:4,...m2(SC,0),h:0,clip:'idle',clip2:'walk',...U(2)},{k:6,...m2(SC,0),h:0,clip:'idle',clip2:'walk',...U(1)},{k:3,...m2(SC,0),h:0,clip:'idle',clip2:'walk',...U(3)},{k:3,...m2(RC,0),h:0,clip:'sit',rate:.4,...U(0)}];
 const sq=new Squad(ctx.PP,ppl,{shadow:false}),[guard,h1,h2,t1,t2,w1,w2,w3,rider]=sq.a;live.add(sq.g);
 let gateStep=()=>0;const dyn=()=>{const q=[[1e4,1e4],[1e4,1e4]];solids.push(q);return q},still=a=>solids.push([[a.x-.05,a.y],[a.x+.05,a.y]]);[h1,h2,t1,t2].forEach(still);
@@ -171,11 +199,11 @@ const blob=(()=>{const[c,g]=canvas(64,64),q=g.createRadialGradient(32,32,2,32,32
 // paths: from the side gate over the lane, down the steps, along the lane to a bike and back
 const gateL=A?L2(...A.P(0,GC,-2.2)):[0,0],gateO=A?L2(...A.P(0,GC,2)):[0,0],path=q=>{const c=new THREE.CatmullRomCurve3(q.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal');return{c,L:c.getLength(),at:(l,o)=>{const v=c.getPointAt(clamp(l/o.L));return[v.x,v.z]}}};
 const mid=(S1+R0)/2>S1?Math.min(R0-.9,SC+.4):SC,land=[[SC,SL+.4],[mid,SL+2],[mid,14.5],[mid+.8,16.3]],byGate=e=>[[gateL[0]+e,gateL[1]],[gateO[0]+e,gateO[1]],[SC+(gateO[0]-SC)*.35,-3.2],[SC+e*.6,-1.2],[SC+e*.6,.3],[SC+e*.6,SL-.2]];
-const WP=(Z?.walk.map((q,i)=>[[w1,w2,w3][i],...q])||[[w1,[...byGate(.35),...land,[R1+2,16.5],[cross+3.2,16.5]],1.25,0],[w2,[...byGate(-.35),...land,[R1+2,16.6],[cross+11.5,16.6]],1.1,34],[w3,[...byGate(.1),...land.slice(0,3),[mid,17.6],[6.2,18.05]],1.3,62]]).map(([a,q,v,off])=>{const p=path(q);return{a,p,v,l:off%p.L,dir:1,wait:0,sp:0,hold:0,seg:dyn(),f:0,off}});
+const WP=(Z?.walk.map((q,i)=>[[w1,w2,w3][i],...q])||[[w1,[...byGate(.35),...land,[R1+2,16.5],[cross+3.2,16.5]],1.25,0],[w2,[...byGate(-.35),...land,[R1+2,16.6],[cross+11.5,16.6]],1.1,34],[w3,[...byGate(.1),...land.slice(0,3),[mid,17.6],[6.2,18.05]],1.3,62]]).map(([a,q,v,off])=>{const p=path(q);return{a,p,v,l:off%p.L,dir:1,wait:0,sp:0,hold:0,seg:dyn(),i:solids.length-1,f:0,off}});
 // scooter rider: lane - ramp - lane inside - bay, stops, backs out, rides away
 const Yl=-3.1,SP=Z?.rin[0]||[-13,Yl+.4],rin=path(Z?.rin||[[-13,Yl+.4],[-6,Yl],[RC-4,Yl-.1],[RC-1.1,Yl+.7],[RC-.5,-.4],[RC-.6,4],[RC-.6,13.4],[RC+.2,16.2],[RC+2.6,17.4],[BAY[0]-3.5,17.45],[BAY[0]-1,17.2],[BAY[0],16.3],[BAY[0],BAY[1]]]),rback=path(Z?.rback||[[BAY[0],BAY[1]],[BAY[0],16.2],[BAY[0]+.9,17.2],[BAY[0]+2.6,17.5]]),rout=path(Z?.rout||[[BAY[0]+2.6,17.5],[BAY[0]-2,17.5],[RC+3.2,17.4],[RC+.9,16.2],[RC+.6,13.4],[RC+.6,3],[RC+.5,-.6],[RC-1,-2.5],[RC-4,Yl-.2],[-6,Yl-.3],[-13,Yl-.3]]);
 const R={st:'in',l:0,v:0,t:0,x:0,y:0,f:0,seg:dyn(),show:true},GR=[.37,1.0,.285],FT=[.13,.43,.115];
-const me=ctx.me,hv=new THREE.Vector3(),pv=new THREE.Vector3();
+const hv=new THREE.Vector3(),pv=new THREE.Vector3();
 const nearMe=(s,d,r)=>{if(me.mode==='fly')return false;const G=window.__g;if(G?.room)return false;const[a,b]=L2(me.x,me.y);return Math.hypot(a-s,b-d)<r&&[a,b]};
 function walkers(dt){for(const w of WP){const[s,d]=w.p.at(w.l,w.p),[s2,d2]=w.p.at(clamp(w.l+.25*w.dir,0,w.p.L),w.p),q=nearMe(s,d,1.35),ahead=q&&(q[0]-s)*(s2-s)+(q[1]-d)*(d2-d)>0;
     let go=w.v;if(w.wait>0){w.wait-=dt;go=0}else if(ahead){go=0;w.hold+=dt;if(w.hold>3){w.hold=0;w.dir*=-1}}else w.hold=0;const st=inSteps(s,d)&&d>0;if(st)go*=.62;w.sp+=clamp(go-w.sp,-3*dt,2*dt);w.l+=w.sp*w.dir*dt;if(w.l>=w.p.L){w.l=w.p.L;w.dir=-1;w.wait=5+w.v*3;w.sp=0}else if(w.l<=0){w.l=0;w.dir=1;w.wait=7+w.v*4;w.sp=0}
@@ -241,19 +269,23 @@ const glowM=new THREE.MeshBasicMaterial({vertexColors:true});scene.add(pr.mesh(M
 const lib=A&&ROOMS.find(r=>r.id==='lib');if(lib?.g){const[X0,Y0]=lib.c,wx=8.4,y0=Y0-lib.d/2,b=new Batch(),e=[1,0];b.box(X0+wx,y0+.05,.05,e,2.4,.1,2.4,'#3a2a1e');for(const k of[-.56,.56]){b.box(X0+wx+k,y0+.12,.1,e,1.05,.06,2.25,'#8a5a36');b.box(X0+wx+k*.18,y0+.17,1,e,.04,.04,.3,'#c9ced1');b.box(X0+wx+k,y0+.155,1.45,e,.4,.012,.55,'#bcd3df')}lib.g.add(b.mesh(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6})));const m=ctx.sign('',2.6,.35,{bg:'#1f7a4a',ink:'#ffffff',lines:['EXIT TO SPORTS COMPLEX']});m.position.set(X0+wx,2.75,-(y0+.16));m.rotation.y=PI;lib.g.add(m);
  (ctx.ways||=[]).push(Object.assign(Object.create(lib),{at:['academic',0,GC/A.l,3],out:gateAt,n:A.n,start:[X0+wx,y0+1.4],name:'Study hall and library (ground floor)'}))}
 // ---------- door from the parking into the study hall of the Computer Science building
-if(K.door){const room=ROOMS.find(r=>r.id==='cs'),o=P(BL[0]-.6,K.door);if(room?.g)(ctx.ways||=[]).push(Object.assign(Object.create(room),{at:['parking',0,0],under:true,r:2.2,out:o,n:[-S.u[0],-S.u[1]],start:room.start,name:'Computer Science building'}))}
+if(K.door){const room=ROOMS.find(r=>r.id==='cs'),o=P(BL[0]-.6,K.door);if(room?.g){// its own door in the study hall, so that you come out where you went in
+ const[X0,Y0]=room.c,wx=10.5,y0=Y0-room.d/2,b=new Batch(),e=[1,0];b.box(X0+wx,y0+.05,.05,e,2.4,.1,2.4,'#3a2a1e');for(const k of[-.56,.56]){b.box(X0+wx+k,y0+.12,.1,e,1.05,.06,2.25,'#8a5a36');b.box(X0+wx+k*.18,y0+.17,1,e,.04,.04,.3,'#c9ced1');b.box(X0+wx+k,y0+.155,1.45,e,.4,.012,.55,'#bcd3df')}room.g.add(b.mesh(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6})));const m=ctx.sign('',2.2,.35,{bg:'#1f7a4a',ink:'#ffffff',lines:['TO THE PARKING']});m.position.set(X0+wx,2.75,-(y0+.16));m.rotation.y=PI;room.g.add(m);
+ (ctx.ways||=[]).push(Object.assign(Object.create(room),{at:['parking',0,0],under:true,r:2.2,out:o,n:[-S.u[0],-S.u[1]],start:[X0+wx,y0+1.4],exit:'Back to the parking (E)',name:'Computer Science building'}))}}
 // ---------- every frame
 const mouth=P(RC,0);let last=-1,fl=0,on=1;
 const light=()=>{const t=ctx.time();if(t===last)return;last=t;uT.value.setRGB(1,1.0,.95).multiplyScalar([1.25,1.3,1.35,1.3][t]);uD.value.set(['#fff6e6','#ffb27a','#3b4c7a','#dfe8ee'][t]).multiplyScalar([1.5,1.0,.10,.9][t]);boardM.emissiveIntensity=[.1,.4,.75,.3][t];glowM.color.setScalar([.8,1,1.3,.9][t])};light();
 function shadows(){const l=[...sq.a.slice(1)];let i=0;for(const a of l){const[s,d]=L2(a.x,a.y),k=a.visible?a===rider?1.25:.62:0;hq.position.set(a.x,a===rider?(d>0?floorAt(s,d):.05)+.012:a.h+.008,-a.y);hq.rotation.set(d>0&&a===rider&&inRamp(s,d)?0:0,0,0);hq.scale.set(k,1,k);hq.updateMatrix();blob.setMatrixAt(i++,hq.matrix)}const y=deep(me.x,me.y),k=y<-.3&&me.mode!=='fly'?me.mode==='ride'?1.3:.62:0;hq.position.set(me.x,y+.062,-me.y);hq.scale.set(k,1,k);hq.updateMatrix();blob.setMatrixAt(i,hq.matrix);hq.scale.set(1,1,1);blob.count=i+1;blob.instanceMatrix.needsUpdate=true}
 let lampOn=false;
-return{id:K.id,c:P(W/2,D/2),range:K.range,live,parked:{two:TWO.length,cars:CAR.length},floorAt,L2,P,RC,SC,BAY,R,WP,sq,box:{W,D,R0,R1,S0,S1,RL,SL,FL},TWO,CAR,insideP,inner,
- update(dt,now){light();const cp=ctx.cam.position,[s,d]=L2(cp.x,-cp.z),below=d>0&&insideP(s,d)&&cp.y<2.4,front=d<=.3&&cp.y<30;
+// everything of this parking is in the way on both floors, but the wall towards the lane only from above
+if(XT)for(let i=n0;i<solids.length;i++){const q=solids[i];q.lv??=upOnly.has(q)?0:2}
+return{id:K.id,ext:XT,inE,c:P(W/2,D/2),range:K.range,live,parked:{two:TWO.length,cars:CAR.length},floorAt,L2,P,RC,SC,BAY,R,WP,sq,box:{W,D,R0,R1,S0,S1,RL,SL,FL},TWO,CAR,insideP,inner,
+ update(dt,now){light();const cp=ctx.cam.position,[s,d]=L2(cp.x,-cp.z),under=!!LV.under&&inE(s,d),below=under||d>0&&insideP(s,d)&&cp.y<2.4,front=d<=.3&&cp.y<30;
   // from outside the room is only drawn when you stand on the lane side, where the openings are
   inner.visible=below||front&&Math.hypot(cp.x-mouth[0],-cp.z-mouth[1])<60;hm.visible=inner.visible;
   fl-=dt;if(fl<0){on=on?0:1;fl=on?rnd()<.3?1.5+rnd()*4:.05+rnd()*.12:.03+rnd()*.09}uK.value+=((on?1:.12)-uK.value)*.6;fan.rotation.y+=dt*4.5;
   const L=ctx.light;if(L){if(below){L.position.set(cp.x,CE-.4,cp.z);L.intensity=ctx.time()===2?7:ctx.time()?4:2.2;lampOn=true}else if(lampOn){lampOn=false;L.intensity=0}}
-  walkers(dt);ride(dt);if(inner.visible)helmets(now);guard.look=Math.sin(now*.35)*.6;sq.update(dt);shadows();// from far away the ramp mouth shows no vehicles worth drawing
+  walkers(dt);ride(dt);for(const w of WP){const d=L2(w.a.x,w.a.y)[1];solids[w.i].lv=d>0?2:0}if(inner.visible)helmets(now);guard.look=Math.sin(now*.35)*.6;sq.update(dt);shadows();// from far away the ramp mouth shows no vehicles worth drawing
   cars.ride(ctx.cam);if(inner.visible)cars.update(ctx.cam,!below&&!!K.near&&Math.hypot(cp.x-mouth[0],-cp.z-mouth[1])>K.near)}}
 }
 return{prepare,hole,parts,build,place,sidegate}}
@@ -266,8 +298,8 @@ function csPlan({P,W,D,PS,R0,R1,RC,RL,SC,SL,IN,FL,rnd,pick,PIL,TWO,CAR,EMPTY,rec
   // long = true: row along the lane wall at depth c. false: row into the building at place c
   const row=(long,c,a,from,to)=>{let run=null;const end=()=>{if(run)long?rect(run[0]-.3,run[1]+.3,c-.85,c+.85):rect(c-.85,c+.85,run[0]-.3,run[1]+.3);run=null};SPOT.push([long,c,a,from,to]);
     for(let t=from;t<to;t+=G){const s=long?t:c,d=long?c:t;if(PIL.some(p=>Math.abs(p[long?0:1]-t)<.6&&Math.abs(p[long?1:0]-c)<1.15)||long&&c===BAY[1]&&Math.abs(t-BAY[0])<.8){end();continue}
-      if(rnd()<.015){EMPTY.push([s,d,a]);if(run&&t-run[1]>.9)end();continue}if(run&&t-run[1]>1.6)end();run?run[1]=t:run=[t,t];const k=rnd();TWO.push([s,d,a,k<.7?'scooter':k<.965?'motorbike':'bicycle'])}end()};
-  row(true,1.35,-PI/2,R1+.95,26.7);
+      if(rnd()<.3){EMPTY.push([s,d,a]);if(run&&t-run[1]>.9)end();continue}if(run&&t-run[1]>1.6)end();run?run[1]=t:run=[t,t];const k=rnd();TWO.push([s,d,a,k<.7?'scooter':k<.965?'motorbike':'bicycle'])}end()};
+  row(true,1.35,-PI/2,R1+.95,10.6);row(true,1.35,-PI/2,21.4,26.7);
   for(const[d,a,to]of[[6.05,PI/2,26.7],[8.55,-PI/2,28.2],[13.35,PI/2,28.2],[15.85,-PI/2,28.2],[20.65,PI/2,26.5],[23.15,-PI/2,26.5]])row(true,d,a,cross+.35,to);
   row(false,1.35,PI,16.6,26.6);row(false,R1-.85,0,20.2,26.6);
   // bicycles along the outer side of the ramp wall
