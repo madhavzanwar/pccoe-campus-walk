@@ -30,8 +30,16 @@ export async function build(ctx){
  const {green}=await import('./talav_green.js');const GR=green(ctxP);
  for(const s of strips)for(const k in s)if(s[k].i.length)add(s[k].mesh(mats[k],k!=='E'));
  const {life}=await import('./talav_life.js');const LI=life(ctxP);
- // the scooter stays on the drive and the parking
- let ok=null,told=-99;const ride=now=>{const me=ctx.me;if(me.mode!=='ride'||!T.inPark(me.x,me.y)||T.onDrive(me.x,me.y)){ok=[me.x,me.y];return}if(ok&&hypot(ok[0]-me.x,ok[1]-me.y)<12){[me.x,me.y]=ok;me.v=0}else{[me.x,me.y]=[106.6,226];me.v=0}if(now-told>4){told=now;ctx.say('No scooters in the garden. Park here and walk.',3)}};
+ // the scooter stays on the drive and the parking. Asked for in the garden, or put there from far away: go on foot from here
+ let ok=null,told=-99,was='walk';const tell=(now,s)=>{if(now-told>4){told=now;ctx.say(s,3)}};
+ const ride=now=>{const me=ctx.me,from=was;was=me.mode;if(me.mode==='fly'){ok=null;return}if(from==='fly'&&(T.inPark(me.x,me.y)||T.inLake(me.x,me.y)))land0();
+  if(me.mode!=='ride'||!T.inPark(me.x,me.y)||T.onDrive(me.x,me.y)){ok=me.mode==='ride'?[me.x,me.y]:null;return}
+  if(ok&&hypot(ok[0]-me.x,ok[1]-me.y)<3){[me.x,me.y]=ok;me.v=0;tell(now,'No scooters in the garden. Park here and walk.')}else{ok=null;document.getElementById('walk').click();was='walk';tell(now,'No scooters in the garden. You walk from here.')}};
+ // the drone came down here. In the lake or in a corner with no way out the player is put on the nearest path
+ const land0=()=>{const me=ctx.me,n=80,s=.5,X=me.x-n*s/2,Y=me.y-n*s/2,N=solids.filter(([a,b])=>T.near(me.x,me.y,[a,b])<30),W=(GR.hard||[]).filter(t=>hypot(t.x-me.x,t.y-me.y)<32),open=(x,y)=>!T.inLake(x,y)&&!N.some(q=>T.near(x,y,q)<.46)&&!W.some(t=>hypot(t.x-x,t.y-y)<t.r);
+  if(!T.inLake(me.x,me.y)){let st=null,d=1.6;for(let j=-3;j<4;j++)for(let i=-3;i<4;i++){const h=hypot(i,j)*s;if(h<d&&open(me.x+i*s,me.y+j*s)){d=h;st=[n/2+i,n/2+j]}}
+   if(st){const k=(i,j)=>j*n+i,seen=new Uint8Array(n*n),q=[st];seen[k(...st)]=1;for(let c=0;c<q.length;c++){const[i,j]=q[c],x=X+i*s,y=Y+j*s;if(c>1600||T.onDrive(x,y)||ctxP.onWay(x,y,-.3)){[me.x,me.y]=[X+st[0]*s,Y+st[1]*s];return}for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,v=j+b;if(u<0||v<0||u>=n||v>=n||seen[k(u,v)])continue;seen[k(u,v)]=1;if(open(X+u*s,Y+v*s))q.push([u,v])}}}}
+  let m=1e9,to=null;const[px,py,pr]=T.PLAY,ring=Array.from({length:12},(_,i)=>[px+cos(i*PI/6)*(pr+.5),py+sin(i*PI/6)*(pr+.5)]).filter(p=>open(...p));for(const q of[ring,T.DRIVE,...T.WAYS.map(w=>w[0])])for(const p of q){const d=hypot(p[0]-me.x,p[1]-me.y);if(d<m){m=d;to=p}}[me.x,me.y]=to;ctx.say('No place to stand down there. You are on the nearest free ground.',3)};
  let last=-1;
  return{c:[40,400],range:640,live,name:'talav',water,play:GD.play||[],update(dt,now){const me=ctx.cam.position,d=T.far(me.x,-me.z),on=d<200;ride(now);GR.far(on,d);for(const o of live.children)if(o!==water.mesh&&!o.userData.keep)o.visible=on&&(!o.userData.at||hypot(o.userData.at[0]-me.x,o.userData.at[1]+me.z)<o.userData.at[2]);const t=ctx.time();if(t!==last){last=t;water.time(t);TH.time?.(t);GD.time?.(t);LI.time?.(t)}if(!on)return;GR.update?.(dt,now);GD.update?.(dt,now);TH.update?.(dt,now);LI.update(dt,now)}}}
 // ---------------------------------------------------------------- the lake
