@@ -17,12 +17,13 @@ export function bounceBall(b){
 const copy=(a,b)=>{a.x=b.x;a.y=b.y;a.z=b.z;a.vx=b.vx;a.vy=b.vy;a.vz=b.vz;a.sx=b.sx;a.ts=b.ts;return a};
 // Computer player numbers, same meaning as in PingPong-3D (speed, error, reactDelay, aggression, spin, spinRead)
 export const LEVELS={
-  easy:{speed:7.3,error:1.25,reactDelay:.3,aggression:.12,spin:.1,spinRead:.3,k:1.0,name:'Easy'},
+  easy:{speed:7.8,error:1.2,reactDelay:.27,aggression:.16,spin:.1,spinRead:.3,k:1.0,name:'Easy'},
   medium:{speed:12.6,error:.56,reactDelay:.2,aggression:.46,spin:.4,spinRead:.6,k:1.22,name:'Medium'},
-  hard:{speed:15,error:.5,reactDelay:.15,aggression:.7,spin:.5,spinRead:.72,k:1.36,name:'Hard'},
+  hard:{speed:15,error:.47,reactDelay:.15,aggression:.7,spin:.5,spinRead:.72,k:1.36,name:'Hard'},
+  friend:{k:1.12,name:'Friend'},   // a match against a friend: only the speed counts
   club:{speed:9.5,error:1.15,reactDelay:.17,aggression:.6,spin:.5,spinRead:.6,k:1.42,name:'Club'}};
 // ai = [settings of side 1 or null for a person, settings of side 2]
-export function createMatch({ai=[null,LEVELS.medium],winScore=11,winBy=2,rng=Math.random,firstServer=1}={}){
+export function createMatch({ai=[null,LEVELS.medium],winScore=11,winBy=2,rng=Math.random,firstServer=1,net=false}={}){
   const s={phase:'serve',server:firstServer,scores:[0,0],winner:0,ball:{x:0,y:2,z:TABLE.PADDLE_Z,vx:0,vy:0,vz:0,sx:0,ts:0},
     paddles:[{x:0,z:TABLE.PADDLE_Z,vx:0},{x:0,z:-TABLE.PADDLE_Z,vx:0}],lastHitter:0,bounces:0,rallyHits:0,bestRally:0,lastStretch:0,serving:false,plan:null,n:0,events:[]};
   const shot={vx:0,vy:0,vz:0},A={},path={n:0,t0:0,x:new Float32Array(1200),y:new Float32Array(1200),z:new Float32Array(1200),ok:new Uint8Array(1200)};
@@ -50,7 +51,8 @@ export function createMatch({ai=[null,LEVELS.medium],winScore=11,winBy=2,rng=Mat
     const g=(rng()*2-1)*c.spin;s.plan.spin=Math.abs(g)>.45?g:0;s.plan.tx=(rng()*2-1)*(TABLE.WIDTH/2-.5)*(.45+c.aggression*.5)}
   // Where the ball will cross depth z on side p: {t, x, y} or null. Used to place the bat of the person who plays.
   function cross(z){const i0=Math.max(0,s.n-path.t0);let hit=-1;for(let i=i0;i<path.n;i++)if(path.ok[i]&&path.z[i]>=z){hit=i;break}if(hit<0){for(let i=path.n-1;i>=i0;i--)if(path.ok[i]){hit=i;break}}return hit<0?null:{t:(hit-i0)*STEP,x:path.x[hit],y:path.y[hit],z:path.z[hit]}}
-  function award(p,why){s.scores[p-1]++;s.phase='between';s.plan=null;emit('point',p,why);const[a,b]=s.scores;
+  // with net the end of a rally is only reported; the host decides and then calls point()
+  function award(p,why,sure){if(net&&!sure){s.phase='hold';emit('end',p,why);return}s.scores[p-1]++;s.phase='between';s.plan=null;emit('point',p,why);const[a,b]=s.scores;
     if(Math.max(a,b)>=winScore&&Math.abs(a-b)>=winBy){s.phase='over';s.winner=p;emit('over',p);return}
     const t=a+b,deuce=a>=winScore-1&&b>=winScore-1,k=deuce?t%2:Math.floor(t/2)%2;s.server=k?other(firstServer):firstServer}
   const ready=()=>{if(s.phase!=='between'&&s.phase!=='serve')return;s.phase='serve';s.lastHitter=0;s.bounces=0;s.rallyHits=0;s.serving=false;s.plan=null;const b=s.ball;b.vx=b.vy=b.vz=b.sx=b.ts=0};
@@ -87,5 +89,17 @@ export function createMatch({ai=[null,LEVELS.medium],winScore=11,winBy=2,rng=Mat
     const q=other(s.lastHitter);if(!s.bounces)return;
     if(ai[q-1]){const p=s.plan;if(p&&p.player===q&&s.n===p.n){s.plan=null;if(!p.hit){emit('miss',q);return}const c=ai[q-1];s.lastStretch=p.stretch;strike(q,{aim:p.aim,power:p.power,spin:p.spin,tech:p.tech,targetX:p.tx,error:c.error*(1+2*p.stretch*p.stretch)*.55+.3*p.stretch*p.stretch})}return}
     const h=man?.(q);if(!h)return;const sg=q===1?1:-1,dz=b.z*sg-h.z;if(dz<0||dz>1.6||b.y>REACH_Y||b.y<-.6)return;const off=Math.abs(b.x-h.x);if(off>(h.reach||REACH_X))return;s.lastStretch=off/(h.reach||REACH_X);strike(q,h.swing(s.lastStretch))}
+  // ---------- playing with a friend. Each player is side 1 in his own copy; the friend's numbers are turned round the middle of the table.
+  const flip=b=>{b.x=-b.x;b.z=-b.z;b.vx=-b.vx;b.vz=-b.vz;b.sx=-b.sx},keep=()=>({ball:{...s.ball},phase:s.phase,lastHitter:s.lastHitter,bounces:s.bounces,rallyHits:s.rallyHits,serving:s.serving,n:s.n}),back=k=>{const{ball,...o}=k;copy(s.ball,ball);Object.assign(s,o)};let first=null;
+  const mark=()=>{first=keep();s.f0=s.n};
+  // the friend's stroke or serve, worked out here in his own view, so that both computers get the same ball
+  const asFriend=f=>{const e=s.events.length;flip(s.ball);f();flip(s.ball);s.lastHitter=2;for(let i=e;i<s.events.length;i++)s.events[i].a=2;look(1);mark()};
+  const friendHit=w=>asFriend(()=>strike(1,w)),friendServe=a=>{const v=s.server;s.server=1;asFriend(()=>serve(a));s.server=v};
+  // take over a ball the host sent
+  const adopt=(b,hits,serving)=>{copy(s.ball,b);flip(s.ball);Object.assign(s,{phase:'rally',lastHitter:2,bounces:0,rallyHits:hits,serving});look(1);mark()};
+  // go back to step n of this flight. Gives a function to undo it, or false when nobody could hit the ball there
+  const rewind=n=>{const now=keep(),ev=s.events.length;if(!first||n<1||n>1200)return false;back(first);for(let i=0;i<n&&s.phase==='rally';i++)step();s.events.length=ev;const b=s.ball;if(s.phase==='rally'&&s.bounces===1&&b.z<-4.3&&b.z>-11.2&&b.y<REACH_Y&&b.y>-.6)return()=>back(now);back(now);return false};
+  const seed=n=>{let a=n>>>0;rng=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+  const point=(p,why)=>award(p,why,true),setPoint=(p,why,scores,server,over)=>{s.scores[0]=scores[0];s.scores[1]=scores[1];s.server=server;s.plan=null;s.phase=over?'over':'between';s.winner=over?p:0;emit('point',p,why);if(over)emit('over',p)};
   const drain=o=>{const n=s.events.length;for(let i=0;i<n;i++)o[i]=s.events[i];s.events.length=0;return n};
-  return{state:s,step,serve,ready,cross,drain,ai}}
+  return{state:s,step,serve,ready,cross,drain,ai,mark,friendHit,friendServe,adopt,rewind,seed,point,setPoint}}

@@ -8,6 +8,9 @@ import {Rally,SX} from './tt_rally.js';
 import {Carrom} from './tt_carrom.js';
 import {makePlay} from './tt_play.js';
 import {LEVELS} from './tt_engine.js';
+import {room} from '../net/room.js';
+import {store} from '../ui/store.js';
+import {jacket} from '../ui/person.js';
 export async function build(ctx){
   const r=ctx.ROOMS.find(q=>q.id==='gym');if(!r?.g)return null;const[CX,CY]=r.c,rm=buildRoom(ctx,r),{root,env,mats,MIR,mv}=rm,E=Math.PI/2,PP=ctx.PP;
   const live=new THREE.Group();ctx.scene.add(live);live.visible=false;
@@ -71,13 +74,18 @@ export async function build(ctx){
     // two who watch
     const b1=T1.ball;for(const[a,s]of[[W1,0],[W2,1]]){const an=Math.atan2(-b1.z-a.y,b1.x-a.x)-a.f,y=clamp(Math.atan2(Math.sin(an),Math.cos(an)),-1.1,1.1);a.look+=(y-a.look)*Math.min(1,dt*6);a.pitch+=(clamp(Math.atan2((s?1.25:1.6)-b1.y,Math.hypot(a.x-b1.x,a.y+b1.z)),-.4,.4)-a.pitch)*Math.min(1,dt*5)}W1.clip=T1.st==='talk'&&T1.m.state.bestRally&&Math.sin(now)>0?'clap':'idle';W2.lean=.1+.03*Math.sin(now*.5);
     const inGym=seen(-8.6,0,9.5),inTT=seen(6.6,2.5,9.5),gfar=cam.position.x>CX-1;
-    if(inTT||R2||frm<3)tt.update(dt);T1.after();T3.after();R2?.after();
+    if(inTT||R2||frm<3)tt.update(dt);if(R2)duo?.update(dt);T1.after();T3.after();R2?.after();
     if(seen(CARROM[0],CARROM[1],1.6)){car.update(dt,now);cq.update(dt)}else car.update(dt,now);
     gdt+=dt;if((inGym||frm<3)&&(!gfar||frm&1||gdt>.04)){gym(gdt,now);gq.update(gdt);gdt=0;curl.hand('R',dumb[0].matrix);curl.hand('L',dumb[1].matrix);for(const d of dumb)d.matrixWorldNeedsUpdate=true}
     holders.forEach((a,i)=>{if(!a.visible)bats.setMatrixAt(i,Zm);else bats.setMatrixAt(i,batMatrix(a,M))});bats.instanceMatrix.needsUpdate=true;
     [T1.ball,T3.ball,R2?R2.ball:idle].forEach((b,i)=>balls.setMatrixAt(i,M.makeTranslation(b.x,b.y,b.z)));balls.instanceMatrix.needsUpdate=true;blobs();
     // the picture of your own game must use this frame's camera
     mirror()}
+  // ---- a match against a friend: two new bodies that wear what you both chose
+  let duo=null;const swap=(m,o)=>{for(const[i,a]of[[6,o],[7,m]]){all[all.indexOf(holders[i])]=a;holders[i]=a}play.bodies(m,o)},friendSpot={x:tab(1)[0],y:tab(1)[1]-2.6,r:0,label:'Table tennis with a friend',update:play.update,
+    start(){const l=({k,shirt,shorts,tone})=>N(k,{shirt,shorts,tone});duo=new RoomSquad(PP,[l(room.peerLook),l(store.look)],env);for(const s of duo.set)if(s.l[0].k===6)jacket(s.m.material);live.add(duo.g);opp.visible=false;swap(duo.a[1],duo.a[0]);play.start(room)},
+    stop(){play.stop();swap(me,opp);opp.visible=true;live.remove(duo.g);for(const s of duo.set){s.t.dispose();s.m.material.dispose();s.m.customDepthMaterial.dispose();s.m.dispose()}duo=null}};
+  room.games.set('tt',{label:'Table tennis',start(){const G=window.__g;friendSpot.mod||=G.mods.find(m=>m.room==='gym');if(G.room!==r){if(G.room)G.leave();G.enter(r)}G.startMatch(friendSpot)},stop(){const G=window.__g;if(G.match===friendSpot)G.endMatch()}});
   update(.01,.01);
   const spot0={x:tab(1)[0],y:tab(1)[1]-2.6,r:1.9,label:'Play table tennis',start:play.start,update:play.update,stop:play.stop};
   return{room:'gym',live,update,play:[spot0],test:{T1,T3,car,play,tt,gq,cq,rm,all,sweet,me,opp}}}
