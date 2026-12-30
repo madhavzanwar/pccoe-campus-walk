@@ -52,7 +52,7 @@ export function carromPlay(ctx,{car,cq,live,r,look}){
   // ---------- a shot
   const fire=q=>{if(!myTurn())return;q=B.legal(q);if(net()&&!room.host){room.send('cr.shot',{n:B.n,q});Q.push({n:B.n,shot:q,after:null})}else if(net())judge(q);else Q.push({n:B.n,shot:q});press=null;help(false);begin()};
   const begin=()=>{const q=Q[0];D=B.copy();D.ev=[];D.shoot(q.shot);stats.shots++;ph='roll';t=0;acc=0;G.visible=false;noise('disc',.35,q.shot.u,D.S.v,.8);if(ph==='roll')el.st.textContent=''};
-  const settle=()=>{const q=Q[0];if(net()&&!q.after){ph='hold';return}const R=D.finish();if(q.after&&JSON.stringify(D.pack())!==JSON.stringify(q.after)){stats.fixed++;D.load(q.after)}D.ev=null;B=D;D=null;Q.shift();const x=result(R);if(R.own&&!R.foul||R.queen==='covered')snd(hot()||R.side===me,.5);turn();if(x)say(x,2.6)};
+  const settle=()=>{const q=Q[0];if(net()&&!q.after){ph='hold';return}const R=D.finish();if(q.after&&JSON.stringify(D.pack())!==JSON.stringify(q.after)){stats.fixed++;D.load(q.after)}D.ev=null;B=D;D=null;Q.shift();const x=result(R);if(R.own&&!R.foul||R.queen==='covered')snd(hot()||R.side===me,.5);turn();if(x&&!B.over)say(x,2.6)};
   // ---------- sounds
   const noise=(k,g,u,v,rate=1)=>ctx.sfx?.play?.(k,{x:ox+u*flip(),y:oy+v*flip(),g:clamp(g,.02,.6),ref:1.6,rate}),snd=(good,k=1)=>{const f=ctx.beep;f(good?660:330,0,.12,.1*k,'triangle');f(good?880:250,.1,.2,.1*k,'triangle')};
   const sounds=()=>{if(made||!ctx.sfx?.add)return;made=true;const N=()=>Math.random()*2-1,buf=(sr,s,f)=>{const a=new Float32Array(sr*s|0);let l=0;for(let i=0;i<a.length;i++){const x=i/sr,n=N();l+=(n-l)*.25;a[i]=clamp(f(x,n,l),-.9,.9)}return a};

@@ -69,7 +69,7 @@ with sync_playwright() as p:
     REST="()=>K.busy===0&&['aim','think','over'].includes(K.phase)?JSON.stringify(K.board.pack()):''";same=diff=0;last=-1;t0=time.time();over=False
     # END=1: the test puts a nearly finished board, so that the end and the new board are tested too
     if os.environ.get('END'):
-      A.wait_for_timeout(500);A.evaluate("()=>{const b=new __core.Board(0,0);b.queen=0;b.P.forEach((p,i)=>{if(i!==1&&i<9)p.in=true});b.P[1].u=.25;b.P[1].v=.2;K.host(b.pack())}");A.wait_for_timeout(800)
+      A.wait_for_timeout(500);A.evaluate("()=>{const b=new __core.Board(0,0);b.queen=0;b.P.forEach((p,i)=>{if(i!==1&&i!==2)p.in=true});b.P[1].u=.29;b.P[1].v=.28;b.P[2].u=-.29;b.P[2].v=-.12;K.host(b.pack())}");A.wait_for_timeout(800)
     while time.time()-t0<BOTH and not over:
       a,z=A.evaluate(REST),B.evaluate(REST)
       if a and z:

@@ -18,3 +18,6 @@ Easier than the official rules: no penalty of the whole board, no time limit, no
 Messages cr.ready, cr.new, cr.aim (live, may get lost), cr.shot (guest to host), cr.res (host: shot and all places), cr.again. The host plays the guest's shot himself and refuses a shot out of turn. Everything is checked for type and range.
 ## Guesses
 Sizes and weights are normal carrom sizes; sliding (0.95 m/s2) and bounce are chosen by feeling. Power of the levels: see LEVELS in carrom_core.js.
+## Tested and not tested
+Tested: 200 computer boards in node; mouse and finger (6 shots each); boards to the end against Easy, Medium and Hard with shots given by code; two pages, 31 + 10 shots by mouse with the same places after each; end of a board and a new board together (that board was set up nearly finished).
+Not tested: a whole match by hand, the real internet, a real phone, sound by ear, speed on a normal computer, lost messages.
