@@ -3,7 +3,7 @@
 // bash slot.sh python3 tools/shot.py '[{"js":"@repeat_test.js","w":500},{"js":"setTimeout(()=>location.reload(),50);1","w":5000},{"js":"@repeat_test.js","w":8000},{"js":"@repeat_test.js","w":500}]'
 (async()=>{try{
 const W=ms=>new Promise(r=>setTimeout(r,ms));while(!window.__g)await W(300);const G=window.__g,$=i=>document.getElementById(i);
-if(!$('start').hidden)$('play').click();await W(1500);G.stop();G.R.render=()=>{};
+for(let i=0;i<200&&!$('start').hidden;i++){$('play').click();await W(1000)}if(!$('start').hidden)return'STOP the game did not start';G.stop();G.R.render=()=>{};
 const{bag,keep}=await import('/fun/talk.js'),{REWARD:R}=await import('/fun/money.js'),phase=+sessionStorage.phase||1,bad=[],log=[];
 const mod=k=>G.mods.find(m=>m.test&&k in m.test),J=mod('throwIn').test,CM=mod('attend'),D=mod('bite').test,me=G.me;
 const box=()=>[...document.querySelectorAll('#talk button')],pick=re=>{const b=box().find(b=>re.test(b.textContent));b?.click();return b},shut=()=>{for(let i=0;i<6&&box().length;i++)box().at(-1).click()};
@@ -16,7 +16,7 @@ const at=(x,y)=>{me.x=x;me.y=y;me.mode='walk';me.v=0;run(jm,2)},first=phase!==2;
 shut();G.setTime(0);
 // deliveries: every student, three times each, through the button and with a double click
 for(let i=0;i<J.JOBS.length;i++){const[id,what]=J.JOBS[i],from=J.P[id][1];
-  const v=paid(/elivery$/,()=>{for(let k=0;k<3;k++){J.state().run&&J.arrive();at(...from);quiet();click();if(pick(/Yes/)){const to=J.P[J.state().run.to][1];at(...to);click()}shut()}});
+  const v=paid(/^(Late delivery|Delivery)$/,()=>{for(let k=0;k<3;k++){J.state().run&&J.arrive();at(...from);quiet();click();if(pick(/Yes/)){const to=J.P[J.state().run.to][1];at(...to);click()}shut()}});
   eq('delivery '+id,v,first?R.job:0);has('student '+id+' after',msg(),/already helped/i)}
 // lost wallet
 eq('wallet',paid(/^Lost wallet/,()=>{for(let k=0;k<3;k++){quiet();J.found();pick(/guard/);J.hand();J.hand();shut()}}),first?R.wallet:0);has('guard after',msg(),/already helped/i);
@@ -33,7 +33,6 @@ quiet();{D.life(.05,true);const d=D.dogs[0];eq('outran dog',paid(/^Outran/,()=>{
 // a coin on the road and a blue coin: once, and again only after 10 minutes, also when the page was loaded again
 for(const c of[CM.test.C.find(c=>c.v===R.coin),CM.test.C.find(c=>c.v>R.coin)]){const want=phase===2?0:c.v;
   if(phase===2&&!(c.off>0))bad.push('a collected coin is back on the road after loading: '+c.v);
-  log.push('coin state '+JSON.stringify([c.off,$('start').hidden,!!G.match,!!G.room,me.mode,$('hud').className,!!bag.recent['coin'+c.i]]));
   eq('road coin '+c.v,paid(/oin/,()=>{for(let k=0;k<3;k++){me.x=c.x;me.y=c.y;me.mode='walk';run(CM,2);c.off=0;me.x=c.x+30;run(CM,1)}}),want)}
 // jobs from the list: once
 eq('job thali',paid(/^Job: Eat/,()=>{for(let i=0;i<3;i++)dispatchEvent(new CustomEvent('campus',{detail:'thali'}))}),first?25:0);
