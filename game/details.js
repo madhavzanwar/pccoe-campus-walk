@@ -11,7 +11,7 @@ export const PALMS=[...row('hostel',7,4.5,3.2),...row('sbp',2,7,5.2),[61,-46],[6
 // round bushes [x,y,size,colour]: g green, r red leaves, p pink flowers
 export const BUSHES=[...row('poly',2,1.4,1.3,.05,.45).map(q=>[...q,.13,'r']),...row('sports',3,1.2,5.6,0,.24).map((q,i)=>[...q,.16,i%3?'g':'r']),...row('sports',3,1.2,5.6,.78,1).map((q,i)=>[...q,.16,i%3?'g':'r']),...row('mech',6,1.3,1.2,.36,.58).map(q=>[...q,.15,'g']),...row('academic',25,1.3,1.2).map(q=>[...q,.16,'g']),...row('academic',21,1.3,1.2).map(q=>[...q,.16,'g']),...row('central',9,2.2,1.6,.05,.3).map(q=>[...q,.24,'p']),[37,12.2,.3,'p'],[39,10,.28,'p']];
 export const CARS=[...row('mech',6,3,8.6,.3,.64).map(q=>[...q,.13]),...row('boys',2,3.2,7,.08,.42).map(q=>[...q,1.8]),[62,146,.3],[70,148.6,.3],[90,151,.2]];
-export const SCOOTS=[...row('poly',3,.85,4.6),...row('long',2,.9,3.4,.12,.4),...row('central',0,.9,-2.4,.55,.92),...row('boys',2,.9,1.7,.55,.92),...row('mech',9,.9,3)].map((q,i)=>[...q,-.7+(i%5)*.04]);
+export const SCOOTS=[...row('poly',3,.85,4.6),...row('long',2,.9,3.4,.12,.4),...row('central',0,.9,-2.4,.55,.92),...row('boys',2,.9,1.7,.62,.99),...row('mech',9,.9,3)].map((q,i)=>[...q,-.7+(i%5)*.04]);
 
 export function addDetails({scene,pr,ln,solids,M,RED}){
   const box=(...a)=>pr.box(...a),board=(q,h,n,w,H,o)=>{const m=sign('',w,H,o);m.position.set(q[0],h,-q[1]);m.rotation.y=Math.atan2(n[0],-n[1]);scene.add(m);return m},wallSign=(s,f,h,d,w,H,o)=>scene.add(hang(sign('',w,H,o),s.a,s.b,f,h,d));
@@ -52,7 +52,7 @@ export function addDetails({scene,pr,ln,solids,M,RED}){
   // Girls hostel walk, hostel 2 number
   {const s=side('hostel',7);for(let k=0;k<s.l/.8;k++)for(let j=0;j<3;j++)if((k+j)%2)ln.box(...s.P(0,k*.8+.4,1+j*.8),.045,s.u,.76,.76,.004,j%2?'#8d8f90':'#a5503c');for(let k=0;k<5;k++)pot(...s.P(.1+k*.2,0,.9));const t=side('tower',1);wallSign(t,.5,2.75,2.45,.9,.7,{bg:C.blue,ink:'#e0392b',lines:['10']})}
   // Boys hostel: brown podium with balcony and round tables, diamond paving, white railing, planter
-  for(const i of[2,0]){const s=side('boys',i),L=s.l-2;box(...s.P(.5,0,2),3.7,s.u,L,4,.45,'#7a4a33',true);for(let k=0;k<=12;k++)box(...s.P(.5,-L/2+.4+k*(L-.8)/12,3.6),0,s.u,.5,.5,3.7,'#7a4a33');box(...s.P(.5,0,.4),0,s.u,L,.1,3.7,'#3b3f42');rail([s.P(.5,-L/2+.2,3.8),s.P(.5,L/2-.2,3.8)],4.15);for(let k=0;k<7;k++){const q=s.P(.5,-L/2+4+k*(L-8)/6,2.2);pr.cyl(...q,4.15,.05,.72,'#777777',6);pr.cyl(...q,4.87,.55,.05,'#efefec',16)}for(let k=0;k<L/2.4;k++){const q=s.P(.5,-L/2+1.2+k*2.4,6);for(const r of[.785,-.785]){const v=[s.u[0]*Math.cos(r)-s.u[1]*Math.sin(r),s.u[0]*Math.sin(r)+s.u[1]*Math.cos(r)];ln.box(...q,.045,v,3,.14,.004,'#9c3b30')}}}
+  for(const i of[2,0]){const s=side('boys',i),L=s.l-2;box(...s.P(.5,0,2),3.7,s.u,L,4,.45,'#7a4a33',true);for(let k=0;k<=12;k++)if(k!==6)box(...s.P(.5,-L/2+.4+k*(L-.8)/12,3.6),0,s.u,.5,.5,3.7,'#7a4a33');box(...s.P(.5,0,.4),0,s.u,L,.1,3.7,'#3b3f42');rail([s.P(.5,-L/2+.2,3.8),s.P(.5,L/2-.2,3.8)],4.15);for(let k=0;k<7;k++){const q=s.P(.5,-L/2+4+k*(L-8)/6,2.2);pr.cyl(...q,4.15,.05,.72,'#777777',6);pr.cyl(...q,4.87,.55,.05,'#efefec',16)}for(let k=0;k<L/2.4;k++){const q=s.P(.5,-L/2+1.2+k*2.4,6);for(const r of[.785,-.785]){const v=[s.u[0]*Math.cos(r)-s.u[1]*Math.sin(r),s.u[0]*Math.sin(r)+s.u[1]*Math.cos(r)];ln.box(...q,.045,v,3,.14,.004,'#9c3b30')}}}
   {const s=side('boys',0);rail([s.P(.02,0,8.2),s.P(.98,0,8.2)],0);const t=side('boys',2),q=t.P(.5,0,9);pr.cyl(...q,0,1.7,.55,'#a9a79f',20);pr.cyl(...q,.55,1.5,.04,'#5d4632',20);solids.push([[q[0]-1.3,q[1]],[q[0]+1.3,q[1]]]);for(let k=0;k<8;k++)pot(q[0]+Math.cos(k*.785)*1,q[1]+Math.sin(k*.785)*1,.9)}
   // Raised terrace with four steps in front of the Architecture college
   {const s=side('central',9);for(let k=0;k<4;k++)box(...s.P(.5,0,2.6+k*.36),0,s.u,s.l-3,5.2+k*.72,.52-k*.13,k%2?'#b3aea1':'#bfbaad');
@@ -83,18 +83,18 @@ export const UNIFORM=[{shirt:'#a9bfe0',shorts:'#1b2340'},{shirt:'#a9bfe0',shorts
 export const ROOMS=[
 {id:'lib',name:'Central library and reading hall',at:['academic',29,.5,4],w:40,d:24,h:3.7,wall:'#efe9dc',floor:'#59625c',note:'Grey racks, yellow issue counter, white tables with yellow edges, red curtains'},
 {id:'lrdc',name:'LRDC hall',at:['mech',6,.27,5],w:20,d:26,h:5,wall:'#c9a57a',floor:'#7b3a34',note:'Maroon chairs and a red stage wall'},
-{id:'admin',name:'Admin office',at:['office',3,.5,7.6],w:24,d:13,h:3.6,wall:'#efe2c2',floor:'#5c6562',note:'Cream corridor with service windows, teal office behind'},
+{id:'admin',name:'Admin office',at:['office',3,.5,5],w:24,d:13,h:3.6,wall:'#efe2c2',floor:'#5c6562',note:'Cream corridor with service windows, teal office behind'},
 {id:'sport',name:'Badminton hall',at:['sports',3,.5,4.6],w:20.5,d:40,h:7.4,wall:'#4f9ad6',floor:'#d9b98c',note:'Four courts. The first one is free, walk up to it to play',own:1},
-{id:'gym',name:'Hostel top floor: gym and table tennis',at:['boys',2,.5,5.4],w:30,d:16,h:3.4,wall:'#f0ece0',floor:'#8d9294',note:'Gym, table tennis and carrom',own:1},
-{id:'mess',name:'Boys mess and lobby',at:['boys',2,.5,5.4],w:32,d:18,h:3.8,wall:'#f0e8d2',floor:'#bdbab0',note:'Steel tables with fixed stools'},
+{id:'gym',name:'Gym and table tennis (boys hostel top floor)',pick:'Gym and table tennis (lift to top floor)',exit:'Take the lift down (E)',at:['boys',2,.5,6.2],w:30,d:16,h:3.4,wall:'#f0ece0',floor:'#8d9294',note:'Gym, table tennis and carrom',own:1},
+{id:'mess',name:'Boys mess and lobby',at:['boys',2,.5,6.2],w:32,d:18,h:3.8,wall:'#f0e8d2',floor:'#bdbab0',note:'Steel tables with fixed stools'},
 {id:'cs',name:'Computer Science study hall',at:['hostel3',9,.52,5.6],w:26,d:16,h:3.6,wall:'#f3f3ef',floor:'#e2dfd6',note:'Long white tables, frosted glass doors'},
 {id:'sem',name:'Seminar hall, Building 9',at:['mech',6,.27,5],w:18,d:24,h:4.6,wall:'#f3efe4',floor:'#c9c4b6',note:'Brown wood stage wall and gold curtains'},
 {id:'bat',name:'Battery lab 9413LA',at:['mech',6,.27,5],w:16,d:12,h:3.5,wall:'#efe3c2',floor:'#eceae4',note:'Electric scooter, black benches, fast charger'},
 {id:'shop',name:'Mechanical workshop',at:['mech',6,.27,5],w:26,d:16,h:5.4,wall:'#e6dfca',floor:'#8f9190',note:'Lathes, milling centre and an engine test bench'},
 {id:'phy',name:'Physics lab 6417LA',at:['academic',29,.5,4],w:18,d:12,h:3.5,wall:'#5fa9a5',floor:'#d9d5c9',note:'Teal walls and long white benches'},
-{id:'it',name:'IT lab 5309LA',at:['office',3,.5,7.6],w:18,d:13,h:3.4,wall:'#f1ecdc',floor:'#d8d4c8',note:'Lime and teal dividers between computers'},
+{id:'it',name:'IT lab 5309LA',at:['office',3,.5,5],w:18,d:13,h:3.4,wall:'#f1ecdc',floor:'#d8d4c8',note:'Lime and teal dividers between computers'},
 {id:'clab',name:'Computer lab 6105LA',at:['academic',29,.5,4],w:24,d:15,h:3.6,wall:'#f1e8d4',floor:'#97a196',note:'Long rows of computers under exposed beams'},
-{id:'arch',name:'Architecture studio',at:['central',1,.5,3.6],w:22,d:14,h:3.7,wall:'#f2f2ee',floor:'#d5d2c8',note:'White drawing tables and a painted skyline'},
+{id:'arch',name:'Architecture studio',at:['central',1,.25,4],w:22,d:14,h:3.7,wall:'#f2f2ee',floor:'#d5d2c8',note:'White drawing tables and a painted skyline'},
 {id:'s403',name:'Seminar hall 403, SBPIM',at:['sbp',2,.5,5],w:18,d:16,h:3.8,wall:'#f3ecdb',floor:'#bdb5a4',note:'Orange ceiling and blue curtains'},
 {id:'innov',name:'Innovation centre',at:['mech',6,.27,5],w:18,d:14,h:4.4,wall:'#eceae2',floor:'#8f9496',note:'Student built buggy'}];
 // one picture with rows of book spines, used on every rack. Rows 0-3 colour blocks, 4-6 mixed, 7 magazines
@@ -111,7 +111,7 @@ export function buildRooms(scene,M,solids){
     B.flat([[X-W,Y-D],[X+W,Y-D],[X+W,Y+D],[X-W,Y+D]],.05,r.floor);if(r.id!=='sport')B.flat([[X-W,Y-D],[X+W,Y-D],[X+W,Y+D],[X-W,Y+D]],H,'#f1efe8',[],true);
     q(-W,-D,W,-D,0,H,[0,1,0],r.wall);q(-W,D,W,D,0,H,[0,-1,0],r.wall);q(-W,-D,-W,D,0,H,[1,0,0],r.wall);q(W,-D,W,D,0,H,[-1,0,0],r.wall);for(const y of[-D,D])b(0,y,.05,r.w,.08,.14,'#6e6a60');for(const x of[-W,W])b(x,0,.05,.08,r.d,.14,'#6e6a60');
     // way out
-    b(0,-D+.05,.05,2.4,.1,2.4,'#3a2a1e');b(-.56,-D+.12,.1,1.05,.06,2.25,'#8a5a36');b(.56,-D+.12,.1,1.05,.06,2.25,'#8a5a36');txt(0,-D+.16,2.75,1.6,.35,[0,1],{bg:'#1f7a4a',ink:'#ffffff',lines:['EXIT']});
+    if(r.id!=='gym'){b(0,-D+.05,.05,2.4,.1,2.4,'#3a2a1e');b(-.56,-D+.12,.1,1.05,.06,2.25,'#8a5a36');b(.56,-D+.12,.1,1.05,.06,2.25,'#8a5a36');txt(0,-D+.16,2.75,1.6,.35,[0,1],{bg:'#1f7a4a',ink:'#ffffff',lines:['EXIT']})}
     const bk={p:[],n:[],u:[],i:[]},F=new Batch(),
       // books on one shelf face: from x,y along w, facing n
       books=(x,y,w,l,h,k,n,row)=>{const o=bk.p.length/3,t=((o*37)%5)/8,U=[t,Math.min(1,t+l/3.6)],a=[X+x-w[0]*l/2,Y+y-w[1]*l/2],e=[X+x+w[0]*l/2,Y+y+w[1]*l/2];for(const[q,z,c,d]of[[a,h,U[0],0],[e,h,U[1],0],[e,h+k,U[1],1],[a,h+k,U[0],1]]){bk.p.push(q[0],z,-q[1]);bk.n.push(n[0],0,-n[1]);bk.u.push(c,1-(row+1-d)/8+.002)}const cr=w[0]*n[1]-w[1]*n[0];bk.i.push(...(cr<0?[0,1,2,0,2,3]:[0,2,1,0,3,2]).map(j=>o+j))},
