@@ -134,6 +134,8 @@ function teacher(ctx){const{scene,PP,me,solids}=ctx,line_=(k,o)=>{const p=WALK[k
   const room_=(x,y)=>still.every(e=>{const d=hypot(e.x-x,e.y-y);return d>.65||d>hypot(e.x-a.x,e.y-a.y)});
   const P=person(PP,scene,{k:3,x:at(A)[0],y:at(A)[1],tone:.5,shirt:'#dfe8f2',shorts:'#23262d'}),a=P.a,S=solids.filter(([c,d])=>WALK.some(w=>hypot((c[0]+d[0])/2-w[0],(c[1]+d[1])/2-w[1])<30));
   teacherHead(P);
+  // hands and arms get the skin colour of the modelled head
+  {const was=P.skin(),t=a.tone,to=new THREE.Color('#b78360'),k=1;for(const q of P.sq.set){const g=q.m.geometry.attributes.skin;g.setXYZ(0,to.r/was.r*(1-.42*t)*k,to.g/was.g*(1-.56*t)*k,to.b/was.b*(1-.66*t)*k);g.needsUpdate=true}}
   {const red=mat('#8d1f2b',{roughness:.55}),tie=new THREE.Group(),y0=P.at('Neck').y-.045;for(let k=0;k<7;k++){const y=y0-.03-k*.05,z=P.out(0,y)+.012,w=.034+k*.0065;tie.add(box(w,.056,.008,red,0,y,z))}tie.add(box(.042,.036,.02,red,0,y0+.012,P.out(0,y0)+.012));
    const Y=y0-.15,X=.1,z=P.out(X,Y)+.006;tie.add(box(.085,.095,.006,mat('#cfdae6'),X,Y,z),rod(.005,.075,mat('#1d3f94',{roughness:.3}),X+.018,Y+.045,z+.008),rod(.005,.075,mat('#b3202a',{roughness:.3}),X+.003,Y+.045,z+.008));P.on('Spine2',tie);
    const file=new THREE.Group();file.add(box(.035,.33,.25,mat('#2f5f9e')),box(.026,.315,.256,mat('#f2efe6'),0,.002,.004));file.position.set(max(...P.body.filter(r=>abs(r.y-1.12)<.05).map(r=>r.x))+.03,1.1,.05);file.rotation.z=-.05;P.on('Spine1',file)}
