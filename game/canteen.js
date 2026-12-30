@@ -7,7 +7,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {Squad,local,ease,clamp} from './athlete.js';
 import {dress} from './uniform.js';
-import {spend,eat,PRICE} from './fun/money.js';
+import {spend,eat,PRICE,FOOD_ENERGY,full,coffeeBoost} from './fun/money.js';
 const O=[-8.6,-25],AX=[.652,.758],AZ=[.758,-.652],F=.135,PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const toMap=(x,z)=>[O[0]+AX[0]*x+AZ[0]*z,O[1]+AX[1]*x+AZ[1]*z];
 const heading=(dx,dz)=>Math.atan2(AX[1]*dx+AZ[1]*dz,AX[0]*dx+AZ[0]*dz);
@@ -367,20 +367,22 @@ live.visible=all.visible=false;setLight();
 const big=base.children.filter(m=>m.geometry.attributes.position.count>12000);let far=false;
 ctx.near2.push(()=>{const c=ctx.cam.position,q=toMap(26,15),f=Math.hypot(c.x-q[0],-c.z-q[1])>130&&c.y<30;if(f!==far){far=f;for(const m of big)f?m.layers.disable(0):m.layers.enable(0)}});
 const shown={get visible(){return live.visible},set visible(v){if(v===live.visible)return;live.visible=all.visible=v;if(!v){rU.kR.value=0;for(const l of lamps)l.intensity=0}}};
-// Food is paid with game coins (fun/money.js), no real money. [words on the button, price name, energy, extra event]
-const FOOD={coffee:['Coffee','coffee',10],tea:['Tea','tea',10],maggi:['Maggi','maggi',20,'maggi'],pasta:['Pasta','pasta',45],puff:['Veg puff','puff',20],chips:['Chips','chips',20],cold:['Cold drink','coldDrink',10],water:['Water','water',10],
-  meal:['Meal','meal',45],samosa:['Samosa','samosa',20],vada:['Vada pav','vadaPav',20],sandwich:['Sandwich','sandwich',20]};
+// Food is paid with game coins (fun/money.js), no real money. [words on the button, price name, extra event]
+// the energy each one gives is in money.js (FOOD_ENERGY, by price name)
+const FOOD={coffee:['Coffee','coffee'],tea:['Tea','tea'],maggi:['Maggi','maggi','maggi'],pasta:['Pasta','pasta'],puff:['Veg puff','puff'],chips:['Chips','chips'],cold:['Cold drink','coldDrink'],water:['Water','water'],
+  meal:['Meal','meal'],samosa:['Samosa','samosa'],vada:['Vada pav','vadaPav'],sandwich:['Sandwich','sandwich']};
 const shop=(x,z,label,items)=>{const [mx,my]=toMap(x,z);return{x:mx,y:my,r:2,label,
  start(){
   const panel=document.createElement('section');
   panel.setAttribute('aria-label',label);
-  Object.assign(panel.style,{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(360px,calc(100% - 32px))',boxSizing:'border-box',padding:'22px',borderRadius:'14px',background:'#f5f5f0',color:'#16202e',pointerEvents:'auto'});
+  Object.assign(panel.style,{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(360px,calc(100% - 32px))',boxSizing:'border-box',maxHeight:'calc(100% - 16px)',overflow:'auto',padding:'22px',borderRadius:'14px',background:'#f5f5f0',color:'#16202e',pointerEvents:'auto'});
   const title=document.createElement('h2');title.textContent=label;title.style.marginTop='0';panel.append(title);
   const note=document.createElement('p');note.textContent='Paid with your game coins, not real money. The menu is a guess.';panel.append(note);
   const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Choose something.';
-  for(const id of items){const[name,key,food,extra]=FOOD[id],cost=PRICE[key],button=document.createElement('button');button.textContent=`${name}, ${cost} coins`;button.style.margin='4px';
+  for(const id of items){const[name,key,extra]=FOOD[id],cost=PRICE[key],food=FOOD_ENERGY[key],button=document.createElement('button');button.textContent=`${name}, ${cost} coins, +${food} energy${id==='coffee'?' and speed':''}`;button.style.margin='4px';
    // the second click of a double click does not pay again; nothing is given when spend() says no
-   button.onclick=e=>{if(e.detail>1)return;if(!dispatchEvent(new CustomEvent('ordering',{cancelable:true,detail:{id}}))){status.textContent=window.__g?.outOf||'Sold out.';return}if(!spend(cost,name)){status.textContent=`Not enough coins for ${name}.`;return}eat(food);status.textContent=`${name}: paid ${cost} coins. Enjoy!`;ctx.say(`${name}, ${cost} coins. Enjoy!`,3);dispatchEvent(new CustomEvent('ordered',{detail:{label,name}}));for(const ev of[id==='coffee'?'coffee':label==='Food counter'?'food':null,extra])if(ev)dispatchEvent(new CustomEvent('campus',{detail:ev}))};panel.append(button)}
+   button.onclick=e=>{if(e.detail>1)return;if(full()){status.textContent='You are full. Keep your coins for later.';return}if(!dispatchEvent(new CustomEvent('ordering',{cancelable:true,detail:{id}}))){status.textContent=window.__g?.outOf||'Sold out.';return}if(!spend(cost,name)){status.textContent=`Not enough coins for ${name}.`;return}eat(food);if(id==='coffee')coffeeBoost();status.textContent=`${name}: paid ${cost} coins. Enjoy!`;ctx.say(`${name}, ${cost} coins. Enjoy!`,3);dispatchEvent(new CustomEvent('ordered',{detail:{label,name}}));for(const ev of[id==='coffee'?'coffee':label==='Food counter'?'food':null,extra])if(ev)dispatchEvent(new CustomEvent('campus',{detail:ev}))};panel.append(button)}
+  if(innerHeight<481){/* phone held sideways: wider and tighter, so all buttons show */panel.style.width='min(600px,calc(100% - 32px))';panel.style.padding='8px 16px';for(const q of[title,note,status])q.style.margin='4px 0'}
   panel.append(status);const close=document.createElement('button');close.textContent='Back to campus';close.onclick=()=>ctx.endMatch();panel.append(close);ctx.ui.append(panel);panel.querySelector('button').focus();
  },update(){},stop(){ctx.cv.focus()}}};
 ctx.foodShop=(x,y,label,items)=>Object.assign(shop(0,0,label,items),{x,y});// the hostel canteen (girlscanteen.js) sells the same food
