@@ -1,4 +1,6 @@
 # Who does what (this replaces the job list in HANDOVER.md)
+
+**Paused on 30 December. The owner wants Claude A to continue every open job below. Others: please do not start them or change their branches.**
 | Job | Branch | Who | Merged |
 |---|---|---|---|
 | Badminton | s-badminton | Claude | [x] |
@@ -8,14 +10,15 @@
 | Gym, table tennis, carrom (moved to Claude on 29 December, the owner asked) | s-tabletennis | Claude | [x] |
 | Cricket and kabaddi improvements (moved to Claude on 30 December, the owner asked) | cricket, kabaddi | Claude | [x] |
 | Screens and menus | ui-screens | Codex | [x] |
-| Play badminton and table tennis with a friend, room code (moved to Claude A on 30 December, the owner asked) | a-friends-tt, a-friends-badminton | Claude A | [ ] |
-| Hostel door and lift, signboards, map name for the gym | a-signs | Claude A | [ ] |
-| Campus sounds | a-sounds | Claude A | [ ] |
-| People in uniform, scooter must not ride through people | people | Claude | [ ] |
-| Better vehicles everywhere, old blue student car | vehicles | Claude | [ ] |
-| Academic benches, covered drain with parked bikes behind Mechanical, remove open gym | places | Claude | [ ] |
-| Railway line, train and train sound outside gate 3 | railway | Claude | [ ] |
-| Ganesh Talav outside gate 4 | talav | Claude | [ ] |
+| Play badminton and table tennis with a friend, room code (moved to Claude A on 30 December, the owner asked) | a-friends-tt, a-friends-badminton | Claude A only, paused | [ ] |
+| Hostel door and lift, signboards, map name for the gym | a-signs | Claude A | [x] |
+| Campus sounds | a-sounds | Claude A only, paused | [ ] |
+| People in uniform, scooter must not ride through people | people | Claude A only, paused, half done | [ ] |
+| Better vehicles everywhere, old blue student car | vehicles | Claude A only, paused, half done | [ ] |
+| Academic benches, covered drain with parked bikes behind Mechanical, remove open gym | places | Claude A only, paused, half done | [ ] |
+| Railway line, train and train sound outside gate 3 | railway | Claude A only, paused, half done | [ ] |
+| Underground parking under the sports complex, side gate of the Academic Building to study hall and library | parking | Claude A only, paused, just begun | [ ] |
+| Ganesh Talav outside gate 4 | talav | Claude A only, paused, half done | [ ] |
 
 Before every merge: pull main, keep both sides' changes, test, push. Never force push.
 Prompts: docs/PROMPT_CLAUDE.md and docs/PROMPT_CODEX.md
