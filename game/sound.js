@@ -129,7 +129,7 @@ export function campusSound({traffic=[]}={}){
   if(m.mode==='ride'&&T.play&&!T.tour&&!G.match){const s=abs(m.v);want('mine','engine',.15+min(.17,s*.014),{bus:'out',rate:.85+s*.145,lp:1300+s*260,tc:.12,steady:1})}
   if(fly&&!T.tour)want('drone','drone',.1+min(.05,(m.v||0)*.002),{rate:1+min(.22,(m.v||0)*.006)+(G.key.Space?.08:0)-(G.key.KeyC?.06:0),tc:.25,lp:5200,steady:1});
   // rooms
-  if(r){want('air','air',r.id==='sport'?.06:.05,{bus:'ins'});if(/^(cs|it|clab|bat|admin|sem|lrdc)$/.test(r.id))want('hum','hum',.05,{bus:'ins',rate:1.5,lp:900});if(r.id==='mess'){want('people','crowd',.13,{bus:'ins',rate:.9,lp:3000});want('people2','crowd',.08,{bus:'ins',rate:1.08,pan:.4,lp:2200});if(now('mess',2.4,dt))play('plates',{x:r.c[0]+R(-12,12),y:r.c[1]+R(-7,7),g:R(.08,.22)})}}
+  if(r){want('air','air',r.id==='sport'?.06:.05,{bus:'ins'});if(/^(cs|it|clab|bat|admin|sem|lrdc)$/.test(r.id))want('hum','hum',.05,{bus:'ins',rate:1.5,lp:900});if(r.id==='mess'||r.id==='gcan'){want('people','crowd',.13,{bus:'ins',rate:.9,lp:3000});want('people2','crowd',.08,{bus:'ins',rate:1.08,pan:.4,lp:2200});if(now('mess',2.4,dt))play('plates',{x:r.c[0]+R(-12,12),y:r.c[1]+R(-7,7),g:R(.08,.22)})}}
   else canteen(dt,time,high);
   if(r?.id==='gym')safe(()=>gym(dt));if(!r)safe(()=>grounds(dt));
   // the bell for the next class, every ten minutes in the day

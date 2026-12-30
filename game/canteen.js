@@ -383,6 +383,7 @@ const shop=(x,z,label,items)=>{const [mx,my]=toMap(x,z);return{x:mx,y:my,r:2,lab
    button.onclick=e=>{if(e.detail>1)return;if(!dispatchEvent(new CustomEvent('ordering',{cancelable:true,detail:{id}}))){status.textContent=window.__g?.outOf||'Sold out.';return}if(!spend(cost,name)){status.textContent=`Not enough coins for ${name}.`;return}eat(food);status.textContent=`${name}: paid ${cost} coins. Enjoy!`;ctx.say(`${name}, ${cost} coins. Enjoy!`,3);dispatchEvent(new CustomEvent('ordered',{detail:{label,name}}));for(const ev of[id==='coffee'?'coffee':label==='Food counter'?'food':null,extra])if(ev)dispatchEvent(new CustomEvent('campus',{detail:ev}))};panel.append(button)}
   panel.append(status);const close=document.createElement('button');close.textContent='Back to campus';close.onclick=()=>ctx.endMatch();panel.append(close);ctx.ui.append(panel);panel.querySelector('button').focus();
  },update(){},stop(){ctx.cv.focus()}}};
+ctx.foodShop=(x,y,label,items)=>Object.assign(shop(0,0,label,items),{x,y});// the hostel canteen (girlscanteen.js) sells the same food
 const play=[shop(7.2,17.4+KZ,'Coffee shop',['coffee','tea','maggi','pasta','puff']),shop(9.25,17.2,'Vending machine',['chips','cold','water']),shop(46.7,12.8,'Food counter',['meal','samosa','vada','sandwich'])];
 return{c:toMap(26,15),range:62,live:shown,update,play,test:{WK,ST,HOLD,act,step,poseW,walkS,statS,toMap,atC,LP}}
 }
