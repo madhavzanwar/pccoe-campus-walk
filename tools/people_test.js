@@ -19,7 +19,7 @@ const folk=B.people.filter(p=>p.q),stand=B.people.filter(p=>!p.q),any=l=>()=>l[M
 me.x=80;me.y=90;G.mode('walk');for(let i=0;i<20;i++)frame(.05);
 const spec=G.squads.filter(q=>{let o=q.g;while(o.parent&&o.visible)o=o.parent;return o.isScene}).flatMap(q=>q.a).filter(a=>a.x<600);
 const go=(x,y)=>{G.mode('walk');me.x=x;me.y=y;for(let i=0;i<4;i++)frame(.05)};
-out.rideWalkers=run(true,any(folk),40);out.rideStanding=run(true,any(stand),40);go(80,90);out.rideSports=run(true,any(spec),20);await wait(5);
+out.rideWalkers=run(true,any(folk),40);out.rideStanding=run(true,any(stand),40);go(80,90);out.rideSports=run(true,any(spec),60);await wait(5);
 out.walkWalkers=run(false,any(folk),30);out.walkStanding=run(false,any(stand),30);
 const rm={runs:0,passes:0,stuck:0};for(const q of G.ROOMS){const l=[...(q.sq?.a||[])];G.mode('walk');G.enter(q);for(let i=0;i<3;i++)frame(.03);B.gather();const L=l.length?l:G.squads.flatMap(s=>s.a).filter(a=>Math.abs(a.x-q.c[0])<q.w/2&&Math.abs(a.y-q.c[1])<q.d/2&&a.visible!==false);if(L.length){const s=run(false,any(L),5,q);for(const k of['runs','passes','stuck'])rm[k]+=s[k];if(s.passes)(rm.where||=[]).push([q.id,...s.where])}G.leave()}out.rooms=rm;
 // 50 long random walks in crowded places. After each one the player must still be able to go somewhere

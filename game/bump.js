@@ -29,6 +29,9 @@ export function bump(g){
   // turning on the spot, or a player of a match running into you: make room at once, else turn back
   const settle=dt=>{for(let i=0;i<4;i++){let hit=null,c=-.002;for(const p of near){const q=gap(me.x,me.y,p);if(q<c){c=q;hit=p}}if(!hit)break;const x=me.x,y=me.y,[nx,ny]=away(hit),d=riding()?-c+.001:min(-c,dt*7);me.x+=nx*d;me.y+=ny*d;
       if(!open(me.x,me.y)||!fine(me.x,me.y,x,y)){me.x=x;me.y=y;if(riding()&&gap(x,y,hit,yaw0)>c)me.yaw=yaw0;break}}yaw0=me.yaw};
+  // people of the sports grounds and rooms move by their own plan. Just before they are drawn: whoever would stand inside the player slides round instead
+  for(const q of squads)for(const a of q.a)a.keep=keep;
+  function keep(a){if(a.clip==='sit'||a.visible===false||abs(a.x-me.x)>2||abs(a.y-me.y)>2||off()||g.room()&&abs(a.x-g.room().c[0])>g.room().w)return;const c=gap(me.x,me.y,a);if(c>-.002)return;const[nx,ny]=away(a),k=-c+.001;a.x-=nx*k-ny*k*.4;a.y-=ny*k+nx*k*.4}
   // scooter: how fast may it go with somebody ahead? Called once a frame before it moves
   const brake=dt=>{if(off())return;if(hypot(me.x-gx,me.y-gy)>2.5)gather();settle(dt);const s=me.v<0?-1:1;if(abs(me.v)>.04)dirn=s;const ux=-sin(me.yaw)*s,uy=cos(me.yaw)*s;let v=99;
     for(const p of near){const dx=p.x-me.x,dy=p.y-me.y,a=dx*ux+dy*uy,l=abs(dy*ux-dx*uy);if(a<0||l>HALF+BODY+.12)continue;const d=a-(s>0?FRONT:BACK)-BODY-.45;v=min(v,d>0?sqrt(12*d):0)}
@@ -52,7 +55,9 @@ export function bump(g){
       if(d<.04){p.m=turn(p.m,p.m0,dt*4);if(abs(sin((p.m-p.m0)/2))<.02){p.st=0;p.m=p.m0}}else{const s=min(d,1.05*dt),x=p.x-p.ox/d*s,y=p.y-p.oy/d*s;p.m=turn(p.m,atan2(-p.oy,-p.ox),dt*7);if(may(p,x,y)){walk=1;p.ox-=p.ox/d*s;p.oy-=p.oy/d*s;p.x=x;p.y=y}}}
     return walk};
   const ease=(p,w,dt)=>{const q=p.wear;q[3]=clamp(q[3]+(w?-1:1)*dt*4.5,0,1)};
-  const update=dt=>{gather();if(!off())settle(dt);
+  // people in a room look up when you come close
+  const glance=(r,dt)=>{for(const a of r.sq.a){a.l0??=a.look;let to=a.l0;if(hypot(a.x-me.x,a.y-me.y)<2.1){const d=toMe(a)-a.f,e=atan2(sin(d),cos(d));if(abs(e)<1.9)to=clamp(e,-1.05,1.05)}a.look+=(to-a.look)*min(1,dt*4)}};
+  const update=dt=>{gather();if(!off())settle(dt);if(g.room()?.sq)glance(g.room(),dt);
     for(const w of folk){const x0=w.x,y0=w.y,d0=w.d,bx=w.bx,by=w.by,v0=w.v,on=react(w,dt),go=w.st===0||w.st===4;w.rs=(w.rs??1)+((go?1:0)-(w.rs??1))*min(1,dt*5);
       if(go||w.x===undefined){w.d+=w.v*w.sp*w.r*w.rs*dt;if(w.d<0||w.d>w.T){w.v*=-1;w.d=max(0,min(w.T,w.d))}}
       const p=at(w.q,w.d),a=w.dir=w.v>0?p[2]:p[2]+PI,X=p[0]-sin(a)*(1.2+abs(w.o)*.5),Y=p[1]+cos(a)*(1.2+abs(w.o)*.5);
