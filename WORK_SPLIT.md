@@ -12,7 +12,7 @@
 | Screens and menus | ui-screens | Codex | [x] |
 | Play badminton and table tennis with a friend, room code (moved to Claude A on 30 December, the owner asked) | a-friends-tt, a-friends-badminton | Claude A only, paused | [ ] |
 | Hostel door and lift, signboards, map name for the gym | a-signs | Claude A | [x] |
-| Campus sounds | a-sounds | Claude A only, paused | [ ] |
+| Campus sounds | a-sounds | Claude A | [x] |
 | People in uniform, scooter must not ride through people | people | Claude A only, paused, half done | [ ] |
 | Better vehicles everywhere, old blue student car | vehicles | Claude A only, paused, half done | [ ] |
 | Academic benches, covered drain with parked bikes behind Mechanical, remove open gym | places | Claude A only, paused, half done | [ ] |
