@@ -3,13 +3,13 @@ import {store,save,stamps} from './store.js';
 import {FIELD,GATES,centre} from '../campus.js';
 import {spot,GOAL} from './map.js';
 const gate=n=>{const g=GATES.find(q=>q[0]===n);return{x:g[1],y:g[2]}},near=(p,q,r)=>Math.hypot(p.x-q.x,p.y-q.y)<r,out=(G,id)=>{const r=G.ROOMS.find(q=>q.id===id);return r&&{x:r.out[0],y:r.out[1]}};
-const COFFEE={x:9.28,y:-30.89},FOOD={x:31.55,y:2.05},KABADDI={x:75,y:146},PITCH=centre(FIELD);
+const shop=(G,label)=>G.spots?.find(s=>s.label===label),COFFEE={x:9.28,y:-30.89},FOOD={x:31.55,y:2.05},KABADDI={x:75,y:146},PITCH=centre(FIELD);
 export const QUESTS=[
-{id:'coffee',t:'Get coffee before class',how:'Walk to the coffee kiosk in the canteen, under Architecture.',at:()=>COFFEE,test:(G,s)=>s.foot&&!G.room&&near(G.me,COFFEE,3.8)},
-{id:'food',t:'Grab a meal at the canteen',how:'Walk to the food counter inside the canteen and buy a meal or snack.',at:()=>FOOD,test:(G,s)=>s.foot&&!G.room&&near(G.me,FOOD,3.2)},
+{id:'coffee',t:'Get coffee before class',how:'Walk to the coffee shop in the canteen, under Architecture, press the blue button and buy a coffee.',at:G=>shop(G,'Coffee shop')||COFFEE,test:(G,s)=>!shop(G,'Coffee shop')&&s.foot&&!G.room&&near(G.me,COFFEE,3.8)},
+{id:'food',t:'Grab a meal at the canteen',how:'Walk to the food counter inside the canteen, press the blue button and buy a meal or snack.',at:G=>shop(G,'Food counter')||FOOD,test:(G,s)=>!shop(G,'Food counter')&&s.foot&&!G.room&&near(G.me,FOOD,3.2)},
 {id:'book',t:'Return a book',how:'Go inside the library and stand at the yellow counter.',at:G=>out(G,'lib'),test:G=>G.room?.id==='lib'&&near(G.me,{x:G.room.c[0]-10,y:G.room.c[1]-8.5},2.6)},
 {id:'badminton-point',t:'Win a badminton point',how:'Play on a free court in the sports complex.',at:G=>out(G,'sport'),ready:G=>G.mods.some(m=>m.room==='sport'),wait:'Opens when the badminton hall is ready.'},
-{id:'football-goal',t:'Watch a football goal',how:'Stand by the green ground and watch until a goal is scored.',at:()=>({x:PITCH[0],y:PITCH[1]})},
+{id:'football-goal',t:'Watch the football',how:'Stand by the green ground for one minute, or until a goal is scored.',at:()=>({x:PITCH[0],y:PITCH[1]}),test:(G,s)=>{s.watch=!G.room&&G.me.mode!=='fly'&&near(G.me,{x:PITCH[0],y:PITCH[1]},36)?(s.watch||0)+.2:0;return s.watch>=60}},
 {id:'kabaddi',t:'Find the kabaddi ground',how:'It is on the red soil in front of the boys hostel.',at:()=>KABADDI,test:(G,s)=>s.foot&&!G.room&&near(G.me,KABADDI,14)},
 {id:'five',t:'Collect 5 stamps',how:'Walk close to 5 different buildings.',at:(G)=>{const got=stamps(),m=spot(G);return GOAL.filter(b=>!got[b.id]).map(b=>{const c=b.p.reduce((a,q)=>[a[0]+q[0]/b.p.length,a[1]+q[1]/b.p.length],[0,0]);return{x:c[0],y:c[1],d:Math.hypot(c[0]-m.x,c[1]-m.y)}}).sort((a,b)=>a.d-b.d)[0]},test:()=>Object.keys(stamps()).length>=5},
 {id:'bell',t:'Beat the bell',how:'Press Race the bell and reach the Academic Building in time.',test:(G,s)=>s.won},
