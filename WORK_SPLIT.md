@@ -28,3 +28,10 @@ Prompts: docs/PROMPT_CLAUDE.md and docs/PROMPT_CODEX.md
 
 Table tennis: the bat now meets the ball within 8 cm in every tested hit, Hard can be won, phone buttons are tested on two screen sizes. Left: a check of the carrom movement, and a real phone.
 Left in volleyball: a foot sometimes slips, the ball brushes a body about once in 7 rallies.
+
+Funny things, stopped on 30 December at 16:30, to be continued by Claude A when the owner says continue. Rules: docs/handover/FUN_RULES.md
+| Job | Branch | State |
+|---|---|---|
+| Start outside gate 3, guards, ID card, helmet, Xerox shop | fun-gate | [ ] saved, unfinished |
+| Vlogger, fake teacher, mess card man | fun-people | [ ] saved, unfinished |
+| Coins, things to unlock, campus dog, notice boards | fun-coins | [ ] saved, unfinished |
