@@ -13,7 +13,7 @@ const READY={w:.52,s:.16,d:.13,open:.22,lean:.3,knee:.3,arms:{R:{o:[-.03,-.36,.3
 const relax=t=>[t,{o:[0,-.42,.3]}],both=(f,g)=>({R:f(-1),L:f(1),...g});
 export function volley(ctx,group,sounds){
   const shirtsA=['#2b5c9e','#5f93cf','#3a7dbf','#1f3f77','#8fb7dd','#24466f'],shirtsB=['#b3322b','#e8c23c','#d9622b','#7a2430','#e08a4e','#c14a3a'],sh=['#20242b','#2b2f3a','#3d4148','#1a2238','#555a60','#23262b'];
-  const mk=(S,i)=>person({k:[0,2,4,0,2,3][(i+(S>0?3:0))%6],shirt:(S<0?shirtsA:shirtsB)[i],shorts:i%6===3&&0?null:sh[(i*2+(S>0?1:0))%6],tone:rr(.45,.9),s:rr(.97,1.05),S,num:i});
+  const mk=(S,i)=>person({plant:true,k:[0,2,4,0,2,3][(i+(S>0?3:0))%6],shirt:(S<0?shirtsA:shirtsB)[i],shorts:i%6===3&&0?null:sh[(i*2+(S>0?1:0))%6],tone:rr(.45,.9),s:rr(.97,1.05),S,num:i});
   const T=[-1,1].map(S=>({S,rot:0,pts:0,l:Array.from({length:6},(_,i)=>mk(S,i))})),team=S=>T[S<0?0:1],occ=(S,z)=>{const t=team(S);return t.l[(z-1+t.rot)%6]},zone=a=>{const t=team(a.S),i=t.l.indexOf(a);return(i-t.rot%6+6)%6+1};
   const ump=person({k:3,clip:'sit',pose0:'sit',tone:.6,noLoco:true});ump.freeLegs=true;ump.h=Y0+1.08;
   const all=[...T[0].l,...T[1].l],sq=new Players(ctx.PP,[...all,ump],{open:true});group.add(sq.g);

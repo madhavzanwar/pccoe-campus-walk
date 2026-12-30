@@ -98,6 +98,18 @@ export function build(ctx){const{scene,M,std,solids,PP}=ctx;
    for(const k of[.25,.6,.95])for(let i=0;i<n;i++){const s=a+(i+.5)*st,p=at(s,k),d=.012;I.box(p[0],p[1],p[2]-d/2,wu,st,d,d,'#73706a',true);for(let j=-3;j<=3;j++){const e=W(s+j*.4,.02-k*.24);I.box(e[0],e[1],p[2]-.022,wu,.01,.05,.045,'#73706a')}}
    const wire=I.mesh(M.paint,false);wire.name='wall wire';scene.add(wire)}
   const edge=D.mesh(M.paint,false);edge.name='drain edge';scene.add(edge);
+  // lamps on the compound wall, so that the lane behind Mechanical can be used at night (GUESS: the real lamps are not known)
+  const LAMPS=RUNS.map(([a,b])=>(a+b)/2),lm=new THREE.MeshBasicMaterial({color:'#3a3d40'}),PB=new Batch(),GB=new Batch();
+  for(const s of LAMPS){PB.box(...W(s,.2),2.38,wu,.08,.4,.06,'#2b3238');PB.box(...W(s,.42),2.36,wu,.46,.24,.1,'#2b3238');GB.box(...W(s,.42),2.32,wu,.38,.18,.04,'#ffffff')}
+  scene.add(PB.mesh(M.paint,false),GB.mesh(lm,false));
+  const pc=document.createElement('canvas');pc.width=pc.height=64;{const q=pc.getContext('2d'),r=q.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.45,'#777');r.addColorStop(1,'#000');q.fillStyle=r;q.fillRect(0,0,64,64)}
+  const pm=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(pc),color:'#ffc878',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),pools=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),pm,LAMPS.length*2),dm=new THREE.Object3D();
+  LAMPS.forEach((s,i)=>{const p=W(s,3.6);dm.position.set(p[0],.065,-p[1]);dm.rotation.set(-Math.PI/2,0,Math.atan2(wu[1],wu[0]),'XYZ');dm.scale.set(12,7.6,1);dm.updateMatrix();pools.setMatrixAt(i*2,dm.matrix);
+    const w=W(s,.135);dm.position.set(w[0],1.25,-w[1]);dm.rotation.set(0,Math.atan2(wn[0],-wn[1]),0);dm.scale.set(5,2.6,1);dm.updateMatrix();pools.setMatrixAt(i*2+1,dm.matrix)});
+  pools.name='drain lamp light';scene.add(pools);
+  let night=false;const lampLight=()=>{const t=ctx.time(),k=[0,.45,1,.2][t];pools.visible=k>0;pm.opacity=.26*k;lm.color.set(k?'#ffe9bd':'#8d9498');if(k)lm.color.multiplyScalar(1+2*k);
+    const l=ctx.light;if(!l||window.__g?.room)return;const x=ctx.cam.position.x,y=-ctx.cam.position.z;let best=null,d=45;for(const s of LAMPS){const p=W(s,2.4),e=Math.hypot(p[0]-x,p[1]-y);if(e<d){d=e;best=p}}
+    if(best&&t===2){night=true;l.position.set(best[0],3.4,-best[1]);l.intensity=16*Math.min(1,(45-d)/12)}else if(night){night=false;l.intensity=0}};
   // one piece of net between each two crossings
   const G=new THREE.BufferGeometry(),E=[DRAIN.from,...SLABS.flatMap(s=>[s-.9,s+.9]),DRAIN.to],c=[],J=[];for(let i=0;i<E.length;i+=2){const k=c.length;c.push([E[i],DRAIN.in],[E[i+1],DRAIN.in],[E[i+1],DRAIN.out],[E[i],DRAIN.out]);J.push(k,k+1,k+2,k,k+2,k+3)}
   G.setAttribute('position',new THREE.Float32BufferAttribute(c.flatMap(q=>{const p=W(...q);return[p[0],.045,-p[1]]}),3));G.setAttribute('normal',new THREE.Float32BufferAttribute(c.flatMap(()=>[0,1,0]),3));G.setAttribute('run',new THREE.Float32BufferAttribute(c.flatMap(q=>[q[0]-DRAIN.from,q[1]-DRAIN.in]),2));G.setIndex(J);
@@ -109,7 +121,7 @@ export function build(ctx){const{scene,M,std,solids,PP}=ctx;
   const watchman=guard(ctx),second=guard(ctx,GUARD2);let line=Math.random()*6|0,wait=0;
   // always on, because the drain is far from the benches: the students are only there near the benches, the water is only heard near the drain
   const C=R(52,6).p,{cam,me}=ctx;let heard=null;
-  return{always:true,c:C,update(dt){const x=cam.position.x,y=-cam.position.z,out=me.x<600;g.visible=out&&cam.position.y<120&&Math.hypot(x-C[0],y-C[1])<85;if(g.visible){t+=dt;if(t>.1){sq.update(t);t=0}}
+  return{always:true,c:C,update(dt){lampLight();const x=cam.position.x,y=-cam.position.z,out=me.x<600;g.visible=out&&cam.position.y<120&&Math.hypot(x-C[0],y-C[1])<85;if(g.visible){t+=dt;if(t>.1){sq.update(t);t=0}}
     watchman(dt,x,y,out);second(dt,x,y,out);
     if((HUSH.t-=dt)>0)wait=Math.max(wait,1);
     if(out&&(wait-=dt)<0&&Math.hypot(me.x-GUARD2[0],me.y-GUARD2[1])<8){bubble(()=>[GUARD2[0],GUARD2[1],1.75],LINES[line++%LINES.length],4.5,'guard2');wait=7}

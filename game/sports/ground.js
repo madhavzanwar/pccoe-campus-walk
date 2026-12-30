@@ -37,6 +37,6 @@ export async function build(ctx){
   const v=volley(ctx,live,at3(VC,sound)),c=cricket(ctx,live,at3(PC,sound)),k=kabaddi(ctx,live,at3(KC,sound));v.onScore=(s,_,q)=>vb(s[0],s[1],`Sets ${q[0]} - ${q[1]}`);c.onScore=(r,w,b)=>cb(r,w,`Overs ${b/6|0}.${b%6}`);k.onScore=(a,b,x)=>kb(a,b,x);cb(0,0,'Overs 0.0');
   // each game keeps its own clock; a game far from the camera is worked out less often
   const run=[[v,VC],[c,PC],[k,KC]].map(([g,p],i)=>({g,p,t:0,acc:0,i}));for(const r of run){r.g.update(0,0);r.g.start()}let n=0;const up=new THREE.Vector3();k.fans=[watch.filter(a=>!a.w),()=>n/60];
-  return{c:[80,106],range:150,live,v,cr:c,k,watch,update(dt){n++;const q=ctx.cam.position;for(const r of run){const d=Math.hypot(q.x-r.p[0],q.z+r.p[1],q.y),e=d>85?3:d>55?2:1;r.acc+=dt;if((n+r.i)%e)continue;let left=Math.min(r.acc,.15);r.acc=0;while(left>1e-4){const s=Math.min(left,.026);r.t+=s;left-=s;r.g.update(s,r.t)}}
-    if(n%3===0){const g=[v.bp,c.bp,up.set(k.raider?.x??KC[0],1,-(k.raider?.y??KC[1]))];for(const a of watch){a.gaze=g[a.w];drive(a,dt*3,n/60)}ws.update(dt*3)}
+  return{c:[80,106],range:150,live,v,cr:c,k,watch,update(dt){n++;const q=ctx.cam.position;for(const r of run){const d=Math.hypot(q.x-r.p[0],q.z+r.p[1],q.y),e=d>100?5:d>85?3:d>55?2:1;r.acc+=dt;if((n+r.i)%e)continue;let left=Math.min(r.acc,.15);r.acc=0;while(left>1e-4){const s=Math.min(left,.026);r.t+=s;left-=s;r.g.update(s,r.t)}}
+    if(n%3===0&&Math.hypot(q.x-80,q.z+106)<95){const g=[v.bp,c.bp,up.set(k.raider?.x??KC[0],1,-(k.raider?.y??KC[1]))];for(const a of watch){a.gaze=g[a.w];drive(a,dt*3,n/60)}ws.update(dt*3)}
     S.blades.userData.level(ctx.quality());S.blades.userData.update(q,false)}}}

@@ -44,8 +44,8 @@ export function drive(a,dt,now){if(dt<1e-5)return;
   else if(a.loco>0){a.clip=a.pose0||'idle';a.t=a.idleT;a.clip2=a.lc[0];a.t2=ck(a.lc[0]);a.mix=ease(a.loco)}
   else{a.clip=a.pose0||'idle';a.t=a.idleT;if(a.pose1){a.clip2=a.pose1;a.t2=a.idleT+3;a.mix=a.posek||0}else a.mix=0}
   // ---- feet
-  const inAir=a.air&&now>=a.air.t0;let fw=a.freeLegs?0:1-ease(a.loco);a.lw=a.freeLegs!=null||a.lw!=null?lerp(a.lw??1,fw,Math.min(1,dt*(a.freeRate||7))):fw;if(a.freeLegs==null)a.lw=fw;fw=a.lw;
-  if(a.loco>=.999){for(const s of SD){a[s+'F'].w=0;a[s+'F'].sw=null}}
+  const inAir=a.air&&now>=a.air.t0;let fw=a.freeLegs?0:a.plant?1:1-ease(a.loco);a.lw=a.freeLegs!=null||a.lw!=null?lerp(a.lw??1,fw,Math.min(1,dt*(a.freeRate||7))):fw;if(a.freeLegs==null)a.lw=fw;fw=a.lw;
+  if(a.loco>=.999&&!a.plant){for(const s of SD){a[s+'F'].w=0;a[s+'F'].sw=null}}
   else{const st=a.st,F={R:a.RF,L:a.LF};
     if(a.loco>0&&a.locoWas>a.loco&&F.R.w<=0){for(const s of SD){const k=a.kit.b[s+' Foot'],p=a.joint(s+' Foot',t1);F[s].p.set(p.x,Y0+ANK,p.z);F[s].yaw=a.f+SG[s]*.12;F[s].pitch=0;F[s].sw=null}}
     if(inAir){const A=a.air,u=(now-A.t0)/A.T,h=A.v0*(now-A.t0)-G/2*(now-A.t0)**2;a.jump=Math.max(0,h);for(const s of SD){const f=F[s],H=home(a,s),tuck=A.tuck||.12,k=ease(u/.35)*(1-ease((u-.75)/.25)),bz=-(A.back||.18)*(s===(A.lead||'R')?1.3:.6);const c=Math.cos(a.f),n=Math.sin(a.f),q=ease(clamp(u/.3));f.p.set(lerp(f.p.x,H[0]+c*bz*k,q),Y0+ANK+a.jump+tuck*k+.03*Math.sin(Math.PI*clamp(u)),lerp(f.p.z,-(H[1]+n*bz*k),q));f.pitch=lerp(.55*clamp(1-Math.abs(u*2-1)*.3),.18,ease((u-.75)/.25));f.yaw=H[2];f.w=1;f.sw=null}
@@ -54,17 +54,19 @@ export function drive(a,dt,now){if(dt<1e-5)return;
       // planned steps first
       while(a.plan.length&&a.plan[0].t0<=now){const q=a.plan.shift(),f=F[q.s];f.sw={x0:f.p.x,z0:f.p.z,y0:f.yaw,x1:q.x,z1:-q.y,y1:q.yaw??a.f,t:now,T:Math.max(.08,q.t1-now),lift:q.lift??.08,fix:true,pe:q.pitch||0}}
       const sw=(F.R.sw?1:0)+(F.L.sw?1:0);
-      if(now>a.hold&&!a.plan.length){let best=null,bd=0;const lead=Math.min(.24,.09+sp*.05),moving=sp>.25;for(const s of SD){const f=F[s];if(f.sw)continue;const h=home(a,s),X=h[0]+a.vx*lead*1.7,Yy=h[1]+a.vy*lead*1.7,e=Math.hypot(X-f.p.x,Yy+f.p.z)+Math.abs(turn(h[2]-f.yaw))*.16;if(e>bd){bd=e;best=[s,X,Yy,h[2]]}}
+      if(a.plant&&sp>.6&&!a.plan.length){// running: the feet take turns, each lands in front and stays where it is until it lifts again
+        const T=clamp(.27-sp*.028,.15,.25),other=F[a.foot==='R'?'L':'R'].sw,f=F[a.foot||='R'];if(!f.sw&&(!other||(now-other.t)/other.T>(sp>2.4?.72:.96))){const h=home(a,a.foot),m=Math.min(.55,sp*T*1.35);f.sw={s:a.foot,run:1,x0:f.p.x,z0:f.p.z,y0:f.yaw,x1:h[0]+a.vx/sp*m,z1:-(h[1]+a.vy/sp*m),y1:h[2],t:now,T,lift:.07+sp*.028,pe:0};a.foot=a.foot==='R'?'L':'R'}}
+      else if(now>a.hold&&!a.plan.length){let best=null,bd=0;const lead=Math.min(.24,.09+sp*.05),moving=sp>.25;for(const s of SD){const f=F[s];if(f.sw)continue;const h=home(a,s),X=h[0]+a.vx*lead*1.7,Yy=h[1]+a.vy*lead*1.7,e=Math.hypot(X-f.p.x,Yy+f.p.z)+Math.abs(turn(h[2]-f.yaw))*.16;if(e>bd){bd=e;best=[s,X,Yy,h[2]]}}
         const other=best&&F[best[0]==='R'?'L':'R'].sw,can=best&&(!other||(now-other.t)/other.T>.72&&sp>1);
         if(best&&can&&bd>(moving?.13:.085+a.rnd*.03)){const f=F[best[0]],T=clamp(.3-sp*.06,.15,.3);f.sw={s:best[0],x0:f.p.x,z0:f.p.z,y0:f.yaw,x1:best[1],z1:-best[2],y1:best[3],t:now,T,lift:clamp(.035+bd*.12+sp*.012,.03,.11),pe:0}}}
-      for(const s of SD){const f=F[s];if(f.sw){const w=f.sw,u=clamp((now-w.t)/w.T);if(!w.fix&&u<.75){const h=home(a,s),l=Math.min(.24,.09+sp*.05)*1.2;w.x1=lerp(w.x1,h[0]+a.vx*l,.25);w.z1=lerp(w.z1,-(h[1]+a.vy*l),.25);w.y1=h[2]}const k=smooth(u),q=Math.sin(Math.PI*Math.pow(u,.85));f.p.set(lerp(w.x0,w.x1,k),Y0+ANK+w.lift*q,lerp(w.z0,w.z1,k));f.yaw=w.y0+turn(w.y1-w.y0)*k;f.pitch=.55*Math.sin(Math.PI*clamp(u*1.5))*(w.lift>.05?1:.6)*(u<.67?1:0)+(w.pe||0)*ease(u);if(u>=1){f.sw=null;f.p.y=Y0+ANK;f.pitch=w.pe||0}}
+      for(const s of SD){const f=F[s];if(f.sw){const w=f.sw,u=clamp((now-w.t)/w.T);if(!w.fix&&u<.75){const h=home(a,s),l=w.run&&sp>.01?(1-u)*w.T+Math.min(.34,sp*w.T*.6)/sp:Math.min(.24,.09+sp*.05)*1.2;w.x1=lerp(w.x1,h[0]+a.vx*l,.25);w.z1=lerp(w.z1,-(h[1]+a.vy*l),.25);w.y1=h[2]}const k=smooth(u),q=Math.sin(Math.PI*Math.pow(u,.85));f.p.set(lerp(w.x0,w.x1,k),Y0+ANK+w.lift*q,lerp(w.z0,w.z1,k));f.yaw=w.y0+turn(w.y1-w.y0)*k;f.pitch=.55*Math.sin(Math.PI*clamp(u*1.5))*(w.lift>.05?1:.6)*(u<.67?1:0)+(w.pe||0)*ease(u);if(u>=1){f.sw=null;f.p.y=Y0+ANK;f.pitch=w.pe||0}}
         else if(!a.toes){/* heel comes up when the foot is left far behind */const L=Math.hypot(f.p.x-a.x,f.p.z+a.y),up=clamp((L-.52)*1.5,0,.5);f.pitch=lerp(f.pitch,Math.max(up,f.keep||0),Math.min(1,dt*14));f.p.y=Y0+ANK+Math.sin(f.pitch)*.13}
         else{f.pitch=lerp(f.pitch,a.toes,Math.min(1,dt*10));f.p.y=Y0+ANK+Math.sin(f.pitch)*.13}}}
     for(const s of SD){F[s].w=fw;F[s].open=st.knee??.24}}
   a.locoWas=a.loco;
   // ---- body channels
   const A=a.act,lk=1-ease(a.loco),br=Math.sin(now*1.9+a.seed)*.012,st=a.st;{// springy knees
-    const ct=lk*(st.d||0)+(a.air?.02:0)+Math.max(0,sp-.2)*lk*.022,k=130;a.cv=(a.cv||0)+((ct-a.base.crouch)*k-(a.cv||0)*19)*dt;a.base.crouch=clamp(a.base.crouch+a.cv*dt,-.01,.62)}
+    const ct=lk*(st.d||0)+(a.air?.02:0)+Math.max(0,sp-.2)*lk*.022+(a.plant?a.loco*(.03+sp*.018):0),k=130;a.cv=(a.cv||0)+((ct-a.base.crouch)*k-(a.cv||0)*19)*dt;a.base.crouch=clamp(a.base.crouch+a.cv*dt,-.01,.62)}
   const tl={lean:lk*(st.lean||0)+br+a.loco*clamp((sp-2)*.03,0,.12),side:lk*(st.side||0)*1+Math.sin(now*.6+a.seed)*.012*lk,twist:lk*(st.twist||0),hx:0,hz:-(st.lean||0)*.12*lk,hy:0,hp:lk*(st.hp||0),hr:0,tilt:0,roll:0,up:0};
   for(const c in tl)a.base[c]+=(tl[c]-a.base[c])*Math.min(1,dt*7);
   if(A&&now>=A.end)settle(a);
