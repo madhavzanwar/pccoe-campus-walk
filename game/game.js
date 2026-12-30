@@ -1,3 +1,4 @@
+import {keep} from './keep.js';
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -83,7 +84,8 @@ const gate=(x,y,u,w,lines,big,st={})=>{const GC=st.col||C.cream;const v=[-u[1],u
  for(const s of[-1,1])for(let k=0;k<9;k++){const q=P(s*(w/2-.4),k*.28*(big?1:1)+.5);pr.cyl(...q,.15,.025,1.7,'#9aa3a8',6)}for(const s of[-1,1]){const q=P(s*(w/2-.4),1.6);pr.box(...q,1.8,v,2.4,.06,.06,'#9aa3a8');pr.box(...q,.2,v,2.4,.06,.06,'#9aa3a8')}};
 gate(-94.2,-112.3,[.79,-.61],8,["PCET'S PUNE BUSINESS SCHOOL",'पिंपरी चिंचवड पॉलिटेक्निक','S. B. PATIL COLLEGE OF ARCHITECTURE AND DESIGN'],true);gate(-38.2,-153.6,[.83,-.56],9,['PIMPRI CHINCHWAD COLLEGE OF ENGINEERING','S. B. PATIL INSTITUTE OF MANAGEMENT (MBA)'],true);gate(-109.4,-100.7,[.79,-.61],5,['SIDE GATE']);gate(26,-199.5,[.814,-.581],7,['GATE 3']);gate(22.7,186.8,[.977,.214],9,['PIMPRI CHINCHWAD','EDUCATION TRUST'],true,{col:C.white,bg:'#1c5fae',ink:'#ffffff'});
 const boom=(x,y,u,w)=>{pr.box(x,y,0,u,.3,.3,1.1,'#7a4a33');for(let k=0;k<w/.5;k++)pr.box(x+u[0]*(k*.5+.25),y+u[1]*(k*.5+.25),.95,u,.5,.07,.1,k%2?'#f2f2f0':'#c4281f',true)};boom(-94.6,-106,[.79,-.61],3.4);boom(-37.4,-147.8,[.83,-.56],3.4);boom(17.6,180,[.977,.214],3.6);
-for(const[x,y,t,a,bg]of[[-90.6,-117.4,'GATE No. 1',-.66,'#eeeae0'],[-45.6,-150.6,'GATE No. 2',-.6,'#eeeae0'],[49.4,-40,'LOOK AND PROCEED',.2,'#17181a']]){pr.box(x,y,0,[1,0],.08,.08,2,'#777777');const m=sign('',2.2,.5,{bg,ink:bg==='#17181a'?'#fff':'#b3261e',lines:[t]});m.position.set(x,2.1,-y+.08);m.rotation.y=a;m.material.side=THREE.DoubleSide;scene.add(m)}
+// a board on one post, the words can be read from both sides (the two gate boards were inside the guard rooms, the gates carry their names themselves)
+for(const[x,y,t,a,bg]of[[49.4,-40,'LOOK AND PROCEED',.2,'#17181a']]){pr.box(x,y,0,[1,0],.08,.08,2,'#777777');const m=sign('',2.2,.5,{bg,ink:bg==='#17181a'?'#fff':'#b3261e',lines:[t]});m.position.set(x+Math.sin(a)*.05,2.1,-y+Math.cos(a)*.05);m.rotation.y=a;const back=m.clone();back.position.set(x-Math.sin(a)*.05,2.1,-y-Math.cos(a)*.05);back.rotation.y=a+Math.PI;scene.add(m,back)}
 // Gate 4: folded brown lattice gates
 for(const s of[-1,1]){const u=[.977,.214],v=[-.214,.977];for(let k=0;k<8;k++){const x=22.7+u[0]*s*(4.3-k*.13)+v[0]*(-.6-k*.1),y=186.8+u[1]*s*(4.3-k*.13)+v[1]*(-.6-k*.1);pr.box(x,y,.1,v,.04,.04,2.4,'#7a4a33');pr.box(x,y,.4+k*.24,u,.9,.03,.04,'#7a4a33')}}
 // speed breakers
@@ -143,8 +145,11 @@ const fleet=new Fleet(scene,()=>Q);// every vehicle: see vehicles.js
 for(const[x,y,a,color]of BUSES)fleet.add({kind:'bus',x,y,a,color});
 const cars=[],scoots=[];for(let k=0;k<11;k++){const x=-75.5+k*2.9*.79,y=-124-k*2.9*.61;if(Math.abs(k-5)>1)cars.push([x+1.2,y+2.6,Math.atan2(.79,.61)])}for(let k=0;k<7;k++)cars.push([88-k*3,71.5+k*.45-5,1.45]);
 for(let k=0;k<26;k++)scoots.push([22.2+k*.17*.0+.9+k*.115,-126+k*.88,.2+rnd()*.15]);for(let k=0;k<20;k++)scoots.push([-24+k*.62,-37.5+k*.74,-.7+rnd()*.15]);for(let k=0;k<22;k++)scoots.push([53.4-k*.33,96+k*.86,.3+rnd()*.15]);
-cars.push(...CARS);scoots.push(...SCOOTS.filter(q=>!inside(q[0],q[1],LIST.find(b=>b.base).p)));const okV=l=>l.filter(v=>!busy(v[0],v[1],.8)&&!onRoad(v[0],v[1],2.6));const base=LIST.find(b=>b.base).p,tap=side('central',9).P(0,-4.5,1.5),twos=[...okV(scoots),...SCOOTS.filter(q=>inside(q[0],q[1],base))].filter(v=>!trees.some(l=>l.some(t=>Math.hypot(t[0]-v[0],t[1]-v[1])<1.1))&&Math.hypot(v[0]-tap[0],v[1]-tap[1])>5.2);fleet.cars(okV(cars));fleet.two(twos);twos.forEach(v=>solids.push([[v[0]-Math.cos(v[2])*.5,v[1]-Math.sin(v[2])*.5],[v[0]+Math.cos(v[2])*.5,v[1]+Math.sin(v[2])*.5]]));solids.push(...oldCar(scene,41.9,-73.6,-.13).walls);
-okV(cars).forEach(v=>solids.push([[v[0]-Math.cos(v[2])*1.6,v[1]-Math.sin(v[2])*1.6],[v[0]+Math.cos(v[2])*1.6,v[1]+Math.sin(v[2])*1.6]]));
+cars.push(...CARS);scoots.push(...SCOOTS.filter(q=>!inside(q[0],q[1],LIST.find(b=>b.base).p)));const okV=l=>l.filter(v=>!busy(v[0],v[1],.8)&&!onRoad(v[0],v[1],2.6));const base=LIST.find(b=>b.base).p,tap=side('central',9).P(0,-4.5,1.5),twos=[...okV(scoots),...SCOOTS.filter(q=>inside(q[0],q[1],base))].filter(v=>!trees.some(l=>l.some(t=>Math.hypot(t[0]-v[0],t[1]-v[1])<1.1))&&Math.hypot(v[0]-tap[0],v[1]-tap[1])>5.2);
+// a parked car needs room for its whole body: no wall, tree or other car inside it
+const okCars=(()=>{const L=[];for(const v of okV(cars)){const c=Math.cos(v[2]),s=Math.sin(v[2]),at=(a,b)=>[v[0]+c*a-s*b,v[1]+s*a+c*b],loc=(x,y,w=v)=>{const X=x-w[0],Y=y-w[1],C=Math.cos(w[2]),S=Math.sin(w[2]);return[Math.abs(X*C+Y*S),Math.abs(Y*C-X*S)]},pts=[-2.2,-1.1,0,1.1,2.2].flatMap(a=>[-.9,0,.9].map(b=>at(a,b)));
+  if(pts.some(q=>busy(q[0],q[1],.12))||trees.some(l=>l.some(t=>{const[a,b]=loc(t[0],t[1]);return a<2.6&&b<1.3}))||L.some(w=>pts.some(q=>{const[a,b]=loc(q[0],q[1],w);return a<2.25&&b<.95})))continue;L.push(v)}return L})();fleet.cars(okCars);fleet.two(twos);twos.forEach(v=>solids.push([[v[0]-Math.cos(v[2])*.5,v[1]-Math.sin(v[2])*.5],[v[0]+Math.cos(v[2])*.5,v[1]+Math.sin(v[2])*.5]]));solids.push(...oldCar(scene,41.9,-73.6,-.13).walls);
+okCars.forEach(v=>solids.push([[v[0]-Math.cos(v[2])*1.6,v[1]-Math.sin(v[2])*1.6],[v[0]+Math.cos(v[2])*1.6,v[1]+Math.sin(v[2])*1.6]]));
 addDetails({scene,pr,ln,solids,M,RED});buildRooms(scene,M,solids);
 scene.add(gr.mesh(M.grass,false),pv.mesh(M.paver,false),as.mesh(M.asphalt,false),so.mesh(M.soil,false),ln.mesh(M.line,false),pr.mesh(M.paint));
 // traffic on the road outside
@@ -176,7 +181,9 @@ const setTime=k=>{T=k;const t=times[k],e=THREE.MathUtils.degToRad(t.e),a=THREE.M
 // picture quality
 let comp,sharp=1.75,Q=0,qn=['high','medium','low'];const setQ=k=>{Q=k;$('qual').textContent='Graphics: '+qn[k];const s=[4096,2048,1024][k];sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(s,s);const d=[95,75,50][k],c=sun.shadow.camera;c.left=c.bottom=-d;c.right=c.top=d;c.near=1;c.far=420;c.updateProjectionMatrix();blades.userData.level(k);sharp=[1.75,1.25,.85][k];size()};
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,sharp,Math.sqrt([2.6e6,1.7e6,9e5][Q]/(w*h))));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();comp?.dispose();comp=null;{const pr=R.getPixelRatio(),rt=new THREE.WebGLRenderTarget(w*pr,h*pr,{type:THREE.HalfFloatType,samples:[0,2,2][Q]});comp=new EffectComposer(R,rt);comp.setPixelRatio(1);comp.setSize(w*pr,h*pr);if(Q===0){const ao=new N8AOPass(scene,cam,w*pr,h*pr);Object.assign(ao.configuration,{aoRadius:2.2,distanceFalloff:1,intensity:2.6,halfRes:true,gammaCorrection:false});ao.setQualityMode('Medium');comp.addPass(ao)}else comp.addPass(new RenderPass(scene,cam));if(Q<2)comp.addPass(new UnrealBloomPass(new THREE.Vector2(w/2,h/2),.1,.5,1.05));comp.addPass(new OutputPass());comp.addPass(new ShaderPass(GRADE));if(Q===0)comp.addPass(new SMAAPass(w*pr,h*pr))}}
-addEventListener('resize',size);setTime(0);setQ(matchMedia('(pointer:coarse)').matches?2:0);
+addEventListener('resize',size);setTime(0);
+const kept=keep(cv,()=>{setTime(T);setQ(Q);dispatchEvent(new Event('gfxback'));R.shadowMap.needsUpdate=true},(...a)=>say(...a));// after a reset of the graphics card, see keep.js
+setQ(matchMedia('(pointer:coarse)').matches?2:0);
 // player
 const me={x:funGate.START[0],y:funGate.START[1],h:1.7,yaw:0,pitch:.02,v:0,mode:'walk'},key={},stick={x:0,y:0};let playing=false,stamps={};try{stamps=JSON.parse(localStorage.pccoeStamps||'{}')}catch{}
 const face=(x,y)=>{me.yaw=Math.atan2(-(x-me.x),(y-me.y));me.pitch=.03};face(funGate.START[2],funGate.START[3]);// a new player stands outside Gate 3
@@ -258,7 +265,7 @@ function tick(){const dt=Math.min(.05,clock.getDelta());tt+=dt;wind.value=tt;U.t
  cam.getWorldDirection(fw);const cx=Math.round((cam.position.x+fw.x*45)/4)*4,cz=Math.round((cam.position.z+fw.z*45)/4)*4,o=playing?[cx,cz]:[5,20];sun.target.position.set(o[0],0,o[1]);sun.position.set(o[0]+dir.x*200,dir.y*200,o[1]+dir.z*200);
  comp?comp.render():R.render(scene,cam);if(onFrame){const f=onFrame;onFrame=null;f()}}
 let onFrame=null;
-window.__g={sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},stop:()=>speed.stop(),get speed(){return speed}};
+window.__g={fleet,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},stop:()=>speed.stop(),get speed(){return speed}};
 Object.assign(window.__g,{mine,bars});// your own scooter and its handlebar: fun/coins.js paints them gold
 {const G=new Set([M.asphalt,M.paver,M.grass,M.soil]);scene.traverse(o=>{if(o.isMesh&&G.has(o.material))o.renderOrder=3})}// ground after everything that stands on it
 speed=perf(window.__g);if(speed.soft){const s=$('slow'),msg='Your browser is not using the graphics card, so the game will be slow. In Chrome: Settings, System, turn on graphics acceleration, then restart Chrome.';if(s){s.textContent=msg;s.hidden=false}else{const p=document.createElement('p');p.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff4dc;color:#16202e;font-size:14px';p.textContent=msg;$('play').after(p)}}

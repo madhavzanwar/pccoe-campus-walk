@@ -21,6 +21,8 @@
 <div id="tools">
 <button id="walk" aria-pressed="true">Walk</button><button id="ride" aria-pressed="false">Scooter</button><button id="fly" aria-pressed="false">Drone</button>
 <button id="tour" class="extra">Guided tour</button><button id="eat">Canteen</button><button id="bell" class="extra">Race the bell</button></div></div>
+<script>/* Pictures painted by the game stay in normal memory: more room on the graphics card, and keep.js can save them quickly. */
+{const P=HTMLCanvasElement.prototype,get=P.getContext;P.getContext=function(k,o){return get.call(this,k,k==='2d'?{willReadFrequently:true,...o}:o)}}</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","n8ao":"https://cdn.jsdelivr.net/npm/n8ao@2.1.2/dist/N8AO.js","postprocessing":"./pp-stub.js"}}</script>
 <script type="module" src="game.js"></script>
 <script type="module" src="ui/ui.js"></script><script type="module" src="ui/friends.js"></script><script type="module" src="ui/howto.js"></script>
