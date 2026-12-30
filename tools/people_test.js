@@ -14,12 +14,12 @@ const run=(ride,pick,n,room)=>{const s={runs:0,passes:0,where:[],nearest:9,stuck
   for(let t=0;t<9;t+=dt){if(chase&&Math.hypot(p.x-me.x,p.y-me.y)>.4){me.yaw=Math.atan2(-(p.x-me.x),p.y-me.y)}frame(dt);s.frames++;for(const q of B.near){const g=B.gap(me.x,me.y,q);s.nearest=Math.min(s.nearest,g);if(inside(ride,q)&&!bad){bad=true;s.where.push([chase?'chase':'straight',F,q.q?'walker':q.kit?'athlete '+(q.clip):'stand',+g.toFixed(2),+t.toFixed(1),+me.v.toFixed(1),me.x|0,me.y|0])}}
     if((p.x-me.x)*u[0]+(p.y-me.y)*u[1]<-1.2)past=true;if(!chase&&past)break}
   if(!chase){s.straight++;if(past)s.gotBy++}if(bad)s.passes++;quiet();key.KeyS=1;const x1=me.x,y1=me.y,yaw=me.yaw;let far=0;for(let t=0;t<2.5;t+=dt){frame(dt);far=Math.max(far,Math.hypot(me.x-x1,me.y-y1))}quiet();if(far<.35){// a wall behind? then try the other ways
-    let ok=false;for(const k of['KeyW','KeyA','KeyD']){key[k]=1;for(let t=0;t<2;t+=dt){frame(dt);if(Math.hypot(me.x-x1,me.y-y1)>.35)ok=true}quiet()}if(!ok)s.stuck++}s.runs++}s.where=s.where.slice(0,8);s.nearest=+s.nearest.toFixed(2);return s};
+    let ok=false;for(const k of['KeyW','KeyA','KeyD']){key[k]=1;for(let t=0;t<2;t+=dt){frame(dt);if(Math.hypot(me.x-x1,me.y-y1)>.35)ok=true}quiet()}if(!ok){s.stuck++;(s.stuckAt||=[]).push([x1|0,y1|0,F,B.near.filter(q=>B.gap(me.x,me.y,q)<.3).map(q=>q.q?'walker':q.kit?'athlete '+q.clip:'stand')])}}s.runs++}s.where=s.where.slice(0,8);s.nearest=+s.nearest.toFixed(2);return s};
 const folk=B.people.filter(p=>p.q),stand=B.people.filter(p=>!p.q),any=l=>()=>l[Math.random()*l.length|0];
 me.x=80;me.y=90;G.mode('walk');for(let i=0;i<20;i++)frame(.05);
 const spec=G.squads.filter(q=>{let o=q.g;while(o.parent&&o.visible)o=o.parent;return o.isScene}).flatMap(q=>q.a).filter(a=>a.x<600);
 const go=(x,y)=>{G.mode('walk');me.x=x;me.y=y;for(let i=0;i<4;i++)frame(.05)};
-out.rideWalkers=run(true,any(folk),40);out.rideStanding=run(true,any(stand),40);go(80,90);out.rideSports=run(true,any(spec),60);await wait(5);
+out.rideWalkers=run(true,any(folk),40);out.rideStanding=run(true,any(stand),40);go(80,90);out.rideSports=run(true,any(spec),150);await wait(5);
 out.walkWalkers=run(false,any(folk),30);out.walkStanding=run(false,any(stand),30);
 const rm={runs:0,passes:0,stuck:0};for(const q of G.ROOMS){const l=[...(q.sq?.a||[])];G.mode('walk');G.enter(q);for(let i=0;i<3;i++)frame(.03);B.gather();const L=l.length?l:G.squads.flatMap(s=>s.a).filter(a=>Math.abs(a.x-q.c[0])<q.w/2&&Math.abs(a.y-q.c[1])<q.d/2&&a.visible!==false);if(L.length){const s=run(false,any(L),5,q);for(const k of['runs','passes','stuck'])rm[k]+=s[k];if(s.passes)(rm.where||=[]).push([q.id,...s.where])}G.leave()}out.rooms=rm;
 // 50 long random walks in crowded places. After each one the player must still be able to go somewhere

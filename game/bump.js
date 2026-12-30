@@ -5,7 +5,7 @@ const FRONT=.9,BACK=.62,HALF=.34,BODY=.24; // scooter: nose, tail and half width
 const {hypot,sin,cos,min,max,abs,atan2,sqrt,PI,random}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x,turn=(a,b,k)=>a+atan2(sin(b-a),cos(b-a))*min(1,k);
 // g: {me, folk (walkers), still (standing), folkG, at(path,d), squads, solids, within, cam, room(), busy()}
 export function bump(g){
-  const{me,folk,still,folkG,at,squads,solids,within,cam}=g,stand=still.filter(s=>s.x<600),near=[];let gx=1e9,gy=0,yaw0=me.yaw,dirn=1;/* 1 = the rider wants to go forward, -1 = back */
+  const{me,folk,still,folkG,at,squads,solids,within,cam}=g,stand=still.filter(s=>s.x<600),near=[];let gx=1e9,gy=0,yaw0=me.yaw,dirn=1,jam=0,held=false;/* jam = seconds the rider pushes on without moving. After 1.8 s the scooter creeps sideways round the person, so it can never be boxed in *//* 1 = the rider wants to go forward, -1 = back */
   for(const s of stand){s.m0=s.m=s.f+PI/2;s.bx=s.x;s.by=s.y}for(const p of[...folk,...stand]){p.st=0;p.t=0;p.ox=p.oy=0;p.gone=0;p.late=.75+random()*.45}
   const riding=()=>me.mode==='ride',off=()=>me.mode==='fly'||g.busy();
   const shown=o=>{for(;o;o=o.parent){if(!o.visible)return false;if(o.isScene)return true}return false};
@@ -23,9 +23,9 @@ export function bump(g){
   // after every small step of the player: from x0,y0 to where me is now. True when somebody was in the way
   const block=(x0,y0)=>{if(off())return false;if(hypot(me.x-gx,me.y-gy)>2.5)gather();if(fine(me.x,me.y,x0,y0))return false;const mx=me.x-x0,my=me.y-y0,len=hypot(mx,my);
     for(let i=0;i<3;i++){let hit=null,c=-1e-4;for(const p of near){const q=gap(me.x,me.y,p);if(q<c&&q<gap(x0,y0,p)-1e-6){c=q;hit=p}}if(!hit)break;const[nx,ny]=away(hit);
-      if(riding()&&abs(-nx*sin(me.yaw)+ny*cos(me.yaw))>.55)break;// straight ahead: the scooter stops, it does not slide
-      me.x+=nx*(-c+.001);me.y+=ny*(-c+.001);if(i===0&&!riding()){const s=mx*-ny+my*nx>=0?1:-1;me.x+=-ny*s*len*.35;me.y+=nx*s*len*.35}}
-    if(!fine(me.x,me.y,x0,y0)||!open(me.x,me.y)){me.x=x0;me.y=y0;if(riding())me.v=0}return true};
+      if(riding()&&jam<1.8&&abs(-nx*sin(me.yaw)+ny*cos(me.yaw))>.55)break;// straight ahead: the scooter stops, it does not slide
+      me.x+=nx*(-c+.001);me.y+=ny*(-c+.001);if(i===0&&(!riding()||jam>=1.8)){const s=mx*-ny+my*nx>=0?1:-1;me.x+=-ny*s*len*.35;me.y+=nx*s*len*.35}}
+    if(!fine(me.x,me.y,x0,y0)||!open(me.x,me.y)){me.x=x0;me.y=y0;held=true;if(riding())me.v=0}return true};
   // turning on the spot, or a player of a match running into you: make room at once, else turn back
   const settle=dt=>{for(let i=0;i<4;i++){let hit=null,c=-.002;for(const p of near){const q=gap(me.x,me.y,p);if(q<c){c=q;hit=p}}if(!hit)break;const x=me.x,y=me.y,[nx,ny]=away(hit),d=riding()?-c+.001:min(-c,dt*7);me.x+=nx*d;me.y+=ny*d;
       if(!open(me.x,me.y)||!fine(me.x,me.y,x,y)){me.x=x;me.y=y;if(riding()&&gap(x,y,hit,yaw0)>c)me.yaw=yaw0;break}}yaw0=me.yaw};
@@ -35,6 +35,7 @@ export function bump(g){
   // scooter: how fast may it go with somebody ahead? Called once a frame before it moves
   const brake=dt=>{if(off())return;if(hypot(me.x-gx,me.y-gy)>2.5)gather();settle(dt);const s=me.v<0?-1:1;if(abs(me.v)>.04)dirn=s;const ux=-sin(me.yaw)*s,uy=cos(me.yaw)*s;let v=99;
     for(const p of near){const dx=p.x-me.x,dy=p.y-me.y,a=dx*ux+dy*uy,l=abs(dy*ux-dx*uy);if(a<0||l>HALF+BODY+.12)continue;const d=a-(s>0?FRONT:BACK)-BODY-.45;v=min(v,d>0?sqrt(12*d):0)}
+    jam=abs(me.v)>.01&&(held||v<.05)?min(2.6,jam+dt):max(0,jam-dt);held=false;if(jam>=1.8)v=max(v,.9);
     if(abs(me.v)>v)me.v=s*max(v,abs(me.v)-26*dt)};
   // ---------- the people ----------
   // is the player coming at person p?
