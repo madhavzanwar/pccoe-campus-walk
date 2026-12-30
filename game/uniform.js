@@ -13,7 +13,7 @@ let atlas;const words=()=>{if(atlas)return atlas;const c=document.createElement(
   atlas=new THREE.CanvasTexture(c);atlas.anisotropy=8;return atlas};
 const HEAD='uniform vec2 uHand[3];uniform vec3 uArm[5];varying vec3 vRp;varying vec4 vWear;varying float vZone;\n';
 // for each body: three places of the hand on its picture (gives the true skin colour of the forearm) and the middle line of the arm (y, sideways, thickness) at five heights
-const SKIN={};
+const SKIN=new Map();
 // adds `zone` (0 body, 1 arm, 9 card) and the card that hangs at the belly; only once for each body
 export function tailor(p){if(p.tailored)return p.tailored;const g=p.g,k=p.d.ps,A=g.attributes,n=A.position.count,x=A.position,bi=A.bi,bw=A.bw,nb=p.d.nb,su=Array.from({length:nb},()=>[0,0,0,0]);
   for(let i=0;i<n;i++)for(let c=0;c<4;c++){const w=bw.getComponent(i,c),s=su[bi.getComponent(i,c)];s[0]+=x.getX(i)*k*w;s[1]+=x.getZ(i)*k*w;s[2]+=w}
@@ -21,17 +21,17 @@ export function tailor(p){if(p.tailored)return p.tailored;const g=p.g,k=p.d.ps,A
   const N=n+24,mk=(a,T,s,norm)=>{const o=new T(N*s);o.set(a.array);return new THREE.BufferAttribute(o,s,norm)},pos=mk(x,Int16Array,4),nor=mk(A.normal,Int8Array,4,true),uv=mk(A.uv,Uint16Array,2,true),b=mk(bi,Uint8Array,4),w=mk(bw,Uint8Array,4,true),zone=new Float32Array(N);
   for(let i=0;i<n;i++){let z=0;for(let c=0;c<4;c++)if(arm[bi.getComponent(i,c)])z+=bw.getComponent(i,c);zone[i]=z}
   {const kn=[4,18,32,46,60],box=kn.map(()=>[99,-99,99,-99]),hand=[];for(let i=0;i<n;i++){if(zone[i]<.7||x.getX(i)<0)continue;const X=x.getX(i)*k*S,Y=x.getY(i)*k*S,Z=x.getZ(i)*k*S,t=(X-18)*.677+(146-Z)*.737,nn=(X-18)*.737-(146-Z)*.677;kn.forEach((c,j)=>{if(Math.abs(t-c)<5){const q=box[j];q[0]=Math.min(q[0],Y);q[1]=Math.max(q[1],Y);q[2]=Math.min(q[2],nn);q[3]=Math.max(q[3],nn)}});if(t>63&&t<69)hand.push([nn,A.uv.getX(i),A.uv.getY(i)])}
-   hand.sort((a,b)=>b[0]-a[0]);SKIN[p.d.name]={arm:box.map((q,j)=>q[0]>q[1]?new THREE.Vector3(-3,0,4):new THREE.Vector3((q[0]+q[1])/2,(q[2]+q[3])/2,(q[1]-q[0]+q[3]-q[2])/4)),hand:[0,.12,.25].map(f=>{const h=hand[hand.length*f|0]||[0,.5,.5];return new THREE.Vector2(h[1],h[2])})}}
+   hand.sort((a,b)=>b[0]-a[0]);SKIN.set(p.d,{arm:box.map((q,j)=>q[0]>q[1]?new THREE.Vector3(-3,0,4):new THREE.Vector3((q[0]+q[1])/2,(q[2]+q[3])/2,(q[1]-q[0]+q[3]-q[2])/4)),hand:[0,.12,.25].map(f=>{const h=hand[hand.length*f|0]||[0,.5,.5];return new THREE.Vector2(h[1],h[2])})})}
   // sports men wear shorts: give their bare legs the width of trousers
   if(skin){const ax=[0,0,0,0];for(let i=0;i<n;i++){const z=x.getZ(i)*k;if(z>12&&z<60&&zone[i]<.1){const s=x.getX(i)>0?1:0,X=x.getX(i)*k,Y=x.getY(i)*k,cx=(s?1:-1)*(fem?10:10.2),cy=z>32?-1.5+(z-32)*-.05:1.5-(32-z)*.03,dx=X-cx,dy=Y-cy,r=Math.hypot(dx,dy),R=(7.4+(z-12)/48*1.9)*(fem?.93:1);if(r>1&&r<R){pos.setX(i,(cx+dx/r*R)/k);pos.setY(i,(cy+dy/r*R)/k)}}}}
   // card: stands a little in front of the cloth at the belly
   let front=0,near=0,nd=1e9;for(let i=0;i<n;i++){const X=Math.abs(x.getX(i)*k),Z=x.getZ(i)*k*S,Y=x.getY(i)*k;if(X<9&&Z>101&&Z<117)front=Math.min(front,Y);const d=Math.hypot(X,Z-112)+(Y>0?99:0);if(d<nd){nd=d;near=i}}
   const y0=front-1,box=new THREE.BoxGeometry(8.6/S,.35,5.6/S),bp=box.attributes.position,bn=box.attributes.normal;for(let i=0;i<24;i++){const o=n+i;pos.setXYZW(o,bp.getX(i)/k,(y0+bp.getY(i))/k,(107.4/S+bp.getZ(i))/k,0);nor.setXYZW(o,bn.getX(i),bn.getY(i),bn.getZ(i),0);uv.setXY(o,uv.getX(near),uv.getY(near));for(let c=0;c<4;c++){b.setComponent(o,c,bi.getComponent(near,c));w.setComponent(o,c,bw.getComponent(near,c))}zone[o]=9}
-  const q=new THREE.BufferGeometry();for(const[a,v]of[['position',pos],['normal',nor],['uv',uv],['bi',b],['bw',w]])q.setAttribute(a,v);q.setAttribute('zone',new THREE.BufferAttribute(zone,1));for(const a in A)if(!q.attributes[a]){const s=A[a].itemSize,o=new A[a].array.constructor(N*s);o.set(A[a].array);q.setAttribute(a,new THREE.BufferAttribute(o,s,A[a].normalized))}
+  const q=new THREE.BufferGeometry();for(const[a,v]of[['position',pos],['normal',nor],['uv',uv],['bi',b],['bw',w]])q.setAttribute(a,v);const zp=new Float32Array(N*2);for(let i=0;i<N;i++){zp[i*2]=zone[i];zp[i*2+1]=A.part&&i<n?A.part.getX(i):0}q.setAttribute('zone',new THREE.BufferAttribute(zp,2));/* x = arm or card, y = cloth part of athlete.js: one attribute less, because a graphics card has only 16 */for(const a in A)if(a!=='part'&&!q.attributes[a]){const s=A[a].itemSize,o=new A[a].array.constructor(N*s);o.set(A[a].array);q.setAttribute(a,new THREE.BufferAttribute(o,s,A[a].normalized))}
   const ix=[...g.index.array];q.setIndex(ix.concat([...box.index.array].map(i=>i+n)));q.userData.body=ix.length;return p.tailored=q}
 // vertex part: give the resting place to the picture part, and fold the card away for people without uniform
-const vert=(s,k,w='')=>w+'attribute float zone;'+HEAD+s.replace('#include <begin_vertex>',`#include <begin_vertex>\nvRp=position*${k};vWear=wear;vZone=zone;if(zone>5.&&wear.x<.5)transformed=vec3(0.);`);
-const frag=(name,own)=>{const c=CLOTH[name]||[.4,.3,0,.2],S=/Female/.test(name)?1.052:1,f=x=>x.toFixed(3),long=!/Sports/.test(name),roll=name==='Male_Adult_08'?'40.':'33.';return`{
+const vert=(s,k,w='')=>w+'attribute vec2 zone;'+HEAD+s.replace('#include <begin_vertex>',`#include <begin_vertex>\nvRp=position*${k};vWear=wear;vZone=zone.x;if(zone.x>5.&&wear.x<.5)transformed=vec3(0.);`);
+const frag=(name,own)=>{const c=CLOTH[name]||[.4,.3,0,.2],S=/Female/.test(name)?1.052:1,f=x=>x.toFixed(3),long=!/Sports/.test(name),wrist=/^Female/.test(name)?52:57,roll=name==='Male_Adult_08'?'40.':'33.';return`{
  vec3 src=texture2D(map,vMapUv).rgb,P=vRp*${f(S)};float ax=abs(P.x);vec3 sr=sqrt(max(src,0.));float lu=dot(sr,vec3(.3,.55,.15)),mx=max(sr.r,max(sr.g,sr.b)),mn=min(sr.r,min(sr.g,sr.b)),sa=(mx-mn)/max(mx,.02);
  bool sk=sr.r>sr.g*1.06&&sr.g>sr.b*1.02&&sa>.17&&sa<.75&&mx>.3,head=vMapUv.x>.5,arm=vZone>.5;float q=vWear.y;vec3 tone=vec3(1.-.42*q,1.-.56*q,1.-.66*q);
  float bits=floor(vWear.z+.5);bool tie=mod(bits,2.)>.5,fold=mod(floor(bits/2.),2.)>.5,jeans=bits>3.5;
@@ -44,12 +44,12 @@ const frag=(name,own)=>{const c=CLOTH[name]||[.4,.3,0,.2],S=/Female/.test(name)?
   bool shirt=vWear.x<1.5;float hem=shirt?100.:89.;
   float vee=shirt?(tie?149.:146.5+ax*.35):${name==='Sports_Female_02'?'150.8':'147.5'}+ax*.2;
   bool cloth=head?(sk&&P.y<1.&&z<vee&&!arm):true;
-  float end=shirt?(fold?${roll}:57.):${roll==='33.'?'32.':roll};
+  float end=shirt?(fold?${roll}:${wrist}.):${roll==='33.'?'32.':roll};
   vec3 own=vec3(0.);if(arm&&t>end-4.)own=(texture2D(map,uHand[0],3.).rgb+texture2D(map,uHand[1],3.).rgb+texture2D(map,uHand[2],3.).rgb)/3.;
   float legF=mix(1.,clamp(lu/${f(c[1])},.72,1.3),${f(c[3])}),topF=mix(1.,clamp(lu/${f(c[0])},.72,1.16),${f(c[2])})*(1.+.035*sin(P.z*.55+P.x*.31+vWear.y*9.)*sin(P.x*.42-P.z*.2));
   vec3 bare=own*tone;
   if(!cloth)diffuseColor.rgb=src*tone;
-  else if(arm&&t>end)diffuseColor.rgb=${long?'t>61.':'sk||t>61.'}?src*tone:bare;
+  else if(arm&&t>end)diffuseColor.rgb=${long?`t>${wrist+4}.`:'sk||t>61.'}?src*tone:bare;
   else if(z<8.5&&!arm)diffuseColor.rgb=shirt||sk?vec3(.012)+src*.03:src*.8;
   else if(z<hem&&!arm){vec3 c=jeans?vec3(.075,.13,.23):vec3(.012,.018,.045);diffuseColor.rgb=c*legF*legF;if(ax<.35&&P.y<0.&&z>84.&&!(ax<.1))diffuseColor.rgb*=.75;
    if(shirt&&z>96.6){diffuseColor.rgb=vec3(.012);if(ax<2.1&&P.y<0.&&(ax>1.5||z<97.3||z>99.3))diffuseColor.rgb=vec3(.42,.41,.38);}}
@@ -86,10 +86,10 @@ const frag=(name,own)=>{const c=CLOTH[name]||[.4,.3,0,.2],S=/Female/.test(name)?
    diffuseColor.rgb=c*topF*topF;
   }}}`};
 // crowd people: colour comes from here for all of them. own clothes keep the picture, the instance colour tints only the cloth
-export const dressCrowd=(s,name,ps)=>{s.uniforms.uWord={value:words()};s.uniforms.uHand={value:SKIN[name].hand};s.uniforms.uArm={value:SKIN[name].arm};s.vertexShader=vert(s.vertexShader,ps.toFixed(9));
+export const dressCrowd=(s,d)=>{const{name,ps}=d;s.uniforms.uWord={value:words()};s.uniforms.uHand={value:SKIN.get(d).hand};s.uniforms.uArm={value:SKIN.get(d).arm};s.vertexShader=vert(s.vertexShader,ps.toFixed(9));
   if(s.fragmentShader.includes('#include <color_fragment>'))s.fragmentShader='uniform sampler2D uWord;'+HEAD+s.fragmentShader.replace('#include <color_fragment>',frag(name,'diffuseColor.rgb=(head||sk'+(name==='Female_Adult_05'?'&&(arm?t>55.:z<100.)':'')+')?src*tone:src*vColor;'))};
 // sports-style people (rooms, canteen): own clothes stay as athlete.js makes them
-export const dressSquad=(s,name,ps)=>{s.uniforms.uWord={value:words()};s.uniforms.uHand={value:SKIN[name].hand};s.uniforms.uArm={value:SKIN[name].arm};s.vertexShader=vert(s.vertexShader,ps.toFixed(9),'attribute vec4 wear;');
+export const dressSquad=(s,d)=>{const{name,ps}=d;s.uniforms.uWord={value:words()};s.uniforms.uHand={value:SKIN.get(d).hand};s.uniforms.uArm={value:SKIN.get(d).arm};s.vertexShader=vert(s.vertexShader,ps.toFixed(9),'\n#define wear vec4(shirt.w,skin.w,shorts.w,0.)\n#define part zone.y\n');
   if(s.fragmentShader.includes('#include <color_fragment>'))s.fragmentShader='uniform sampler2D uWord;'+HEAD+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+frag(name,''))};
 // ---------- who wears what ----------
 // bodies in the crowd list (look.js): boys, girls, and the ones that suit each kind of clothes

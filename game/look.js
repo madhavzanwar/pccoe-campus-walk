@@ -44,7 +44,7 @@ export async function loadPeople(TL){const D=await(await fetch('people.json')).j
  // four of the sports bodies also walk about, as students with real short sleeves: 11, 12, 13 men, 14 woman
  const A=await loadAthletes(TL);for(const k of[0,1,2,5])bodies.push({d:A[k].d,g:A[k].g,map:A[k].map});
  return bodies.map((o,i)=>{const{d,map}=o,g=tailor(o),a=dec(d.anim,Uint16Array),w=d.nb*3,h=a.length/4/w,t=new THREE.DataTexture(a,w,h,THREE.RGBAFormat,THREE.HalfFloatType);t.needsUpdate=true;const I=d.clips.idle;
-  const sk=s=>{s.uniforms.uB={value:t};s.uniforms.uT=U.t;dressCrowd(s,d.name,d.ps);s.vertexShader=`attribute vec4 bi;attribute vec4 bw;attribute vec4 clip;attribute vec4 wear;uniform sampler2D uB;uniform float uT;vec4 R0,R1,R2;
+  const sk=s=>{s.uniforms.uB={value:t};s.uniforms.uT=U.t;dressCrowd(s,d);s.vertexShader=`attribute vec4 bi;attribute vec4 bw;attribute vec4 clip;attribute vec4 wear;uniform sampler2D uB;uniform float uT;vec4 R0,R1,R2;
 void grab(float at,float n,float x,float m){float f0,f1;if(n>0.){x=mod(x,n);f0=floor(x);f1=mod(f0+1.,n);}else{n=-n;x=mod(x,2.*(n-1.));if(x>n-1.)x=2.*(n-1.)-x;f0=floor(x);f1=min(f0+1.,n-1.);}float k=fract(x);int a=int(at+f0),b=int(at+f1);for(int i=0;i<4;i++){int j=int(bi[i])*3;float w=bw[i]*m;R0+=w*mix(texelFetch(uB,ivec2(j,a),0),texelFetch(uB,ivec2(j,b),0),k);R1+=w*mix(texelFetch(uB,ivec2(j+1,a),0),texelFetch(uB,ivec2(j+1,b),0),k);R2+=w*mix(texelFetch(uB,ivec2(j+2,a),0),texelFetch(uB,ivec2(j+2,b),0),k);}}
 // wear.w = how much a walker stands still just now
 void pose(){R0=R1=R2=vec4(0.);if(wear.w<.99)grab(clip.x,clip.y,clip.w+uT*clip.z,1.-wear.w);if(wear.w>.01)grab(${I[0]}.,-${I[1]}.,clip.w+uT*${(I[1]/I[2]).toFixed(3)},wear.w);}
