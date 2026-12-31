@@ -9,7 +9,7 @@ import * as THREE from 'three';
 const WAIT = 5000; // ms. A program that is not ready by then is shown all the same
 const list = (m) => [].concat(m || []);
 
-export function makeReveal({ R, scene, cam, target, skip }) {
+export function makeReveal({ R, scene, cam, eye, target, skip }) {
   const known = new WeakSet(), // things that are shown or on their way
     drawn = new Set(), // programs that have been in a picture
     sent = new Set(), // pictures
@@ -128,16 +128,16 @@ export function makeReveal({ R, scene, cam, target, skip }) {
   async function run() {
     let took = 16; // ms for one picture
     while (groups.length) {
-      const at = cam.position;
+      // nearest to the player first
       for (const g of groups)
         if (g.d === undefined) {
           g.d = 1e9;
           for (const o of g.things) {
             const b = ball(o);
-            g.d = Math.min(g.d, Math.max(0, b.center.distanceTo(at) - b.radius));
+            g.d = Math.min(g.d, Math.max(0, b.center.distanceTo(eye()) - b.radius));
           }
         }
-      groups.sort((a, b) => a.d - b.d); // nearest first
+      groups.sort((a, b) => a.d - b.d);
       // One program per picture. On a slow computer that would take minutes: there up to five come at once
       let room = Math.min(5, Math.max(1, Math.ceil((groups.length / 6) * (took / 8000)))),
         pics = room * 1.5e6, // dots of new pictures

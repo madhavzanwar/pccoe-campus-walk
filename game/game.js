@@ -233,7 +233,7 @@ const groundLast=()=>{const G=new Set([M.asphalt,M.paver,M.grass,M.soil]);scene.
 speed=perf(api);if(speed.soft){const s=$('slow'),msg='Your browser is not using the graphics card, so the game will be slow. In Chrome: Settings, System, turn on graphics acceleration, then restart Chrome.';if(s){s.textContent=msg;s.hidden=false}else{const p=document.createElement('p');p.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff4dc;color:#16202e;font-size:14px';p.textContent=msg;$('play').after(p)}}
 $('play').textContent='Drawing the campus…';await new Promise(r=>setTimeout(r,20));
 // only what makes up most of the first picture is prepared now, the rest in the background: see reveal.js
-const shown=makeReveal({R,scene,cam,target:()=>comp.renderTarget1,skip:later});await Promise.all(pics);await shown.first([cam.position,new THREE.Vector3(me.x,2,-me.y)]);
+const shown=makeReveal({R,scene,cam,eye:()=>new THREE.Vector3(me.x,2,-me.y),target:()=>comp.renderTarget1,skip:later});await Promise.all(pics);await shown.first([cam.position]);
 tick();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));// the first picture is drawn before the button is on, so "Play" answers at once
 R.setAnimationLoop(paced);bar.style.width='100%';$('play').textContent='Enter the campus';$('play').disabled=false;$('play').focus();
 shown.rest();for(const n of['eve','rain'])fetchSky(n).catch(()=>{});document.body.classList.add('early');// the coin button and friends show when they work, see index.html
@@ -253,9 +253,12 @@ const hidden=[];for(const[i,[name]]of LATE.entries()){const m=await files[i];awa
 ctx.gap=null;
 // the people of the rooms: after all modules, because some of them bring their own (the hostel canteen)
 for(const q of ROOMS)if(q.people?.length)try{q.sq=new Squad(ctx.PP,dress(q.people));q.g.add(q.sq.g)}catch(e){broke=true;console.error(e)}
-done=true;window.__g=api;shown.rest();/* hides them in another way, so they do not all come in one picture: that stopped the game for seconds */for(const o of hidden)o.visible=true;for(const[m,q]of late)take(m,q);cull=makeCull(scene,cam,squads);Squad.all=null;BP.more();await shown.rest();
-api.kept=keep(cv,()=>{setTime(T);setQ(Q);dispatchEvent(new Event('gfxback'));R.shadowMap.needsUpdate=true});api.slim=slim({R,scene,kept:api.kept,busy:()=>!!match});api.kept.start(api.slim.ready);api.renew=fresh();// after a reset of the graphics card, see keep.js
-api.busy=false;document.body.classList.remove('early');window.__ready=true;readyNow();
+done=true;window.__g=api;for(const o of hidden)o.visible=true;for(const[m,q]of late)take(m,q);cull=makeCull(scene,cam,squads);Squad.all=null;BP.more();
+const all=shown.rest();// not all in one picture: that stopped the game for seconds
+document.body.classList.remove('early');readyNow();
 if(broke)say('One part of the campus could not load. All the rest works. Reload to try again.',7);
 if(pend){const p=pend;pend=null;$('msg').hidden=true;if(!room&&!match&&me.mode!=='fly'&&Math.hypot(p.out[0]-me.x,p.out[1]-me.y)<(p.r||5.5)+2){if(open(p))openDoor(p);else say('This room is closed for now.',3)}}
+await all;
+api.kept=keep(cv,()=>{setTime(T);setQ(Q);dispatchEvent(new Event('gfxback'));R.shadowMap.needsUpdate=true});api.slim=slim({R,scene,kept:api.kept,busy:()=>!!match});api.kept.start(api.slim.ready);api.renew=fresh();// after a reset of the graphics card, see keep.js
+api.busy=false;window.__ready=true;
 }
