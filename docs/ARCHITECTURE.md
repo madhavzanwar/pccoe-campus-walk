@@ -129,6 +129,13 @@ To add a module: write `game/yourthing.js` with `export async function build(ctx
 - `G.tick()` always draws. `G.stop()` turns the limit off, for tools that count pictures.
 - Glow, light shafts with motion blur, smooth edges, leaves and people each take less than a tenth of the time of a picture (measured on an M5 Pro at high quality). `npm run load` measures the sum.
 
+## Start
+- A surface needs its program (shader) before it can be drawn, and each program can take a graphics card up to a second. So keep their number low: put what differs between two things into a uniform and not into the shader text, and give the same `customProgramCacheKey`. All bodies of people share a few programs this way (`uniform.js`, `look.js`, `athlete.js`).
+- `reveal.js` prepares only the big things of the first picture before "Play". The rest is prepared next to the game, the nearest first, and shown in small steps. Things that wait are hidden with layer 0.
+- The list `LATE` in `game.js` names the parts whose files are fetched after "Play" is on. Put new rooms and games there, with `import()`, and not at the top of the file.
+- Pictures arrive while the campus is built. The skies of the evening, the night and the rain come after the start.
+- The number of lamps that are on must not change: three.js makes all programs again when it does. Set `intensity` to 0 instead. A lamp that is off or out of reach costs nothing.
+
 ## Memory
 - `slim.js` starts when the campus is ready and works in small steps. A worker (`bc.js`) compresses the pictures to BC1 or BC3. Directions and colours of the shapes are stored in fewer bytes. The canvases are emptied, and the points of a shape leave the page when the graphics card has them.
 - Zipped copies stay in the page. If the graphics card is reset, the campus is built from them again.

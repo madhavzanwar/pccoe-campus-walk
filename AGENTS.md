@@ -48,6 +48,7 @@ Run `npm install` once. It is only for these tools, the game does not need it.
 | Light in skin | `flesh()` in `uniform.js` |
 | Memory | `slim.js`, `bc.js` |
 | How often a picture is drawn | `frames.js` |
+| What is shown first, and how late things appear | `reveal.js` |
 | Ground height | `land.js`: `terrace()` walls and steps of the campus, `drive()` Gate 4 and boys hostel, `court()` sports complex and the lane beside it, `walk()` in front of the Academic building, `field()` sports ground. The big slopes: `KNOWN` in `tools/make_land.mjs`, then `node tools/make_land.mjs` |
 | Paving, roads, stone walls, stairs | `floor.js` |
 | Gates and campus wall, street outside | `gates.js`, `street.js` |
