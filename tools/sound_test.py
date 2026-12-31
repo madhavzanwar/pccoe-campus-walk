@@ -34,7 +34,7 @@ def picture(L,out,cols,top=11000):
 def main():
   want=sys.argv[1:] or ['synth',*S];pics=[]
   with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_page(viewport={'width':500,'height':320});g.route(lambda u:'127.0.0.1' not in u,rt)
+    b=p.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_page(viewport={'width':500,'height':320});g.route(lambda u:'127.0.0.1' not in u,rt)
     g.on('console',lambda m:m.type in('error','warning') and 'GPU stall' not in m.text and print(m.type,m.text[:300]));g.on('pageerror',lambda e:print('ERR',str(e)[:400]))
     g.goto(f'http://127.0.0.1:{srv.server_port}/');g.wait_for_function('window.__g',timeout=240000);g.evaluate('__g.stop()')
     if 'synth' in want:

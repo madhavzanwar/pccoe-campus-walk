@@ -18,7 +18,7 @@ const w=setInterval(()=>{const b=document.getElementById('play');if(b&&!b.disabl
 window.__ev=[];const e=setInterval(()=>{const n=Object.keys(window.__ms||{}).length;if(window.__t0&&n>(__ev.length))__ev.push(Math.round(performance.now()-__t0))},100);
 const v=setInterval(()=>{const ready=window.__ready||window.__on&&window.__g&&!window.__early;if(ready){clearInterval(v);window.__all=Math.round(performance.now())}},50);"""
 with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+  b=p.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
   g=b.new_page(viewport={'width':1100,'height':680});g.add_init_script(SPY);g.route(lambda u:'127.0.0.1' not in u,rt)
   asked=[];g.on('request',lambda r:'127.0.0.1' in r.url and asked.append(r.url.split('/',3)[3]))
   bad=[];g.on('pageerror',lambda e:bad.append(str(e)[:300]));g.on('console',lambda m:'preload' in m.text and bad.append(m.text[:200]))

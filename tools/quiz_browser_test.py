@@ -24,7 +24,7 @@ if(want!=='intro'){for(let n=0;n<40;n++){press('Start the quiz');press('Practice
   break}}
 await wait(600);G.tick();G.tick();const c=document.querySelector('#quiz .qcard');return JSON.stringify({want,fits:c.scrollHeight<=c.clientHeight+1&&c.scrollWidth<=c.clientWidth+1,small:[...c.querySelectorAll('button')].filter(b=>b.offsetHeight<44||b.offsetWidth<44).length})}"""
 with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+  b=p.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
   def page(**k):
     g=b.new_page(**k);g.add_init_script("try{localStorage.pccoeHow=1}catch{}");g.route(lambda u:'127.0.0.1' not in u,rt)
     g.on('console',lambda m:m.type=='error' and print(m.type,m.text[:500]));g.on('pageerror',lambda e:print('ERR',str(e)[:500]))

@@ -21,7 +21,7 @@ RUN="""async()=>{const G=window.__g,M=G.mods.find(m=>m.room==='gym');window.K=M.
 PLAN="""()=>{if(K.phase!=='aim')return null;const c=__core,b=K.board,q=new c.Thinker(b,'medium').next(1e9),l=Math.hypot(q.vu,q.vv),p=((l-c.VMIN)/(c.VMAX-c.VMIN))**(1/1.35),d=.018+Math.max(.02,p)*.2,v=b.turn?c.BASE:-c.BASE;return{n:b.n,now:K.screen(K.cur.u,v),from:K.screen(q.u,v),to:K.screen(q.u-q.vu/l*d,v-q.vv/l*d)}}"""
 CLICK="t=>{const b=[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()===t&&b.offsetParent!==null&&!b.disabled).at(-1);if(b)b.click();return !!b}"
 with sync_playwright() as p:
-  b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows'])
+  b=p.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows'])
   c=b.new_context(viewport={'width':1100,'height':680},has_touch=True);c.add_init_script(GATE);c.route(lambda u:'127.0.0.1' not in u,rt)
   def page(i,nm,look,hash=''):
     g=c.new_page();g.on('console',lambda m:m.type in('error','warning') and not any(w in m.text for w in('GPU','GL Driver','ERR_FAILED')) and print(i,m.type,m.text[:400]));g.on('pageerror',lambda e:print(i,'ERR',str(e)[:600]))
