@@ -34,12 +34,14 @@ Run `npm install` once. It is only for these tools, the game does not need it.
 | To change | File |
 |---|---|
 | One building | `game/bld/<id>.js`. Admin `office`, Computer Science `hostel3`, Girls hostel no. 2 `tower`, Architecture `central`, Management `sbp`, the others by name |
-| Behind or below a building | `bld/academic_back.js`, `boys_back.js`, `central_below.js`, `mech_back.js` (with `mech_walk`, `mech_shade`, `mech_workshop`) |
+| In front of, behind or below a building | `bld/boys_front.js`, `academic_back.js`, `boys_back.js`, `central_below.js`, `mech_back.js` (with `mech_walk`, `mech_shade`, `mech_workshop`) |
+| Platform, railing and steps around the sports complex | `bld/sports_deck.js` |
 | Parking below the sports complex, underground parking | `parking.js` |
+| 3D printing lab between Academic and Mechanical | `bld/util.js` |
 | Walls, windows, boxes (the drawing tools) | `build.js`, `kit.js`, `lay.js` |
 | Window, paint and ground shaders, sky, colours | `look.js` |
 | Light at the four times of day | `times` in `game.js` |
-| Ground height | `land.js`: `terrace()` walls and steps of the campus, `drive()` Gate 4 and boys hostel, `field()` sports ground. The big slopes: `KNOWN` in `tools/make_land.mjs`, then `node tools/make_land.mjs` |
+| Ground height | `land.js`: `terrace()` walls and steps of the campus, `drive()` Gate 4 and boys hostel, `court()` sports complex and the lane beside it, `walk()` in front of the Academic building, `field()` sports ground. The big slopes: `KNOWN` in `tools/make_land.mjs`, then `node tools/make_land.mjs` |
 | Paving, roads, stone walls, stairs | `floor.js` |
 | Gates and campus wall, street outside | `gates.js`, `street.js` |
 | Road width | Fifth value of a road in `around.json`, in metres. Read it with `wide()` in `hood.js` |

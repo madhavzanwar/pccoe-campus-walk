@@ -32,8 +32,8 @@ export const strip=(x,y)=>inside(x,y,ZONE);
 
 // ---- Covered drain in the middle of the lane, bikes along the compound wall. W(s,o): s metres along the wall from its south corner, o metres in from the wall.
 const wa=BOUND[11],wb=BOUND[10],wl=Math.hypot(wb[0]-wa[0],wb[1]-wa[1]),wu=[(wb[0]-wa[0])/wl,(wb[1]-wa[1])/wl],wn=[-wu[1],wu[0]],W=(s,o)=>[wa[0]+wu[0]*s+wn[0]*o,wa[1]+wu[1]*s+wn[1]*o];
-export const DRAIN={from:36,to:136,in:3.55,out:7.4,W},MID=(DRAIN.in+DRAIN.out)/2,WIDE=DRAIN.out-DRAIN.in;
-const RUNS=[[36.8,45.2],[47.8,55.4]];for(let s=57.8,i=0;s<DRAIN.to-3;i++){const n=[10,8,12,9,11][i%5],e=Math.min(DRAIN.to-.6,s+n*.84);RUNS.push([s,e]);s=e+[2.6,3.4,2.2][i%3]}
+export const DRAIN={from:68,to:136,in:3.55,out:7.4,W},MID=(DRAIN.in+DRAIN.out)/2,WIDE=DRAIN.out-DRAIN.in;
+const RUNS=[];for(let s=68.8,i=0;s<DRAIN.to-3;i++){const n=[10,8,12,9,11][i%5],e=Math.min(DRAIN.to-.6,s+n*.84);RUNS.push([s,e]);s=e+[2.6,3.4,2.2][i%3]}
 // concrete slabs across the drain, in line with the free places between the bikes
 const SLABS=RUNS.slice(1).map((r,i)=>(RUNS[i][1]+r[0])/2);
 // shade trees at the wall, in the same free places. The yellow leaves come from these and from the ones behind the wall

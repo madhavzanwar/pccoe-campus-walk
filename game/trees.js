@@ -2,7 +2,7 @@
 // SEEN: main road beside the green ground: oval olive-green trees about 7 m high, two or three stems, crowns that touch, round planters; royal palms with grey
 //  trunks and a red, white, red foot at the admin building; round trees on the right of the road inside Gate 1; high trees mixed with palms west of the
 //  sports ground (campus tour Qag5AIlTP3w at 0:25, 2:08, 2:26, 20:50). Old leaning street trees with hanging roots outside Gates 1 and 2 (Street View,
-//  March 2026). Slim Ashoka cones over a clipped hedge along the Polytechnic side of the green ground (photo, March 2022).
+//  March 2026). Clipped trees in round planters along the Polytechnic side of the green ground (campus video still, 31 December 2026).
 // SEEN (Street View, February 2025 and March 2026): on both footpaths of the station road a thin dark tree that leans over the road every 8 to 12 m,
 //  feathery crowns that meet over the asphalt, first branches at 3 to 4 m. The open map puts the road close to the campus wall, so some stand just inside it.
 // SEEN (from above, November 2026): a closed green belt east of the sports ground, trees between the houses in the east, hardly any between the row houses
@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rnd, inside } from './build.js';
-import { ROAD, BOUND, GATES, FIELD, RED, LIST } from './campus.js';
+import { ROAD, BOUND, GATES, FIELD, RED, LIST, HOSTEL_BACK } from './campus.js';
 import { dist, along } from './lay.js';
 import { cells, front } from './speed.js';
 import { W, plantHood, wide } from './hood.js';
@@ -389,12 +389,6 @@ reflectedLight.directSpecular*=.35;`,
       g.push([Math.cos(a) * r, y + 0.3, Math.sin(a) * r, 0.1, 1.15 - t * 0.75]);
     }
     return leaves(g, 1, lite ? 0.64 : 0.39, [0, 3.3, 0], [0.85, 4, 0.85], { bend: !lite, up: -0.75, fresh: 0.3 });
-  };
-  const hedgeLeaf = (lite) => {
-    const g = [];
-    const n = lite ? 10 : 34;
-    for (let i = 0; i < n; i++) g.push([((i + 0.5) / n) * 1.8 - 0.9, 0.42 + ((i * 0.618) % 1) * 0.36, ((i % 3) - 1) * 0.26, 0.1]);
-    return leaves(g, 1, lite ? 0.42 : 0.24, [0, 0.35, 0], [1.4, 0.62, 0.5], { bend: false, up: 0.7, fresh: 0.3 });
   };
   // palm leaves: a V across, bent along its length. The low ones hang.
   const fronds = (lite) => {
@@ -818,6 +812,7 @@ reflectedLight.directSpecular*=.35;`,
         (x, y) => {
           if (
             (y > -62 && y < 41) ||
+            (s < 0 && y > 40) || // front of the sports hall, the net of the sports ground, the boys hostel and its yard
             (s > 0 && byField(x, y)) !== near ||
             busy(x, y, 2.4) ||
             onRoad(x, y, 3.6) ||
@@ -827,7 +822,8 @@ reflectedLight.directSpecular*=.35;`,
             GATES.some((g) => Math.hypot(g[1] - x, g[2] - y) < 11)
           )
             return;
-          const k = s > 0 && y > 85 ? (rnd() < 0.35 ? 2 : 1) : s < 0 && rnd() < 0.3 ? 1 : 0;
+          const k =
+            y > 161 || (s > 0 && y > 66 && y < 97) ? 2 : s > 0 && y > 85 ? (rnd() < 0.35 ? 2 : 1) : s < 0 && rnd() < 0.3 ? 1 : 0;
           if (k < 2) planter(x, y);
           plant(k, x, y, k === 2 ? 1.25 : near ? 0.78 : 1);
         },
@@ -869,7 +865,7 @@ reflectedLight.directSpecular*=.35;`,
         d = Math.abs(t) < 3 && Math.hypot(x - DOOR[0], y - DOOR[1]) < 20 ? (t < 0 ? -3 : 3) - t : 0;
       return [x + u[0] * d, y + u[1] * d];
     };
-  const EDGE = [FIELD[0], FIELD[3]]; // the Polytechnic side of the green ground: a hedge, round trees near Gate 1, then Ashoka trees
+  const EDGE = [FIELD[0], FIELD[3]]; // the Polytechnic side of the green ground: trees in round planters
   for (const s of [3.9, -3.9])
     along(
       ROAD.two,
@@ -879,6 +875,7 @@ reflectedLight.directSpecular*=.35;`,
           busy(x, y, 2) ||
           onRoad(x, y, 3) ||
           inside(x, y, FIELD) ||
+          (y > -118 && y < 26) || // open yard inside Gate 1, concrete from wall to wall between the Polytechnic and the Architecture college, planters at the green ground
           (s < 0 && dist(x, y, EDGE) < 12) ||
           GATES.some((g) => Math.hypot(g[1] - x, g[2] - y) < 9)
         )
@@ -887,45 +884,17 @@ reflectedLight.directSpecular*=.35;`,
       },
       s,
     );
-  const openEdge = (x, y, r) => EDGE.every((e) => Math.hypot(e[0] - x, e[1] - y) > r),
-    hedge = [];
+  // round planters with clipped trees in front of the wall of the green ground (SEEN, campus video still, 31 December 2026)
   along(
     EDGE,
-    3.5,
+    5.6,
     (x, y) => {
-      if (openEdge(x, y, 6.5) && !busy(x, y, 0.8) && !onRoad(x, y, 3.2) && Math.hypot(EDGE[0][0] - x, EDGE[0][1] - y) > 36)
-        plant(5, x, y, 1);
+      if (EDGE.some((e) => Math.hypot(e[0] - x, e[1] - y) < 5) || busy(x, y, 0.8) || onRoad(x, y, 3.2)) return;
+      planter(x, y);
+      plant(0, x, y, 0.8);
     },
-    1.5,
+    2.6,
   );
-  along(
-    EDGE,
-    4.6,
-    (x, y) => {
-      if (openEdge(x, y, 6) && !busy(x, y, 0.8) && !onRoad(x, y, 3.2) && Math.hypot(EDGE[0][0] - x, EDGE[0][1] - y) < 35)
-        plant(0, x, y, 0.95);
-    },
-    1.5,
-  );
-  {
-    let run = null;
-    along(
-      EDGE,
-      1.8,
-      (x, y, u) => {
-        if (!openEdge(x, y, 6) || busy(x, y, 0.6) || onRoad(x, y, 3.2)) {
-          run = null;
-          return;
-        }
-        hedge.push([x, y, Math.atan2(u[1], u[0])]);
-        pr.box(x, y, 0, u, 1.82, 0.46, 0.72, '#26331a');
-        const e = [x + u[0] * 0.9, y + u[1] * 0.9];
-        if (run) run[1] = e;
-        else solids.push((run = [[x - u[0] * 0.9, y - u[1] * 0.9], e]));
-      },
-      1.5,
-    );
-  }
   // Old street trees outside Gates 1 to 3. The asphalt reaches the wall here, so they stand just inside it and lean out over the road.
   for (const q of [
     [BOUND[0], BOUND[12]],
@@ -964,6 +933,17 @@ reflectedLight.directSpecular*=.35;`,
     for (let k = 1; k < 5; k++) plant(2, -38.2 + 0.62 * k * 5.5 + s * 0.78 * 5.6, -153.6 + 0.78 * k * 5.5 - s * 0.62 * 5.6, 1);
   for (const [x, y] of PALMS) plant(2, x, y, 0.62);
   for (const [x, y] of places.SHADE) plant(1, x, y, 1.05);
+  // bed in front of the 3D printing lab, royal palms along the drive to Gate 3 (SEEN, campus video stills, 31 December 2026)
+  for (const [k, x, y, s] of [
+    [1, 47.6, -60.7, 0.95],
+    [0, 50.8, -61.2, 0.75],
+    [1, 57, -62, 0.9],
+    [0, 60.6, -62.6, 0.62],
+  ])
+    plant(k, x, y, s);
+  for (let s = 24; s < 63; s += 4.2) plant(2, ...places.DRAIN.W(s, 7.15), 1.1);
+  // at the corner of the IT building, seen from Gate 1
+  plant(0, -78, -110.3, 0.7);
   trees[2] = trees[2].filter(
     (t) =>
       ![...trees[0], ...trees[1]].some((q) => Math.hypot(q[0] - t[0], q[1] - t[1]) < 2.6) &&
@@ -1162,7 +1142,8 @@ reflectedLight.directSpecular*=.35;`,
   for (let i = 0; i < 14; i++) {
     const x = 20 + rnd() * 34,
       y = 126 + rnd() * 30;
-    if (!busy(x, y, 2) && !onRoad(x, y, 4) && !inside(x, y, RED)) plant(rnd() < 0.4 ? 2 : 0, x, y, 0.9);
+    if (!busy(x, y, 2) && !onRoad(x, y, 4) && !inside(x, y, RED) && !inside(x, y, HOSTEL_BACK))
+      plant(rnd() < 0.4 ? 2 : 0, x, y, 0.9);
   }
   const palms = trees[2].length;
   plantHood({ around, plant });
@@ -1295,24 +1276,6 @@ reflectedLight.directSpecular*=.35;`,
           ]);
       });
   });
-  mask(
-    place(
-      hedge.map(([x, y, a]) => {
-        dm.position.set(x, 0, -y);
-        dm.rotation.set(0, a, 0);
-        dm.scale.set(1, 1, 1);
-        dm.updateMatrix();
-        return { m: dm.matrix.clone(), c: new THREE.Color().setHSL(0.2, 0.2, 0.8 + rnd() * 0.15) };
-      }),
-      withShade(hedgeLeaf(false), hedgeLeaf(true)),
-      hedgeLeaf(true),
-      matL,
-      60,
-      15,
-      false,
-    ),
-    matL,
-  );
   // round clipped bushes, red leaved plants, pink flowers
   {
     const all = [...BUSHES];
@@ -1324,6 +1287,7 @@ reflectedLight.directSpecular*=.35;`,
         (x, y) => {
           if (
             i++ % 2 ||
+            (s < 0 && (y > 40 || (y < -51 && y > -64))) || // sports ground, side road at the 3D printing lab
             trees[0].some((t) => Math.hypot(t[0] - x, t[1] - y) < 1.9) ||
             busy(x, y, 1.2) ||
             onRoad(x, y, 3.7) ||

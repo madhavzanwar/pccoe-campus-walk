@@ -12,10 +12,10 @@ const {hypot,sin,cos,atan2,min,max,round,ceil,floor,abs,sign,PI,random}=Math,dis
 const pick=l=>l[random()*l.length|0],clock=s=>`${floor(s/60)}:${String(floor(s%60)).padStart(2,'0')}`;
 
 // ---------- scooter ride: the way (tested on the walking code), RINGS are the numbers of the points that carry a ring
-export const ROUTE=[[31,-184],[37,-155],[17,-139],[8,-131],[7,-118],[10,-94],[36,-60],[50,12],[58,79],[36,150],[45,121],[57,93],[58,75],[53,42],[84,36],[55,40],[45,45],[40,41],[29,30],[20,20],[8,5],[-11,-17],[-28,-35],[-40,-49],[-55,-67],[-64,-78]];
+export const ROUTE=[[31,-184],[37,-155],[17,-139],[8,-131],[7,-118],[10,-94],[36,-60],[50,12],[58,79],[41,149],[49,121],[57.7,93],[58,75],[53,42],[84,36],[55,40],[45,45],[40,41],[31,28],[22.5,17.8],[10.4,2.7],[-8.4,-19],[-25,-37],[-36.6,-52.4],[-51,-70],[-60,-81]];
 export const RINGS=[3,5,6,7,8,9,11,14,16,20,23,25],TIMES=[[80,'Gold','rideGold'],[100,'Silver','rideSilver'],[140,'Bronze','rideBronze']];
 // ---------- lost ID cards: every place is tested to be reachable on foot
-export const CARD_PLACES=[[-84,-112],[-66,-96],[14,-156],[30,-168],[40,-185],[5,-70],[-8,-88],[-30,-70],[-48,-62],[-22,-40],[-2,-48],[46,-70],[52,-30],[56,0],[80,90],[96,130],[58,150],[40,175],[12,130],[30,75],[44,28],[-18,-104],[-24,-110],[0,-92],[45,-75],[52,-49],[57,22],[30,45],[-12,-20],[75,70],[75,100],[90,160],[48,150],[28,185],[-55,-80]];
+export const CARD_PLACES=[[-84,-112],[-66,-96],[14,-156],[30,-168],[40,-185],[5,-70],[-8,-88],[-30,-70],[-48,-62],[-22,-40],[-2,-48],[44.8,-65.8],[52,-30],[56,0],[80,90],[96,130],[58,150],[40,175],[12,130],[30,75],[44,28],[-18,-104],[-24,-110],[0,-92],[45,-75],[52,-49],[57,22],[30,45],[-12,-20],[75,70],[75,100],[90,160],[48,150],[28,185],[-55,-80]];
 export const CARD_TIME=240;
 // ---------- photo walk: a building (id) or a point, seen from between near and far metres
 export const PHOTOS=[{t:'the whole Architecture building',id:'central',near:14,far:70},{t:'the whole Academic Building',id:'academic',near:14,far:70},{t:'the whole Mechanical building',id:'mech',near:14,far:65},{t:'the whole Admin and IT building',id:'office',near:14,far:70},{t:'the tall Computer Science building',id:'hostel3',near:18,far:70},{t:'the long Polytechnic block',id:'long',near:14,far:60},{t:'the flag',p:[-25,-47],near:5,far:25},{t:'the tall floodlight pole',p:[53.5,-60],near:12,far:40}];

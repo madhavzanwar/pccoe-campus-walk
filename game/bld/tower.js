@@ -13,6 +13,7 @@ const YEL = '#f6c662',
   TEAL = '#5fb0c0',
   BLUE = '#7b9dc0',
   SAND = '#ecd9b0',
+  INNER = '#ecdcb8',
   WHITE = '#f1ede2';
 const p = [
     [17.3, -181.6],
@@ -137,6 +138,62 @@ export function more(kit) {
     }
     pane(w, 1.6, 3.6, Y(0) + 1, Y(0) + 2.4);
   }
+  // inner end of the low wing, towards Mechanical: plain cream wall down to the ground, two small windows with blue frames, a door above steps, a lean-to of tin sheets with green net
+  // SEEN (campus video still, 31 December 2026)
+  const inner = (e, L, T) => {
+    const f = (s, t, h, k, o, c) =>
+      B.quad([...e.P(s, o), h], [...e.P(t, o), h], [...e.P(t, o), k], [...e.P(s, o), k], [...e.n, 0], c);
+    f(0, L, -0.3, 3.4, 0.01, INNER);
+    f(0, L, 3.3 + 6.6, T, 0.01, INNER);
+    slab(e, -0.05, L, T - 0.12, T, 0.1, '#cfc3a4');
+    for (const h of [2.65, 5.85]) {
+      slab(e, 4.8, 6.35, h - 0.12, h + 1.12, 0.07, '#3f6fa8');
+      pane(e, 4.92, 6.23, h, h + 1, false);
+    }
+    f(3.55, 4.4, 1.1, 3.2, 0.03, '#3b342c');
+    slab(e, 3.35, 4.6, 3.2, 3.45, 0.45, '#4d76a5');
+    for (let k = 0; k < 6; k++) B.box(...e.P(4.6 + k * 0.28, 0.55), 0, e.u, 0.28, 1, 1.1 - k * 0.18, '#a9a394');
+    B.box(...e.P(3.95, 0.55), 0, e.u, 1.05, 1, 1.1, '#a9a394');
+    for (const [s, h] of [
+      [3.5, 1.1],
+      [4.55, 1.1],
+      [6.2, 0.15],
+    ])
+      B.box(...e.P(s, 1), h, e.u, 0.05, 0.05, 0.95, '#5b5f61');
+    for (const o of [1.02, 0.98]) {
+      const k = o > 1 ? 1 : -1;
+      B.quad(
+        [...e.P(4.55, o), 2],
+        [...e.P(6.2, o), 1.05],
+        [...e.P(6.2, o), 1.1],
+        [...e.P(4.55, o), 2.05],
+        [e.n[0] * k, e.n[1] * k, 0],
+        '#5b5f61',
+      );
+    }
+    // lean-to and the short concrete wall in front of it
+    for (let k = 0; k < 10; k++)
+      B.quad(
+        [...e.P(-0.1 + k * 0.28, 0), 2.75],
+        [...e.P(0.18 + k * 0.28, 0), 2.75],
+        [...e.P(0.18 + k * 0.28, 1.9), 2.45],
+        [...e.P(-0.1 + k * 0.28, 1.9), 2.45],
+        [0, 0, 1],
+        k % 2 ? '#a8a49a' : '#c0bcb1',
+      );
+    for (const s of [0, 2.6]) B.box(...e.P(s, 1.75), 0, e.u, 0.08, 0.08, 2.45, '#6d6a62');
+    f(0.7, 2.6, 0.1, 1.7, 1.78, '#2d8f79');
+    f(0, 0.7, 0, 2.4, 1.77, '#b7ab92');
+    B.box(...e.P(-0.1, 2.6), 0, e.u, 0.45, 1.3, 2.05, '#d9cba8');
+    B.box(...e.P(1.3, 3), 0, e.u, 2.3, 0.35, 0.95, '#cdbf9e');
+    INSIDE.push(
+      [e.P(0, 0.1), e.P(L, 0.1)],
+      [e.P(3.4, 1.05), e.P(6.3, 1.05)],
+      [e.P(0, 1.85), e.P(2.7, 1.85)],
+      [e.P(-0.1, 2), e.P(-0.1, 3.2)],
+      [e.P(0.1, 3), e.P(2.5, 3)],
+    );
+  };
   // low wing: 2 floors on pillars, in front of the first half of the Gate 3 side. The scooter ride (ROUTE in fun/tasks.js) passes its last pillar, 2.7 m away, so it cannot be longer
   {
     const w = kit.edge(0),
@@ -156,8 +213,23 @@ export function more(kit) {
         n = [u[1], -u[0]],
         e = { u, n, P: (s, o = 0) => [a[0] + u[0] * s + n[0] * o, a[1] + u[1] * s + n[1] * o] };
       B.z0 = G.z0 = 3.3;
-      wall(S, a, b, { floors: 2, fh: 3.3, c: SKY, bay: 3, ww: 2.1, sill: 1, wh: 1.4, margin: 0.6, ac: 0, blank: i === 1 });
+      wall(S, a, b, {
+        floors: 2,
+        fh: 3.3,
+        c: i === 2 ? INNER : SKY,
+        bay: 3,
+        ww: 2.1,
+        sill: 1,
+        wh: 1.4,
+        margin: 0.6,
+        ac: 0,
+        blank: i > 0,
+      });
       B.z0 = G.z0 = 0;
+      if (i === 2) {
+        inner(e, L, T);
+        return;
+      }
       slab(e, 0, L, 3, 3.75, 0.22, YEL, -0.1);
       slab(e, 0, L, Y(2) - 0.02, T - 0.3, 0.12, WHITE);
       slab(e, -0.4, L + 0.4, T - 0.3, T, 0.55, YEL, -0.1);

@@ -21,7 +21,7 @@ const BORROW=['Bro, give your charger. Five minutes only.','Bro, that shirt. I h
 const BORROW_YES=['OK, take it','No bro'],BORROW_SAY=['You are a real friend. I will return it in the next life.','Wow. After all I took from you.'];
 const UNCLE=['In my time this lake was uphill both ways.','Walk slowly. The fish are watching.'];
 const REPORT={name:'Report card',end:'Overall: excellent student.'};
-const SMELL='Phew, what a smell! All the drain pipes come down here.';
+const SMELL='It smells a little here. The drain pipes come down this wall.';
 //LISTS
 // ---------- end of the words ----------
 

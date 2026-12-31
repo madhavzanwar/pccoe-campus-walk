@@ -6,6 +6,7 @@
 //  The roof is bare apart from the stair room with its blue edge. The rooms and the turquoise tank above the parapet in the photo of 2022 belong to houses behind.
 // GUESS: the back wall, the end at the long block, the ground floor behind the trees, the size of the stair room.
 import { GLASS, rnd } from '../build.js';
+import { INSIDE } from '../campus.js';
 const W = '#f5ead2',
   PAN = '#f8f3e6',
   O = '#f39728',
@@ -112,8 +113,15 @@ export function more(kit) {
   const { L, u, n, P } = kit.edge(1),
     nn = [n[0], n[1], 0],
     M = L / 2;
-  // door under a flat blue porch roof without posts: the road runs close by
-  B.box(...P(M, 1), 3.3, u, 8.4, 2, 0.75, BL, true);
+  // door under a wide flat porch roof: blue edge with a white rim, cream below, square columns near the building, two-wheelers under it (SEEN, campus video still, 31 December 2026)
+  B.box(...P(M, 2.6), 3.3, u, 9.6, 5.2, 0.95, BL, true);
+  B.box(...P(M, 2.6), 4.25, u, 9.75, 5.35, 0.14, '#e9e4d6', true);
+  B.box(...P(M, 2.6), 3.24, u, 9.5, 5.1, 0.07, '#efe6d0', true);
+  for (const s of [-4.2, -1.9, 1.9, 4.2]) {
+    B.box(...P(M + s, 1.9), -0.5, u, 0.5, 0.5, 3.8, '#efe6d0');
+    B.box(...P(M + s, 1.9), 2.95, u, 0.66, 0.66, 0.3, '#efe6d0', true);
+    INSIDE.push([P(M + s - 0.25, 1.9), P(M + s + 0.25, 1.9)]);
+  }
   G.kind = GLASS.curtain;
   G.quad(
     [...P(M - 1.25, 0.06), 0.32],

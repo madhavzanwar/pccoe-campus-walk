@@ -31,16 +31,16 @@ export const POSTS=[
  {at:[-80,-107.5],road:'two',go:['it','foot','can','lib','gym']},
  {at:[-39.5,-148.5],road:'main',go:['it','foot','can','lib','gym']},
  {at:[-53,-76.5],road:'two',go:['g1','it','can','bad','gym']},
- {at:[0,-10],road:'two',go:['can','foot','g1','bad','gym']},
+ {at:[-14,-31.5],road:'two',go:['can','foot','g1','bad','gym']},
  {at:[15.5,-93],road:'main',go:['g2','it','foot','can','lib']},
  {at:[27.5,-62.5],road:'main',go:['foot','can','lib','bad','g2']},
  {at:[43,-8],road:'main',go:['lib','can','bad','gym','g2']},
  {at:[47.5,36.5],road:'main',go:['bad','lib','can','gym','g4']},
  {at:[36.5,52.5],road:'two',go:['can','lib','bad','gym','g1']},
  {at:[65.5,70.5],road:'main',go:['gym','bad','girls','can','g4']},
- {at:[48,125.5],road:'main',go:['gym','girls','bad','can','g4']},
- {at:[19.5,183.5],road:'main',go:['gym','girls','bad','lib','can']},
- {at:[47,152],road:'main',go:['gym','girls','bad','can','g4']}];
+ {at:[42.8,124],road:'main',go:['gym','girls','bad','can','g4']},
+ {at:[24.2,184.4],road:'main',go:['gym','girls','bad','lib','can']},
+ {at:[35.4,151],road:'main',go:['gym','girls','bad','can','g4']}];
 
 // trees that would stand right in front of a signpost for somebody coming along the road
 export const hides=(x,y)=>POSTS.some(p=>{const q=ROAD[p.road],[a,b]=p.at;let m=1e9,t;for(let i=0;i<q.length-1;i++){const c=q[i],d=q[i+1],l=Math.hypot(d[0]-c[0],d[1]-c[1]),u=[(d[0]-c[0])/l,(d[1]-c[1])/l],k=Math.max(0,Math.min(l,(a-c[0])*u[0]+(b-c[1])*u[1])),e=Math.hypot(c[0]+u[0]*k-a,c[1]+u[1]*k-b);if(e<m){m=e;t=u}}return Math.abs((x-a)*t[0]+(y-b)*t[1])<10&&Math.abs((x-a)*t[1]-(y-b)*t[0])<2.6});
@@ -70,7 +70,7 @@ export async function build(ctx){
     // Architecture: the ground floor there is open, so the stairs to the studio get their own small glass lobby between two pillars
     const A=(a,b=0)=>ar.P(.25,a,b);box(A(0,-1.5),.1,ar.u,3.6,2.4,3.15,'#ece8dc');solids.push([A(-1.8,-.3),A(1.8,-.3)],[A(-1.8,-2.7),A(1.8,-2.7)],[A(-1.8,-.3),A(-1.8,-2.7)],[A(1.8,-.3),A(1.8,-2.7)]);door(ar,.25,-.27,.12,2.25,C.blue,'ARCHITECTURE STUDIO','Up the stairs',{bw:3,bh:.56});
     zones.push([mech,.27,3.5,2.3,.45],[sb,.5,5,2.3,.45],[cs,.52,4.5,2.5,.45],[ac,.5,2.7,2.5,.27],[off,.5,9,5.8,.3],[off,.472,23.1,4.35,.15])}
-  hostelDoor();off1();off2();onWall=false;
+  off1();off2();onWall=false;labSigns();
   // poster of the Mechanical department, hung six times
   const poster=pic(1.5,2,150,g=>{g.fillStyle='#f0f0ec';g.fillRect(0,0,1.5,2);['PIMPRI CHINCHWAD','COLLEGE OF ENGINEERING'].forEach((t,i)=>word(g,t,.75,.17+i*.12,.09,'#8a1f1f','center'));word(g,'Department of Mechanical Engineering',.75,.43,.07,'#1c3f66','center',1.4,600);word(g,'OUR RECRUITERS',.75,.6,.08,'#1c3f66','center',1.4,600);for(let k=0;k<12;k++){g.fillStyle=['#33587d','#8a8f94','#a0382c','#2f6b4f'][k*5%4];g.fillRect(.17+(k%3)*.42,.75+(k/3|0)*.28,.32,.07+(k%2)*.05);g.fillStyle='#c4c8ca';g.fillRect(.2+(k%3)*.42,.9+(k/3|0)*.28,.25,.02)}});
   // boards on the canteen beams, seen from the road, and hanging boards inside
@@ -87,24 +87,17 @@ export async function build(ctx){
   ctx.floor=(x,y)=>{for(const[s,f,w,d,h]of zones){const q=s.P(f,0,0),dx=x-q[0],dy=y-q[1];if(Math.abs(dx*s.u[0]+dy*s.u[1])<w){const o=dx*s.n[0]+dy*s.n[1];if(o>0&&o<d)return h}}return 0};
   return{c:[0,0],range:1e5,update:light,posts:POSTS,lift};
 
-  // ---- boys hostel: glass lobby under the brown balcony, steps, ramp, lamps
-  function hostelDoor(){const s=side('boys',0),u=s.u,n=s.n,Q=(a,o)=>s.P(.5,a,o),T='#177a78',F=.3,W=2.9,O=2.1,b=(a,o,h,l,d,k,c,B=P)=>B.box(...Q(a,o),h,u,l,d,k,c,true);
-    b(0,1.65,.02,6.6,3.3,F-.02,'#bdb7aa');b(0,3.48,.02,6.6,.36,.13,'#cbc6ba');b(0,3.3,F-.012,6.6,.06,.02,YEL);b(0,3.63,.142,6.6,.06,.014,YEL);
-    // ramp on the left, 30 cm up in 3.6 m
-    {const a0=-6.9,a1=-3.3,o0=2.25,o1=3.25,q=(a,o,h)=>[...Q(a,o),h];P.quad(q(a0,o0,.03),q(a0,o1,.03),q(a1,o1,F),q(a1,o0,F),[0,0,1],'#aaa498');P.quad(q(a0,o1,.02),q(a1,o1,.02),q(a1,o1,F),q(a0,o1,.03),[n[0],n[1],0],'#8f897d');for(let k=0;k<=4;k++){const a=a0+.1+k*(a1-a0-.1)/4,h=.03+(F-.03)*k/4;b(a,o1-.06,h,.05,.05,.95,steel);if(k<4)for(const z of[.5,.92]){const c=a0+.1+(k+1)*(a1-a0-.1)/4,e=.03+(F-.03)*(k+1)/4,w=.045,A=[...Q(a,o1-.04),h+z],B1=[...Q(c,o1-.04),e+z],t=v=>[v[0],v[1],v[2]+w];P.quad(A,B1,t(B1),t(A),[n[0],n[1],0],steel);P.quad([...Q(a,o1-.08),h+z],[...Q(c,o1-.08),e+z],[...Q(c,o1-.08),e+z+w],[...Q(a,o1-.08),h+z+w],[-n[0],-n[1],0],steel);P.quad(t(A),t(B1),[...Q(c,o1-.08),e+z+w],[...Q(a,o1-.08),h+z+w],[0,0,1],steel)}}solids.push([Q(a0,o1),Q(a1-.1,o1)]);show(pic(.5,.5,150,g=>{g.fillStyle='#1c5fae';g.fillRect(0,0,.5,.5);word(g,'RAMP',.25,.17,.15,'#fff','center',.44);arrow(g,.25,.35,.2,-Math.PI/2,'#fff')}),...Q(-3.42,3.86),1.75,n);b(-3.42,3.83,.02,.05,.04,2,steel)}
-    // inside: warm walls, lift, desk, notice board
-    b(0,.63,F,W*2,.06,2.75,'#e8dcc0',L);for(const e of[-1,1])b(e*W,1.35,F,.06,1.5,2.75,'#cfc3a6',L);b(0,1.35,3.02,W*2,1.5,.05,'#f4eedd',L);b(0,1.35,F,W*2,1.5,.012,'#b5ad9b',L);for(let k=-4;k<=4;k++)b(k*.7,1.35,F+.012,.02,1.5,.002,'#9a927f',L);b(0,1.35,F+.012,W*2,.02,.002,'#9a927f',L);for(const a of[-1.6,0,1.6])b(a,1.4,2.98,1.1,.14,.04,'#fffdf4',L);
-    b(-.2,.69,F,1.9,.06,2.32,'#6f777c',L);for(const e of[-1,1]){b(-.2+e*.38,.73,F,.74,.03,2.1,'#aeb5b9',L);for(let k=0;k<4;k++)b(-.2+e*(.12+k*.17),.748,F,.02,.01,2.1,k%2?'#c5cbce':'#959da2',L)}b(-.2,.75,F,.02,.02,2.1,'#4a5156',L);b(-.2,.74,2.44,.5,.03,.16,'#16191c',L);b(-.2,.76,2.48,.14,.02,.08,'#ff7a2a',L);b(.98,.7,1.3,.12,.03,.24,'#40474c',L);b(.98,.72,1.42,.05,.02,.05,'#ffb43c',L);
-    show(pic(1,.24,200,g=>{g.fillStyle='#1f7a4a';g.fillRect(0,0,1,.24);word(g,'LIFT',.5,.125,.17,'#fff','center')}),...Q(1.12,.7),2.2,n,.5);b(2.05,1.15,F,1.2,.5,1,'#8a5a36',L);b(2.05,1.15,F+1,1.32,.6,.05,'#d9c9a4',L);b(2.05,1.41,F+.25,.9,.01,.5,'#a5713f',L);b(2,.68,1.75,1.1,.03,.75,'#7a4a33',L);for(let k=0;k<6;k++)b(1.62+(k%3)*.38,.7,1.82+(k/3|0)*.34,.28,.01,.27,k%2?'#f6f5f0':'#dce7f2',L);
-    b(-2.05,.69,F,1.05,.04,2.1,'#6b4527',L);b(-2.05,.72,F+.05,.92,.02,1.98,'#94633a',L);show(pic(.9,.24,200,g=>{g.fillStyle='#a81e2c';g.fillRect(0,0,.9,.24);word(g,'MESS',.45,.125,.17,'#fff','center')}),...Q(-2.05,.74),2.62,n);
-    // glass front
-    b(0,O,2.66,W*2+.3,.2,1.04,T);for(const a of[-W,-1.25,1.25,W])b(a,O,F,.12,.16,2.4,'#e4e7e8');b(0,O,2.6,W*2,.14,.1,'#e4e7e8');for(const e of[-1,1]){b(e*2.08,O,F,1.56,.1,.12,'#e4e7e8');b(e*2.08,O,F+1.05,1.56,.06,.05,'#e4e7e8');for(const a of[.045,1.15])b(e*a,O+.02,F,.075,.07,2.28,steel);for(const[z,k]of[[0,.2],[2.2,.09]])b(e*.6,O+.02,F+z,1.1,.07,k,steel);b(e*.17,O+.14,F+.7,.04,.04,.85,'#f4f6f7');for(const z of[.78,1.42])b(e*.17,O+.09,F+z,.03,.1,.03,'#f4f6f7');
-      glass.push([Q(e*.02,O),Q(e*1.2,O),F+.18,F+2.22],[Q(e*1.3,O),Q(e*2.86,O),F+.1,F+2.3]);show(pic(.3,.1,260,g=>{g.fillStyle='#1c5fae';g.fillRect(0,0,.3,.1);word(g,'PUSH',.15,.053,.075,'#fff','center')}),...Q(e*.42,O+.065),F+1.12,n);
-      // lamps beside the door
-      b(e*(W+.32),O+.02,1.95,.14,.1,.42,dark);b(e*(W+.32),O+.13,1.99,.16,.16,.34,'#fff1cf',L)}
-    show(nameBoard('BOYS HOSTEL','',4.6,.56,T),...Q(0,O+.112),3.39,n);show(pic(5.7,.36,200,g=>{g.fillStyle='#f6f4ea';g.fillRect(0,0,5.7,.36);word(g,'Gym and table tennis: top floor   |   Mess: ground floor',2.85,.19,.215,'#14324e','center',5.5)}),...Q(0,O+.112),2.88,n);
-    for(const a of[-1.9,1.9]){b(a,3.05,3.62,1.3,.16,.08,'#d8dadb');b(a,3.05,3.6,1.24,.11,.03,'#fff6de',L)}b(0,2.72,F,2.2,.9,.03,'#2f4a3c');show({...nameBoard('GYM AND TABLE TENNIS INSIDE','',5.6,.42,T)},...Q(0,4.06),3.925,n);
-    solids.push([Q(-W-.35,O+.1),Q(W+.35,O+.1)],[Q(-W-.35,O+.1),Q(-W-.35,.7)],[Q(W+.35,O+.1),Q(W+.35,.7)]);zones.push([s,.5,3.3,3.3,F])}
+  // ---- side road at the 3D printing lab: arrow boards on a brown post, two round signs on a black post (SEEN, campus video stills, 31 December 2026)
+  function labSigns(){const n=[-.97,.24],u=[.24,.97].map(v=>-v);// n = towards the main road, u = to the right for the reader
+    {const p=[46.4,-60.5];P.cyl(...p,0,.035,2.75,'#5a3a30',8);solids.push([[p[0]-.05,p[1]],[p[0]+.05,p[1]]]);
+      [['SPORTS COMPLEX','#a9b41f','#26301a'],['GIRLS HOSTEL','#2b7fb8','#fff'],['GATE NO. 3','#2b7fb8','#fff'],['CANTEEN AND MESS','#2b7fb8','#fff']].forEach(([t,bg,ink],i)=>{const h=2.55-i*.33,c=[p[0]+u[0]*.5,p[1]+u[1]*.5],tip=(o,k)=>P.quad([c[0]+u[0]*.46+n[0]*o,c[1]+u[1]*.46+n[1]*o,h-.14],[c[0]+u[0]*.62+n[0]*o,c[1]+u[1]*.62+n[1]*o,h-.01],[c[0]+u[0]*.62+n[0]*o,c[1]+u[1]*.62+n[1]*o,h+.01],[c[0]+u[0]*.46+n[0]*o,c[1]+u[1]*.46+n[1]*o,h+.14],[n[0]*k,n[1]*k,0],bg);
+        P.box(...c,h-.14,u,.92,.03,.28,bg,true);tip(.015,1);tip(-.015,-1);show(pic(.88,.24,220,g=>{g.fillStyle=bg;g.fillRect(0,0,.88,.24);word(g,t,.44,.125,.11,ink,'center',.8)}),c[0]+n[0]*.02,c[1]+n[1]*.02,h,n)})}
+    {const p=[43.9,-62.7];P.cyl(...p,0,.05,2.75,'#1d1f22',8);solids.push([[p[0]-.06,p[1]],[p[0]+.06,p[1]]]);
+      const disc=(h,r,o,k,c)=>{for(let i=0;i<8;i++){const q=a=>[p[0]+n[0]*o+u[0]*Math.cos(a)*r,p[1]+n[1]*o+u[1]*Math.cos(a)*r,h+Math.sin(a)*r],a=i*Math.PI/4;P.quad([p[0]+n[0]*o,p[1]+n[1]*o,h],q(a),q(a+Math.PI/8),q(a+Math.PI/4),[n[0]*k,n[1]*k,0],c)}};
+      for(const h of[2.45,1.7]){disc(h,.38,.06,1,'#b3c02e');disc(h,.33,.066,1,'#eef0ec');disc(h,.38,.05,-1,'#8d9296')}
+      show(pic(.46,.42,260,g=>{g.fillStyle='#eef0ec';g.fillRect(0,0,.46,.42);word(g,'20',.17,.14,.22,'#23262a','center',.3);word(g,'km/h',.37,.17,.07,'#23262a','center',.14);word(g,'SPEED LIMIT',.23,.34,.07,'#23262a','center',.42)}),p[0]+n[0]*.075,p[1]+n[1]*.075,2.45,n);
+      show(pic(.46,.42,260,g=>{g.fillStyle='#eef0ec';g.fillRect(0,0,.46,.42);g.fillStyle='#23262a';g.beginPath();g.arc(.23,.15,.13,Math.PI,0);g.lineTo(.36,.2);g.lineTo(.27,.2);g.lineTo(.25,.24);g.lineTo(.1,.24);g.fill();word(g,'USE HELMET',.23,.35,.07,'#7e8b1c','center',.42)}),p[0]+n[0]*.075,p[1]+n[1]*.075,1.7,n)}
+  }
 
   // ---- signposts
   // the admin door lies behind parked cars, a strip too narrow for the squares: there we measure to a point along that wall and add the rest

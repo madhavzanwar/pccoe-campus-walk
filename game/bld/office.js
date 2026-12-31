@@ -254,10 +254,13 @@ export function more(kit) {
     const up = s > m - 9 && t < m + 9,
       h = up ? 0.3 : lift(s, 0.15),
       h2 = up ? 0.3 : lift(t, 0.15);
-    if (k % 3 === 0) Q(s, t, 1.5, 4.3, h, 1, '#55585c', h2);
-    else for (let i = 0; i < 4; i++) Q(s, t, 1.5 + i * 0.7, 2.18 + i * 0.7, h, 1, (k * 7 + i * 5) % 3 ? '#b3b4b0' : '#c9b894', h2);
+    // plain concrete where vehicles pass, stones only at the door (SEEN, campus video still, 31 December 2026)
+    if (!up) Q(s, t, 1.5, 4.3, h, 1, k % 5 ? '#a8a69e' : '#a19f97', h2);
+    else if (k % 3 === 0) Q(s, t, 1.5, 4.3, h, 1, '#55585c', h2);
+    else
+      for (let i = 0; i < 4; i++) Q(s, t, 1.5 + i * 0.7, 2.18 + i * 0.7, h, 1, (k * 7 + i * 5) % 3 ? '#b3b4b0' : '#c9b894', h2);
   }
-  // round fluted columns with a scroll capital. Orange flutes near the ends
+  // round fluted columns with a scroll capital, blue foot. White with thin orange flutes and an orange ring near the ends (SEEN, campus video still, 31 December 2026)
   for (let k = 0; k < 12; k++) {
     const c = e.P(m + (k - 5.5) * 3.9, 3.1),
       far = k < 3 || k > 8,
@@ -272,8 +275,10 @@ export function more(kit) {
     B.cyl(...c, z + 0.31, 0.5, 0.1, '#ffffff', 10, 0.42, false);
     for (let i = 0; i < n; i++) {
       const a = ((i + 0.5) / n) * 6.2832;
-      up(ring(i), ring(i + 1), 0.6, 3.4, [Math.cos(a), Math.sin(a)], i % 2 ? (far ? OR : '#bdb9ae') : '#ffffff');
+      const [p, q] = [ring(i + (i % 2 ? 0.25 : -0.25)), ring(i + (i % 2 ? 0.75 : 1.25))];
+      up(p, q, 0.6, 3.4, [Math.cos(a), Math.sin(a)], i % 2 ? (far ? OR : '#bdb9ae') : '#ffffff');
     }
+    if (far) B.cyl(...c, 0.62, 0.435, 0.2, OR, 14, 0.435, false);
     B.box(...c, 3.66, e.u, 1.2, 1.1, 0.19, '#ffffff', true);
     for (const d of [-0.42, 0.42]) B.box(c[0] + e.u[0] * d, c[1] + e.u[1] * d, 3.36, e.u, 0.3, 1, 0.3, '#ffffff', true);
   }
@@ -285,6 +290,13 @@ export function more(kit) {
     const g = kit.edge(1),
       z = H + 0.05;
     box(g, 3, g.L - 3, -9.1, -9, H, H + 0.25, '#c9c6bd', false);
-    B.quad([...g.P(0.3, -18), z], [...g.P(g.L - 0.3, -18), z], [...g.P(g.L - 0.3, -9.1), z], [...g.P(0.3, -9.1), z], [0, 0, 1], '#c4b8a4');
+    B.quad(
+      [...g.P(0.3, -18), z],
+      [...g.P(g.L - 0.3, -18), z],
+      [...g.P(g.L - 0.3, -9.1), z],
+      [...g.P(0.3, -9.1), z],
+      [0, 0, 1],
+      '#c4b8a4',
+    );
   }
 }

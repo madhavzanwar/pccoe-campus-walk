@@ -10,11 +10,11 @@ const P0=id=>LIST.find(b=>b.id===id).p;
 export const side=(id,i)=>{const[a,b]=edge(P0(id),i),l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l],n=[u[1],-u[0]];return{a,b,l,u,n,P:(f,s=0,o=0)=>[a[0]+u[0]*(l*f+s)+n[0]*o,a[1]+u[1]*(l*f+s)+n[1]*o]}};
 const row=(id,i,step,o,f0=0,f1=1)=>{const s=side(id,i),r=[];for(let d=s.l*f0+step/2;d<s.l*f1;d+=step)r.push(s.P(0,d,o));return r};
 // extra palms: hostel walk, institute promenade, academic lawn, Gate 3 lane, Gate 4
-export const PALMS=[...row('hostel',7,4.5,3.2),...row('sbp',2,7,5.2),[61,-46],[62.5,-30],[64.5,-2],[66,6],[20.5,-196],[31,-203.5],[22,-190],[34,-196.5],[13.5,181],[31.5,186],...row('boys',2,11,8)];
+export const PALMS=[...row('hostel',7,4.5,3.2),...row('sbp',2,7,3.2),[61,-46],[62.5,-30],[64.5,-2],[66,6],[20.5,-196],[31,-203.5],[22,-190],[34,-196.5],[18.6,182.6],[20,177],...row('boys',2,11,8).filter(q=>Math.hypot(q[0]-53.5,q[1]-155)>5)]; // not in the way in to the car park
 // round bushes [x,y,size,colour]: g green, r red leaves, p pink flowers
-export const BUSHES=[...row('poly',2,1.4,1.3,.05,.24).map(q=>[...q,.13,'r']),...row('sports',3,1.2,5.6,0,.24).map((q,i)=>[...q,.16,i%3?'g':'r']),...row('sports',3,1.2,5.6,.78,1).map((q,i)=>[...q,.16,i%3?'g':'r']),...row('mech',6,1.3,1.2,.36,.58).map(q=>[...q,.15,'g']),...row('academic',25,1.3,1.2).map(q=>[...q,.16,'g']),...row('academic',21,1.3,1.2).map(q=>[...q,.16,'g']),...[1.9,3.6,12.4].map(d=>[...side('central',9).P(0,d,1.6),.24,'p']),[37,12.2,.3,'p'],[39,10,.28,'p'],[41.9,-54.4,.32,'g']]; // the last one: the ball at the corner where the walk beside the Academic Building starts
-export const CARS=[...row('mech',6,3,8.6,.3,.64).map(q=>[...q,.13]),...row('boys',2,3.2,7,.08,.42).map(q=>[...q,1.8]),[62,146,.3],[70,148.6,.3],[90,151,.2]];
-export const SCOOTS=[...row('poly',3,.85,4.6),...row('long',2,.9,3.4,.12,.4),...row('central',0,.9,-2.4,.55,.75),...row('central',0,.9,-2.4,.79,.815),...row('boys',2,.9,1.7,.62,.99)].map((q,i)=>[...q,-.7+(i%5)*.04]);
+export const BUSHES=[...row('poly',2,1.4,1.3,.05,.24).map(q=>[...q,.13,'r']),...row('sports',3,.8,2.75,.02,.4).map(q=>[...q,.13,'r']),...row('sports',3,.8,2.75,.6,.98).map(q=>[...q,.13,'r']),...row('mech',6,1.3,1.2,.36,.58).map(q=>[...q,.15,'g']),...row('academic',25,1.3,1.2).map(q=>[...q,.16,'g']),...row('academic',21,1.3,1.2).map(q=>[...q,.16,'g']),...[1.9,3.6,12.4].map(d=>[...side('central',9).P(0,d,1.6),.24,'p']),[37,12.2,.3,'p'],[39,10,.28,'p'],[41.9,-54.4,.32,'g']]; // the last one: the ball at the corner where the walk beside the Academic Building starts
+export const CARS=[...row('mech',6,3,8.6,.3,.64).map(q=>[...q,.13]),...row('boys',2,3.2,7,.08,.42).map(q=>[...q,1.8]),[62,146,.3],[70,148.6,.3],[90,151,.2],[44.8,27.4,1.45],[41.9,27.2,1.5],[-83.1,-117.6,-2.23]];
+export const SCOOTS=[...row('poly',3,.85,4.6),...row('mid',1,.85,3.1,.42,.58),...row('central',0,.9,-2.4,.55,.75),...row('central',0,.9,-2.4,.79,.815),...row('boys',2,.9,1.7,.62,.99)].map((q,i)=>[...q,-.7+(i%5)*.04]);
 
 // painted boards for signs.js, which puts them all into one picture: [place, height, way it faces, width, height, options]
 export const BOARDS=[];
@@ -24,14 +24,6 @@ export function addDetails({scene,pr,ln,solids,M,RED}){
   const bench=(x,y,u,c)=>{const v=[-u[1],u[0]];for(let k=0;k<4;k++)box(x+v[0]*(k*.13-.2),y+v[1]*(k*.13-.2),.44,u,1.7,.1,.04,Array.isArray(c)?c[k%c.length]:c,true);for(let k=0;k<3;k++)box(x+v[0]*.3,y+v[1]*.3,.56+k*.14,u,1.7,.04,.1,Array.isArray(c)?c[k%c.length]:c);for(const s of[-.7,.7])box(x+u[0]*s,y+u[1]*s,0,u,.06,.5,.44,'#34393d')};
   const rail=(q,h,c='#f2f2ef')=>{for(let i=0;i<q.length-1;i++){const a=q[i],b=q[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];for(const z of[.45,.75,1.05])box(...m,h+z,u,l,.05,.05,c,true);for(let d=0;d<=l;d+=1.5)box(a[0]+u[0]*d,a[1]+u[1]*d,h,u,.06,.06,1.08,c)}};
   const tent=(x,y,u,w,c1,c2,B=pr)=>{const v=[-u[1],u[0]],Q=(s,t,z)=>[x+u[0]*s*w/2+v[0]*t*w/2,y+u[1]*s*w/2+v[1]*t*w/2,z];for(const[s,t]of[[-1,-1],[1,-1],[1,1],[-1,1]])B.cyl(...Q(s,t,0).slice(0,2),0,.05,2.5,'#d8dadb',8);[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]].forEach(([a,b,c,d],i)=>{const n=[u[0]*(a+c)/2+v[0]*(b+d)/2,u[1]*(a+c)/2+v[1]*(b+d)/2];for(const k of[1,-1])B.quad(Q(a,b,2.5),Q(c,d,2.5),Q(0,0,3.7),Q(0,0,3.7),[n[0]*.6*k,n[1]*.6*k,.8*k],i%2?c1:c2);B.quad(Q(a,b,2.2),Q(c,d,2.2),Q(c,d,2.5),Q(a,b,2.5),[n[0],n[1],0],i%2?c2:c1)})};
-  // Gate 1: training board, guard bench, yellow cabin
-  {const n=[-.61,-.79],u=[.79,-.61];for(const s of[-1.4,1.4])box(-85.2+u[0]*s,-110.2+u[1]*s,0,u,.08,.08,3.4,'#6d7377');board([-85.2,-110.25],2.6,n,3.2,1.5,{bg:'#f2c61d',ink:'#1d2b45',lines:['SKILL INDIA','TRAINING PARTNER']});board([-85.2,-110.25],1.35,n,3.2,.9,{bg:'#f4f4f2',ink:'#2563EB',lines:['GOALS FOR A BETTER WORLD']});
-   box(-94.6,-101.8,0,u,2,2,2.3,'#f0b92a');box(-94.6,-101.8,2.3,u,2.4,2.4,.12,'#8a8f92');box(-94.6+n[0]*1.01,-101.8+n[1]*1.01,1,u,1.1,.04,.8,'#2f3d46');solids.push([[-95.4,-101.2],[-93.8,-102.4]]);bench(-87.6,-108.6,u,'#7a5232');}
-  // Long shed with a tin roof along the street wall, on the Polytechnic side of Gate 1 (Street View, Mar 2026). Depth and length are a GUESS
-  {const u=[-.795,.607],v=[.607,.795],Q=(a,o,h)=>[-94.2+u[0]*a+v[0]*o,-112.3+u[1]*a+v[1]*o,h],A=7.9,Z=15.5,N=19,c=['#a99b82','#94866f'],r=['#b3b7b8','#8f9597'];
-   for(let k=0;k<N;k++){const a=A+(Z-A)*k/N,b=A+(Z-A)*(k+1)/N;pr.quad(Q(a,.6,0),Q(b,.6,0),Q(b,.6,2.75),Q(a,.6,2.75),[-v[0],-v[1],0],c[k%2]);pr.quad(Q(a,3.6,0),Q(b,3.6,0),Q(b,3.6,2.45),Q(a,3.6,2.45),[v[0],v[1],0],c[k%2]);for(const e of[1,-1])pr.quad(Q(a,.2,2.86-(e<0?.04:0)),Q(b,.2,2.86-(e<0?.04:0)),Q(b,4.1,2.46-(e<0?.04:0)),Q(a,4.1,2.46-(e<0?.04:0)),[v[0]*.1*e,v[1]*.1*e,e],r[k%2])}
-   for(const[a,e]of[[A,-1],[Z,1]])pr.quad(Q(a,.6,0),Q(a,3.6,0),Q(a,3.6,2.47),Q(a,.6,2.78),[u[0]*e,u[1]*e,0],c[0]);
-   const W=[[A,.6],[Z,.6],[Z,3.6],[A,3.6]].map(p=>Q(...p).slice(0,2));W.forEach((p,i)=>solids.push([p,W[(i+1)%4]]))}
   // Computer Science: porch line, posters, pots
   {const s=side('hostel3',9);box(...s.P(.52,0,3.7),4.2,s.u,9.1,.1,.14,C.yellow);for(const k of[-4,4])pot(...s.P(.52,k,.75),.95,.45)}/* on the porch, against the wall: the road starts 2 m in front of it */
   // Architecture: orange porch at the narrow end, round floor mark, lamp mast, pots, small auditorium board
@@ -40,8 +32,8 @@ export function addDetails({scene,pr,ln,solids,M,RED}){
    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const m=new THREE.Mesh(new THREE.CircleGeometry(2.3,48),new THREE.MeshStandardMaterial({map:t,roughness:.9,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-16})),q=s.P(.5,0,6);m.rotation.x=-Math.PI/2;m.position.set(q[0],.07,-q[1]);m.receiveShadow=true;scene.add(m);
    for(let a=-3;a<=3;a++)for(let b=0;b<4;b++)ln.box(...s.P(.5,a*1.5,3+b*2),.05,s.u,.18,.18,.004,'#4a4038');wallSign(s,.5,21.6,.5,7,.7,{clear:true,ink:'#20242a',lines:['AUDITORIUM  5TH FLOOR']})}
   // Polytechnic long block: arched walkway with railing
-  {const s=side('long',2),n=Math.floor((s.l-4)/3.4),st=(s.l-4)/n,Y=s.n;box(...s.P(.5,0,1.1),3.35,s.u,s.l-3.6,2.2,.22,'#efe6d0',true);for(let k=0;k<=n;k++){const x=2+k*st;box(...s.P(0,x,2.05),0,s.u,.42,.35,3.4,'#efe6d0');if(k<n){for(let j=0;j<10;j++){const A=j/10,B=(j+1)/10,h=t=>2.35+Math.sqrt(Math.max(0,1-(2*t-1)**2))*.85,L=st-.42,q=(t,z)=>[...s.P(0,x+.21+L*t,2.22),z];pr.quad(q(A,h(A)),q(B,h(B)),q(B,3.36),q(A,3.36),[Y[0],Y[1],0],'#efe6d0')}if(k%5!==2)rail([s.P(0,x+.3,2.05),s.P(0,x+st-.3,2.05)],0,'#8d9498')}}
-   wallSign(s,.5,3.05,2.3,.9,.7,{bg:C.blue,ink:'#ff5a48',lines:['C']});wallSign(side('mid',1),.5,3.75,2.06,.9,.6,{clear:true,ink:'#e0392b',lines:['B']});for(let k=0;k<9;k++)pot(...s.P(.08+k*.1,0,2.9))}
+  {const s=side('long',2);
+   wallSign(s,.5,3.05,2.3,.9,.7,{bg:C.blue,ink:'#ff5a48',lines:['C']});wallSign(side('mid',1),.5,3.75,2.06,.9,.6,{clear:true,ink:'#e0392b',lines:['B']})}
   // building against the Polytechnic end wall
   {const s=side('long',1);box(...s.P(.5,0,2.4),0,s.u,11,4.6,3.1,C.cream);box(...s.P(.5,0,2.4),3.1,s.u,11.4,5,.18,'#9aa0a2');for(const k of[-3,0,3])box(...s.P(.5,k,4.72),1,s.u,1.3,.05,1.1,'#33424c');solids.push([s.P(.5,-5.5,4.7),s.P(.5,5.5,4.7)])}
   // Mechanical and Civil: green boards, posters, railings, tall pole
@@ -53,27 +45,20 @@ export function addDetails({scene,pr,ln,solids,M,RED}){
   {const s=side('academic',29);for(const k of[-3.2,3.2])box(...s.P(.5,k,1.2),0,s.u,.6,2.4,4.4,C.blue);box(...s.P(.5,0,1.2),4.4,s.u,7,2.6,.7,C.blue,true);box(...s.P(.5,0,.6),0,s.u,5.8,.12,4.4,'#24414f');for(let k=0;k<=5;k++)box(...s.P(.5,-2.9+k*1.16,.7),0,s.u,.08,.1,4.4,C.frame);box(...s.P(.5,0,.7),2.7,s.u,5.8,.1,.08,C.frame);for(let k=0;k<3;k++)box(...s.P(.5,0,2.6-k*.4),k*.09,s.u,6.4,2.4-k*.5,.09,'#a8a294');
    for(let k=0;k<7;k++)ln.box(...s.P(.5,0,4.2+k*.9),.1,s.u,4.4,.86,.006,k%2?'#7d8f9b':'#a9b6bd');for(const k of[-3.8,3.8])pot(...s.P(.5,k,3.3),1.3);
    for(const[x,y]of[[50.6,-42.4],[55.7,-13.2],[59.2,27.4]]){pr.cyl(x,y,0,.22,.8,'#2f6f4a',12);pr.cyl(x,y,.8,.25,.08,'#1f4d33',12)}}
-  // Sports complex: light blue base of the hall, which stands on posts above the parking (bld/sports.js)
-  for(const i of[2,3]){const s=side('sports',i);box(...s.P(.5,0,.06),3.3,s.u,s.l-1,.14,2,'#a9d3e8')}
   // Institute of Management: wavy red and yellow paving, pots, benches
-  {const s=side('sbp',2);for(let k=0;k<s.l/1.1;k++)for(let j=0;j<5;j++)if((k+j+(j%2?0:1))%3===0)ln.box(...s.P(0,k*1.1+.5+Math.sin(j*1.3)*.4,1.4+j*.95),.045,s.u,.9,.5,.004,(k+j)%2?'#a5402f':'#e0b33a');for(let k=0;k<8;k++)pot(...s.P(.08+k*.12,0,4.4));for(const f of[.3,.8])bench(...s.P(f,0,3.4),s.u,'#e6b02c')}
+  {const s=side('sbp',2);for(let k=0;k<s.l/1.1;k++)for(let j=0;j<5;j++)if((k+j+(j%2?0:1))%3===0)ln.box(...s.P(0,k*1.1+.5+Math.sin(j*1.3)*.4,1.4+j*.95),.045,s.u,.9,.5,.004,(k+j)%2?'#a5402f':'#e0b33a');for(let k=0;k<8;k++)pot(...s.P(.08+k*.12,0,3.2));for(const f of[.3,.8])bench(...s.P(f,0,2.4),s.u,'#e6b02c')}
   // Girls hostel walk, hostel 2 number
   {const s=side('hostel',7);for(let k=0;k<s.l/.8;k++)for(let j=0;j<3;j++)if((k+j)%2)ln.box(...s.P(0,k*.8+.4,1+j*.8),.045,s.u,.76,.76,.004,j%2?'#8d8f90':'#a5503c');for(let k=0;k<5;k++)pot(...s.P(.1+k*.2,0,.9));const t=side('tower',1);wallSign(t,.5,2.75,2.45,.9,.7,{bg:C.blue,ink:'#e0392b',lines:['10']})}
-  // Boys hostel, front: roof over the door, diamond paving, planter. The canteen and its balcony are at the back: bld/boys_back.js
-  for(const i of[0]){const s=side('boys',i),L=s.l-2;box(...s.P(.5,0,2),3.7,s.u,7.6,4,.45,'#ae9f93',true);for(const k of[-3.55,3.55])box(...s.P(.5,k,3.7),0,s.u,.4,.4,3.7,'#83746a');for(let k=0;k<L/2.4;k++){const q=s.P(.5,-L/2+1.2+k*2.4,6);for(const r of[.785,-.785]){const v=[s.u[0]*Math.cos(r)-s.u[1]*Math.sin(r),s.u[0]*Math.sin(r)+s.u[1]*Math.cos(r)];ln.box(...q,.045,v,3,.14,.004,'#9c3b30')}}}
-  {const s=side('boys',0);const q=s.P(.5,-12,9.6);pr.cyl(...q,0,1.7,.55,'#a9a79f',20);pr.cyl(...q,.55,1.5,.04,'#5d4632',20);solids.push([[q[0]-1.3,q[1]],[q[0]+1.3,q[1]]]);for(let k=0;k<8;k++)pot(q[0]+Math.cos(k*.785)*1,q[1]+Math.sin(k*.785)*1,.8,.42)}
   // Raised terrace with four steps in front of the Architecture college
   {const s=side('central',9);for(let k=0;k<4;k++)box(...s.P(.5,0,2.6+k*.36),0,s.u,s.l-3,5.2+k*.72,.52-k*.13,k%2?'#b3aea1':'#bfbaad');
-   // drinking water point beside it
-   const q=s.P(0,-4.5,1.5);box(...q,0,s.u,4.4,3.6,.22,'#c98f86');box(...q,.22,s.u,.9,.9,2.5,'#efe6d0');box(...q,2.7,s.u,4.6,3.8,.24,'#efe6d0');box(...q,2.72,s.u,4.7,3.9,.12,C.orange);for(const[a,b]of[[.62,0],[-.62,0]])box(q[0]+s.u[0]*a,q[1]+s.u[1]*a,.9,s.u,.4,.8,.18,'#c3c9cc');for(const a of[-2,2])for(const b of[-1.6,1.6])pr.cyl(q[0]+s.u[0]*a+s.n[0]*b,q[1]+s.u[1]*a+s.n[1]*b,.2,.07,2.5,'#efe6d0',8);solids.push([[q[0]-.4,q[1]],[q[0]+.4,q[1]]])}
-  // planted oval beds north of the boys hostel
-  {const s=side('boys',0);for(const f of[.2,.4,.6,.8]){const q=s.P(f,0,5.6);for(let k=0;k<14;k++){const a=k*.45,x=q[0]+Math.cos(a)*1.7*s.u[0]-Math.sin(a)*.8*s.u[1],y=q[1]+Math.cos(a)*1.7*s.u[1]+Math.sin(a)*.8*s.u[0];pr.cyl(x,y,0,.2,.28,'#d9d4c6',8);pr.cyl(q[0]+(x-q[0])*.66,q[1]+(y-q[1])*.66,0,.3,.42+(k%3)*.1,k%3?'#4f7f38':'#b8433f',7,.08)}}}
+   // drinking water point in front of it (place is a guess)
+   const q=s.P(0,2.6,10.2);box(...q,0,s.u,4.4,3.6,.22,'#c98f86');box(...q,.22,s.u,.9,.9,2.5,'#efe6d0');box(...q,2.7,s.u,4.6,3.8,.24,'#efe6d0');box(...q,2.72,s.u,4.7,3.9,.12,C.orange);for(const[a,b]of[[.62,0],[-.62,0]])box(q[0]+s.u[0]*a,q[1]+s.u[1]*a,.9,s.u,.4,.8,.18,'#c3c9cc');for(const a of[-2,2])for(const b of[-1.6,1.6])pr.cyl(q[0]+s.u[0]*a+s.n[0]*b,q[1]+s.u[1]*a+s.n[1]*b,.2,.07,2.5,'#efe6d0',8);solids.push([[q[0]-.4,q[1]],[q[0]+.4,q[1]]])}
   // green dustbins in pairs, steel water coolers, wooden notice boards near the main doors (guess)
   const bin=(q,u)=>{for(const[k,c]of[[-.3,'#2f7a4a'],[.3,'#2563a8']]){const x=q[0]+u[0]*k,y=q[1]+u[1]*k;pr.cyl(x,y,.12,.18,.62,c,12,.22);pr.cyl(x,y,.74,.24,.05,'#24292c',12)}box(...q,.02,u,1.1,.08,.1,'#6d7377')},
     cooler=(q,u,n)=>{box(...q,0,u,.9,.55,1.25,'#b8c0c4',true);box(q[0]+n[0]*.29,q[1]+n[1]*.29,.62,u,.78,.03,.12,'#2f3a40');for(const k of[-.25,0,.25])box(q[0]+u[0]*k+n[0]*.33,q[1]+u[1]*k+n[1]*.33,.78,u,.04,.1,.05,'#e6eaec');box(q[0]+n[0]*.4,q[1]+n[1]*.4,.55,u,.8,.25,.04,'#9aa3a7')},
     notice=(q,u,n,t)=>{for(const k of[-.85,.85])box(q[0]+u[0]*k,q[1]+u[1]*k,0,u,.09,.09,2.1,'#7a4a33');box(...q,.95,u,1.7,.1,1.15,'#9a6238');box(q[0]+n[0]*.055,q[1]+n[1]*.055,1.03,u,1.55,.02,.86,'#a3452c');for(let k=0;k<6;k++)box(q[0]+u[0]*(-.55+(k%3)*.5)+n[0]*.07,q[1]+u[1]*(-.55+(k%3)*.5)+n[1]*.07,1.08+(k>2)*.42,u,.32,.01,.34,k%4?'#f6f5f0':'#dce7f2');board([q[0]+n[0]*.07,q[1]+n[1]*.07],2,n,1.5,.17,{bg:'#a81e2c',ink:'#ffffff',lines:[t]})};
-  for(const[id,i,f,k,o,t]of[['mech',6,.27,8,3,'MECHANICAL'],['central',1,.5,6.6,2.6,'ARCHITECTURE'],['sbp',2,.62,0,2.6,'MANAGEMENT'],['hostel3',9,.75,0,.45,'COMPUTER SCIENCE'],['academic',29,.5,8,3,'NOTICE BOARD']]){const s=side(id,i);notice(s.P(f,k,o),s.u,s.n,t);bin(s.P(f,k+2,o),s.u);solids.push([s.P(f,k-.8,o),s.P(f,k+2.5,o)])}
-  for(const[id,i,f,k,o]of[['academic',25,.7,0,.5],['sports',3,.72,0,2.9],['boys',0,.82,0,.7],['mech',6,.9,0,.5]]){const s=side(id,i);cooler(s.P(f,k,o),s.u,s.n)}
+  for(const[id,i,f,k,o,t]of[['mech',6,.27,8,3,'MECHANICAL'],['central',1,.5,-6.6,2.6,'ARCHITECTURE'],['sbp',2,.62,0,2.6,'MANAGEMENT'],['hostel3',9,.75,0,.45,'COMPUTER SCIENCE'],['academic',29,.5,8,3,'NOTICE BOARD']]){const s=side(id,i);notice(s.P(f,k,o),s.u,s.n,t);bin(s.P(f,k+2,o),s.u);solids.push([s.P(f,k-.8,o),s.P(f,k+2.5,o)])}
+  for(const[id,i,f,k,o]of[['academic',25,.7,0,.5],['mech',6,.9,0,.5]]){const s=side(id,i);cooler(s.P(f,k,o),s.u,s.n)}
   // Raised concrete platform by the flag (guess)
   box(-29.5,-54.5,0,[.647,.762],7,4,.75,'#b9b5a8');solids.push([[-31.8,-57.2],[-27.2,-51.8]]);
   // red plastic barriers by the road fork
@@ -111,8 +96,8 @@ export const ROOMS=[
 {id:'lrdc',name:'LRDC hall',at:['mech',6,.27,5],w:20,d:26,h:5,wall:'#c9a57a',floor:'#7b3a34',note:'Maroon chairs and a red stage wall'},
 {id:'admin',name:'Admin office',at:['office',3,.5,5],w:24,d:13,h:3.6,wall:'#efe2c2',floor:'#5c6562',note:'Cream corridor with service windows, teal office behind'},
 {id:'sport',name:'Badminton hall',at:['sports',3,.5,1.2],r:2.6,w:20.5,d:40,h:7.4,wall:'#4f9ad6',floor:'#d9b98c',note:'Four courts. The first one is free, walk up to it to play',own:1},
-{id:'gym',name:'Gym and table tennis (boys hostel top floor)',pick:'Gym and table tennis (lift to top floor)',exit:'Take the lift down (E)',at:['boys',0,.5,6.2],w:30,d:16,h:3.4,wall:'#f0ece0',floor:'#8d9294',note:'Gym, table tennis and carrom',own:1},
-{id:'mess',name:'Boys mess and lobby',at:['boys',0,.5,6.2],w:32,d:18,h:3.8,wall:'#f0e8d2',floor:'#bdbab0',note:'Steel tables with fixed stools'},
+{id:'gym',name:'Gym and table tennis (boys hostel top floor)',pick:'Gym and table tennis (lift to top floor)',exit:'Take the lift down (E)',at:['boys',0,.429,4.4],w:30,d:16,h:3.4,wall:'#f0ece0',floor:'#8d9294',note:'Gym, table tennis and carrom',own:1},
+{id:'mess',name:'Boys mess and lobby',at:['boys',0,.563,4.4],w:32,d:18,h:3.8,wall:'#f0e8d2',floor:'#bdbab0',note:'Steel tables with fixed stools'},
 {id:'cs',name:'Computer Science study hall',at:['hostel3',9,.52,5.6],w:26,d:16,h:3.6,wall:'#f3f3ef',floor:'#e2dfd6',note:'Long white tables, frosted glass doors'},
 {id:'sem',name:'Seminar hall, Building 9',at:['mech',6,.27,5],w:18,d:24,h:4.6,wall:'#f3efe4',floor:'#c9c4b6',note:'Brown wood stage wall and gold curtains'},
 {id:'bat',name:'Battery lab 9413LA',at:['mech',6,.27,5],w:16,d:12,h:3.5,wall:'#efe3c2',floor:'#eceae4',note:'Electric scooter, black benches, fast charger'},

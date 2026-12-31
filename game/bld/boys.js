@@ -2,11 +2,12 @@
 // SEEN, lake side (Street View, Mar 2026): white wall in a grid of floor beams and columns with sliding windows and bars, 11 window columns in groups 2-2-3-2-2.
 //  Between the groups tall brown strips: two fins, a recess with pipes and small bathroom windows, a brown cap at the top. Top floor: wide dark windows. Raised brown middle, dark red letters in two lines on a steel frame.
 // SEEN, campus side (photo of Jan 2023): same groups, a wide white pier in the raised middle, open ground floor with white pillars. 14 floors with windows and the canteen floor = 15.
-// SEEN (a contributor who knows the place, 31 December 2026): the front is level with Gate 4. Car park, canteen and balcony are at the back: boys_back.js.
+// SEEN (a contributor who knows the place, 31 December 2026): the front is level with Gate 4. Car park, canteen and balcony are at the back: boys_back.js. Canopy, doors and rail at the front: boys_front.js.
 // SEEN, roof (Google Earth, Nov 2026): a solar field on each wing, two round white tanks on the grey middle part, small tanks at both ends.
-// GUESS: both short sides (only a brown and a white part were seen), the ground floor at the front.
+// GUESS: both short sides (only a brown and a white part were seen).
 import { INSIDE } from '../campus.js';
 import { back } from './boys_back.js';
+import { front, M0, M1 } from './boys_front.js';
 import { Batch, C, GLASS, wall } from '../build.js';
 import { rise } from '../land.js';
 const FH = 2.95,
@@ -66,7 +67,8 @@ export function more(kit) {
     const e = kit.edge(i),
       long = i % 2 === 0,
       // the front has rooms down to the ground, the back starts above the canteen
-      z = i === 0 ? 0 : FH,
+      z0 = i === 0 ? 0 : FH,
+      z = z0,
       floors = i === 0 ? N + 1 : N;
     let s = 0;
     q.forEach(([kind, w, n, ww], j) => {
@@ -76,6 +78,9 @@ export function more(kit) {
       s = b;
       if (b - a < 0.1) return;
       if (kind === 'w') {
+        // behind the canopy the windows start one floor higher
+        const z = i === 0 && m > M0 && m < M1 ? FH : z0,
+          floors = z ? N : N + 1;
         B.z0 = G.z0 = z;
         wall(S, e.P(a), e.P(b), {
           floors,
@@ -123,7 +128,8 @@ export function more(kit) {
     // brown line over the top windows, below the white coping
     box(e, e.L / 2, 0, H - 0.38, e.L - 0.02, 0.33, 0.75, long ? CAP : W);
     if (i !== 2) INSIDE.push([e.a, e.b]);
-    if (!long) face(e, 0, e.L, 0, 0, z, W);
+    if (i === 0) front(kit, e);
+    if (!long) face(e, 0, e.L, 0, 0, z, i === 3 ? FIN : W);
     if (i === 2) {
       box(e, e.L / 2, 0, z + 0.12, e.L, 0.5, 0.2, CAP);
       back(kit, e);

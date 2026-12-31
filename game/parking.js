@@ -8,7 +8,8 @@ import {rise} from './land.js';
 import {side,ROOMS,UNIFORM} from './details.js';
 import {Squad,local,ease,clamp} from './athlete.js';
 import {lens,seen} from './speed.js';
-import {UP,POSTS,STAIR,stairAt} from './bld/sports.js';
+import {UP,POSTS} from './bld/sports.js';
+import {deckAt,fences} from './bld/sports_deck.js';
 const PI=Math.PI;
 // ==== SETTINGS. Each building has its own ramp, steps, size, rows and people. s = metres along its lane wall, d = metres into the building.
 export const RAMP=2,STEPS=1;                       // sports complex: the bays that stay free as the way in for vehicles and for people, of the 8 between the posts (0 = west end)
@@ -238,7 +239,7 @@ if(!O){const cuts=[[R0,R1],[S0,S1]].sort((a,b)=>a[0]-b[0]);let x=K.foot[0];const
  // posts beside the ramp mouth, round mirror, lamps
  for(const s of[R0-.35,R1+.35]){pl.cyl(...out(s,.75),0,.06,.95,'#e0ad22',10);pl.cyl(...out(s,.75),.6,.063,.16,'#1d1d1c',10);solids.push([[out(s,.75)[0]-.03,out(s,.75)[1]],[out(s,.75)[0]+.03,out(s,.75)[1]]])}
  for(const s of[(R0+R1)/2-1.2,(R0+R1)/2+1.2,SC]){X(pl,s,.5,3.62,.5,.16,.06,'#2b3238');X(pl,s,.28,3.66,.04,.5,.04,'#2b3238');X(bright,s,.5,3.6,.44,.12,.02,'#fff3d6')}}
-const BP=[],face=(k,s,o,h,n,w,H)=>BP.push([k,...out(s,o),h,n,w,H]);const nz=O?2.72:2.8,no=O?.2:.41;face('name',(R0+R1)/2,no+.03,nz+.3,S.n,3.9,.57);X(pl,(R0+R1)/2,no,nz,4,.05,.63,'#f1f1ee');if(!O)face('walk',SC,.44,2.94,S.n,2,.336);if(!O)X(pl,SC,.41,2.76,2.06,.05,.38,'#f1f1ee');
+const BP=[],face=(k,s,o,h,n,w,H)=>BP.push([k,...out(s,o),h,n,w,H]);const nz=O?2.02:2.8,no=O?2.03:.41;face('name',(R0+R1)/2,no+.03,nz+.3,S.n,3.9,.57);X(pl,(R0+R1)/2,no,nz,4,.05,.63,'#f1f1ee');if(!O)face('walk',SC,.44,2.94,S.n,2,.336);if(!O)X(pl,SC,.41,2.76,2.06,.05,.38,'#f1f1ee');
 // swinging height bar
 if(!O){const c=RC,o=.62;for(const e of[-1.5,1.5]){X(pl,c+e,.45,TOP+.1,.04,.5,.04,'#8d9498');X(pl,c+e,o,2.34,.015,.015,.28,'#8d9498')}X(pl,c,o,2.2,3.5,.07,.14,'#e0ad22');for(const e of[-1,1])face('bar',c,o+e*.037,2.27,[S.n[0]*e,S.n[1]*e],3.5,.14);X(pl,c,o,2.35,1.7,.035,.26,'#f4f2ea');for(const e of[-1,1])face('height',c,o+e*.02,2.48,[S.n[0]*e,S.n[1]*e],1.66,.25)}
 // P board standing out from the wall, seen from both ends of the lane
@@ -246,8 +247,7 @@ if(!O){const c=RC,o=.62;for(const e of[-1.5,1.5]){X(pl,c+e,.45,TOP+.1,.04,.5,.04
 if(K.door){X(pr,SC,.8,TOP+.18,S1-S0+.5,1.5,.1,'#175a6e');for(const e of[-1,1]){X(bright,SC+e*.9,.8,TOP+.15,.9,.14,.03,'#fff3d6');X(pl,SC+e*1.8,.06,0,.14,.2,TOP+.2,'#175a6e')}}
 if(Z)Z.outside({X,pl,pr,ln,BP,out,solids,S});
 // ---------- the outside stairs to the hall door: what stops you, and the height under your feet
-if(O){const{foot,top,end,o0,o1}=STAIR,E=side(K.id,3),q=(s,o)=>[E.a[0]+E.u[0]*s+E.n[0]*o,E.a[1]+E.u[1]*s+E.n[1]*o],l=[[foot,o0],[end,o0],[end,o1],[foot,o1]];for(let i=0;i<3;i++)solids.push([q(...l[i]),q(...l[i+1])]);
- const base=ctx.floor;ctx.floor=(x,y)=>stairAt((x-E.a[0])*E.u[0]+(y-E.a[1])*E.u[1],(x-E.a[0])*E.n[0]+(y-E.a[1])*E.n[1])||base?.(x,y)||0;
+if(O){solids.push(...fences());const base=ctx.floor;ctx.floor=(x,y)=>deckAt(x,y)||base?.(x,y)||0;
  if(block)block.air=block.under;ctx.roofs?.push((x,y)=>insideP(...L2(x,y)))}
 // ---------- side gate of the Academic Building
 if(A){const Q=(a,o)=>A.P(0,GC+a,o),au=A.u,an=A.n,G=(a,o,h,l,w,k,c,b=pr)=>b.box(...Q(a,o),h,au,l,w,k,c,true),GF=.3,LD=3;

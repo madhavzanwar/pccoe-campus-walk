@@ -10,7 +10,7 @@ Plain JavaScript (ES modules) with Three.js 0.180. No build step: the folder `ga
 | `game/boot.js` | Tells the player when the game cannot load. A normal script without imports, so it works when no module does |
 | `game/input.js` | Keyboard, mouse, locked mouse, touch and gamepad. A gamepad button sends the same key events as the keyboard |
 | `game/campus.js`, `details.js`, `places.js`, `signs.js` | Campus plan, rooms, small things outdoors |
-| `game/bld/` | One file for each building, and files for what lies behind or below it: `academic_back.js`, `boys_back.js`, `central_below.js`, `mech_back.js` with `mech_walk.js`, `mech_shade.js` and `mech_workshop.js` |
+| `game/bld/` | One file for each building, and files for what lies behind or below it: `academic_back.js`, `boys_front.js`, `boys_back.js`, `sports_deck.js`, `central_below.js`, `mech_back.js` with `mech_walk.js`, `mech_shade.js` and `mech_workshop.js` |
 | `game/build.js`, `kit.js`, `lay.js` | Tools to draw walls, windows, boxes and strips |
 | `game/land.js`, `land_grid.js` | Height of the ground |
 | `game/near.js`, `game/near/` | Shops, houses and roadsides right beside the campus, one file for each side |
@@ -41,7 +41,8 @@ Plain JavaScript (ES modules) with Three.js 0.180. No build step: the folder `ga
 | `land` | The smooth slopes, from `land_grid.js`. `tools/make_land.mjs` makes that file from the open height data in `tools/heights.json` and the heights in `KNOWN`, which come from photos. The lake is level |
 | `terrace` | Added to `land`: walls, steps and driveways between the gates and the Academic Building |
 | `drive` | Gate 4 and the front of the boys hostel on one level. The road drops behind the gate |
-| `court` | The level, low ground around and below the sports complex |
+| `court` | The level, low ground below the sports complex and the lane that goes down to it |
+| `walk` | The walk in front of the Academic building, three steps higher |
 | `field` | The level sports ground below the main road |
 
 - All these functions exist twice, in JavaScript and in `GLSL`. Change both. `npm run check` compares them.
@@ -84,7 +85,7 @@ More fields of the default export:
 `buildCampus` puts every mesh that `more` adds to the scene on the level of the building. Set `mesh.userData.ground = true` for a mesh that must stay on the ground, such as paving or a drain. Meshes with the name `vehicles` stay on the ground too.
 
 ### Open car park below a building
-Examples: `boys.js` with `boys_back.js`, `central.js` with `central_below.js`, `sports.js` with `parking.js`.
+Examples: `boys.js` with `boys_back.js`, `central.js` with `central_below.js`, `sports.js` with `parking.js` and `sports_deck.js`.
 1. Shape the ground in `land.js`, in both copies, so that the car park lies on the level of the ground beside it.
 2. Leave the wall open: `gap` in `per`, or `lift`. Add the wall to `noPlinth`.
 3. Say where people can walk with `under`. In `sports.js` the parking module sets it.

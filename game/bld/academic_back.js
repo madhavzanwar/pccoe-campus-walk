@@ -1,4 +1,4 @@
-// Behind the Academic building: the strip between its east side and the campus wall. Rows of two-wheelers and some cars, drain pipes on the wall, a smelly drain.
+// Behind the Academic building: the strip between its east side and the campus wall. Rows of two-wheelers, drain pipes on the wall, a drain that smells a little. No cars: there is no room for them (the contributor says so).
 // SEEN (campus knowledge of a contributor, 31 December 2026): a lot of parking behind the building, a bad smell, many pipes.
 // GUESS: how many vehicles, pipes and lids, all sizes and colours, where the drain runs.
 // Everything here is one group that is switched off when it is far away or behind the building.
@@ -7,7 +7,7 @@ import { Batch } from '../build.js';
 import { INSIDE } from '../campus.js';
 import { rise } from '../land.js';
 import { U } from '../look.js';
-import { KIND, material, parkRow } from '../vehicles.js';
+import { parkRow } from '../vehicles.js';
 
 const GREY = '#8d9294',
   BROWN = '#7a4630',
@@ -33,7 +33,7 @@ const [w1, w0] = [
 export const behind = (x, y) => {
   const s = sOf(x, y),
     o = oOf(x, y);
-  return s > 9 && s < 97 && o > 0 && o < 6.5;
+  return s > 40 && s < 80 && o > 0 && o < 6.5;
 };
 const dice = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
@@ -125,7 +125,8 @@ function picture() {
       g.quadraticCurveTo(x + 8, h * 0.4, x + 90, h * 0.56);
       g.stroke();
     }
-    for (let i = 0; i < 16; i++) spot(60 + r() * (w - 120), h * (0.08 + r() * 0.35), 8 + r() * 26, 7 + r() * 16, '22,20,18', 0.55);
+    for (let i = 0; i < 16; i++)
+      spot(60 + r() * (w - 120), h * (0.08 + r() * 0.35), 8 + r() * 26, 7 + r() * 16, '22,20,18', 0.55);
     // wet and green towards the drain
     const q = g.createLinearGradient(0, h * 0.72, 0, h);
     q.addColorStop(0, 'rgba(48,50,38,0)');
@@ -146,7 +147,8 @@ function picture() {
     q.addColorStop(1, '#23261c');
     g.fillStyle = q;
     g.fillRect(0, 24, w, h - 44);
-    for (let i = 0; i < 46; i++) spot(r() * 640, 30 + r() * (h - 60), 8 + r() * 40, 2 + r() * 5, r() < 0.5 ? '128,136,104' : '14,15,11', 0.5);
+    for (let i = 0; i < 46; i++)
+      spot(r() * 640, 30 + r() * (h - 60), 8 + r() * 40, 2 + r() * 5, r() < 0.5 ? '128,136,104' : '14,15,11', 0.5);
     for (let i = 0; i < 9; i++) {
       g.fillStyle = ['#c9c4b4', '#7f6a3f', '#4c6b9a', '#8c8f5b'][i % 4];
       g.fillRect(20 + r() * 600, 30 + r() * (h - 62), 6 + r() * 12, 4 + r() * 5);
@@ -166,7 +168,8 @@ function picture() {
         const y = h * (0.1 + 0.9 * Math.sqrt(r()));
         spot(w / 2 + (r() - 0.5) * w * 0.34, y, 12 + ((w * 0.3 * y) / h) * r(), 40 + r() * 70, '62,56,42', 0.3);
       }
-      for (let i = 0; i < 12; i++) spot(w / 2 + (r() - 0.5) * w * 0.5, h * (0.72 + r() * 0.3), 10 + r() * 24, 18 + r() * 44, '54,76,34', 0.42);
+      for (let i = 0; i < 12; i++)
+        spot(w / 2 + (r() - 0.5) * w * 0.5, h * (0.72 + r() * 0.3), 10 + r() * 24, 18 + r() * 44, '54,76,34', 0.42);
       for (let i = 0; i < 9; i++) {
         const x = w * (0.3 + r() * 0.4),
           y = h * r() * 0.5;
@@ -199,7 +202,8 @@ function picture() {
       for (let k = -4; k <= 4; k++) if (i * i + k * k < 17) g.fillRect(w / 2 + i * 14 - 4, w / 2 + k * 14 - 4, 8, 8);
   });
   on('puddle', (w, h) => {
-    for (let i = 0; i < 12; i++) spot(w / 2 + (r() - 0.5) * w * 0.36, h / 2 + (r() - 0.5) * h * 0.36, 24 + r() * 26, 14 + r() * 22, '44,45,36', 0.2);
+    for (let i = 0; i < 12; i++)
+      spot(w / 2 + (r() - 0.5) * w * 0.36, h / 2 + (r() - 0.5) * h * 0.36, 24 + r() * 26, 14 + r() * 22, '44,45,36', 0.2);
   });
   on('shade', (w, h) => {
     spot(w / 2, h / 2, w * 0.5, h * 0.5, '14,14,13', 0.85);
@@ -310,7 +314,7 @@ export function back(kit) {
       lay('drain', m, u, L / n + 0.02, 0.44, 0.066, half / 2, (half + 1) / 2);
       drains.push(m);
       if (gone % 7 === 3) lay('lid', [m[0] + 1.05 * U0[1], m[1] - 1.05 * U0[0]], u, 0.78, 0.78, 0.06);
-      if (gone % 5 === 1) lay('puddle', [m[0] + 0.75 * U0[1], m[1] - 0.75 * U0[0]], u, 1.9, 1, 0.056);
+      if (gone % 23 === 11) lay('puddle', [m[0] + 0.75 * U0[1], m[1] - 0.75 * U0[0]], u, 1.9, 1, 0.056);
     }
   }
 
@@ -370,7 +374,17 @@ export function back(kit) {
           [X, Y] = P(s - 0.6, 0.58),
           [v, w] = P(s - 0.17, 0.58),
           h = f * 3.4 + 0.42;
-        pipe(B, [[x, y, up(x, y, h + 0.1)], [X, Y, up(X, Y, h + 0.08)], [v, w, up(v, w, h - 0.12)]], 0.038, GREY, 5);
+        pipe(
+          B,
+          [
+            [x, y, up(x, y, h + 0.1)],
+            [X, Y, up(X, Y, h + 0.08)],
+            [v, w, up(v, w, h - 0.12)],
+          ],
+          0.038,
+          GREY,
+          5,
+        );
       }
     }
     // two pipes along the foot of the wall on small blocks
@@ -430,39 +444,6 @@ export function back(kit) {
     for (const v of list) if (v.kind !== 'bicycle') lay('shade', [v.x, v.y], [Math.cos(v.a), Math.sin(v.a)], 2, 0.8, 0.057);
   });
 
-  // ---- cars: two along the campus wall where the strip is wide, three with the nose to the wall in the south corner
-  const cars = [
-      [...E(29.2, 1.12), ALONG, '#e9e9e6'],
-      [...E(34.4, 1.1), ALONG + Math.PI, '#8f9396'],
-      [80.6, -64.8, -quarter, '#a9adb0'],
-      [77.9, -64.7, -quarter + 0.03, '#6b1a18'],
-      [75.2, -64.9, quarter, '#e9e9e6'],
-    ],
-    g = KIND.hatch(1).done(),
-    m = new THREE.InstancedMesh(g, material(), cars.length),
-    iv = new Float32Array(cars.length * 4),
-    o3 = new THREE.Object3D();
-  cars.forEach(([x, y, a, color], i) => {
-    o3.position.set(x, 0.05, -y);
-    o3.rotation.y = a;
-    o3.updateMatrix();
-    m.setMatrixAt(i, o3.matrix);
-    m.setColorAt(i, new THREE.Color(color));
-    iv.set([(i * 3 + 1) % 8, 0.4 + 0.08 * (i % 4), i * 1.3, 0], i * 4);
-    const u = [Math.cos(a), Math.sin(a)];
-    lay('shade', [x, y], u, 4.7, 2.5, 0.058);
-    for (const k of [-0.75, 0, 0.75])
-      INSIDE.push([
-        [x - u[0] * 1.9 - u[1] * k, y - u[1] * 1.9 + u[0] * k],
-        [x + u[0] * 1.9 - u[1] * k, y + u[1] * 1.9 + u[0] * k],
-      ]);
-  });
-  g.setAttribute('iv', new THREE.InstancedBufferAttribute(iv, 4));
-  m.name = 'cars behind academic';
-  m.receiveShadow = true;
-  m.computeBoundingSphere();
-  all.add(m);
-
   // ---- the two meshes
   const pipes = B.mesh(kit.mats.paint, false),
     flat = D.mesh(
@@ -482,12 +463,16 @@ export function back(kit) {
   all.add(pipes, flat);
 
   // ---- flies above the drain. The graphics card moves them; more than 25 m away they have no size
-  const spots = drains.filter((_, i) => i % 6 === 2),
-    each = 6,
+  const spots = drains.filter((_, i) => i % 16 === 2),
+    each = 4,
+    o3 = new THREE.Object3D(),
     fly = new THREE.BufferGeometry(),
     k = 0.011;
   // body and two wings
-  fly.setAttribute('position', new THREE.Float32BufferAttribute([-k, 0, 0, k, 0.003, 0, 0, -k, 0, 0, 0, 0, k, k, k, -k, k, k], 3));
+  fly.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute([-k, 0, 0, k, 0.003, 0, 0, -k, 0, 0, 0, 0, k, k, k, -k, k, k], 3),
+  );
   fly.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
   const skin = new THREE.MeshBasicMaterial({ color: '#15140f', side: THREE.DoubleSide });
   skin.onBeforeCompile = (s) => {

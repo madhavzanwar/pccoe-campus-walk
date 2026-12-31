@@ -146,8 +146,8 @@ export function build({ B, THREE, scene, solids, around, rnd }) {
     SILVER = '#a9adb0',
     GREY = '#4a4d52';
   for (const [kind, l, p, side, colour, outs = [0.15, 0.5, 0.9]] of [
-    ['suv', NORTH, [40, 198.3], 1, WHITE],
-    ['hatch', NORTH, [46, 199.7], 1, SILVER],
+    ['suv', NORTH, [46, 199.7], 1, WHITE],
+    ['hatch', NORTH, [52, 201.1], 1, SILVER],
     ['suv', LANE, [59, -122], 1, SILVER],
     // between the gates of the houses. The points are metres along the lane from its north end
     ['suv', WALLS, EAST.at(38.5), -1, WHITE, BAY],

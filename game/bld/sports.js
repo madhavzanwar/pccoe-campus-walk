@@ -2,27 +2,22 @@
 // SEEN, roof (Google Earth, Nov 2026): long sheet roof across the whole hall, ten light parts with nine narrow grey strips between them.
 // SEEN, inside (campus videos, see docs/FACTS.md): shallow barrel roof, a ledge at about 4 m, above it a row of small windows and brown louvres, larger windows below.
 // SEEN (campus knowledge of a contributor, 31 December 2026): the hall stands above an open parking on the level of the ground, without a ramp.
-// GUESS: height of the arch, rain pipes, the end wall towards the trees, height of the parking, its posts, the outside stairs to the hall door.
+// SEEN (campus video stills, 31 December 2026): dark turquoise pillars and roof edge, two-part windows just above the platform, grey frame round the brown louvres.
+// GUESS: height of the arch, rain pipes, the end wall towards the trees, height of the parking and its posts.
 // Floor, vehicles and lamps of the parking: ../parking.js
 import * as THREE from 'three';
 import { C, GLASS, ccw } from '../build.js';
+import { deck } from './sports_deck.js';
 import { ends, many } from './parts.js';
 const W = '#f2f2ee';
 // GUESS: height of the hall floor above the parking floor
-export const UP = 3.2;
+export const UP = 2.65;
+const TEAL = '#1f7582';
 // GUESS: posts at the edge of the parking. s = metres along the wall towards the Academic Building, d = metres into the building
 const LONG = 35.963,
   DEEP = 20.8;
 export const POSTS = [0.3, LONG - 0.3].flatMap((s) => [0.3, 7, 14, DEEP - 0.3].map((d) => [s, d]));
 for (let k = 1; k < 8; k++) for (const d of [0.3, DEEP - 0.3]) POSTS.push([(LONG * k) / 8, d]);
-// GUESS: outside stairs along the west wall: foot, top step and end of the landing in metres along that wall, o0 to o1 in front of it
-const STEPS = 20;
-export const STAIR = { foot: 2.85, top: 8.55, end: 12.35, o0: 0.1, o1: 2.1 };
-export function stairAt(s, o) {
-  const { foot, top, end, o0, o1 } = STAIR;
-  if (o < o0 || o > o1 || s < foot || s > end) return 0;
-  return s >= top ? UP : (UP / STEPS) * (1 + Math.floor(((s - foot) / (top - foot)) * (STEPS - 1)));
-}
 export default {
   id: 'sports',
   name: 'Central sports complex',
@@ -31,10 +26,10 @@ export default {
   open: true, // nothing is hidden behind it at eye height (cull.js)
   noPlinth: [0, 1, 2, 3],
   p: [
-    [61.5, 42.7],
-    [97.1, 37.6],
-    [100, 58.3],
-    [64.4, 63.3],
+    [61.85, 45.18],
+    [97.45, 40.08],
+    [100.35, 60.78],
+    [64.75, 65.78],
   ],
   // margin 0 and a bay of 4.4 give 8 bays on the long walls, the same as the blue pillars and the parking (parking.js)
   o: {
@@ -42,12 +37,12 @@ export default {
     fh: 4.6,
     c: W,
     cap: W,
-    pil: many(8, C.blue, 0.6, 0.4),
+    pil: many(8, TEAL, 0.6, 0.4),
     margin: 0,
     bay: 4.4,
     ww: 2.8,
-    wh: 1.6,
-    sill: 2.2,
+    wh: 2,
+    sill: 0.75,
     glass: GLASS.slide,
     ac: 0,
     roof: C.bright,
@@ -55,21 +50,42 @@ export default {
     fl: { 1: { ww: 1.5, wh: 1.1, sill: 2.4, ac: 0, bars: [[-0.12, 0.24, 0.3, W]] } },
   },
   per: {
-    1: { pil: [...ends(C.blue, 0.8), ...many(5, C.blue, 0.6, 0.4)], bay: 4.1 },
+    1: { pil: [...ends(TEAL, 0.8), ...many(5, TEAL, 0.6, 0.4)], bay: 4.1 },
     3: {
-      pil: ends(C.blue, 0.8),
-      fl: {},
+      pil: ends(TEAL, 0.8),
+      blank: true,
       margin: 0.8,
       ww: 3,
-      towers: [{ at: 0.5, w: 12, c: '#5b4a3e', up: -2.2, d: 0.35, from: 4, y0: 4.4, louvre: true }],
     },
   },
 };
 // signs, porches and everything that is only on this building. kit: see kit.js
 export function more(kit) {
   const { B, G, h: H } = kit;
-  kit.hang(3, 0.5, UP + 9.9, 0.5, kit.board(15, 1.3, '#146c74', '#fff', 'PCET CENTRAL SPORTS COMPLEX'));
+  kit.hang(3, 0.5, UP + 9.9, 0.5, kit.board(15, 1.3, '#1f7582', '#fff', 'PCET CENTRAL SPORTS COMPLEX'));
   storey(kit);
+  deck(kit, UP);
+  // front to the main road: two wide windows, upright brown louvres in a grey frame above the door
+  {
+    const f = kit.edge(3),
+      m = f.L / 2,
+      low = UP + 4.5,
+      high = H - 1.9,
+      face = (b, s, t, o, h, k, c) =>
+        b.quad([...f.P(s, o), h], [...f.P(t, o), h], [...f.P(t, o), k], [...f.P(s, o), k], [...f.n, 0], c);
+    G.kind = GLASS.slide;
+    for (const s of [4.6, f.L - 4.6]) face(G, s - 1.5, s + 1.5, 0.05, UP + 0.75, UP + 2.75, C.frame);
+    G.kind = 0;
+    face(B, m - 6.2, m + 6.2, 0.06, low, high, '#3a2f29');
+    for (let s = m - 6; s < m + 6.1; s += 0.3) B.box(...f.P(s, 0.16), low, f.u, 0.13, 0.16, high - low, '#6b5346');
+    for (const [s, h, l, t] of [
+      [m, UP + 4.05, 13.2, 0.5],
+      [m, H - 2.3, 13.2, 0.5],
+      [m - 6.35, UP + 4.05, 0.5, H - UP - 5.85],
+      [m + 6.35, UP + 4.05, 0.5, H - UP - 5.85],
+    ])
+      B.box(...f.P(s, 0.3), h, f.u, l, 0.6, t, '#b9bec2', true);
+  }
   // brown louvres on both sides of the small upper windows, rain pipes beside the pillars
   for (const i of [0, 2]) {
     const e = kit.edge(i),
@@ -77,7 +93,8 @@ export function more(kit) {
       Q = (s, t, h, k) =>
         G.quad([...e.P(s, 0.04), h], [...e.P(t, 0.04), h], [...e.P(t, 0.04), k], [...e.P(s, 0.04), k], [...e.n, 0], '#7a5a45');
     G.kind = GLASS.louvre;
-    for (let k = 0; k < 8; k++) for (const s of [-1.4, 1.4]) Q(b * (k + 0.5) + s - 0.5, b * (k + 0.5) + s + 0.5, UP + 7, UP + 8.1);
+    for (let k = 0; k < 8; k++)
+      for (const s of [-1.4, 1.4]) Q(b * (k + 0.5) + s - 0.5, b * (k + 0.5) + s + 0.5, UP + 7, UP + 8.1);
     G.kind = 0;
     for (let k = 1; k < 8; k += 2) B.box(...e.P(b * k + 0.42, 0.1), UP + 4.8, e.u, 0.12, 0.12, H - UP - 4.4, '#d9d9d4');
   }
@@ -167,38 +184,13 @@ export function more(kit) {
     );
   }
 }
-// The open storey: ceiling, beam and posts. Then the outside stairs, the landing at the hall door and the roof above it.
+// The open storey: ceiling, beam and posts. Platform, railing and canopy: sports_deck.js
 function storey({ B, p, edge }) {
   B.flat(ccw(p), UP, '#e8e5da', [], true);
   for (let i = 0; i < 4; i++) {
     const { L, u, P } = edge(i);
-    B.box(...P(L / 2, 0), UP - 0.55, u, L + 0.24, 0.3, 0.65, C.blue, true);
+    B.box(...P(L / 2, 0), UP - 0.4, u, L + 0.24, 0.3, 0.5, W, true);
   }
   const f = edge(0);
-  for (const [s, d] of POSTS) B.box(...f.P(s, -d), 0, f.u, 0.45, 0.45, UP - 0.5, C.blue);
-  const { u, n, P } = edge(3),
-    { foot, top, end, o0, o1 } = STAIR,
-    mid = (o0 + o1) / 2,
-    run = (top - foot) / (STEPS - 1),
-    rise = UP / STEPS;
-  for (let k = 0; k < STEPS - 1; k++) B.box(...P(foot + run * (k + 0.5), mid), 0, u, run, o1 - o0, rise * (k + 1), k % 2 ? '#aaa49a' : '#b3ada2');
-  B.box(...P((top + end) / 2, mid), 0, u, end - top, o1 - o0, UP, '#b3ada2');
-  // side wall of the stairs and the landing
-  for (const [o, k] of [
-    [o1, 1],
-    [o1 - 0.1, -1],
-  ])
-    B.quad(
-      [...P(foot, o), rise],
-      [...P(top, o), UP],
-      [...P(top, o), UP + 0.95],
-      [...P(foot, o), rise + 0.95],
-      [n[0] * k, n[1] * k, 0],
-      W,
-    );
-  B.quad([...P(foot, o1), rise + 0.95], [...P(top, o1), UP + 0.95], [...P(top, o1 - 0.1), UP + 0.95], [...P(foot, o1 - 0.1), rise + 0.95], [0, 0, 1], '#a9d3e8');
-  B.box(...P((top + end) / 2, o1 - 0.05), UP, u, end - top, 0.1, 0.95, W);
-  B.box(...P(end - 0.05, mid), UP, u, 0.1, o1 - o0, 0.95, W);
-  B.box(...P((top + end) / 2, 1.2), UP + 3.1, u, end - top + 0.6, 2.4, 0.35, '#3fa3dc', true);
-  for (const s of [top + 0.15, end - 0.15]) B.box(...P(s, o1 - 0.12), UP, u, 0.2, 0.2, 3.1, W);
+  for (const [s, d] of POSTS) B.box(...f.P(s, -d), 0, f.u, 0.45, 0.45, UP - 0.35, '#e2dfd4');
 }

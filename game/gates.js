@@ -615,6 +615,127 @@ export function buildGates({ scene, pr, solids }) {
       f.stop([e * (w / 2 + 0.12), -0.7], [e * (w / 2 + 0.12), 0.7]);
     }
   };
+  // Gate 1 from the campus side: plain boards with a round emblem, dark lines on the lower one, a cream hut with an orange roof, an open shed with a tin roof, a generator and a store room, red pots with palms
+  // SEEN (campus video still sent by a contributor, 31 December 2026). GUESS: depth and length of the shed, all sizes
+  const inside1 = (f) => {
+    const face = (s, t, o, h, k, c) => pr.quad(f.V(t, o, h), f.V(s, o, h), f.V(s, o, k), f.V(t, o, k), f.back, c);
+    for (const s of [-3.6, -1.8, 0, 1.8, 3.6]) face(s - 0.03, s + 0.03, -1.07, 5.26, 6.24, '#5d5347');
+    for (let i = 0; i < 12; i++) {
+      const q = (a, d) => f.V(Math.cos(a) * d, -1.06, 6.87 + Math.sin(a) * d),
+        a = (i * Math.PI) / 6;
+      pr.quad(q(a, 0), q(a, 0.42), q(a + 0.26, 0.47), q(a + 0.52, 0.42), f.back, i % 2 ? '#d99a55' : '#cf8f4b');
+    }
+    // hut
+    {
+      const [s, o, w] = [-9.6, -5.4, 2],
+        roof = 2.55,
+        top = f.V(s, o, 3.2),
+        c = [
+          [-1, -1],
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+        ].map(([a, b]) => f.V(s + a * 1.3, o + b * 1.3, roof));
+      f.box(s, o, 0.12, w, w, roof - 0.12, '#ecdcae');
+      for (let h = 0.35; h < 2.5; h += 0.26) f.box(s, o, h, w + 0.02, w + 0.02, 0.025, '#cdbb88');
+      for (const a of [-1, 1]) for (const b of [-1, 1]) f.box(s + a * (w / 2), o + b * (w / 2), 0, 0.12, 0.12, roof, '#e2a644');
+      face(s - 0.72, s + 0.72, o - w / 2 - 0.02, 1.15, 1.95, '#2d3335');
+      for (const e of [1, -1])
+        pr.quad(
+          f.V(s + (w / 2 + 0.02) * e, o - 0.7, 1.15),
+          f.V(s + (w / 2 + 0.02) * e, o + 0.7, 1.15),
+          f.V(s + (w / 2 + 0.02) * e, o + 0.7, 1.95),
+          f.V(s + (w / 2 + 0.02) * e, o - 0.7, 1.95),
+          [f.u[0] * e, f.u[1] * e, 0],
+          '#2d3335',
+        );
+      f.box(s + w / 2 + 0.25, o, 1.02, 0.5, 1.5, 0.06, '#e2a644', true);
+      f.box(s, o, roof - 0.06, 2.6, 2.6, 0.08, '#d9983a', true);
+      c.forEach((p, i) => {
+        const q = c[(i + 1) % 4],
+          m = [(p[0] + q[0]) / 2 - top[0], (p[1] + q[1]) / 2 - top[1]];
+        pr.quad(p, q, top, top, [m[0] * 0.45, m[1] * 0.45, 0.9], i % 2 ? '#e0a03f' : '#d6943a');
+      });
+      f.stop([s - 1.05, o - 1.05], [s + 1.05, o - 1.05], [s + 1.05, o + 1.05], [s - 1.05, o + 1.05], [s - 1.05, o - 1.05]);
+    }
+    // shed along the street wall
+    {
+      const [a, b, back, front] = [-20.5, -8, -0.7, -5.2],
+        n = 25;
+      for (let k = 0; k < n; k++) {
+        const s = a + ((b - a) * k) / n,
+          t = a + ((b - a) * (k + 1)) / n,
+          c = k % 2 ? '#a9adad' : '#8b9091';
+        for (const e of [1, -1]) {
+          const z = e < 0 ? -0.03 : 0;
+          pr.quad(
+            f.V(s, back + 0.3, 2.95 + z),
+            f.V(t, back + 0.3, 2.95 + z),
+            f.V(t, front - 0.4, 3.3 + z),
+            f.V(s, front - 0.4, 3.3 + z),
+            [0, 0, e],
+            c,
+          );
+        }
+        face(s, t, back, 0, 2.95, k % 2 ? '#77726a' : '#6d6861');
+      }
+      for (let s = a + 0.1; s <= b; s += 4.1) f.box(s, front, 0, 0.09, 0.09, 3.26, '#a4a8a8');
+      f.box((a + b) / 2, front, 3.16, b - a, 0.08, 0.1, '#9a9e9e', true);
+      // store room of sheets at the far end
+      f.box(a + 1.7, (back + front) / 2, 0, 3.4, front - back, 2.9, '#cfc6ad');
+      for (let k = 0; k < 11; k++) face(a + 0.1 + k * 0.3, a + 0.22 + k * 0.3, front - 0.02, 0, 2.85, '#bcb299');
+      // orange generator on a base
+      const [g, o] = [-13.4, -2.9];
+      f.box(g, o, 0, 3.6, 1.5, 0.15, '#8d8a82');
+      f.box(g, o, 0.15, 3.5, 1.4, 1.65, '#e8a01c');
+      f.box(g, o, 1.8, 3.6, 1.5, 0.07, '#d8921a');
+      for (const s of [-1.1, 0, 1.1]) {
+        face(g + s - 0.45, g + s + 0.45, o - 0.72, 0.3, 1.65, '#dd9618');
+        face(g + s + 0.25, g + s + 0.33, o - 0.735, 0.9, 1.05, '#3b3a36');
+      }
+      face(g + 1.0, g + 1.4, o - 0.74, 1.15, 1.45, '#33393b');
+      // sacks
+      for (let k = 0; k < 7; k++)
+        pr.cyl(
+          ...f.P(-15.6 + (k % 4) * 0.42 + (k > 3 ? 0.2 : 0), -4.3 - (k > 3 ? 0.4 : 0)),
+          0,
+          0.26,
+          0.42,
+          k % 2 ? '#e4e2d8' : '#d8d5c9',
+          7,
+          0.12,
+        );
+      f.stop([a, back], [b, back]);
+      f.stop([a, front], [a + 3.4, front], [a + 3.4, back]);
+      f.stop([a, front], [a, back]);
+      f.stop([g - 1.8, o - 0.75], [g + 1.8, o - 0.75], [g + 1.8, o + 0.75], [g - 1.8, o + 0.75], [g - 1.8, o - 0.75]);
+      f.stop([-15.8, -4.5], [-14.1, -4.5]);
+    }
+    // red pots with small palms beside the cabin
+    [
+      [5.3, -2.1],
+      [5.9, -2.5],
+      [6.5, -2.9],
+    ].forEach(([s, o], k) => {
+      const q = f.P(s, o);
+      pr.cyl(...q, 0, 0.2, 0.62, '#c0452b', 9, 0.27);
+      for (let i = 0; i < 18; i++) {
+        const a = i * 2.4 + k,
+          z = i % 3,
+          p = (d, r, h) => [q[0] + Math.cos(a + d) * r, q[1] + Math.sin(a + d) * r, h];
+        for (const e of [1, -1])
+          pr.quad(
+            [...q, 0.6],
+            p(-0.13, 0.38, 1.35 + z * 0.16),
+            p(0, 0.95, 1.2 + z * 0.22),
+            p(0.13, 0.38, 1.35 + z * 0.16),
+            [Math.cos(a) * 0.3 * e, Math.sin(a) * 0.3 * e, 0.9 * e],
+            i % 2 ? '#5b8a37' : '#47752d',
+          );
+      }
+      f.stop([s - 0.2, o], [s + 0.2, o]);
+    });
+  };
   // Gate 1
   {
     const w = 8,
@@ -623,17 +744,17 @@ export function buildGates({ scene, pr, solids }) {
     f.board(4.62, 0.5, [4.75, 0.78], [4.8, 0.8], CR);
     f.board(5.1, 0.12, [5, 0.96], [5, 0.96], OR);
     f.board(5.22, 1.05, [5.05, 0.95], [5.15, 1.05], CR);
-    f.text('hindi', 5.22, 1.05, [5.05, 0.95], [5.15, 1.05], 0.03);
+    f.text('hindi', 5.22, 1.05, [5.05, 0.95], [5.15, 1.05], 0.03, [1]);
     f.board(6.27, 0.12, [5.3, 1.18], [5.3, 1.18], OR);
     f.board(6.39, 0.95, [4.75, 0.9], [4.85, 1], W);
-    f.text('one', 6.39, 0.95, [4.75, 0.9], [4.85, 1], 0.03);
+    f.text('one', 6.39, 0.95, [4.75, 0.9], [4.85, 1], 0.03, [1]);
     f.board(7.34, 0.1, [4.95, 1.08], [4.95, 1.08], OR);
     plate(f, 'banner', 0, 1, 4.18, 9.3, 0.84);
-    show(S, f.V(4.65, -1, 4.18), f.V(-4.65, -1, 4.18), f.V(-4.65, -1, 5.02), f.V(4.65, -1, 5.02), f.back, R.banner);
     sideway(f, -1, w, 3.3, CR, OR, '#8d989c');
     plate(f, 'n1', -5.9, 1.13, 2.66, 1.1, 0.2);
     f.cabin(5.95, 2.4, 2.3);
     for (const e of [-1, 1]) f.leaf(e * 3.72, 3.7, 1.95, '#7f8c94', '');
+    inside1(f);
   }
   // Gate 2. As wide as the road behind it
   {

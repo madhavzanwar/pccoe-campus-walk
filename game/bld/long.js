@@ -6,6 +6,7 @@
 //  Covered walk on the lane side with round-topped columns and a floor nearly level with the lane (YouTube Qag5AIlTP3w 4:19). Its columns, roof and rail are in details.js.
 // GUESS: the side towards the houses, the end towards Gate 4, the small windows in the three parts, the colour of the walk floor, everything the trees hide on the ground floor.
 import { C } from '../build.js';
+import { INSIDE } from '../campus.js';
 const BLUE = '#2673b2',
   ORANGE = '#ee8f2c',
   CREAM = '#efe6d0',
@@ -67,7 +68,43 @@ export function more(kit) {
     W = kit.edge(2),
     { L, u, n, P } = W,
     D = kit.edge(1).L;
-  kit.porch(2, 0.5, 6, 2, 3.2, BLUE);
+  // covered walk on the lane side: cream columns with brackets, broad brown-orange edge, cream rail with three bars, open at every fifth place (SEEN, campus video still, 31 December 2026)
+  {
+    const n2 = Math.floor((L - 4) / 3.3),
+      st = (L - 4) / n2,
+      O = 2.15,
+      Q = (s, o, z) => [...P(s, o), z],
+      EDGE = ['#cf9257', '#c98a4f', '#d2985f'],
+      RAIL = '#e6dec8';
+    B.box(...P(L / 2, 1.15), 3.15, u, L - 3.4, 2.3, 0.2, CREAM, true);
+    for (let k = 0; k <= n2; k++) {
+      const s = 2 + k * st;
+      B.cyl(...P(s, O), -0.6, 0.19, 3.5, CREAM, 12);
+      B.cyl(...P(s, O), 0, 0.25, 0.16, '#dccfae', 12);
+      B.cyl(...P(s, O), 2.3, 0.23, 0.08, '#dccfae', 12);
+      // brackets below the beam
+      for (const e of [-1, 1])
+        for (const o of [O - 0.17, O + 0.17])
+          for (const f of [-1, 1])
+            B.quad(
+              Q(s + e * 0.17, o, 2.45),
+              Q(s + e * 0.5, o, 2.85),
+              Q(s + e * 0.5, o, 2.9),
+              Q(s + e * 0.17, o, 2.9),
+              [n[0] * f, n[1] * f, 0],
+              CREAM,
+            );
+      if (k === n2) break;
+      B.box(...P(s + st / 2, O), 2.86, u, st, 0.34, 0.3, CREAM, true);
+      B.box(...P(s + st / 2, O + 0.16), 3.12, u, st, 0.24, 0.92, EDGE[k % 3], true);
+      B.box(...P(s + st / 2, 1.2), 4.0, u, st, 2.3, 0.05, '#b8ab90', true);
+      INSIDE.push([P(s - 0.18, O), P(s + 0.18, O)]);
+      if (k % 5 === 2) continue;
+      for (const h of [0.34, 0.66, 0.98]) B.box(...P(s + st / 2, O), h, u, st - 0.36, 0.045, 0.05, RAIL, true);
+      B.box(...P(s + st / 2, O), 0, u, 0.055, 0.055, 1, RAIL);
+      INSIDE.push([P(s, O), P(s + st, O)]);
+    }
+  }
   // floor of the covered walk: it follows the lane
   for (let k = 0, m = 26, t = (L - 3.6) / m; k < m; k++) {
     const s = 1.8 + k * t,

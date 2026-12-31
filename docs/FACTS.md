@@ -61,7 +61,8 @@ Metres above the ground floor, with the edge of the roof. Floors are counted in 
 | PCET girls hostel | 6 rows of windows seen from the lane in the west (Street View, Mar 2026), 7 from the sports ground (photo) | 20.4 m to the roof | Number of floors SEEN. The campus side lies lower than the lane, so 7 floors in all is likely: GUESS. Two rows in the photo of Feb 2021 are about 3.5 m apart |
 | Computer Science | 8 | 29.6 m to the roof | SEEN (Street View, Mar 2026). Metres: GUESS |
 | Girls hostel no. 2 | Open ground floor and 6 | 23.1 m to the roof | SEEN (Street View, Feb 2025). Metres: GUESS |
-| Sports complex, service room | 1 hall on posts above an open parking, 1 shed | 3.2 m + 9.2 m, 3.6 m | The open parking on the ground: SEEN (campus knowledge of a contributor, 31 December 2026). Heights: GUESS |
+| Sports complex | 1 hall on posts above an open parking | 2.65 m + 9.2 m | The open parking on the ground: SEEN (campus knowledge of a contributor, 31 December 2026). Heights: GUESS |
+| Concrete 3D printing lab between Academic and Mechanical, open shed behind it | 1 | 3.6 m | SEEN (campus video, picture sent by a contributor, 31 December 2026). Heights: GUESS |
 | Boys hostel | 15, and a lower floor on the side of the sports ground | 44.3 m to the roof | SEEN (photo, Jan 2023). Measured 43 m, but the error is large. On the side of the sports ground there is an open lower floor below a gallery with a rail: SEEN (videos kW0k 1:41, 3xq8 4:02), sizes and shutters GUESS |
 
 ## Height of the ground (Dec 2026)
@@ -70,13 +71,24 @@ Metres above the ground floor, with the edge of the roof. Floors are counted in 
 | Shape of the land: a low valley runs from north to south along the main road and the sports ground. The lanes in the north-west lie about 10 m above the street at Gate 2, Gate 4 about 4 m. The station road falls from the west to the roundabout. The land in the east rises again | Copernicus DEM GLO-30 and SRTM, one point every 30 m. Heights read in Google Earth (31 Dec 2026) were only used as a check: the difference is 1.5 m on average |
 | The Architecture college and the Polytechnic stand higher than the main road | The owner says so. Google Earth agrees (31 Dec 2026, about 3 m) |
 | The green ground is a terrace. A stone wall of about 1 m with steps holds it at the corner near Gate 2 | SEEN (Google Maps photo, Nov 2026) |
-| The ground slopes down from the Academic building to the sports complex | SEEN (campus knowledge of a contributor, 31 December 2026). In the game about 1.1 m: GUESS |
+| The lane between the sports complex and the Academic building goes down from the main road to the level of the parking. It is too narrow for parked cars. Steps lead up to the side gate of the Academic building | Lane: SEEN (campus video, picture sent by a contributor, 31 December 2026). Depth of about 1.2 m and the steps: GUESS |
+| The hall of the sports complex stands on a platform with a railing and a blue canopy. The platform is higher than the main road | SEEN (campus video, picture sent by a contributor, 31 December 2026). Width of 2 m and height: GUESS |
+| In front of the sports complex and behind the Architecture college the road splits. A lawn with a kerb lies between the two roads. One road goes on level, the lane beside the college goes down to its car park | SEEN (campus video, picture sent by a contributor, 31 December 2026) |
+| The walk in front of the Academic building is three steps higher than the crossing at Mechanical | SEEN (campus video, picture sent by a contributor, 31 December 2026). 0.42 m: GUESS |
+| Between the Academic building, the 3D printing lab and Mechanical: concrete side road, bed with trees, yellow zebra crossing, arrow boards, round signs for speed and helmets, sand heaps | SEEN (campus video, picture sent by a contributor, 31 December 2026). Exact places: GUESS |
+| Before Gate 3: a low wall with a strip of royal palms and a green net, the drive to the gate, a lane along the campus wall, and the blank cream end of the low wing of the girls hostel with two blue windows | SEEN (campus video, picture sent by a contributor, 31 December 2026). Sizes: GUESS |
+| Lane between the Polytechnic long block and the Architecture college: concrete from building to building, level on both sides, no trees and no kerb. On the Polytechnic side a covered walk with cream columns, a rail with three bars and a broad orange-brown edge. On the other side the open car park between orange pillars below a blue beam | SEEN (campus video, picture sent by a contributor, 31 December 2026). Width in the game: GUESS |
+| Road between the Polytechnic and the green ground: clipped trees in round cream planters stand along the low wall of the ground, with loose gravel in front of them. The Polytechnic has a wide flat blue porch on square cream columns with two-wheelers below it | SEEN (campus video, picture sent by a contributor, 31 December 2026). Number of planters: GUESS |
+| Below the IT building, towards the street: a brown ceiling with small lights over a concrete way for cars. Fluted columns, white and orange, with a scroll capital and a blue foot on one side, striped square pillars and a white rail on the other | SEEN (campus video, picture sent by a contributor, 31 December 2026) |
+| Gate 1 from the inside: plain boards with a round emblem, a small cream hut with an orange roof, an open shed with a tin roof, an orange generator, red pots with palms, open concrete yard | SEEN (campus video, picture sent by a contributor, 31 December 2026). Sizes: GUESS |
 | The sports ground lies below the main road, held by a plain wall for the whole length | SEEN (sbpatilmba.com photos, Jan 2024). They show about 0.6 m at the Management corner and 1.5 to 1.8 m at the girls hostel. In the game it is 1.3 m along the whole wall. The steps near the hostels are a GUESS |
 | The Polytechnic side is higher than the green ground, with a low wall between them | SEEN (photo, Mar 2022) |
 | Architecture college, side of the main road: a concrete driveway goes down from the main road along the building. The car park below the college is open to it and lies at its level. Two-wheelers stand in the car park, cars along the driveway | SEEN (Google Maps photo, May 2024) |
 | A low cream wall and a bed with clipped trees part the driveway from the main road. A dark drain line runs along the building | SEEN (Google Maps photo, May 2024) |
 | At the corner of the college a wall holds the raised concrete court in front of the canteen. Yellow paving with rows of red-brown stones lies below it | SEEN (Google Maps photo, May 2024) |
-| Gate 4 is level with the road outside. Right behind it the drive goes down sharply. The trees beside the drive and the girls hostel stand lower, behind low walls with a rail | SEEN (Street View, 2026; video 3xq8RUIQMhA). In the game 2.4 m in 26 m: GUESS |
+| Gate 4 is level with the road outside. The road behind it runs right along the west end of the boys hostel: about 2 m of footpath between them, and about 8 m from the hostel to the low wall on the other side. It starts level, then goes down sharply. The trees beside it and the girls hostel stand lower, behind a low wall with a rail | SEEN (campus video, picture sent by a contributor, 31 December 2026; Street View, 2026; video 3xq8RUIQMhA). In the game 2.3 m in 21 m: GUESS. The road and the gate stand 6 m further east than in the open map, because of this picture |
+| Main road between the Management building and the boys hostel: on the east side a brown wall about 0.5 m high with a net between grey-blue posts, right at the road. On the west side a footpath of yellow and red pavers with trees and yellow, red and green benches, then a narrow second lane, then black pots at the building. Behind the hostel the wall is open and cars drive in to the car park. Green grass, red soil near the hostel, a goal with black and white posts | SEEN (campus video, picture sent by a contributor, 31 December 2026). Widths and the place of the goal: GUESS |
+| Front of the boys hostel: brown canopy with green boards "Boys Hostel" and "Boys Mess", cream steel doors, red hose box, penguin dustbin, red barrier, strip of plants behind a low wall with a rail of three bars, grey pavers with red patches, raised bed with a granite edge and a temple tree, low white shed at the far end. Three black posts with red bands at the footpath | SEEN (campus video, picture sent by a contributor, 31 December 2026). Sizes: GUESS |
 | The front of the boys hostel stands level with Gate 4 | SEEN (campus knowledge of a contributor, 31 December 2026). In the game 4.2 m: GUESS |
 | At the back of the boys hostel, towards the sports ground, there is an open car park on the low ground under the building. Above it is one floor with the canteen, and above that a balcony | SEEN (campus knowledge of a contributor, 31 December 2026). The open lower floor below a gallery with a rail is also SEEN (kW0kp5IjEVk 1:41, Jan 2024; 3xq8RUIQMhA 4:02, Sep 2024). Sizes, colours, tables, vehicles and the height of the low ground (0.6 m) are a GUESS |
 | The drive has a low cream wall with a steel rail and a footpath at its side | SEEN (3xq8RUIQMhA 4:02 to 4:15, Sep 2024) |
@@ -192,8 +204,8 @@ ID card print, T-shirt chest logo, how the library parts join, number of admin w
 
 ## 7. Open parking below the sports complex, and side gate (Dec 2026)
 - SEEN (campus knowledge of a contributor, 31 December 2026): the parking of the sports complex is not under the ground. It lies on the level of the ground below the building, it is open, and there is no slope at its entry.
-- Side gate on Academic Building lane wall (side 0, fraction 0.7096, 3.0 x 2.6 m) connecting to ground-floor `lib` (Study hall and library): GUESS.
-- GUESS: hall floor 3.2 m above the parking (`UP` in game/bld/sports.js), blue posts at the edge every 4.50 m, 14 posts inside, outside stairs with 20 steps along the west wall to the hall door, two bays that stay free as the way in, 24 tube lights, painted bays and signs, 102 scooters + 23 motorbikes + 1 bicycle + 4 cars, 1 guard, 7 students and 1 scooter rider.
+- Side gate on Academic Building lane wall (side 0, fraction 0.7096, 3.0 x 2.6 m) connecting to ground-floor `lib` (Study hall and library), and the steps up to it: GUESS.
+- GUESS: hall floor 2.65 m above the parking (`UP` in game/bld/sports.js), blue posts at the edge every 4.50 m, 14 posts inside, two bays that stay free as the way in, 24 tube lights, painted bays and signs, 102 scooters + 23 motorbikes + 1 bicycle + 4 cars, 1 guard, 7 students and 1 scooter rider.
 
 - GUESS: hostel top floor room, side of the sun. Morning sun looks in on the north windows of the room, evening sun on the south windows (`dir` in game/sports/tt_light.js). The real side is not known.
 
@@ -211,7 +223,7 @@ ID card print, T-shirt chest logo, how the library parts join, number of admin w
 
 ## Open parking below Girls hostel no. 2, and the cycle row
 - The student says: just inside Gate 3, on the left, the big building has a fully open parking below it. Between the compound wall and the building only cycles are parked. **GUESS**: pillars, rows, cars, boards, the closed end with the hostel entrance and the canteen. To change it: game/openpark.js.
-- The covered drain now starts nearer to Gate 3 (`DRAIN.from` in game/places.js). **GUESS**: the exact place.
+- The covered drain starts behind the drive to Gate 3 (`DRAIN.from` in game/places.js). **GUESS**: the exact place.
 
 ## 9. Ganesh Talav (Veer Savarkar Udyan), outside Gate 4
 26 YouTube videos of this place were opened and still frames of them looked at (30 December 2026). Only looked at, nothing downloaded. Long videos were checked with 20 to 60 frames, not watched from start to end.
@@ -287,8 +299,8 @@ Files: game/talav_plan.js (all positions), talav.js (lake, ground, paths, wall),
 - GUESS: sizes, colours, how many, the exact start and end of the drain, the guard's clothes and things.
 
 ## 11. Behind the Academic building (game/bld/academic_back.js)
-- SEEN (campus knowledge of a contributor, 31 December 2026): behind the building there is a lot of parking and a bad smell, because many pipes go through there.
-- GUESS: how many vehicles, pipes and lids there are, all sizes and colours, where the drain runs, the parking in the yards between the wings, the cars at the south corner.
+- SEEN (campus knowledge and pictures of a contributor, 31 December 2026): the space behind the building is narrow and no cars park there. Many pipes go through it and it smells a little.
+- GUESS: how many pipes and lids there are, all sizes and colours, where the drain runs, the two-wheelers in the yards between the wings.
 
 ## 12. Behind Mechanical and Civil (game/bld/mech_back.js)
 - SEEN (photo from a contributor, looking south): two rows of two-wheelers with a steel grating between them, royal palms, trees and the campus wall on the left, a dark green shaded passage along the building.

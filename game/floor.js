@@ -5,14 +5,22 @@
 // GUESS: the exact size of the stairs, where the drain covers, manholes and repaired places are, the borders of the grey courts.
 import * as THREE from 'three';
 import { Batch, ccw, inside } from './build.js';
-import { ROAD, BOUND, GATES, FIELD, RED, LIST } from './campus.js';
+import { ROAD, BOUND, GATES, FIELD, RED, LIST, HOSTEL_YARD, HOSTEL_BACK } from './campus.js';
 import { dist, ribbon, along } from './lay.js';
 import { wide } from './hood.js';
-import { rise, bend, FIELD_Y, terrace as step, DRIVE, DRIVE_END, eastOf } from './land.js';
+import { rise, bend, FIELD_Y, WALK_UP, terrace as step, DRIVE, DRIVE_END, eastOf } from './land.js';
 import { weather } from './look.js';
 import * as parking from './parking.js';
 import * as places from './places.js';
 export const LAWN = [
+  // island where the main road and the lane to Gate 1 part, in front of the sports hall (SEEN, campus video stills, 31 December 2026)
+  [
+    [47.2, 38.4],
+    [44.2, 39.2],
+    [36.6, 32.2],
+    [40.5, 30.8],
+    [46.6, 31.2],
+  ],
   [
     [52.2, -49],
     [55.6, -49.5],
@@ -39,6 +47,18 @@ export const LAWN = [
     [30, 149],
     [26, 148],
   ],
+];
+// side road and bed between the Academic building and the 3D printing lab
+const LAB_ROAD = [
+  [38.4, -55.4],
+  [50, -56.9],
+  [70.6, -60],
+];
+export const LAB_BED = [
+  [45.6, -59.4],
+  [63, -61.9],
+  [62.7, -64.1],
+  [45.4, -61.6],
 ];
 // own row of random numbers: the trees and cars of the other files stay where they are
 let seed = 5;
@@ -432,7 +452,6 @@ function terrace(solids, so) {
     face(NW.P(s, -0.13), NW.P(s, 0.68), 0.6, 0.6, H + 0.09, H + 0.09, [NW.u[0] * e, NW.u[1] * e]);
   }
   solids.push([NW.P(a, 0.25), NW.P(b, 0.25)]);
-  so.flat(ccw([NW.P(a, 0.6), NW.P(b, 0.6), NW.P(b, 2.2), NW.P(a, 2.2)]), 0.035, '#ffffff');
   const t = stones(),
     mesh = B.mesh(
       weather(new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 3, vertexColors: true, roughness: 0.93 })),
@@ -447,7 +466,7 @@ function terrace(solids, so) {
 
 // The wall that holds the main road and its path above the sports ground (SEEN, sbpatilmba.com photos, Jan 2024), and the low cream wall with a rail beside the drive to Gate 4 (SEEN, video 3xq8RUIQMhA).
 // The land goes down in land.js: field(). Heights H here are metres above the street, so rise() is taken off at every corner.
-function fieldWall(solids, pr, pv) {
+function fieldWall(solids, pr) {
   const A = [65.4, 84.2],
     B = [47.4, 138.5],
     C = [42.6, 159.5],
@@ -517,8 +536,8 @@ function fieldWall(solids, pr, pv) {
     quad([at(a, -1, 1), at(b, -1, 1), at(b, 1, 1), at(a, 1, 1)], [0, 0, 1], c);
   };
   // the same with a rail of three bars on top
-  const railed = (w, s, t) => {
-    const top = run(w, s, t, 0.4, CREAM, '#cfc8bb', 0.2),
+  const railed = (w, s, t, wall = CREAM, cap = '#cfc8bb') => {
+    const top = run(w, s, t, 0.4, wall, cap, 0.2),
       n = Math.round((t - s) / 1.9),
       Q = (i, h) => {
         const e = s + 0.12 + ((t - s - 0.24) * i) / n;
@@ -529,116 +548,142 @@ function fieldWall(solids, pr, pv) {
       if (i < n) for (const h of [0.26, 0.53, 0.8]) bar(Q(i, h), Q(i + 1, h));
     }
   };
+  // Brown wall beside the road with a high net on top, right at the edge of the road (SEEN, campus video at the boys hostel). Behind the hostel the wall is open: cars drive in to the car park
+  const nets = { p: [], uv: [], ix: [] };
+  // net between grey-blue posts, H metres high. It stands on the wall `high` metres above the road
+  const net = (w, s, t, high, H = 5.2) => {
+    const n = Math.round((t - s) / 4),
+      D = -0.33,
+      C = '#6d8293',
+      Q = (i, h) => {
+        const e = s + ((t - s) * i) / n;
+        return [...w.P(e, D), rise(...w.P(e, -1.2)) + high + 0.08 + h];
+      };
+    for (let i = 0; i <= n; i++) {
+      bar(Q(i, 0), Q(i, H), 0.045, C);
+      const k = nets.p.length / 3;
+      for (const h of [0.05, H]) {
+        const [x, y, z] = Q(i, h);
+        nets.p.push(x, z - rise(x, y), -y);
+        nets.uv.push((((t - s) * i) / n) * 2.5, h * 2.5);
+      }
+      if (i === n) break;
+      nets.ix.push(k, k + 2, k + 3, k, k + 3, k + 1);
+      for (const [h, r] of [
+        [0.05, 0.04],
+        [H * 0.52, 0.025],
+        [H, 0.035],
+      ])
+        bar(Q(i, h), Q(i + 1, h), r, C);
+    }
+  };
   const one = ruler(A, B),
     two = ruler(B, C),
-    mid = 9.75,
-    half = 1.6;
-  run(one, -4, one.l + 0.1, 0.12, '#a39384', '#b1a596');
-  railed(two, 0, mid - half - 0.3);
+    BROWN = '#8f7867',
+    BCAP = '#9c8674',
+    mid = 12.72,
+    half = 3.3;
+  run(one, -4, one.l + 0.1, 0.45, BROWN, BCAP);
+  run(two, 0, mid - half - 0.3, 0.45, BROWN, BCAP);
+  net(one, 0.2, one.l, 0.45);
+  net(two, 0, mid - half - 0.4, 0.45);
   railed(two, mid + half + 0.3, two.l);
   // Gate 4: s = metres down the road from the gate, o = metres east of its middle. See drive() in land.js
-  const G = (s, o) => [22.7 + 0.316 * s + 0.949 * o, 186.8 - 0.949 * s + 0.316 * o];
-  const W4 = ruler(G(3.4, -4.9), G(24.5, -4.9)),
-    // the forecourt of the boys hostel stays level with the gate: its edge to the road, and its south edge up to the corner of the building
-    E4 = ruler(G(6, 4.65), G(18.4, 4.65)),
-    S4 = ruler([32.7, 170.26], [39.2, 171.97]),
-    // the same edge on the other side of the building, up to the campus wall
+  const G = (s, o) => [28.6 + 0.316 * s + 0.949 * o, 188.1 - 0.949 * s + 0.316 * o];
+  const W4 = ruler(G(3.4, -4), G(24.5, -4)),
+    // low wall in front of the boys hostel at the footpath of the road: the corner, then down the road up to the building
+    E4 = ruler(G(10.6, 4.45), G(18.4, 4.45)),
+    // its short end, to the wall of the building
+    E5 = ruler(G(18.4, 4.45), [39.6, 172.25]),
+    // the edge of the level yard on the other side of the building, up to the campus wall
     S5 = ruler([95.6, 186.82], [107.3, 189.9]);
-  for (const w of [W4, E4, S4, S5]) railed(w, 0, w.l);
+  railed(W4, 0, W4.l);
+  railed(E4, 0, E4.l, BROWN, BCAP);
+  run(E5, 0, E5.l, 0.4, BROWN, BCAP, 0.2);
+  railed(S5, 0, S5.l);
   // below the campus wall beside the sports complex
   const S6 = ruler([102.22, 72], [100.7, 38.5]);
   run(S6, 0, S6.l, 0.05, '#a39384', '#b1a596');
-  // the steps stand where the slope has their height, so feet meet them
-  const high = rise(...two.P(mid, -1.2)),
-    n = Math.round((high - FIELD_Y) / 0.155),
-    R = (high - FIELD_Y) / n,
-    at = (h) => {
-      let a = -0.5,
-        b = 4.3;
-      for (let k = 0; k < 24; k++) {
-        const c = (a + b) / 2;
-        rise(...two.P(mid, c)) > h ? (a = c) : (b = c);
-      }
-      return a;
-    };
-  let out = -0.75;
-  for (let k = n; k > 0; k--) {
-    const e = at(FIELD_Y + R * (k - 0.5)),
-      h = FIELD_Y + R * k + 0.045,
-      p = (s, d, h) => [...two.P(mid + s, d), h];
-    quad([p(-half, out, h), p(half, out, h), p(half, e, h), p(-half, e, h)], [0, 0, 1], k % 2 ? '#c9c2b4' : '#c0b9ab');
-    quad([p(-half, e, h - R - 0.08), p(half, e, h - R - 0.08), p(half, e, h), p(-half, e, h)], [...two.n, 0], '#a39b8c');
-    out = e;
-  }
-  // a sloping side wall with a rail left and right of the steps
+  // low walls left and right of the way in to the car park, as high as the slope between them
   for (const e of [-1, 1]) {
-    const x = [half, half + 0.3].map((v) => mid + v * e),
-      z = [
-        [-0.72, high + 0.48],
-        [0.1, high + 0.48],
-        [4.1, FIELD_Y + 0.45],
-      ];
-    for (let i = 0; i < 2; i++) {
-      const [d, h] = z[i],
-        [D, H] = z[i + 1],
-        n = i ? 4 : 1;
-      for (let k = 0; k < n; k++) {
-        const f = (t) => [d + ((D - d) * t) / n, h + ((H - h) * t) / n],
-          [a, p] = f(k),
-          [b, q] = f(k + 1);
-        x.forEach((s, j) =>
-          quad(
-            [
-              [...two.P(s, a), FIELD_Y - 0.15],
-              [...two.P(s, b), FIELD_Y - 0.15],
-              [...two.P(s, b), q],
-              [...two.P(s, a), p],
-            ],
-            [two.u[0] * e * (j ? 1 : -1), two.u[1] * e * (j ? 1 : -1), 0],
-            CREAM,
-          ),
-        );
+    const m = mid + (half + 0.15) * e,
+      n = 5,
+      z = (d) => rise(...two.P(mid, d)) + 0.4;
+    for (let k = 0; k < n; k++) {
+      const p = -0.7 + (k * 9.4) / n,
+        q = -0.7 + ((k + 1) * 9.4) / n,
+        at = (x, d, h) => [...two.P(m + x, d), h];
+      for (const x of [-0.15, 0.15])
         quad(
-          [
-            [...two.P(x[0], a), p],
-            [...two.P(x[1], a), p],
-            [...two.P(x[1], b), q],
-            [...two.P(x[0], b), q],
-          ],
-          [0, 0, 1],
-          '#cfc8bb',
+          [at(x, p, FIELD_Y - 0.15), at(x, q, FIELD_Y - 0.15), at(x, q, z(q)), at(x, p, z(p))],
+          [two.u[0] * Math.sign(x), two.u[1] * Math.sign(x), 0],
+          BROWN,
         );
-      }
+      quad([at(-0.18, p, z(p)), at(0.18, p, z(p)), at(0.18, q, z(q)), at(-0.18, q, z(q))], [0, 0, 1], BCAP);
     }
     quad(
-      [
-        [...two.P(x[0], 4.1), FIELD_Y - 0.1],
-        [...two.P(x[1], 4.1), FIELD_Y - 0.1],
-        [...two.P(x[1], 4.1), z[2][1]],
-        [...two.P(x[0], 4.1), z[2][1]],
-      ],
+      [-1, 1, 1, -1].map((x, i) => [...two.P(m + x * 0.15, 8.7), i < 2 ? FIELD_Y - 0.15 : z(8.7)]),
       [...two.n, 0],
-      CREAM,
+      BROWN,
     );
-    const m = mid + (half + 0.15) * e,
-      Q = (t, h) => [...two.P(m, 0.1 + 3.9 * t), z[1][1] + (z[2][1] - z[1][1]) * t * 0.975 + h];
-    for (let k = 0; k <= 3; k++) {
-      bar(Q(k / 3, 0), Q(k / 3, 0.8));
-      if (k < 3) for (const h of [0.4, 0.8]) bar(Q(k / 3, h), Q((k + 1) / 3, h));
-    }
-    solids.push([two.P(m, -0.35), two.P(m, 4)]);
+    solids.push([two.P(m, -0.7), two.P(m, 8.7)]);
   }
-  // the footpath beside the wall climbs with the drive
-  for (const w of [one, two, W4]) {
-    const n = Math.ceil(w.l / 2);
-    for (let i = 0; i < n; i++) {
-      const a = (w.l * i) / n,
-        b = (w.l * (i + 1)) / n,
-        P = (s, d) => [...w.P(s, d), 0.045];
-      pv.quad(P(a, -0.7), P(b, -0.7), P(b, -2.3), P(a, -2.3), [0, 0, 1], '#d8c9b4');
-      pr.box(...w.P((a + b) / 2, -2.38), 0, w.u, b - a, 0.12, 0.1, '#b9b3a6');
+  // steps from the lane beside the sports hall up to the side gate of the Academic building, between two low walls (GUESS: the gate lies higher than the lane)
+  {
+    const Q = (e, t) => [61.85 + 0.99 * e + 0.1418 * t, 45.18 - 0.1418 * e + 0.99 * t];
+    for (const w of [ruler(Q(18.95, -11.4), Q(18.95, -6.4)), ruler(Q(13.5, -6.4), Q(13.5, -11.4))])
+      run(w, 0, w.l, 0.3, '#c9c4b6', '#d6d2c6', 0.1);
+    const [low, high] = [rise(...Q(16.23, -6.2)), rise(...Q(16.23, -9.4))],
+      n = 9;
+    for (let k = 0; k < n; k++) {
+      const m = Q(16.23, -6.6 - ((k + 0.5) * 2.7) / n),
+        top = low + ((high - low) * (k + 1)) / n + 0.03;
+      pr.box(...m, top - 0.5 - rise(...m), [0.99, -0.1418], 5.2, 2.7 / n + 0.02, 0.5, k % 2 ? '#bcb6a8' : '#b1ab9d', true);
     }
   }
+  // small goal with black and white posts on the grass beside the net
+  {
+    const A = [61.8, 101.2],
+      Z = [65.3, 102.2];
+    for (const [x, y] of [A, Z]) {
+      for (let k = 0; k < 8; k++) pr.cyl(x, y, k * 0.27, 0.05, 0.27, k % 2 ? '#1c1d1f' : '#eeeeea', 8);
+      solids.push([
+        [x - 0.05, y],
+        [x + 0.05, y],
+      ]);
+    }
+    const u = [0.9615, 0.2747];
+    pr.box((A[0] + Z[0]) / 2, (A[1] + Z[1]) / 2, 2.11, u, 3.74, 0.1, 0.1, '#eeeeea', true);
+    for (const [x, y] of [A, Z]) pr.box(x + u[1] * 0.6, y - u[0] * 0.6, 0.02, [u[1], -u[0]], 1.2, 0.05, 0.05, '#dcdcd8');
+  }
+  // narrow kerb below the wall beside the drive
+  for (let i = 0, n = Math.ceil(W4.l / 2); i < n; i++)
+    pr.box(...W4.P((W4.l * (i + 0.5)) / n, -0.62), 0, W4.u, W4.l / n, 0.2, 0.12, '#b9b3a6');
+  // one mesh for the whole net. Its picture is 0.4 m wide and holds 8 x 8 openings
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const q = c.getContext('2d');
+  q.fillStyle = 'rgba(40,58,54,.85)';
+  for (let k = 0; k < 8; k++) {
+    q.fillRect(k * 8, 0, 1.6, 64);
+    q.fillRect(0, k * 8, 64, 1.6);
+  }
+  const map = new THREE.CanvasTexture(c),
+    g = new THREE.BufferGeometry();
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  g.setAttribute('position', new THREE.Float32BufferAttribute(nets.p, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(nets.uv, 2));
+  g.setIndex(nets.ix);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(
+    g,
+    new THREE.MeshStandardMaterial({ map, transparent: true, side: THREE.DoubleSide, depthWrite: false, roughness: 1 }),
+  );
+  m.renderOrder = 2;
+  m.name = 'net of the sports ground';
+  return m;
 }
 
 // no paving over the car park under the Architecture college: its floor is in bld/central.js. The hole goes to the end of the step in terrace()
@@ -665,7 +710,7 @@ export function buildFloor({ around, solids }) {
     ln = new Batch(),
     pr = new Batch(),
     { mesh, holes } = terrace(solids, so);
-  fieldWall(solids, pr, pv);
+  const net = fieldWall(solids, pr);
   // like along(), but only inside the campus wall: the roads go on over the public street
   const road = (q, d, f, o) =>
     along(q, d, (x, y, u) => [-1, 1].every((e) => inside(x + u[0] * e, y + u[1] * e, BOUND)) && f(x, y, u), o);
@@ -690,6 +735,8 @@ export function buildFloor({ around, solids }) {
   });
   for (const r of around.r) if (!r[2]) ribbon(as, r[3], wide(r), 0.03, '#d8d8d8');
   COURT.forEach((c) => as.flat(ccw(c), 0.03, '#ffffff'));
+  // way in and car park behind the boys hostel, up to the red soil of the sports ground (SEEN, campus video)
+  as.flat(ccw(HOSTEL_BACK), 0.04, '#dcdad6');
   as.flat(ccw(DRIVE), 0.042, '#f3efe6');
   // plain concrete in front of the Architecture college, from its corner to the entrance
   as.flat(
@@ -702,8 +749,121 @@ export function buildFloor({ around, solids }) {
     0.042,
     '#fffaf0',
   );
+  // concrete between the IT building and the street wall, from Gate 1 on (SEEN, campus video still, 31 December 2026)
+  {
+    const P = (s, o) => [-94.2 + 0.8048 * s + 0.5936 * o, -112.3 - 0.5936 * s + 0.8048 * o];
+    as.flat(ccw([P(5, 0.4), P(66, 0.4), P(66, 6.9), P(14, 7.1), P(5, 9)]), 0.042, '#efede6');
+  }
+  // side road between the Academic building and the 3D printing lab, concrete yard in front of the lab, and between them a bed with trees (SEEN, campus video stills, 31 December 2026)
+  ribbon(as, LAB_ROAD, 5.6, 0.046, '#dcd9d2');
+  as.flat(
+    ccw([
+      [40.6, -65],
+      [45, -61.9],
+      [62.4, -64.3],
+      [61.9, -67.2],
+      [56.4, -67.4],
+      [44.6, -76],
+      [43.4, -76],
+      [38.5, -69],
+    ]),
+    0.042,
+    '#f1ece0',
+  );
+  so.flat(ccw(LAB_BED), 0.05, '#b9a48c');
+  LAB_BED.forEach((a, i) => {
+    const b = LAB_BED[(i + 1) % LAB_BED.length],
+      l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l],
+      n = Math.ceil(l / 1.1),
+      // the side of the yard is a low wall, the others are kerbs
+      low = i === 2;
+    for (let k = 0; k < n; k++)
+      pr.box(
+        a[0] + u[0] * l * ((k + 0.5) / n),
+        a[1] + u[1] * l * ((k + 0.5) / n),
+        0,
+        u,
+        l / n - (low ? 0 : 0.02),
+        low ? 0.24 : 0.16,
+        low ? 0.45 : 0.17,
+        low ? '#a69a86' : pick(['#b9b3a6', '#aea89b']),
+      );
+    if (low) solids.push([a, b]);
+  });
+  // three low steps from the side road up to the walk in front of the Academic building
+  for (let k = 0; k < 3; k++) {
+    const u = [0.9897, -0.1435],
+      m = [48.4 + 0.1435 * (0.05 + k * 0.34), -52.1 + 0.9897 * (0.05 + k * 0.34)],
+      h = rise(48.4, -53) + 0.02 + WALK_UP * ((k + 1) / 3);
+    pr.box(...m, h - 0.5 - rise(...m), u, 6.6, 0.36, 0.5, k % 2 ? '#bcb6a8' : '#b1ab9d', true);
+  }
+  // two heaps of sand and gravel at the shed
+  for (const [x, y, w, h, c] of [
+    [66.6, -61.2, 1.9, 1.15, '#8b8880'],
+    [64.6, -61.6, 1.1, 0.5, '#77756f'],
+  ]) {
+    pr.cyl(x, y, 0, w, h, c, 11, 0.12);
+    solids.push([
+      [x - w * 0.6, y],
+      [x + w * 0.6, y],
+    ]);
+  }
+  // ---- between Mechanical and Gate 3 (SEEN, campus video still, 31 December 2026): concrete drive, low wall, strip with royal palms and green net, narrow asphalt lane along the campus wall
+  {
+    const [a, b] = [BOUND[11], BOUND[10]],
+      l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l],
+      W = (s, o) => [a[0] + u[0] * s - u[1] * o, a[1] + u[1] * s + u[0] * o];
+    as.flat(ccw([W(13, 8.6), W(67, 8.6), W(67, 15), W(40, 15.4), W(13, 17.5)]), 0.042, '#f6efe0');
+    ribbon(as, [W(13, 4.5), W(67, 4.5)], 3, 0.046, '#a9a8a8');
+    so.flat(ccw([W(20, 6.2), W(66, 6.2), W(66, 8.2), W(20, 8.2)]), 0.046, '#b9a893');
+    for (let s = 13; s < 67; s += 1.5)
+      for (const o of [2.9, 6.1]) pr.box(...W(s + 0.75, o), 0, u, 1.48, 0.16, 0.13, pick(['#b9b3a6', '#aea89b', '#c2bcae']));
+    for (let s = 20; s < 66; s += 2) {
+      pr.box(...W(s + 1, 8.36), 0, u, 2, 0.3, 0.55, '#ddd0b2');
+      pr.box(...W(s + 1, 8.36), 0.55, u, 2, 0.36, 0.05, '#c9bd9f');
+    }
+    solids.push([W(20, 8.36), W(66, 8.36)], [W(20, 6.2), W(66, 6.2)]);
+    // green net between the palms, a blue drum
+    for (let s = 24; s < 50; s += 1.4) {
+      const z = (k) => 0.95 + 0.16 * Math.sin(k * 2.1);
+      for (const k of [1, -1])
+        pr.quad(
+          [...W(s, 7.75), 0.1],
+          [...W(s + 1.4, 7.75), 0.1],
+          [...W(s + 1.4, 7.75), z(s + 1.4)],
+          [...W(s, 7.75), z(s)],
+          [-u[1] * k, u[0] * k, 0],
+          '#3a9d83',
+        );
+    }
+    pr.cyl(...W(55, 7), 0, 0.3, 0.85, '#2160a8', 12);
+    // white pipes along the wall
+    for (let s = 14; s < 66; s += 2) for (const h of [0.45, 0.85]) pr.box(...W(s + 1, 0.3), h, u, 2, 0.1, 0.1, '#dedfda', true);
+  }
   ribbon(as, ROAD.main, 6.4, 0.05, '#d9d9dc');
   ribbon(as, ROAD.two, 5, 0.05, '#e6e3dc');
+  // lane between the Polytechnic and the Architecture college: concrete slabs from wall to wall, a joint in the middle, a pale line on the side of the college. Loose gravel in front of the planters at the green ground
+  // (SEEN, campus video stills, 31 December 2026)
+  {
+    const a = [-23.6, -29.8],
+      u = [0.644, 0.765],
+      P = (s, o) => [a[0] + u[0] * s + u[1] * o, a[1] + u[1] * s - u[0] * o];
+    as.flat(ccw([P(7, 0), P(7, 8.7), P(76, 9.2), P(84, 6), P(84, 0)]), 0.053, '#ffffff');
+    const strip = (s, t, o, q, w, c, h) => {
+      const l = Math.hypot(t - s, q - o),
+        d = [u[0] * (t - s) + u[1] * (q - o), u[1] * (t - s) - u[0] * (q - o)].map((v) => v / l),
+        m = P((s + t) / 2, (o + q) / 2);
+      ln.box(...m, h, d, l, w, 0.003, c);
+    };
+    for (let s = 7; s < 83; s += 4) {
+      strip(s, s + 4, 5.3, 5.3, 0.05, '#77746c', 0.056);
+      strip(s, s, 2.3, 8.6, 0.035, '#8d8a81', 0.056);
+      if (s < 72) strip(s, s + 4, 7.3, 7.3, 0.1, '#d9c89a', 0.057);
+    }
+    ribbon(as, [NW.P(5, 3.2), NW.P((NW.L - 4) / 2, 3.6), NW.P(NW.L - 4, 3.1)], 5, 0.034, '#efe2cb');
+  }
   ribbon(as, ROAD.sports, 5, 0.05, '#f0ede6');
   ribbon(as, ROAD.one, 4, 0.05, '#f2f2f2');
   // ---- paint and iron on the road: flat pieces, two triangles each
@@ -711,12 +871,45 @@ export function buildFloor({ around, solids }) {
     const P = (a, b) => [x + (u[0] * a * l) / 2 + (u[1] * b * w) / 2, y + (u[1] * a * l) / 2 - (u[0] * b * w) / 2, h];
     B.quad(P(-1, -1), P(1, -1), P(1, 1), P(-1, 1), [0, 0, 1], c);
   };
+  // West side of the main road beside the sports ground (SEEN, campus video at the boys hostel): footpath of yellow and red pavers with benches, behind it a narrow second lane, black pots along the buildings
+  const side = (o, from, to, step = 2) => {
+    const q = [];
+    along(ROAD.main, step, (x, y, u) => y > from && y < to && q.push([x, y, u]), o);
+    return q;
+  };
+  ribbon(pv, side(4.5, 90, 162), 2.3, 0.036, '#fff0c4');
+  ribbon(as, side(7.15, 95, 160), 2.7, 0.045, '#dcdcde');
+  side(4.5, 91, 161, 0.62).forEach(([x, y, u], i) => {
+    for (let k = -1; k <= 1; k++)
+      if ((i + (k ? 0 : 3)) % 7 < 3)
+        mark(x - u[1] * k * 0.76, y + u[0] * k * 0.76, u, 0.62, 0.74, 0.04, i % 2 ? '#d9a898' : '#d2a08e', pv);
+  });
+  for (const o of [5.72, 8.58])
+    side(o, 95, 160, 1.5).forEach(([x, y, u]) => pr.box(x, y, 0, u, 1.52, 0.14, 0.1, pick(['#b9b3a6', '#aea89b', '#c2bcae'])));
+  side(4.6, 93, 160, 11).forEach(([x, y, u], i) => {
+    const c = ['#e3bd1c', '#9c2537', '#2f6b43'][i % 3],
+      w = [-u[1], u[0]], // to the west, the way people sit
+      P = (a, b) => [x + u[0] * a + w[0] * b, y + u[1] * a + w[1] * b];
+    for (let k = 0; k < 4; k++) pr.box(...P(0, -0.12 + k * 0.13), 0.43, u, 1.6, 0.1, 0.035, c, true);
+    for (let k = 0; k < 4; k++) pr.box(...P(0, -0.2 - k * 0.03), 0.52 + k * 0.11, u, 1.6, 0.035, 0.08, c, true);
+    for (const e of [-0.72, 0.72]) {
+      pr.box(...P(e, 0.1), 0, u, 0.06, 0.5, 0.43, '#34383b', true);
+      pr.box(...P(e, -0.27), 0.05, u, 0.06, 0.05, 0.9, '#34383b', true);
+    }
+    solids.push([P(-0.8, 0), P(0.8, 0)]);
+  });
+  side(9.05, 100, 158, 2.4).forEach(([x, y], i) => {
+    if (i % 9 > 6 || taken(x, y) || LIST.some((b) => dist(x, y, [...b.p, b.p[0]]) < 0.8)) return;
+    pr.cyl(x, y, 0, 0.17, 0.36, '#1c1d1f', 9, 0.24);
+    pr.cyl(x, y, 0.36, i % 3 ? 0.3 : 0.2, i % 3 ? 0.45 : 0.95, pick(['#3f6b35', '#4a7a3b', '#35602f']), 7, i % 3 ? 0.12 : 0.03);
+  });
   // here the concrete in front of the Architecture college meets the road: no line and no kerb on that side
   const mouth = (x, y) => y > -67 && y < -48.5 && x < 40,
     ZEBRA = [
       [-16.5, -126.5, [0.624, 0.781]],
       [29.5, -67, [0.52, 0.85]],
       [49.4, 8.6, [0.14, 0.99], true],
+      [43.2, -56.1, [0.9915, -0.13]],
     ];
   road(ROAD.main, 5, (x, y, u) => mark(x, y, u, 1.6, 0.11, 0.066, pick(['#e2cb8c', '#d9c388', '#cfbb86'])));
   for (const s of [-2.95, 2.95])
@@ -802,7 +995,6 @@ export function buildFloor({ around, solids }) {
   for (const [r, step, o] of [
     [ROAD.main, 23, 1.3],
     [ROAD.main, 41, -1.2],
-    [ROAD.two, 27, 0.6],
   ])
     road(
       r,
@@ -858,6 +1050,19 @@ export function buildFloor({ around, solids }) {
       const [x, y] = EC.P(i * 0.85 - 3.6, 0.7 + j * 0.9 + (i % 2) * 0.45);
       if (inside(x, y, YARD)) mark(x, y, EC.n, 0.42, 0.2, 0.04, '#c4806a', pv);
     }
+  // yard in front of the boys hostel: small grey squares with red patches (SEEN, campus video)
+  pv.flat(ccw(HOSTEL_YARD), 0.034, '#dfe2ea');
+  for (let k = 0; k < 95; k++) {
+    // the patches lie in line with the building
+    const u = [0.9684, 0.2494],
+      s = -4 + rnd() * 70,
+      o = 3.2 + rnd() * 12.5,
+      at = (a, b) => [39.1 + u[0] * (s + a) - u[1] * (o + b), 173.1 + u[1] * (s + a) + u[0] * (o + b)];
+    for (let j = 0, n = 2 + rnd() * 4; j < n; j++) {
+      const [x, y] = at(Math.floor(rnd() * 4) * 0.6, Math.floor(rnd() * 3) * 0.3);
+      if (inside(x, y, HOSTEL_YARD)) mark(x, y, u, 0.6, 0.3, 0.038 + j * 0.0006, pick(['#d9a09a', '#d2968f', '#cb928c']), pv);
+    }
+  }
   // the walk beside the lawn of the Academic Building: yellow with single red-brown stones, low white walls (photo, May 2024)
   {
     let i = 0;
@@ -931,12 +1136,17 @@ export function buildFloor({ around, solids }) {
             others(k).some((q) => dist(x, y, q) < 4) ||
             taken(x, y) ||
             court(x, y) ||
+            (k === 'two' && y > -95 && y < 33) ||
             x < -86 ||
             (x < 34 && x > 27 && y > -62 && y < -50.6)
           )
             return;
-          // plain concrete beside the Architecture college and the Academic Building
-          if (k === 'main' && y > -62 && y < 41) return s > 0 && mouth(x, y) ? undefined : stone(x, y, u, true);
+          // beside the sports ground: plain stones on the west side, the brown wall on the other one
+          if (k === 'main' && y > 88) return s > 0 || y > 161 ? stone(x, y, u, true) : undefined;
+          // the road runs right up to the steps of the sports hall
+          if (k === 'main' && s < 0 && y > 40 && y < 66) return;
+          // plain concrete on the rest of the main road
+          if (k === 'main' && y > -62) return s > 0 && mouth(x, y) ? undefined : stone(x, y, u, true);
           stone(x, y, u);
         },
         s,
@@ -972,6 +1182,8 @@ export function buildFloor({ around, solids }) {
     part = (v) => Math.max(0, Math.min(1, v));
   // yellow at Mechanical, greyer elsewhere
   tone(pv, (x, y) => {
+    // grey pavers: takes the yellow out of the picture
+    if (inside(x, y, HOSTEL_YARD)) return [1, 1.13, 1.32].map((v) => v * (0.9 + 0.35 * dirt(x, y)));
     const d = dirt(x, y),
       g = soft(x * 0.05 + 3, y * 0.05 + 8) * 0.5 + 0.6 * part(1.25 - Math.abs(x - 15) / 40) * part((-55 - y) / 18);
     return [d * (0.98 + 0.1 * g), d * (0.95 + 0.02 * g), d * (0.88 - 0.2 * g)];
@@ -993,7 +1205,7 @@ export function buildFloor({ around, solids }) {
   const own = pr.mesh;
   pr.mesh = (m) => {
     const o = own.call(pr, m);
-    o.add(mesh);
+    o.add(mesh, net);
     return o;
   };
   return { gr, pv, as, so, ln, pr };
