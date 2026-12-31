@@ -58,10 +58,15 @@ export function bump(g){
   const ease=(p,w,dt)=>{const q=p.wear;q[3]=clamp(q[3]+(w?-1:1)*dt*4.5,0,1)};
   // people in a room look up when you come close
   const glance=(r,dt)=>{for(const a of r.sq.a){a.l0??=a.look;let to=a.l0;if(hypot(a.x-me.x,a.y-me.y)<2.1){const d=toMe(a)-a.f,e=atan2(sin(d),cos(d));if(abs(e)<1.9)to=clamp(e,-1.05,1.05)}a.look+=(to-a.look)*min(1,dt*4)}};
+  // room beside a path: how far to the left and right of its middle people can walk at metre d without touching a wall. Worked out once for each half metre
+  const rows=new Map(),row=(q,i)=>{let m=rows.get(q);if(!m)rows.set(q,m=new Map());let r=m.get(i);if(r)return r;const p=at(q,i/2),nx=-sin(p[2]),ny=cos(p[2]);let lo=null,best=null;
+    for(let k=-10;k<=11;k++){const o=k*.25,f=k<11&&open(p[0]+nx*o,p[1]+ny*o,.46);if(f&&lo===null)lo=o;if(!f&&lo!==null){const z=[lo,o-.25],far=z=>max(0,z[0],-z[1]);if(!best||far(z)<far(best)||far(z)===far(best)&&z[1]-z[0]>best[1]-best[0])best=z;lo=null}}
+    m.set(i,r=best||[0,0]);return r};
+  const beside=(q,d,T,o)=>{const i=Math.round(d*2),end=T*2|0;let lo=-9,hi=9;for(let k=-2;k<=2;k++){const r=row(q,clamp(i+k,0,end));if(max(lo,r[0])<=min(hi,r[1])){lo=max(lo,r[0]);hi=min(hi,r[1])}}return clamp(o,lo,hi)};
   const update=dt=>{gather();if(!off())settle(dt);if(g.room()?.sq)glance(g.room(),dt);
     for(const w of folk){const x0=w.x,y0=w.y,d0=w.d,bx=w.bx,by=w.by,v0=w.v,on=react(w,dt),go=w.st===0||w.st===4;w.rs=(w.rs??1)+((go?1:0)-(w.rs??1))*min(1,dt*5);
       if(go||w.x===undefined){w.d+=w.v*w.sp*w.r*w.rs*dt;if(w.d<0||w.d>w.T){w.v*=-1;w.d=max(0,min(w.T,w.d))}}
-      const p=at(w.q,w.d),a=w.dir=w.v>0?p[2]:p[2]+PI,X=p[0]-sin(a)*(1.2+abs(w.o)*.5),Y=p[1]+cos(a)*(1.2+abs(w.o)*.5);
+      const p=at(w.q,w.d),a=w.dir=w.v>0?p[2]:p[2]+PI,o=beside(w.q,w.d,w.T,(w.v>0?1:-1)*(1.2+abs(w.o)*.5)),X=p[0]-sin(p[2])*o,Y=p[1]+cos(p[2])*o;
       if(w.bx===undefined){w.bx=X;w.by=Y;w.m=a}else if(go){const mx=X-w.bx,my=Y-w.by,d=hypot(mx,my),k=min(d*min(1,dt*5),2.2*dt)/(d||1);w.bx+=mx*k;w.by+=my*k;w.m=turn(w.m,a,dt*4)}
       const nx=w.bx+w.ox,ny=w.by+w.oy;if(x0!==undefined&&!may(w,nx,ny)){w.bx=bx;w.by=by;w.d=d0;w.v=v0;w.ox=x0-bx;w.oy=y0-by;if(go){w.st=1;w.t=0}}else{w.x=nx;w.y=ny}
       ease(w,on&&(w.st===2||w.rs>.4),dt);folkG.userData.set(w,w.x,.05,-w.y,w.m+PI/2,hypot(w.x-cam.position.x,w.y+cam.position.z)>.35||cam.position.y>4?1:0)}

@@ -1,0 +1,26 @@
+{
+  "name": "pccoe-campus-walk",
+  "private": true,
+  "type": "module",
+  "description": "Tools for working on the game. The game itself needs no build and no packages.",
+  "scripts": {
+    "live": "node tools/live.mjs",
+    "map": "node tools/map.mjs",
+    "check": "node tools/check.mjs",
+    "build-check": "node tools/build_check.mjs",
+    "preload": "node tools/preload.mjs",
+    "shot": "node tools/shot.mjs",
+    "screens": "node tools/screens.mjs",
+    "test": "node tools/test.mjs",
+    "walls": "node tools/shot.mjs --walls",
+    "memory": "node tools/shot.mjs --memory",
+    "load": "node tools/load.mjs"
+  },
+  "devDependencies": {
+    "acorn": "8.15.0",
+    "n8ao": "2.1.2",
+    "playwright-core": "1.56.1",
+    "prettier": "3.6.2",
+    "three": "0.180.0"
+  }
+}

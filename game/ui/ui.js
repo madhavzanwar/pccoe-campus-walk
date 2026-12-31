@@ -27,14 +27,18 @@ D.addEventListener('keydown',e=>{if(e.key==='Escape')return;if(D.dataset.key===e
 const open=(title,kind,kids,key='',end=null)=>{if(D.open)D.close();tidy();for(const k in G?.key||{})G.key[k]=0;head.textContent=title;D.className='panel '+kind;D.dataset.key=key;body.replaceChildren(...[kids].flat());onShut=end;D.showModal();body.scrollTop=0};
 const seg=(label,list,now,on)=>{const f=pick(label,list,now,on,'seg');return f},tog=(label,on,f,hint)=>el('label.tog',{},el('span',{},label,hint?el('small',{},hint):null),el('input',{type:'checkbox',checked:on,onchange(){f(this.checked)}}));
 const press=(b,on)=>{if(($(b).getAttribute('aria-pressed')==='true')!==on)$(b).click()};
-const KEYS=[['Move','W A S D or arrow keys'],['Go faster','Hold Shift'],['Look around','Drag with the mouse or finger'],['Enter or leave a door','E'],['See your character or through your eyes','V'],['Walk, scooter, drone','1, 2, 3, or Tab for the next one'],['Drone up and down','Space and C'],['Map','M'],['Stamp book','B'],['Jobs','T'],['Coin shop','C'],['Shop things: horn, jump, confetti','H, Space, G'],['Photo mode','P'],['Close a screen','Esc']];
+const KEYS=[['Move','W A S D or arrow keys'],['Go faster','Hold Shift'],['Look around','Drag with the mouse or finger. Arrow keys left and right turn too'],['Lock or free the mouse','L'],['Enter or leave a door','E'],['See your character or through your eyes','V'],['Walk, scooter, drone','1, 2, 3, or Tab for the next one'],['Drone up and down','Space and C'],['Map','M'],['Stamp book','B'],['Jobs','T'],['Coin shop','C'],['Shop things: horn, jump, confetti','H, Space, G'],['Photo mode','P'],['Close a screen','Esc'],['Touch','Left part of the screen: walk. Right part: look around'],['Gamepad','Left stick: walk. Right stick: look around. A: doors and people. X: walk, scooter, drone. Y: view'],['Gamepad, more','Right trigger: faster, or drone up. Left trigger: drone down. Start: map. Select: coin shop. Cross pad: jump, horn, confetti, photo'],['Gamepad in games','Left stick or cross pad: move. A: hit or throw. B: stop playing']];
 const settings=()=>{const m=el('output',{},S.mouse.toFixed(1)+'×');open('Settings','set',[
   seg('Graphics',[['auto','Auto'],[0,'High'],[1,'Medium'],[2,'Low']],S.quality,v=>{S.quality=v;save();speed.set(v)}),el('p.hint',{},speed.soft?SOFT:'Auto picks a level for your device and lowers it when the game is slow.'),
+  seg('Pictures per second',[[30,'30, saves power'],[60,'60'],[1000,'As many as the screen shows']],S.fps,v=>{S.fps=v;save();G.frames.most=v}),
   seg('Time and weather',[[0,'Morning'],[1,'Evening'],[2,'Night'],[3,'Rain']],G.ctx.time(),v=>{S.time=v;save();G.setTime(v)}),
   seg('View',[[false,'Through my eyes'],[true,'From behind']],$('view').getAttribute('aria-pressed')==='true',v=>{S.behind=v;save();G.setView(v)}),
   tog('Sound',$('snd').getAttribute('aria-pressed')==='true',v=>{S.sound=v;save();press('snd',v)}),
   el('label.range',{},el('span',{},'Sound volume'),el('input',{type:'range',min:0,max:1,step:.05,value:S.volume,oninput(){S.volume=+this.value;save()}})),
   el('label.range',{},el('span',{},'Mouse and finger speed ',m),el('input',{type:'range',min:.4,max:2.5,step:.1,value:S.mouse,oninput(){S.mouse=+this.value;m.textContent=S.mouse.toFixed(1)+'×';save()}})),
+  tog('Turn up and down the other way',S.invert,v=>{S.invert=v;save()}),
+  tog('Motion blur at high quality',S.blur,v=>{S.blur=v;save();G.blur=v}),
+  ...matchMedia('(any-pointer:fine)').matches?[el('div.row',{},el('button',{id:'lock',type:'button',onclick(){D.close();G.input.lock(true)}},'Lock the mouse to look around (L)'))]:[],
   seg('Text size',[[1,'Normal'],[1.15,'Large'],[1.3,'Largest']],S.text,v=>{S.text=v;save();looks()}),
   tog('Stronger contrast',S.contrast,v=>{S.contrast=v;save();looks()}),
   el('div.row',{},el('button',{onclick:character},'Change my character')),
@@ -75,8 +79,6 @@ let seen=-1,ticks=0,begun=false;const frame=t=>{requestAnimationFrame(frame);if(
   $('hud').classList.toggle('touring',$('tour').classList.contains('on'));const v=$('view').getAttribute('aria-pressed')==='true',o=$('snd').getAttribute('aria-pressed')==='true';if(v!==S.behind||o!==S.sound){S.behind=v;S.sound=o;save()}};
 // a match starts: take away a line that was said before (room name, lift, ...), it would lie on the score or on the menu. A line the game says while starting stays
 {let was=false,said=0;new MutationObserver(()=>said=Date.now()).observe($('msg'),{childList:true});new MutationObserver(()=>{const m=$('hud').classList.contains('match');if(m&&!was&&Date.now()-said>60)$('msg').hidden=true;was=m}).observe($('hud'),{attributes:true,attributeFilter:['class']})}
-// extra turning for the mouse speed setting
-let dr=null;cv.addEventListener('pointerdown',e=>{if(playing())dr=[e.pointerId,e.clientX,e.clientY]});cv.addEventListener('pointermove',e=>{if(!dr||dr[0]!==e.pointerId||!G||G.match)return;const k=S.mouse-1;G.me.yaw-=(e.clientX-dr[1])*.0042*k;G.me.pitch=Math.max(-1.4,Math.min(1.4,G.me.pitch-(e.clientY-dr[2])*.0036*k));dr[1]=e.clientX;dr[2]=e.clientY});for(const q of['pointerup','pointercancel'])cv.addEventListener(q,()=>dr=null);
 // 1 walk, 2 scooter, 3 drone, Tab the next one (Shift+Tab the one before). Tab keeps its normal work when a menu button has the focus
 function swap(e){const L=['walk','ride','fly'],n=/^(?:Digit|Numpad)([123])$/.exec(e.code),a=document.activeElement;if(!n&&e.code!=='Tab'||document.getElementById('talk')||!$('walk').offsetParent||/^(INPUT|TEXTAREA|SELECT)$/.test(a?.tagName||''))return false;
   if(!n&&a&&a!==document.body&&a!==$('c')&&!$('tools').contains(a))return false;e.preventDefault();const to=n?L[n[1]-1]:L[(L.indexOf(G.me.mode)+(e.shiftKey?2:1))%3];
@@ -87,5 +89,7 @@ addEventListener('keydown',e=>{if(!playing()||!G||G.match||e.repeat||e.ctrlKey||
   }
 });
 function begin(){if(!G||!playing()||begun)return;begun=true;first?.end();first=null;$('dress').replaceChildren();const s=S.sound,b=S.behind;if(s)press('snd',true);if(!G.late||b)G.setView(b);if(S.time&&!(G.late&&G.ctx.time()))G.setTime(S.time);/* late = Play was pressed before all was built: keep what the player chose since */if(S.name&&!G.late)G.ctx.say(`Welcome, ${S.name}! This is Gate 3. The guards look serious today. Walk to them.`,5)}
-const wait=setInterval(()=>{if(!window.__g)return;clearInterval(wait);G=window.__g;speed=G.speed;speed.set(S.quality);if(speed.soft){$('slow').textContent=SOFT;$('slow').hidden=false}try{hero=heroSwap(G,S.look)}catch(e){console.error(e)}startQuests(G,()=>{});
+const wait=setInterval(()=>{if(!window.__g)return;clearInterval(wait);G=window.__g;speed=G.speed;speed.set(S.quality);G.frames.most=[30,60,1000].includes(S.fps)?S.fps:60;if(speed.soft){$('slow').textContent=SOFT;$('slow').hidden=false}try{hero=heroSwap(G,S.look)}catch(e){console.error(e)}startQuests(G,()=>{});
+  // the buttons for things nearby stand on top of each other in one box, so they never overlap
+  $('prompts').append(...['jobbtn','taskbtn','dogfeed','vlogbtn','jobline'].map($).filter(Boolean));
   const was=G.scene.onBeforeRender;G.scene.onBeforeRender=function(...q){was?.apply(this,q);if(shot){shot=false;queueMicrotask(snap)}};G.ui={speed,photo,map,jobs,book,settings,character,snap,store:S,close:()=>D.close(),get hero(){return hero}};requestAnimationFrame(frame);if(playing())begin()},120);

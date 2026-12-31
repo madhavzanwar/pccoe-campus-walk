@@ -16,7 +16,7 @@ export function energy(ctx){const{me}=ctx,$=id=>document.getElementById(id);
     ctx.say(paid?`You fainted! Friends carried you to the canteen. Glucose cost ${paid} coins. Now eat something.`:'You fainted! Canteen anna gave you a free glass of water and a biscuit. Now earn a few coins and eat.',6)}
   return{update(dt,g){const now=performance.now(),sec=Math.max(0,Math.min(1,(now-last)/1000));last=now;
     const d=Math.hypot(me.x-x,me.y-y);x=me.x;y=me.y;
-    if(!$('start').hidden||$('hud').classList.contains('touring'))return;
+    if(!$('start').hidden||$('hud').classList.contains('touring')){if(down){down=0;fade.classList.remove('on')}return}
     if(down){down+=sec;if(down>=.9){down=0;if(!g.match)wake(g);fade.classList.remove('on')}return}
     drain(d,dt,sec,{mode:me.mode,chased:$('hud').classList.contains('chased'),match:g.match?kind(g):null});
     const e=bag.energy;

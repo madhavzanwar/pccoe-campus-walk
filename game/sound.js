@@ -57,6 +57,8 @@ const room=(sr,s,lp)=>{const L=[0,1].map(()=>{const a=filt(noise(s,sr),sr,'low',
 // ---------------------------------------------------------------- the player of sounds. ac can also be an OfflineAudioContext, for tests
 export function campusSound({traffic=[]}={}){
  let ac=null,N=null,on=false,vol=-1,voices=0,G=null,test=null,acc=0,raw=null,job=0;const MORE={},bank={},loops={},last={},T={},tm={},L={x:0,y:0,h:1.7,rx:1,ry:0},O={x:0,y:0};
+ // the browser holds the sound back (a phone call, no tap yet): what starts now would all be heard at once later
+ const still=()=>!test&&ac.state!=='running';
  const V=()=>clamp(store.volume??.6,0,1),loud=()=>.8*(V()/.6)**1.5;
  const node=(k,o={},...to)=>{const n=ac['create'+k]();for(const q in o)n[q]?.setValueAtTime?n[q].value=o[q]:n[q]=o[q];for(const t of to)n.connect(t);return n};
  function build(c){ac=c;const lim=node('DynamicsCompressor',{threshold:-14,knee:6,ratio:20,attack:.002,release:.18}),safe=node('WaveShaper',{oversample:'none'}),end=node('Gain',{gain:.62});
@@ -75,7 +77,7 @@ export function campusSound({traffic=[]}={}){
  const rel=(x,y,P)=>{const dx=x-P.x,dy=y-P.y,d=hypot(dx,dy,P===O?0:L.h-1.2),k=d>.3?(dx*L.rx+dy*L.ry)/d:0;return[d,clamp(k*min(1,d/2),-1,1)*.75]};
  const fall=(d,ref)=>ref/(ref+max(0,d-ref)*1.15)*(d>ref*22?max(0,1-(d-ref*22)/(ref*10)):1),dull=d=>clamp(19000*exp(-d/55),700,19000);
  // one short sound. o: g strength, x y place on the map, ref metres where it is full, d if the distance is already in g
- function play(k,o={}){const l=bank[k];if(!on&&!test||!ac||!l?.length||voices>=MAX-(o.g>.3?0:4))return null;let i=R(l.length)|0;if(l.length>1&&i===last[k])i=(i+1+R(l.length-1)|0)%l.length;last[k]=i;
+ function play(k,o={}){const l=bank[k];if(!on&&!test||!ac||still()||!l?.length||voices>=MAX-(o.g>.3?0:4))return null;let i=R(l.length)|0;if(l.length>1&&i===last[k])i=(i+1+R(l.length-1)|0)%l.length;last[k]=i;
   let g=(o.g??1)*R(.84,1.12),d=o.d??0,pan=o.pan||0;if(o.x!==undefined){const[D,p]=rel(o.x,o.y,o.out?O:L);pan=p;if(o.d===undefined){d=D;g*=fall(D,o.ref||4)}}if(!(g>.0025))return null;
   const s=node('BufferSource',{buffer:l[i]}),v=node('Gain',{gain:g}),p=node('StereoPanner',{pan});s.playbackRate.value=clamp((o.rate||1)*R(1-(o.j??.06),1+(o.j??.06)),.25,4);const lp=min(o.lp||2e4,dull(d));if(lp<15000)s.connect(node('BiquadFilter',{type:'lowpass',frequency:lp,Q:.5},v));else s.connect(v);v.connect(p).connect(N[o.bus||(G?.room?'ins':'out')]);voices++;s.onended=()=>{voices--;p.disconnect()};s.start(ac.currentTime+max(0,o.t||0));if(o.len){const e=ac.currentTime+(o.t||0)+o.len;v.gain.setValueAtTime(g,e-.6*o.len);v.gain.linearRampToValueAtTime(0,e);s.stop(e+.02)}return s}
  // long sounds: say each time how loud they should be; the ones nobody asks for fade out and stop
@@ -103,7 +105,7 @@ export function campusSound({traffic=[]}={}){
  // everybody shouts, some clap
  function cheer(x,y,g=1,ref=18){const o={x,y,ref};for(let i=0;i<2;i++)play('crowd',{...o,g:.48*g,rate:R(1.05,1.3),t:i*.18,len:R(1.9,2.9),j:.04});play('clapping',{...o,g:.26*g,t:.35,len:R(2.6,4),j:.05});for(let i=0;i<5;i++)play('hand',{...o,g:R(.1,.25)*g,t:R(.3,2.6),j:.12})}
  function claps(x,y,g){for(let i=0,t=.25;i<7;i++){play('hand',{x,y,ref:5,g:g*R(.6,1),t,j:.1});t+=R(.16,.3)}}
- function beep(f,t,d,v,ty='sine',f2=f){if(!on||!ac||ac.state==='suspended'&&!test)return;let done=false;safe(()=>{done=sport(f,t,d,v,ty,f2)});if(done||voices>=MAX)return;
+ function beep(f,t,d,v,ty='sine',f2=f){if(!on||!ac||still())return;let done=false;safe(()=>{done=sport(f,t,d,v,ty,f2)});if(done||voices>=MAX)return;
   const o=ac.createOscillator(),g=ac.createGain(),T=ac.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,T);o.frequency.exponentialRampToValueAtTime(f2,T+d);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+.01);g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g).connect(N.ui);voices++;o.onended=()=>{voices--;g.disconnect()};o.start(T);o.stop(T+d+.02)}
  // ---------------------------------------------------------------- the world
  const seg=(q)=>{let m=1e9;for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],x=b[0]-a[0],y=b[1]-a[1],u=clamp(((L.x-a[0])*x+(L.y-a[1])*y)/(x*x+y*y||1),0,1);m=min(m,hypot(L.x-a[0]-x*u,L.y-a[1]-y*u))}return m};
@@ -142,13 +144,13 @@ export function campusSound({traffic=[]}={}){
  addEventListener('campus',e=>{if(!on||!G)return;const k=e.detail?.type||e.detail;safe(()=>{if(k==='football-goal'){const f=mod(m=>m.m&&m.fr),c=ball()||f.fr.c;play('whistle',{x:c[0],y:c[1],ref:12,g:.24,t:.35});cheer(c[0],c[1],1)}else if(k==='badminton-point')claps(L.x+2,L.y+6,.16);else if(k==='coffee'){play('steam',{g:.2,rate:.6,pan:.2});play('plates',{g:.2,t:1.1,pan:.1})}else if(k==='food')play('plates',{g:.25})})});
  // the bell hangs on the academic building
  function ring(g=.5){play('bell',{g,j:.01,bus:'out',x:66,y:-10,ref:45,out:1})}
- function update(dt,force){if(!test)G=window.__g;if(!on||!ac||!N||!G?.cam)return;const v=V();if(v!==vol){vol=v;N.master.gain.setTargetAtTime(v?loud():0,ac.currentTime,.05)}
+ function update(dt,force){if(!test)G=window.__g;if(!on||!ac||!N||!G?.cam||still())return;const v=V();if(v!==vol){vol=v;N.master.gain.setTargetAtTime(v?loud():0,ac.currentTime,.05)}
   const e=G.cam.matrixWorld.elements,q=G.cam.position,l=hypot(e[0],e[2])||1;L.x=q.x;L.y=-q.z;L.h=q.y;L.rx=e[0]/l;L.ry=-e[2]/l;const r=G.room;O.x=r?r.out[0]:L.x;O.y=r?r.out[1]:L.y;T.dt=dt;
   safe(feet);if((acc+=dt)<.05&&!force)return;const a=min(acc,.5);acc=0;const s=document.getElementById('start');T.play=!s||s.hidden;T.tour=document.getElementById('cap')?.hidden===false;safe(()=>world(a));sweep(a)}
  // ---------------------------------------------------------------- on and off
  let sleep=0;const live=()=>on&&!document.hidden,wake=()=>{clearTimeout(sleep);if(!ac||test)return;if(live()){ac.resume?.().catch?.(()=>{});vol=-1}else{N.master.gain.cancelScheduledValues(ac.currentTime);N.master.gain.setTargetAtTime(0,ac.currentTime,.03);sleep=setTimeout(()=>{if(!live())ac.suspend()},180)}};
  document.addEventListener('visibilitychange',wake);for(const k of['pointerup','keydown'])addEventListener(k,()=>{if(live()&&ac&&!test&&ac.state!=='running')ac.resume()},true);
- const toggle=()=>{on=!on;if(on&&!ac){build(new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}));fill()}wake();return on};
+ const toggle=()=>{on=!on;if(on&&!ac){try{build(new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}))}catch(e){console.warn('sound',e.message);ac=null;return on=false}fill()}wake();return on};
  // For other files (ctx.sfx). add(name, rate=>Float32Array or a list of them, -0.9..0.9) once; then
  // play(name,{x,y,g,ref,out:1,bus:'out'}) for one short sound, or hold(id,name,{x,y,g,ref,rate}) every frame for a long one: it fades out when you stop calling.
  // x,y map metres, g loudness 0..1, ref metres where it is still full. Or make your own nodes: ac, and bus('out') to connect to

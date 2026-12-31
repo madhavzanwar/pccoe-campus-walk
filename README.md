@@ -4,7 +4,7 @@ A 3D version of the PCCOE campus in Nigdi, Pune, that you can walk around in you
 
 **[Play now](https://pccoewalk.pages.dev/)** on a computer or phone. Nothing to install.
 
-This is a student project, not an official PCCOE product. Some places and details are guesses.
+This is a student project, not an official PCCOE product. Some places and details are guesses. [docs/FACTS.md](docs/FACTS.md) says which ones.
 
 | | |
 |---|---|
@@ -16,6 +16,7 @@ This is a student project, not an official PCCOE product. Some places and detail
 
 ## Features
 - Walk, ride a scooter or fly a drone around the campus
+- The streets, shops and houses beside the campus, on ground with real slopes
 - Rooms to visit: library, canteen, studio, boys mess, gym and more
 - Underground parking, a passing train and the Ganesh Talav lake park
 - Badminton, table tennis and carrom, alone or with a friend by room code
@@ -32,10 +33,13 @@ This is a student project, not an official PCCOE product. Some places and detail
 | Walk, scooter, drone | 1, 2, 3 or Tab | Tap the buttons |
 | Drone up / down | Space / C | Up / Down buttons |
 | View your character | V | View button |
+| Lock or free the mouse | L | |
 | Map | M | Map button |
 | Photo mode | P | Camera button |
 
-If the game feels slow, choose Low graphics in Settings.
+A gamepad works too: left stick to walk, right stick to look, A for doors and activities. Settings lists all keys.
+
+If the game feels slow, choose Low graphics in Settings. To save battery, choose 30 pictures per second there.
 
 ## Run it on your computer
 There is no build step and nothing to install with npm. You need three free programs and about five minutes.
@@ -120,6 +124,8 @@ Still stuck? Ask in [discussions](https://github.com/madhavzanwar/pccoe-campus-w
 ## Folder structure
 ```
 game/    the website: code, pictures, sounds
+  bld/     one file for each building
+  near/    shops, houses and roads beside the campus
   fun/     jokes, coins, jobs, quiz
   sports/  badminton, table tennis, carrom, ground games
   ui/      menus, map, settings
@@ -134,13 +140,12 @@ Friends and first-timers are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) an
 
 ## Credits
 Table tennis rules and ball flight: PingPong-3D by ibra-kdbra (MIT, text in game/sports/licenses/pingpong-MIT.txt).
-Map data: OpenStreetMap contributors (ODbL). Skies and surfaces: Poly Haven and ambientCG (CC0). People and their movements: Microsoft Rocketbox (MIT). Soft shadows: n8ao (CC0). 3D engine: Three.js (MIT).
+Map data: OpenStreetMap contributors (ODbL). Some houses: Overture Maps Foundation, from Google Open Buildings and Microsoft ML Buildings (ODbL). Height of the land: NASA SRTM (public domain) and Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Skies and surfaces: Poly Haven and ambientCG (CC0). Road, paving and wall paint: made by `tools/make_textures.py`. People and their movements: Microsoft Rocketbox (MIT, text in `docs/licenses/rocketbox-MIT.txt`). Soft shadows: n8ao (CC0). 3D engine: Three.js (MIT). Font: Inter by The Inter Project Authors (SIL Open Font License 1.1), loaded from Google Fonts.
 Playing with a friend: PeerJS 1.5.5 (MIT) and its small parts, texts in `game/net/vendor/peerjs-LICENSES.txt`. The two browsers find each other through the free public PeerJS server (the address is one line in `game/net/room.js`).
 
 Carrom: the way the computer player thinks follows CARROM-X by Nikhil Chary Sriramoju (MIT, text in `game/sports/licenses/carromx-MIT.txt`).
 Badminton uses ideas and code from pickleball_1226 by panther37027 (MIT), badminton_simulation by 2537885597 (MIT) and DeepSeek-Badminton3D by epcdiy (MIT). Their licences are in `game/sports/licenses`.
 Sounds: CC0 recordings by Kenney, Joseph Sardin and people on OpenGameArt and Freesound, listed one by one in game/sounds/CREDITS.md. Check them with `python3 tools/sound_test.py`.
-
 
 ## Licence
 

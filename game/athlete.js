@@ -1,7 +1,7 @@
 // Sports people: Rocketbox bodies (MIT) that run, reach, crouch, lean, kick and hold things. All sizes in metres.
 // Three axes: x = east, y = up, z = -north. A person with heading `f` (map angle, 0 = east, PI/2 = north) looks along (cos f, 0, -sin f).
 import * as THREE from 'three';
-import {tailor,dressSquad} from './uniform.js';
+import {tailor,dressSquad,flesh} from './uniform.js';
 import {loadPack} from './pack.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
@@ -38,14 +38,14 @@ export class Squad{
       A('shirt',4,a=>[...(a.shirt?c.set(a.shirt).toArray():[-1,0,0]),a.wear?.[0]||0]);A('shorts',4,a=>[...(a.shorts?c.set(a.shorts).toArray():[-1,0,0]),a.wear?.[2]||0]);A('skin',4,a=>{const q=a.tone??.35+Math.random()*.45;return[1-.42*q,1-.56*q,1-.66*q,a.wear?.[1]??.4]});
       const patch=s=>{s.uniforms.uB={value:t};if(wear)dressSquad(s,p.d);s.vertexShader=(wear?POSE.replace('attribute float part;',''):POSE)+s.vertexShader.replace('#include <beginnormal_vertex>','pose();vec3 objectNormal=normalize(vec3(dot(R0.xyz,normal),dot(R1.xyz,normal),dot(R2.xyz,normal))+vec3(1e-4,2e-4,1e-4));').replace('#include <begin_vertex>',`${s.vertexShader.includes('beginnormal_vertex')?'':'pose();'}vPart=part;vShirt=shirt.rgb;vShorts=shorts.rgb;vSkin=skin;vec4 pq=vec4(position*${p.d.ps.toFixed(9)},1.);vec3 transformed=vec3(dot(R0,pq),dot(R1,pq),dot(R2,pq));`);
        if(s.fragmentShader.includes('#include <color_fragment>'))s.fragmentShader='varying float vPart;varying vec3 vShirt;varying vec3 vShorts;varying vec4 vSkin;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-{vec3 c=sqrt(max(diffuseColor.rgb,0.));float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sa=(mx-mn)/max(mx,.02);bool sk=c.r>c.g*1.06&&c.g>c.b*1.02&&sa>.2&&sa<.72&&mx>.3;float lu=dot(c,vec3(.3,.55,.15));
-if(sk||vPart<.5&&mx>.3)diffuseColor.rgb*=vSkin.rgb;else if(KIT2&&vPart>.5&&vPart<2.5&&vShirt.r>=0.)diffuseColor.rgb=(c.b>c.r*1.25?vShirt:vShorts)*(.82+.3*lu);else if(vPart>.5&&vPart<1.5&&vShirt.r>=0.)diffuseColor.rgb=vShirt*(.82+.3*lu);else if(vPart>1.5&&vPart<2.5&&vShorts.r>=0.)diffuseColor.rgb=vShorts*(.82+.3*lu);}`.replace('KIT2',k===2?'true':'false'))};
+{vec3 c=sqrt(max(diffuseColor.rgb,0.));float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sa=(mx-mn)/max(mx,.02);bool sk=c.r>c.g*1.06&&c.g>c.b*1.02&&sa>.2&&sa<.72&&mx>.3;skinK=sk?1.:0.;float lu=dot(c,vec3(.3,.55,.15));
+if(sk||vPart<.5&&mx>.3)diffuseColor.rgb*=vSkin.rgb;else if(KIT2&&vPart>.5&&vPart<2.5&&vShirt.r>=0.)diffuseColor.rgb=(c.b>c.r*1.25?vShirt:vShorts)*(.82+.3*lu);else if(vPart>.5&&vPart<1.5&&vShirt.r>=0.)diffuseColor.rgb=vShirt*(.82+.3*lu);else if(vPart>1.5&&vPart<2.5&&vShorts.r>=0.)diffuseColor.rgb=vShorts*(.82+.3*lu);}`.replace('KIT2',k===2?'true':'false'));flesh(s)};
       const mat=new THREE.MeshStandardMaterial({map:p.map,roughness:.78,alphaTest:.35,side:THREE.DoubleSide});mat.onBeforeCompile=patch;mat.customProgramCacheKey=()=>'ath'+k+p.d.ps+wear;const dep=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:p.map,alphaTest:.35});dep.onBeforeCompile=patch;dep.customProgramCacheKey=()=>'athd'+p.d.ps+wear;
       const m=new THREE.InstancedMesh(g,mat,l.length);m.customDepthMaterial=dep;m.castShadow=shadow;m.receiveShadow=true;m.boundingSphere=new THREE.Sphere();this.g.add(m);
       l.forEach((a,i)=>{a.kit=p;a.i=i;a.M=Array.from({length:n},()=>new THREE.Matrix4());a.W=new THREE.Matrix4()});this.set.push({p,l,m,t,tx})});
     this.update(0)}
   clip(a,name,t,M,w){const C=a.kit.d.clips[name]||a.kit.d.clips.idle,n=C[1],lo=['walk','run','fast','jog'].includes(name),x=lo?((t/C[2]*n)%n+n)%n:Math.abs(((t/C[2]*n)%(2*n-2)+2*n-2)%(2*n-2)-(n-1)),f0=Math.floor(x),f1=lo?(f0+1)%n:Math.min(f0+1,n-1),k=x-f0,A=a.kit.a,nb=a.kit.d.nb,o0=(C[0]+f0)*nb*12,o1=(C[0]+f1)*nb*12;
-    for(let b=0;b<nb;b++){const e=M[b].elements;for(let r=0;r<3;r++)for(let c=0;c<4;c++){const j=b*12+r*4+c,v=A[o0+j]+(A[o1+j]-A[o0+j])*k,q=c*4+r;e[q]=w===1?v:e[q]*(1-w)+v*w}e[3]=e[7]=e[11]=0;e[15]=1}}
+    const g=1-w;for(let b=0,i=o0,j=o1;b<nb;b++,i+=8,j+=8){const e=M[b].elements;for(let q=0;q<16;q+=4,i++,j++){const x=A[i]+(A[j]-A[i])*k,y=A[i+4]+(A[j+4]-A[i+4])*k,z=A[i+8]+(A[j+8]-A[i+8])*k;if(w===1){e[q]=x;e[q+1]=y;e[q+2]=z}else{e[q]=e[q]*g+x*w;e[q+1]=e[q+1]*g+y*w;e[q+2]=e[q+2]*g+z*w}}e[3]=e[7]=e[11]=0;e[15]=1}}
   spin(M,ks,o,q){m1.makeRotationFromQuaternion(q);m2.makeTranslation(-o.x,-o.y,-o.z);m3.makeTranslation(o.x,o.y,o.z).multiply(m1).multiply(m2);for(const k of ks)M[k].premultiply(m3)}
   reach(a,L,T,w,pole){const M=a.M,J=a.kit.J,[[A],[B],C]=L,S=V().copy(J[A]).applyMatrix4(M[A]),E=V().copy(J[B]).applyMatrix4(M[B]),H=V().copy(J[C[0]]).applyMatrix4(M[C[0]]),G=V().copy(H).lerp(T,w),l1=S.distanceTo(E),l2=E.distanceTo(H),D=V().subVectors(G,S);let d=D.length();const mx=(l1+l2)*.998;if(d>mx){D.multiplyScalar(mx/d);d=mx}if(d<Math.abs(l1-l2)+.02){d=Math.abs(l1-l2)+.02;D.setLength(d)}G.addVectors(S,D);D.normalize();
     const x=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-x*x)),P=pole?pole.clone():V().subVectors(E,S);P.addScaledVector(D,-P.dot(D));if(P.lengthSq()<1e-6)P.set(0,0,1).addScaledVector(D,-D.z);P.normalize();const E2=V().copy(S).addScaledVector(D,x).addScaledVector(P,h);

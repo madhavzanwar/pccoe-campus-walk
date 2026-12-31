@@ -7,6 +7,7 @@ import {el} from '../ui/store.js';
 import {BENCHES} from '../places.js';
 import {inLake} from '../talav_plan.js';
 import {START} from './gate.js';
+import {seen} from '../speed.js';
 const {hypot,sin,cos,atan2,acos,min,max,abs,PI,random,round,ceil}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x,turn=(a,b)=>atan2(sin(b-a),cos(b-a));
 const RUN=8.6/* scooter: 10, running player: 7.5 */,TROT=1.15,FAR=45;
 // h = shoulder height, L = body length, g = half thickness of the body, leg = leg thickness
@@ -73,7 +74,7 @@ function shape(B){const{h,L,g,c,pale,dark,fluff=0}=B,S=B.id==='shepherd',seg=flu
 const LEG=B=>({F:[B.h*.34,B.h*.34,B.h*.09],B:[B.h*.34,B.h*.33,B.h*.18]});
 
 export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=ctx,G=()=>window.__g,$=i=>document.getElementById(i);
-  document.head.append(el('style',{},`#dogtime,#dogfeed{position:fixed;left:50%;transform:translateX(-50%);z-index:6;font:700 14px/1.2 Inter,system-ui,sans-serif;white-space:nowrap}#dogtime{top:112px;background:#b3261e;color:#fff;padding:6px 12px;border-radius:99px;pointer-events:none}#dogfeed{bottom:150px;min-height:46px;padding:10px 18px;border-radius:99px;border:2px solid #b97a06;background:#ffd34d;color:#3a2300;cursor:pointer}@media(max-height:480px){#dogtime{top:58px}#dogfeed{bottom:96px}}
+  document.head.append(el('style',{},`#dogtime,#dogfeed{position:fixed;left:50%;transform:translateX(-50%);z-index:6;font:700 14px/1.2 Inter,system-ui,sans-serif;white-space:nowrap}#dogtime{top:112px;background:#b3261e;color:#fff;padding:6px 12px;border-radius:99px;pointer-events:none}#dogfeed{bottom:150px;min-height:46px;padding:10px 18px;border-radius:99px;border:2px solid #b97a06;background:#ffd34d;color:#3a2300;cursor:pointer}@media(max-height:480px){#dogtime{top:58px}#dogfeed{bottom:96px}}@media(min-height:481px){body:has(#jobbtn:not([hidden])) #dogfeed{bottom:206px}}@media(min-height:481px) and (max-width:820px){body:has(#jobbtn:not([hidden])) #dogfeed{bottom:300px}}
 #dogbite{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;box-shadow:inset 0 0 70px 26px rgba(215,20,20,.85);transition:opacity .7s}#dogbite.on{opacity:1;transition:none}#dogtime[hidden],#dogfeed[hidden]{display:none}`));
   const timeEl=el('div',{id:'dogtime',hidden:true}),feedBtn=el('button',{id:'dogfeed',type:'button',hidden:true,onclick:()=>feed()},`Give biscuits, ${PRICE.parleg} coins (F)`),red=el('div',{id:'dogbite'});document.body.append(timeEl,feedBtn,red);
   // ---------- free ground (a small grid over the wall lines, made on first use so that all other things are built)
@@ -196,10 +197,12 @@ export async function build(ctx){const{scene,me,blocks,solids,inside,BOUND,cam}=
     const f=ctx.sfx;if(f&&sfx!==f){sfx=f;f.add('dog woof',sr=>voice(sr,.2,330,210,.5,.3));f.add('dog yelp',sr=>{const a=voice(sr,.2,820,1100,.1,.25),o=new Float32Array(a.length*2.4|0);o.set(a);o.set(a,a.length*1.25|0);return o})}
     const out=playing(g);if(!out){for(const d of dogs)if(d.st==='chase'||d.st==='yelp'){stop(d,g.room?'room':'off')}timeEl.hidden=feedBtn.hidden=true;$('hud').classList.remove('chased');return}
     if(talking()){feedBtn.hidden=true;return}T+=dt;
+    // the map or a faint took the player away: that is not outrunning
+    if(hypot(me.x-fx,me.y-fy)>5)for(const d of dogs)if(d.st==='chase')stop(d,'off');
     // where the player went, one point a metre: a dog that cannot see the player follows these
     const chasing=dogs.some(d=>d.st==='chase');if(!chasing){base+=crumbs.length;crumbs.length=0;crumbs.push([me.x,me.y])}else if(hypot(me.x-fx,me.y-fy)>1){crumbs.push([me.x,me.y]);if(crumbs.length>600){crumbs.shift();base++}}if(!chasing||hypot(me.x-fx,me.y-fy)>1){fx=me.x;fy=me.y}
     for(const d of dogs){if(d.st!=='chase'&&d.st!=='yelp'&&!all&&far(d)>110)continue;/* far away: frozen */one(d,dt,g)}
     const c=dogs.filter(d=>d.st==='chase');timeEl.hidden=!c.length;$('hud').classList.toggle('chased',c.length>0);if(c.length)timeEl.textContent=`${c.length>1?c.length+' dogs':'Dog'} chasing you: ${ceil(max(...c.map(d=>d.left)))} s`;
     feedBtn.hidden=me.mode==='fly'||!near()}
-  function show(){const g=G();mesh.visible=!!g&&!g.room&&!g.match&&!!dogs&&!$('hud').classList.contains('touring');if(!mesh.visible)return;let any=false;for(const d of dogs){if(far(d)<90){draw(d);d.drawn=true;any=true}else if(d.drawn!==false){gone(d);d.drawn=false;any=true}}if(any){P.needsUpdate=N.needsUpdate=true}}
+  let nth=0;function show(){const g=G();mesh.visible=!!g&&!g.room&&!g.match&&!!dogs&&!$('hud').classList.contains('touring');if(!mesh.visible)return;let any=false,on=false;nth++;for(const d of dogs){/* only dogs on screen, and beyond 40 m in every second picture */const r=far(d);if(r<80&&seen(cam,d.x,.5,-d.y,2.5)){on=true;if(r<40||!d.drawn||(nth+d.n)%2){draw(d);d.drawn=any=true}}else if(d.drawn!==false){gone(d);d.drawn=false;any=true}}mesh.visible=on;if(any){P.needsUpdate=N.needsUpdate=true}}
   return{always:true,c:[0,0],test:{get dogs(){return dogs},clear,see,feed,life,show,chase,bite,mesh,homes},update(dt){life(dt);show()}}}

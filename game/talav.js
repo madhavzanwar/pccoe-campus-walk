@@ -6,6 +6,7 @@ import {Squad} from './athlete.js';
 import * as T from './talav_plan.js';
 import {ask,bag,keep,talking} from './fun/talk.js';
 import {spend,PRICE} from './fun/money.js';
+import {LAKE_Y,rise} from './land.js';
 let sd=91;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,{sin,cos,hypot,atan2,PI,max,min,floor}=Math,V=(x,y,h)=>new THREE.Vector3(x,h,-y);
 const pick=l=>l[floor(rnd()*l.length)],WET=-.98;
 // picture drawn in code
@@ -56,15 +57,17 @@ function lake(self){
  const BANK=[[[-4,206],[-1.5,232],11,.06],[[-1.5,232],[38,283],13,.08],[[38,283],[76,319],13,.08],[[76,319],[104.5,302],12,.12],[[104.5,302],[83.6,215],6,.2],[[83.6,215],[-4,206],5,.24]].map(q=>(q[3]*=100,q));
  const boys=ctx.LIST.find(b=>b.id==='boys'),p=boys.p,u=hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]),un={uT:U.t,uWet:U.wet,uN:{value:wn},uL:{value:1},uNt:{value:0},uC:{value:new THREE.Vector4((p[0][0]+p[2][0])/2,-(p[0][1]+p[2][1])/2,u/2,hypot(p[2][0]-p[1][0],p[2][1]-p[1][1])/2)},uA:{value:new THREE.Vector2((p[1][0]-p[0][0])/u,-(p[1][1]-p[0][1])/u)},uLamp:{value:Array.from({length:8},()=>new THREE.Vector3(0,-9,0))},uLm:{value:Array.from({length:12},()=>new THREE.Vector3())},uLn:{value:0},uBk:{value:BANK.map(([a,b,h,back])=>{const x=b[0]-a[0],y=b[1]-a[1],l=hypot(x,y),nx=-y/l,ny=x/l;return new THREE.Vector4(nx,-ny,nx*a[0]+ny*a[1],h+back/100)})}};
  const m=new THREE.MeshStandardMaterial({color:'#4d5a2c',roughness:.07,metalness:0,vertexColors:true});
+ // the picture in the water is worked out as if the ground was at 0, so the eye goes down by the height of the lake
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,un);s.vertexShader='varying vec3 vQ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=(modelMatrix*vec4(position,1.)).xyz;');
-  s.fragmentShader=`varying vec3 vQ;uniform float uT,uWet,uL,uNt;uniform sampler2D uN;uniform vec4 uC;uniform vec2 uA;uniform vec3 uLm[12];uniform float uLn;uniform vec4 uBk[6];vec3 wN;
+  s.fragmentShader=`#define eyeQ (cameraPosition-vec3(0.,${LAKE_Y.toFixed(2)},0.))
+varying vec3 vQ;uniform float uT,uWet,uL,uNt;uniform sampler2D uN;uniform vec4 uC;uniform vec2 uA;uniform vec3 uLm[12];uniform float uLn;uniform vec4 uBk[6];vec3 wN;
 float hq(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.545);}float nq(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hq(i),hq(i+vec2(1,0)),f.x),mix(hq(i+vec2(0,1)),hq(i+vec2(1,1)),f.x),f.y);}
 `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 diffuseColor.rgb*=.8+.45*nq(vQ.xz*.05);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.135,.092,.046),uWet*.95);`).replace('#include <normal_fragment_maps>',`
-{vec2 q=vQ.xz;float far=1./(1.+length(cameraPosition-vQ)*.02),ca=nq(q*.045+uT*.02);vec2 a=texture2D(uN,q*.085+vec2(uT*.012,uT*.008)).xy+texture2D(uN,q*.21-vec2(uT*.016,uT*-.011)).xy+.6*texture2D(uN,q*.62+vec2(-uT*.03,uT*.02)).xy-1.3;
-vec2 e=a*(.1+.16*ca)*(.35+.65*far);if(uWet>.01)for(int k=0;k<2;k++){vec2 g=q*(1.7+float(k)*.9),c=floor(g);float h=hq(c+float(k)*9.),t=fract(uT*.8+h);vec2 r=fract(g)-.5-(vec2(hq(c+7.),hq(c+3.))-.5)*.5;float d=length(r);e+=r*sin((d-t*.5)*46.)*smoothstep(.09,0.,abs(d-t*.5))*(1.-t)*1.1*uWet*smoothstep(38.,9.,length(cameraPosition-vQ));}
+{vec2 q=vQ.xz;float far=1./(1.+length(eyeQ-vQ)*.02),ca=nq(q*.045+uT*.02);vec2 a=texture2D(uN,q*.085+vec2(uT*.012,uT*.008)).xy+texture2D(uN,q*.21-vec2(uT*.016,uT*-.011)).xy+.6*texture2D(uN,q*.62+vec2(-uT*.03,uT*.02)).xy-1.3;
+vec2 e=a*(.1+.16*ca)*(.35+.65*far);if(uWet>.01)for(int k=0;k<2;k++){vec2 g=q*(1.7+float(k)*.9),c=floor(g);float h=hq(c+float(k)*9.),t=fract(uT*.8+h);vec2 r=fract(g)-.5-(vec2(hq(c+7.),hq(c+3.))-.5)*.5;float d=length(r);e+=r*sin((d-t*.5)*46.)*smoothstep(.09,0.,abs(d-t*.5))*(1.-t)*1.1*uWet*smoothstep(38.,9.,length(eyeQ-vQ));}
 wN=normalize(vec3(e.x,1.,e.y));normal=normalize((viewMatrix*vec4(wN,0.)).xyz);}`).replace('#include <opaque_fragment>',`
-{vec3 v=normalize(vQ-cameraPosition),r=reflect(v,wN);r.y=max(abs(r.y),.002);float f=.03+.97*pow(1.-max(dot(-v,wN),0.),5.);f=min(f*1.1,.9)*(1.-.45*uWet);
+{vec3 v=normalize(vQ-eyeQ),r=reflect(v,wN);r.y=max(abs(r.y),.002);float f=.03+.97*pow(1.-max(dot(-v,wN),0.),5.);f=min(f*1.1,.9)*(1.-.45*uWet);
 // far banks, trees and the boys hostel seen in the water: one straight line each, the scene is not drawn twice
 float D=1e4,s=0.,H=0.,bk=0.,hd=length(r.xz);vec2 rh=r.xz/hd;for(int i=0;i<6;i++){float k=dot(rh,uBk[i].xy);if(k<.02)continue;float t=max((uBk[i].z-dot(uBk[i].xy,vQ.xz))/k,.4);if(t<D){D=t;vec2 h=vQ.xz+rh*t;s=dot(h,vec2(-uBk[i].y,uBk[i].x))+float(i)*37.;H=floor(uBk[i].w);bk=fract(uBk[i].w)*100.;}}
 {vec2 h=vQ.xz+rh*D;if(H<7.){float k=smoothstep(2.,34.,min(distance(h,vec2(-4.,-206.)),distance(h,vec2(104.5,-302.))));H=mix(11.5,H,k);bk=mix(7.,bk,k);}}
@@ -87,7 +90,7 @@ if(uNt>.2){vec3 gl=vec3(0.);for(int k=0;k<12;k++){if(float(k)>=uLn)break;vec3 l=
  const e0=inn(1),e1=inn(2.3),e2=inn(5),S=new ctx.Batch(),Z=[0,0,1];S.flat(ctx.ccw(e2),WET,'#ffffff');for(let i=0;i<k;i++){const j=(i+1)%k,o=S.c.length;S.quad([...e0[i],WET],[...e0[j],WET],[...e2[j],WET],[...e2[i],WET],Z,'#ffffff');for(const v of[0,1]){S.c[o+v*3]=.62;S.c[o+v*3+1]=.66;S.c[o+v*3+2]=.55}}
  const mesh=add(S.mesh(m,false));mesh.name='lake water';
  // lamps beside the water: the twelve nearest in front of you shine on it
- let LP=null;const FW=new THREE.Vector3(),LB=[];mesh.onBeforeRender=(_,__,cam)=>{un.uLn.value=0;if(un.uNt.value<.2)return;if(!LP){LP=(self.garden?.lamps||[]).map(l=>[l.x,l.y,l.h*.9]);for(const y of[226,236,253]){let b=null;for(const q of L)if(q[0]>70&&(!b||abs(q[1]-y)<abs(b[1]-y)))b=q;LP.push([b[0]+1.1,y,2.2])}LP=LP.filter(p=>T.near(p[0],p[1],L,true)<14).map(p=>({v:new THREE.Vector3(p[0],p[2],-p[1]),d:0}))}
+ let LP=null;const FW=new THREE.Vector3(),LB=[];mesh.onBeforeRender=(_,__,cam)=>{un.uLn.value=0;if(un.uNt.value<.2)return;if(!LP){LP=(self.garden?.lamps||[]).map(l=>[l.x,l.y,l.h*.9]);for(const y of[226,236,253]){let b=null;for(const q of L)if(q[0]>70&&(!b||abs(q[1]-y)<abs(b[1]-y)))b=q;LP.push([b[0]+1.1,y,2.2])}LP=LP.filter(p=>T.near(p[0],p[1],L,true)<14).map(p=>({v:new THREE.Vector3(p[0],p[2]+rise(p[0],p[1])-LAKE_Y,-p[1]),d:0}))}
   const e=cam.position;cam.getWorldDirection(FW);LB.length=0;for(const p of LP){const x=p.v.x-e.x,z=p.v.z-e.z;p.d=x*x+z*z;if(x*FW.x+z*FW.z>-4)LB.push(p)}LB.sort((a,b)=>a.d-b.d);const n=un.uLn.value=min(12,LB.length);for(let i=0;i<n;i++)un.uLm.value[i].copy(LB[i].v)};
  // banks: loose grey stones, on the south side a stone wall
  const bt=pic(512,512,(g,w)=>{g.fillStyle='#6d6353';g.fillRect(0,0,w,w);for(let i=0;i<900;i++){const x=rnd()*w,y=rnd()*w,r=6+rnd()*20;for(const dx of[0,-w,w]){g.save();g.translate(x+dx,y);g.rotate(rnd()*6);g.fillStyle='#3a352d';g.beginPath();g.ellipse(2,3,r,r*.7,0,0,7);g.fill();const v=95+rnd()*75;g.fillStyle=`rgb(${v},${v*.97},${v*.9})`;g.beginPath();g.ellipse(0,0,r,r*.7,0,0,7);g.fill();g.restore()}}}),bn=bumps(bt,2.5);for(const t of[bt,bn])t.repeat.set(1/3,1/3);
