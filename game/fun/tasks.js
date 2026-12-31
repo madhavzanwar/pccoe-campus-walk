@@ -130,13 +130,13 @@ export async function build(ctx){
     const draw=()=>{const aim=s.ph==='aim';ui.bar.style.background=aim?'linear-gradient(90deg,#dc2626 0 11%,#16a34a 11% 89%,#dc2626 89%)':'linear-gradient(90deg,#facc15 0 40%,#16a34a 40% 90%,#dc2626 90%)';
       ui.text.textContent=`Shot ${min(5,s.n+1)} of 5 · ${s.marks.join('')}${'·'.repeat(5-s.marks.length)}`;ui.tip.textContent=s.ph==='aim'?'1. Stop the line to AIM (red = outside the post)':s.ph==='power'?'2. Stop the line for POWER (red = over the bar)':s.say;ui.go.textContent=s.ph==='over'?'Again? Press Stop playing':aim?'Aim here':s.ph==='power'?'SHOOT!':'...'};
     const shoot=(aim,power)=>{ // aim -1..1 (left to right as you see it), power 0..1
-      const y=-aim*2.02,z=.15+power*power*2.35,out=abs(y)>1.75,over=z>2.05,T=7.5/(8+power*10);
+      const y=-aim*2.02,z=.15+power*power*2.35,post=abs(abs(y)-1.8)<.15&&z<2.25||abs(z-2.1)<.15&&abs(y)<1.95,out=!post&&abs(y)>1.8,over=!post&&z>2.1,T=7.5/(8+power*10);
       const r=random(),guess=r<.42?sign(y)||1:r<.72?-(sign(y)||1):0;
-      let saved=!out&&!over&&(guess===0?abs(y)<.65&&z<1.9:guess===sign(y)&&abs(y)<(power>.55?1.65:1.75)&&z<(power>.55?1.45:1.9));
-      if(!out&&!over&&power<.3&&random()<.8)saved=true;/* a soft roll: the keeper has time for tea */
-      Object.assign(s,{ph:'fly',t:0,y,z,T,guess:saved&&power<.3?sign(y):guess,saved,goal:!saved&&!out&&!over,say:'',power});ui.go.disabled=true;ctx.beep(170,0,.1,.4,'sine',60);draw();return s};
+      let saved=!post&&!out&&!over&&(guess===0?abs(y)<.65&&z<1.9:guess===sign(y)&&abs(y)<(power>.55?1.65:1.75)&&z<(power>.55?1.45:1.9));
+      if(!post&&!out&&!over&&power<.3&&random()<.8)saved=true;/* a soft roll: the keeper has time for tea */
+      Object.assign(s,{ph:'fly',t:0,y,z,T,guess:saved&&power<.3?sign(y):guess,saved,post,goal:!saved&&!post&&!out&&!over,say:'',power});ui.go.disabled=true;ctx.beep(170,0,.1,.4,'sine',60);draw();return s};
     const press=()=>{if(!s)return;if(s.ph==='aim'){s.aim=s.v;s.ph='power';s.t=0;draw()}else if(s.ph==='power')shoot(s.aim,s.v)};
-    const settle=()=>{const good=s.goal;s.n++;s.marks.push(good?'⚽':'✖');s.goals+=good?1:0;s.say=good?pick(['GOAL! Even the canteen heard it.','GOAL! Keeper is updating his resume.','GOAL! Top class.']):s.saved?pick(['Saved! Keeper ate his Maggi today.','Saved! Too sweet, that one.']):abs(s.y)>1.75?'Wide! The wall says thank you.':'Over the bar! That was a cricket six.';
+    const settle=()=>{const good=s.goal;s.n++;s.marks.push(good?'⚽':'✖');s.goals+=good?1:0;s.say=good?pick(['GOAL! Even the canteen heard it.','GOAL! Keeper is updating his resume.','GOAL! Top class.']):s.post?'Off the post! DONG!':s.saved?pick(['Saved! Keeper ate his Maggi today.','Saved! Too sweet, that one.']):abs(s.y)>1.75?'Wide! The wall says thank you.':'Over the bar! That was a cricket six.';
       if(good)f.goals[1].hit({k:'b',x:.9,y:s.y,z:s.z,d:.35});ctx.beep(good?620:150,0,.25,.25,'triangle',good?1000:90);s.ph='wait';s.t=0;draw()};
     const finish=()=>{const g=s.goals,n=g*REWARD.penaltyGoal+(g===5?REWARD.penaltyAll:0),got=pay(n,`Penalty shootout: ${g} of 5`,'penalty');s.ph='over';s.say=`${g} of 5 goals. ${paid(n,got)}.`;draw();say(s.say,5)};
     const spot={x:at(SPOT-1,0)[0],y:at(SPOT-1,0)[1],r:3.5,label:'Penalty shootout',
@@ -150,7 +150,8 @@ export async function build(ctx){
           mark.visible=true;const a=s.ph==='aim'?s.v:s.aim,pw=s.ph==='power'?s.v:.6;P(HL,-a*2.02,.15+pw*pw*2.35,mark.position)}else mark.visible=false;
         if(s.ph==='fly'){const u=min(1,s.t/s.T),x=SPOT+(HL-SPOT-(s.saved?.45:0))*u;P(x,s.y*u,.11+(s.z-.11)*u+sin(PI*u)*.25,ball.position);ball.rotation.x-=dt*14;
           const d=max(0,min(1,(s.t-.08)/(s.T*.9))),to=s.saved?s.y*.62:s.guess*1.15;keeperAt(to*d,abs(s.guess)*d*.25,-s.guess*d*(s.z<.8?1.35:1.05));if(u>=1)settle()}
-        else if(s.ph==='wait'){if(s.goal){const u=min(1,s.t*1.6);P(HL+.75*u,s.y,max(.11,s.z*(1-u*u)),ball.position)}else{const u=min(1,s.t*1.3),out=!s.saved;P(HL-.4+(out?u*1.6:-u*2.2),s.y*(1+u*.25),max(.11,s.z*(1-u)+(out?u*.6:0)),ball.position)}if(s.t>1.6)s.n<5?ready():finish()}
+        else if(s.ph==='wait'){if(s.goal){const u=min(1,s.t*1.6);P(HL+.75*u,s.y,max(.11,s.z*(1-u*u)),ball.position)}else{const u=min(1,s.t*1.3);if(s.saved||s.post)P(HL-(s.saved?.45:0)-u*2.6,s.y*(1+u*.25),max(.11,s.z*(1-u)+sin(PI*u)*.5),ball.position);
+          else if(abs(s.y)>1.95)P(HL+u*1.4,s.y*(1+u*.25),max(.11,s.z*(1-u*u)),ball.position);else{/* over the bar: it stays high until it is behind the net */const d=max(0,u-.55)/.45;P(HL+u*2.4,s.y,max(.11,(s.z+min(u,.55)*.6)*(1-d*d)),ball.position)}}if(s.t>1.6)s.n<5?ready():finish()}
         keeper.update(dt)},
       stop(){if(s&&s.ph!=='over'&&s.marks.length)say('Shootout stopped. No coins.',3);s=pen=null;if(oldUpdate)f.update=oldUpdate;oldUpdate=null;if(ball)ball.visible=false;pivot.visible=mark.visible=false}};
     return{spot,shoot,press,fr,keeper,get s(){return s}}})();
@@ -163,6 +164,9 @@ export async function build(ctx){
   btn.onclick=e=>{if(e.detail>1)return;press();ctx.cv.focus()};
   addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyE'&&act&&!btn.hidden){e.stopImmediatePropagation();press()}else if(e.code==='KeyF'&&cur?.id==='photo'&&!talking()&&!G().match)snap()},true);
   // places on the big map (ui/map.js)
+  ctx.tasking=()=>!!cur;
+  addEventListener('fainted',()=>{if(cur?.id==='ride')end('')});/* energy.js says what happened */
+  addEventListener('campus',e=>{if(e.detail==='photo-saved'&&cur?.id==='photo')snap()});/* a picture saved in photo mode (P) counts too */
   ctx.marks=[...WHO.map(w=>({id:'task-'+w.id,name:`${w.name}: ${w.words[0].toLowerCase()}`,color:w.color,d:'M12 4v10M12 18v2',x:w.at[0],y:w.at[1]})),...(penalty?[{id:'task-pen',name:'Penalty shootout',color:'#14532d',d:'M5 19V7h14v12M12 14a2 2 0 1 0 0 .1',x:penalty.spot.x,y:penalty.spot.y}]:[])]
     .map(q=>({...q,text:q.name,go(){const g=G();g.mode('walk');g.mode('walk');g.leave();[me.x,me.y]=free(q.x,q.y-2.2,.8)}}));
   return{always:true,c:[0,0],play:penalty?[penalty.spot]:[],update(dt,now){

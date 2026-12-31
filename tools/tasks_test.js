@@ -34,4 +34,11 @@ forget();G.startMatch(sp);tick(2);kick(5,.74,.65);G.endMatch();const b4=pens().l
 let wide=0;forget();G.startMatch(sp);tick(2);kick(5,1,.65);wide=m.pen().goals;eq('wide shots score',wide,0);G.endMatch();forget();G.startMatch(sp);tick(2);kick(5,0,1);eq('shots over the bar score',m.pen().goals,0);G.endMatch();
 // one task at a time
 m.startCards();if(m.begin)0;const c0=m.state()?.id;m.startPhoto();eq('one task at a time',m.state()?.id,c0);G.startMatch(sp);await 0;tick(2);if(G.match)bad.push('shootout started during a task');document.getElementById('bell').click();tick(3);if(m.state())bad.push('task not cancelled by the race');document.getElementById('bell').click();
+// the frame of the goal: a ball on a post or the bar is no goal, and it never goes through it
+forget();G.startMatch(sp);tick(2);for(const[a,p]of[[.89,.6],[-.89,.3],[0,.91],[.3,.91]]){m.shoot(a,p);const s=m.pen();if(!s.post||s.goal||s.saved)bad.push('no post at '+[a,p]);tick(90)}G.endMatch();
+// a faint on the way ends the ride and keeps the faint message
+G.mode('walk');[me.x,me.y]=[31,-184];m.startRide();tick(5);bag.energy=0;tick(40);if(m.state())bad.push('ride goes on after a faint');if(!/faint/i.test(document.getElementById('msg').textContent))bad.push('faint message lost: '+document.getElementById('msg').textContent);bag.energy=100;
+// a picture saved in photo mode counts; a delivery cannot start during a task
+m.startPhoto();{const s=spots[T.PHOTOS.indexOf(m.state().list[0])];[me.x,me.y,me.yaw]=s;me.pitch=.1;dispatchEvent(new CustomEvent('campus',{detail:'photo-saved'}));eq('photo mode picture counts',m.state().i,1)}
+{const J=G.mods.find(m=>m.test?.JOBS).test;J.offer(0);if(J.state().run||document.getElementById('talk'))bad.push('delivery offered during a task')}m.cancel();
 forget();hunt(5);return JSON.stringify({bad,log})}catch(e){return 'STOP '+e.stack.slice(0,500)}})()
