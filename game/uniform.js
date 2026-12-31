@@ -36,7 +36,7 @@ export function tailor(p){if(p.tailored)return p.tailored;const g=p.g,k=p.d.ps,A
 const vert=(s,k,w='')=>w+'attribute vec2 zone;'+HEAD+s.replace('#include <begin_vertex>',`#include <begin_vertex>\nvRp=position*${k};vWear=wear;vZone=zone.x;if(zone.x>5.&&wear.x<.5)transformed=vec3(0.);`);
 const frag=(name,own)=>{const c=CLOTH[name]||[.4,.3,0,.2],S=/Female/.test(name)?1.052:1,f=x=>x.toFixed(3),long=!/Sports/.test(name),wrist=/^Female/.test(name)?52:57,roll=name==='Male_Adult_08'?'40.':'33.';return`{
  vec3 src=texture2D(map,vMapUv).rgb,P=vRp*${f(S)};float ax=abs(P.x);vec3 sr=sqrt(max(src,0.));float lu=dot(sr,vec3(.3,.55,.15)),mx=max(sr.r,max(sr.g,sr.b)),mn=min(sr.r,min(sr.g,sr.b)),sa=(mx-mn)/max(mx,.02);
- bool sk=sr.r>sr.g*1.06&&sr.g>sr.b*1.02&&sa>.17&&sa<.75&&mx>.3,head=vMapUv.x>.5,arm=vZone>.5;float q=vWear.y;vec3 tone=vec3(1.-.42*q,1.-.56*q,1.-.66*q);
+ bool sk=sr.r>sr.g*1.06&&sr.g>sr.b*1.02&&sa>.17&&sa<.75&&mx>.3,head=vMapUv.x>.5,arm=vZone>.5;float q=vWear.y;skinK=sk?1.:0.;vec3 tone=vec3(1.-.42*q,1.-.56*q,1.-.66*q);
  float bits=floor(vWear.z+.5);bool tie=mod(bits,2.)>.5,fold=mod(floor(bits/2.),2.)>.5,jeans=bits>3.5;
  float t=(ax-18.)*.677+(146.-P.z)*.737,ang=atan(P.x,-P.y)*17.,z=P.z;
  vec2 px=vec2(fwidth(P.x),fwidth(P.z));float aa=max(px.x,px.y)+.04;
@@ -89,11 +89,16 @@ const frag=(name,own)=>{const c=CLOTH[name]||[.4,.3,0,.2],S=/Female/.test(name)?
    diffuseColor.rgb=c*topF*topF;
   }}}`};
 // crowd people: colour comes from here for all of them. own clothes keep the picture, the instance colour tints only the cloth
+// Skin lets some light in: it goes round the edge of the shade in red, and thin parts glow against the sun
+export const flesh=s=>{if(!s.fragmentShader.includes('#include <lights_fragment_end>')||s.fragmentShader.includes('float skinK'))return;s.fragmentShader='float skinK=0.;\n'+s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS>0
+if(skinK>0.){float nl=dot(geometryNormal,directLight.direction),bk=max(0.,dot(-geometryViewDir,directLight.direction));vec3 wr=clamp((nl+vec3(.42,.16,.1))/(1.+vec3(.42,.16,.1)),0.,1.)-max(nl,0.);reflectedLight.directDiffuse+=diffuseColor.rgb*RECIPROCAL_PI*directLight.color*(max(wr,vec3(0.))+vec3(.5,.12,.05)*bk*bk*bk*smoothstep(.55,1.,1.-abs(dot(geometryViewDir,geometryNormal))));}
+#endif`)};
 export const dressCrowd=(s,d)=>{const{name,ps}=d;s.uniforms.uWord={value:words()};s.uniforms.uHand={value:SKIN.get(d).hand};s.uniforms.uArm={value:SKIN.get(d).arm};s.vertexShader=vert(s.vertexShader,ps.toFixed(9));
-  if(s.fragmentShader.includes('#include <color_fragment>'))s.fragmentShader='uniform sampler2D uWord;'+HEAD+s.fragmentShader.replace('#include <color_fragment>',frag(name,'diffuseColor.rgb=(head||sk'+(name==='Female_Adult_05'?'&&(arm?t>55.:z<100.)':'')+')?src*tone:src*vColor;'))};
+  if(s.fragmentShader.includes('#include <color_fragment>'))s.fragmentShader='uniform sampler2D uWord;'+HEAD+s.fragmentShader.replace('#include <color_fragment>',frag(name,'diffuseColor.rgb=(head||sk'+(name==='Female_Adult_05'?'&&(arm?t>55.:z<100.)':'')+')?src*tone:src*vColor;'));flesh(s)};
 // sports-style people (rooms, canteen): own clothes stay as athlete.js makes them
 export const dressSquad=(s,d)=>{const{name,ps}=d;s.uniforms.uWord={value:words()};s.uniforms.uHand={value:SKIN.get(d).hand};s.uniforms.uArm={value:SKIN.get(d).arm};s.vertexShader=vert(s.vertexShader,ps.toFixed(9),'\n#define wear vec4(shirt.w,skin.w,shorts.w,0.)\n#define part zone.y\n');
-  if(s.fragmentShader.includes('#include <color_fragment>'))s.fragmentShader='uniform sampler2D uWord;'+HEAD+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+frag(name,''))};
+  if(s.fragmentShader.includes('#include <color_fragment>'))s.fragmentShader='uniform sampler2D uWord;'+HEAD+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+frag(name,''));flesh(s)};
 // ---------- who wears what ----------
 // bodies in the crowd list (look.js): boys, girls, and the ones that suit each kind of clothes
 const OWN_B=[1,3,4,5,0],OWN_G=[8,9,7,6];

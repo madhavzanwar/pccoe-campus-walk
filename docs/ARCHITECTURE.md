@@ -16,7 +16,9 @@ Plain JavaScript (ES modules) with Three.js 0.180. No build step: the folder `ga
 | `game/near.js`, `game/near/` | Shops, houses and roadsides right beside the campus, one file for each side |
 | `game/floor.js`, `gates.js`, `street.js`, `trees.js`, `hood.js` | Paving and roads, gates and campus wall, footpath outside, trees, houses around the campus |
 | `game/pots.js` | Potted plants and nets, drawn many times from one shape |
-| `game/look.js` | Shaders for windows, paint and ground, the sky, the colour grade |
+| `game/look.js` | Shaders for windows, paint and ground, the sky, rain, dust in the sun |
+| `game/post.js` | What happens to the finished picture, and the reflection in wet roads |
+| `game/slim.js`, `bc.js` | Lower the memory use after loading |
 | `game/canteen.js`, `girlscanteen.js`, `studio.js`, `parking.js`, `openpark.js`, `railway.js`, `talav*.js` | One place each |
 | `game/athlete.js`, `bump.js` | People who move; nobody walks through them |
 | `game/sports/` | Badminton, table tennis, carrom, football and other ground games |
@@ -112,6 +114,19 @@ return {
 
 To add a module: write `game/yourthing.js` with `export async function build(ctx)`, import it in `game.js`, and add it to the `LATE` and `NAMES` lists there.
 
+## Picture
+- `makePost()` in `post.js` makes the steps after the campus is drawn: shade in corners (N8AO), glow, then one step for motion blur, light shafts and colours, then smooth edges. Medium quality has only glow and colours, low quality only colours.
+- Motion blur compares the place of each dot with the picture before. It is off when the system asks for less motion, and there is a switch in the settings.
+- The light shafts read the shadow map of the sun, at a quarter of the size.
+- `makeMirror()` draws the campus upside down in every third picture, only at high quality, outdoors, when it is wet. `ground()` in `look.js` shows it.
+- The roughness of ground and paint comes from the colour picture and from noise in the shader. There are no extra pictures for it.
+
+## Memory
+- `slim.js` starts when the campus is ready and works in small steps. A worker (`bc.js`) compresses the pictures to BC1 or BC3. Directions and colours of the shapes are stored in fewer bytes. The canvases are emptied, and the points of a shape leave the page when the graphics card has them.
+- Zipped copies stay in the page. If the graphics card is reset, the campus is built from them again.
+- A graphics card without S3TC, as in many phones, gets the smaller shapes but not the compressed pictures.
+- `npm run memory` measures it. The numbers for the graphics card need macOS.
+
 ## Rooms
 Add a line to `ROOMS` in `game/details.js`; `buildRooms` in the same file draws it. Keep all people and things inside the room's group `r.g`.
 
@@ -143,6 +158,7 @@ npm test         # check and all tests that need no browser
 npm run walls    # needs Chrome. A robot walks around: wentInside must be 0
 npm run shot -- '["gate2","green"]'    # needs Chrome. Pictures and page errors
 node tools/routes.mjs    # ways and places of people, vehicles, coins and tasks: nothing in a wall, nothing cut off
+npm run memory   # needs Chrome. Memory of the browser, and what the game keeps
 npm run screens  # needs Chrome. Start page, buttons and dialogs at many screen sizes
 ```
 - `build-check` puts a small canvas in the place of the browser and builds in the order of `game.js`. It does not build what `game.js` makes itself and the modules with `build(ctx)`.

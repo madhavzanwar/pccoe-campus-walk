@@ -15,8 +15,8 @@ const b=(x,y,h,l,d,k,c,w=u)=>B.box(X+x,Y+y,h,w,l,d,k,c,true),cy=(x,y,h,rad,k,c,n
 const block=(x0,y0,x1,y1)=>{const p=[[X+x0,Y+y0],[X+x1,Y+y0],[X+x1,Y+y1],[X+x0,Y+y1]];p.forEach((q,i)=>solids.push([q,p[(i+1)%4]]))};
 
 // ---------- canvases. They are drawn the first time somebody comes in ----------
-const sheet=(w,h)=>{const c=document.createElement('canvas');c.width=w*half;c.height=h*half;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
-  return{c,t,m:new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:'#ffffff',emissiveIntensity:.2,roughness:.95,envMapIntensity:.1,side:THREE.DoubleSide})}};
+const sheet=(w,h)=>{const c=document.createElement('canvas');c.width=c.height=4;/* full size when it is drawn */const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.userData.live=true;
+  return{c,t,open(){t.dispose();c.width=w*half;c.height=h*half},m:new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:'#ffffff',emissiveIntensity:.2,roughness:.95,envMapIntensity:.1,side:THREE.DoubleSide})}};
 const atlas=sheet(2048,2048),mural=sheet(4096,620);
 const A={plan:[0,0,1024,720],elev:[1024,0,1024,720],sec:[0,720,1024,720],persp:[1024,720,1024,720],pin:[0,1440,1216,608],sub:[1216,1440,416,304],breathe:[1632,1440,416,304],sketch:[1216,1744,416,304],coffee:[1632,1744,416,304]};
 const art={p:[],n:[],u:[],i:[]};
@@ -108,7 +108,7 @@ const target=()=>({p:new THREE.Vector3(),w:1});
 const put=(a,side,s,up,f)=>{local(a,s,up,f,a[side].p)};
 const TALK=[['teacher','Good model. Now make it stand without tape.'],['sheet','Sir, this is the front. Or the back.'],['sleep','Zzz... five more minutes, sir... zzz'],['draw','Who took my eraser? Again!'],['model','Glue on the model. Glue on me.'],['talk','Did you finish? No. Me also no. Good.']];
 const update=dt=>{
-  if(!drawn){drawn=true;paintMural(mural.c);paintAtlas(atlas.c,A);mural.t.needsUpdate=atlas.t.needsUpdate=true}
+  if(!drawn){drawn=true;mural.open();atlas.open();paintMural(mural.c);paintAtlas(atlas.c,A);mural.t.needsUpdate=atlas.t.needsUpdate=true}
   const T=ctx.time();if(T!==shade){shade=T;mural.m.emissiveIntensity=atlas.m.emissiveIntensity=[.14,.24,.5,.3][T]}
   if(!cast){if(!r.sq)return;cast=r.sq.a;for(const a of cast)if(a.job!=='talk'){a.R=target();a.L=target()}}
   t+=dt;let np=0;

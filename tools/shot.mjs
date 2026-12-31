@@ -4,6 +4,7 @@
 //   npm run shot -- '<views>' --fast                             leaves out the games, people, railway and lake: loads much faster
 //   npm run shot -- '<views>' --fast --with railway,talav        but builds these too (names: NAMES in game.js)
 //   npm run shot -- --list                                       names of ready views
+//   npm run memory                                               memory of the browser processes and what the game keeps
 //   npm run walls                                                a robot walks 300,000 steps: wentInside must be 0
 //
 // <views> is a list of names and view objects, for example '["gate1",{"n":"roof","x":0,"y":-60,"X":10,"Y":-10,"h":30,"p":-0.3}]'
@@ -50,6 +51,18 @@ let views;
 if (args.includes('--walls')) {
   const robot = fs.readFileSync(path.join(ROOT, 'tools/robot.js'), 'utf8').trim().replace(/;$/, '');
   views = [{ n: 'walls', js: 'return ' + robot, only: true }];
+} else if (args.includes('--memory')) {
+  const js = fs.readFileSync(path.join(ROOT, 'tools/memory.js'), 'utf8').trim().replace(/;$/, '');
+  // slim.js and keep.js need some seconds
+  views = [
+    {
+      n: 'memory',
+      js:
+        'const t=performance.now();await __g.slim?.ready;console.warn(`slim.js was ready after ${Math.round((performance.now()-t)/1000)} s`);await new Promise(r=>setTimeout(r,6000));return ' +
+        js.slice(js.indexOf('(async')),
+      only: true,
+    },
+  ];
 } else if (args.includes('--list') || !args[0]) {
   for (const [name, v] of Object.entries(VIEWS)) console.log(name.padEnd(10), JSON.stringify(v));
   process.exit(0);
@@ -77,6 +90,7 @@ if (check.status) {
 // Only 3 runs draw at the same time. More of them make every run slower, and the whole computer with it.
 // Each waiting run has a ticket, a file named <time>-<pid>. The oldest ticket gets the next free place. The long wall test has a place and a queue of its own.
 const slots = path.join(os.tmpdir(), 'pccoe-shot-slots');
+const memory = args.includes('--memory');
 const lane = process.argv.includes('--walls') ? 'walls' : 'draw';
 const queue = path.join(os.tmpdir(), 'pccoe-shot-queue', lane);
 const waits = path.join(os.tmpdir(), 'pccoe-shot-queue', 'waits.txt'); // seconds waited, seconds drawn
@@ -237,7 +251,9 @@ const browser = await chromium.launch({
     '--mute-audio',
   ],
 });
-const page = await browser.newPage({ viewport: { width: 1200, height: 700 } });
+const page = await browser.newPage(
+  memory ? { viewport: { width: 1512, height: 860 }, deviceScaleFactor: 2 } : { viewport: { width: 1200, height: 700 } },
+);
 const seen = new Map();
 const report = (text) => {
   text = text.replace(/\[\.WebGL-0x\w+\]/, '[WebGL]').slice(0, 700);
@@ -341,6 +357,37 @@ if (ok) {
       info.autoReset = true;
       return { calls: Math.round(calls / 12), triangles: Math.round(triangles / 12), answer };
     }, v);
+    if (memory) {
+      const d = JSON.parse(result.answer);
+      for (const k in d)
+        console.log(k.padEnd(9), Array.isArray(d[k]) ? d[k].join(k === 'biggest' ? '\n          ' : ', ') : JSON.stringify(d[k]));
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('HeapProfiler.collectGarbage');
+      const heap = await cdp.send('Runtime.getHeapUsage');
+      console.log(
+        'heap     ',
+        Math.round(heap.usedSize / 1e6),
+        'MB, buffers',
+        Math.round((heap.backingStorageSize || 0) / 1e6),
+        'MB',
+      );
+      const all = await browser.newBrowserCDPSession();
+      const { processInfo } = await all.send('SystemInfo.getProcessInfo');
+      let sum = 0;
+      for (const p of processInfo.filter((q) => /renderer|GPU|browser/i.test(q.type))) {
+        // macOS: footprint also counts what the graphics card holds. Elsewhere ps shows only the normal memory
+        const f = process.platform === 'darwin' ? spawnSync('footprint', [String(p.id)], { encoding: 'utf8' }).stdout : '';
+        if (process.env.PARTS) console.log(f.split('\n').slice(0, 34).join('\n'));
+        const m = /Footprint: ([\d.]+) (KB|MB|GB)/.exec(f || '');
+        const mb = m
+          ? m[1] * { KB: 0.001, MB: 1, GB: 1024 }[m[2]]
+          : spawnSync('ps', ['-o', 'rss=', '-p', String(p.id)], { encoding: 'utf8' }).stdout / 1024;
+        sum += mb;
+        console.log('process  ', p.type, Math.round(mb), 'MB');
+      }
+      console.log('sum      ', Math.round(sum), 'MB');
+      continue;
+    }
     console.log(v.n, JSON.stringify(result));
     if (v.only) continue;
     const file = path.join(out, v.n + '.png');

@@ -36,6 +36,7 @@ const settings=()=>{const m=el('output',{},S.mouse.toFixed(1)+'×');open('Settin
   el('label.range',{},el('span',{},'Sound volume'),el('input',{type:'range',min:0,max:1,step:.05,value:S.volume,oninput(){S.volume=+this.value;save()}})),
   el('label.range',{},el('span',{},'Mouse and finger speed ',m),el('input',{type:'range',min:.4,max:2.5,step:.1,value:S.mouse,oninput(){S.mouse=+this.value;m.textContent=S.mouse.toFixed(1)+'×';save()}})),
   tog('Turn up and down the other way',S.invert,v=>{S.invert=v;save()}),
+  tog('Motion blur at high quality',S.blur,v=>{S.blur=v;save();G.blur=v}),
   ...matchMedia('(any-pointer:fine)').matches?[el('div.row',{},el('button',{id:'lock',type:'button',onclick(){D.close();G.input.lock(true)}},'Lock the mouse to look around (L)'))]:[],
   seg('Text size',[[1,'Normal'],[1.15,'Large'],[1.3,'Largest']],S.text,v=>{S.text=v;save();looks()}),
   tog('Stronger contrast',S.contrast,v=>{S.contrast=v;save();looks()}),

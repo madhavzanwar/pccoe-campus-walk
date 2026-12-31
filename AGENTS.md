@@ -21,6 +21,7 @@ Run `npm install` once. It is only for these tools, the game does not need it.
 | `npm test` | `check` and all tests that need no browser, at the same time | 1 to 3 min |
 | `node tools/routes.mjs` | Ways and places of people, vehicles, coins and tasks: what stands in a wall or is cut off | |
 | `npm run walls` | A robot walks 312,000 steps: `wentInside` must be 0 | 1 to 2 min |
+| `npm run memory` | Memory of the browser processes, and the shapes and pictures that the game keeps | 40 s |
 | `npm run live` | Serves http://localhost:8000 and reloads the page after changes | |
 
 ## Work in this order
@@ -41,6 +42,10 @@ Run `npm install` once. It is only for these tools, the game does not need it.
 | Walls, windows, boxes (the drawing tools) | `build.js`, `kit.js`, `lay.js` |
 | Window, paint and ground shaders, sky, colours | `look.js` |
 | Light at the four times of day | `times` in `game.js` |
+| Shade in corners, glow, light shafts, motion blur, colours of the picture (`GRADE`), reflection in wet roads | `post.js` |
+| Soft shadows of the sun | `speed.js`, `sun.shadow.radius` in `game.js` |
+| Light in skin | `flesh()` in `uniform.js` |
+| Memory | `slim.js`, `bc.js` |
 | Ground height | `land.js`: `terrace()` walls and steps of the campus, `drive()` Gate 4 and boys hostel, `court()` sports complex and the lane beside it, `walk()` in front of the Academic building, `field()` sports ground. The big slopes: `KNOWN` in `tools/make_land.mjs`, then `node tools/make_land.mjs` |
 | Paving, roads, stone walls, stairs | `floor.js` |
 | Gates and campus wall, street outside | `gates.js`, `street.js` |
@@ -83,6 +88,7 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What is real and what is a g
 - In `bld/` files: `mesh.userData.ground = true` keeps a mesh on the ground, `noPlinth` lists walls that are open at the foot, `under(x,y,h)` says where people can walk below the building. See "Open car park below a building" in ARCHITECTURE.
 - What people can walk into must also be in `solids`, or in `INSIDE` for files in `bld/`.
 - Triangle counts jump by up to a third between two runs. Compare several runs, or count one mesh.
+- After loading, `slim.js` compresses the pictures, empties the canvases and drops the points of the shapes from the page. A canvas that is painted again later needs `texture.userData.live = true`. A shape whose points change needs `setUsage(THREE.DynamicDrawUsage)`. Do not read `geometry.attributes` or the lists of a `Batch` after loading.
 - Only `fun/money.js` changes coins.
 
 ## Content

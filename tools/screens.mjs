@@ -253,6 +253,15 @@ await page.waitForFunction(() => window.__ready && window.__g?.ui, null, { timeo
 loaded = true;
 console.log(`loaded in ${Date.now() - t0} ms`);
 await page.waitForTimeout(400);
+// your person must be in the picture beside the start page: an empty picture is a very small file
+const stage = page.locator('#dress .stage canvas');
+let bytes = 0;
+for (let i = 0; i < 20 && bytes < 4000; i++) {
+  bytes = (await stage.screenshot({ timeout: 10000 })).length;
+  if (bytes < 4000) await page.waitForTimeout(300);
+}
+const empty = bytes < 4000;
+console.log(empty ? `FAULT the picture of your person is empty (${bytes} bytes)` : `picture of your person ok (${bytes} bytes)`);
 
 const found = new Map();
 let shots = 0;
@@ -415,5 +424,5 @@ if (watch) {
 } else {
   await browser.close();
   server.close();
-  process.exitCode = found.size ? 1 : 0;
+  process.exitCode = found.size || empty ? 1 : 0;
 }

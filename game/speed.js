@@ -6,8 +6,12 @@ import {N8AOPass} from 'n8ao';
 // shadows read 4 points and blend them (it was 16), and matt things skip the mirror picture they hardly show.
 {const C=THREE.ShaderChunk,put=(k,a,b)=>{const i=C[k].indexOf(a[0]),j=C[k].indexOf(a[1],i);if(i<0||j<0){console.warn('speed.js: three.js has changed, '+k+' left as it was');return}C[k]=C[k].slice(0,i)+b+C[k].slice(j)};
 put('shadowmap_pars_fragment',['#elif defined( SHADOWMAP_TYPE_PCF_SOFT )','#elif defined( SHADOWMAP_TYPE_VSM )'],`#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
- vec2 tx=vec2(1.)/shadowMapSize,su=shadowCoord.xy*shadowMapSize-.5,sf=fract(su),sb=(floor(su)+.5)*tx;
- shadow=mix(mix(texture2DCompare(shadowMap,sb,shadowCoord.z),texture2DCompare(shadowMap,sb+vec2(tx.x,0.),shadowCoord.z),sf.x),mix(texture2DCompare(shadowMap,sb+vec2(0.,tx.y),shadowCoord.z),texture2DCompare(shadowMap,sb+tx,shadowCoord.z),sf.x),sf.y);
+ // radius over 1.5 (only the sun at high quality): the edge of a shadow is sharp at your feet and gets softer the higher the thing is that makes it
+ if(shadowRadius>1.5){float ro=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,zb=0.,nb=0.;vec2 tz=vec2(1.)/shadowMapSize;
+  for(int i=0;i<5;i++){float a=float(i)*2.4+ro,r=sqrt((float(i)+.5)/5.)*shadowRadius;float z=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+vec2(cos(a),sin(a))*r*tz));if(z<shadowCoord.z){zb+=z;nb+=1.;}}
+  if(nb<.5)shadow=1.;else{float w=clamp((shadowCoord.z-zb/nb)*419.*.009*shadowMapSize.x/190.,.75,shadowRadius);shadow=0.;for(int i=0;i<12;i++){float a=float(i)*2.4+ro,r=sqrt((float(i)+.5)/12.)*w;shadow+=texture2DCompare(shadowMap,shadowCoord.xy+vec2(cos(a),sin(a))*r*tz,shadowCoord.z);}shadow/=12.;}
+ }else{vec2 tx=vec2(1.)/shadowMapSize,su=shadowCoord.xy*shadowMapSize-.5,sf=fract(su),sb=(floor(su)+.5)*tx;
+ shadow=mix(mix(texture2DCompare(shadowMap,sb,shadowCoord.z),texture2DCompare(shadowMap,sb+vec2(tx.x,0.),shadowCoord.z),sf.x),mix(texture2DCompare(shadowMap,sb+vec2(0.,tx.y),shadowCoord.z),texture2DCompare(shadowMap,sb+tx,shadowCoord.z),sf.x),sf.y);}
 `);
 const k='radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );';C.lights_fragment_maps=C.lights_fragment_maps.replace(k,'if(material.roughness<.6)'+k)}
 // Leaves lie over each other many times. First only their distance is drawn (very cheap), then just the front leaf gets its colour.

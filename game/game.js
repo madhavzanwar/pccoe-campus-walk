@@ -1,18 +1,10 @@
 import {land,rise,underTerraces,drapeAll} from './land.js';// first: it changes how everything is drawn
-import {keep,fresh} from './keep.js';
+import {keep,fresh} from './keep.js';import {slim,later} from './slim.js';
 import * as THREE from 'three';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
-import {SMAAPass} from 'three/addons/postprocessing/SMAAPass.js';
-import {N8AOPass} from 'n8ao';
 import {cells,swap,front} from './speed.js';
-import {perf} from './perf.js';
+import {perf} from './perf.js';import {makePost,makeMirror} from './post.js';
 import {makeInput,glide,reduced} from './input.js';
-import {U,weather,ground,rooms,skyDome,loadEnv,grassPatch,loadPeople,crowd,rain,GRADE} from './look.js';
-import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {safeGlow} from './safe.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {U,weather,ground,rooms,skyDome,loadEnv,grassPatch,loadPeople,crowd,rain,motes} from './look.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {Batch,C,rnd,reseed,inside,ccw,sign} from './build.js';
 import {seg,dist,along} from './lay.js';
@@ -82,7 +74,7 @@ reseed(1004);const{trees,wood}=buildTrees({scene,M,pr,solids,around,BUSES,tLa,tL
 reseed(1005);
 // short grass blades
 const maskC=document.createElement('canvas');maskC.width=780;maskC.height=1380;{const q=maskC.getContext('2d'),X=x=>(x+130)*3,Y=y=>(230-y)*3,F=(p,c)=>{q.fillStyle=c;q.beginPath();p.forEach((a,i)=>q[i?'lineTo':'moveTo'](X(a[0]),Y(a[1])));q.closePath();q.fill()},L=(p,w)=>{q.strokeStyle='#000';q.lineWidth=w*3;q.beginPath();p.forEach((a,i)=>q[i?'lineTo':'moveTo'](X(a[0]),Y(a[1])));q.stroke()};q.fillStyle='#000';q.fillRect(0,0,780,1380);F(FIELD,'#f00');football.worn(FIELD).forEach(p=>F(p,'#000'));F(RED,'#000');LAWN.forEach(l=>F(l,'#ff0'));F([[52,149],[47.4,142.2],[47.4,138.5],[58,143],[74,146],[90,145],[102.6,148],[102.8,150],[99.8,157]],'#000');for(const p of Object.values(ROAD))L(p,7.4)}
-const maskT=new THREE.CanvasTexture(maskC);maskT.generateMipmaps=false;maskT.minFilter=THREE.LinearFilter;const blades=grassPatch(maskT);scene.add(blades);const wet=rain();scene.add(wet);
+const maskT=new THREE.CanvasTexture(maskC);maskT.generateMipmaps=false;maskT.minFilter=THREE.LinearFilter;const blades=grassPatch(maskT);scene.add(blades);const wet=rain();scene.add(wet);const dust=motes();scene.add(dust);
 await step(82,'Parking scooters…');
 // lamps, floodlight, benches, flag
 const bulbs=new Batch(),lampAt=[];along(ROAD.main,24,(x,y,u)=>{if(busy(x,y,.5)||onRoad(x,y,3)||x<36&&x>20&&y>-64&&y<-49/* mouth of the driveway */)return;lampAt.push([x,y]);pr.cyl(x,y,0,.09,6,'#7b8388',8,.05);pr.box(x+u[1]*.8,y-u[0]*.8,5.9,[u[1],-u[0]],1.7,.1,.08,'#7b8388');bulbs.box(x+u[1]*1.5,y-u[0]*1.5,5.82,[u[1],-u[0]],.6,.22,.08,'#fff4d6',true)},3.75);
@@ -120,17 +112,19 @@ const near2=[],nearOnly=(m,R)=>{const M=m.instanceMatrix.array.slice(),C=m.insta
 const birds=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.3,0,0,-.28,.55,.02,-.08, 0,0,-.28,0,0,.3,-.55,.02,-.08],3));g.computeVertexNormals();const mt=new THREE.MeshBasicMaterial({color:'#23262b',side:THREE.DoubleSide});mt.onBeforeCompile=s=>{s.uniforms.uT=wind;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y+=abs(position.x)*sin(uT*8.+instanceMatrix[3].y*3.)*.75;')};const m=new THREE.InstancedMesh(g,mt,16);m.frustumCulled=false;scene.add(m);return m})();
 drapeAll(scene);await step(92,'Setting the light…');
 // sky and sun
-const sky=skyDome();sky.renderOrder=5;scene.add(sky);const sun=new THREE.DirectionalLight('#fff',3);sun.castShadow=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.06;scene.add(sun,sun.target);const hemi=new THREE.HemisphereLight('#dbe6f0','#a08f6c',.5);scene.add(hemi);
+for(const t of[skD,skE,skR]){t.generateMipmaps=false;t.minFilter=THREE.LinearFilter}const sky=skyDome();sky.renderOrder=5;scene.add(sky);const sun=new THREE.DirectionalLight('#fff',3);sun.castShadow=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.06;scene.add(sun,sun.target);const hemi=new THREE.HemisphereLight('#dbe6f0','#a08f6c',.5);scene.add(hemi);
 const lampL=lampAt.filter((_,i)=>i%2===0).slice(0,6).map(([x,y])=>{const l=new THREE.PointLight('#ffd08a',0,26,1.6);l.position.set(x,5.4+rise(x,y),-y);scene.add(l);return l});
 const pm2=new THREE.PMREMGenerator(R),dir=new THREE.Vector3();let env,T=0,wetTo=0;
 const times=[{n:'morning',e:42,a:236,s:4.1,c:'#ffe9cc',f:'#d5d5d9',h:1.6,i:1.1,x:.84,sk:skD,en:enD,u0:.5947,sg:1.02,dn:.26,nt:.7},{n:'evening',e:10,a:282,s:5.2,c:'#ffa561',f:'#c9a893',h:.5,i:.65,x:.95,sk:skE,en:enE,u0:.6045,sg:.9,dn:.2,nt:1.25,l:.35},{n:'night',e:-4,a:285,s:.4,c:'#a9bfff',f:'#0c111b',h:.55,i:.07,x:1.15,sk:skE,en:enE,u0:.6,sg:0,dn:.05,nt:2.4,l:2.4},{n:'monsoon rain',e:52,a:230,s:.4,c:'#e6edf2',f:'#9ba3a8',h:.75,i:.85,x:.95,sk:skR,en:enR,u0:.4668,sg:.8,dn:.24,nt:1.2,wet:1,l:.25}];
-const setTime=k=>{T=k;const t=times[k],e=THREE.MathUtils.degToRad(t.e),a=THREE.MathUtils.degToRad(t.a);dir.set(Math.cos(e)*Math.sin(a),Math.sin(e),-Math.cos(e)*Math.cos(a));const off=t.u0-(Math.atan2(dir.z,dir.x)/6.2831853+.5),su=sky.material.uniforms;su.map.value=t.sk;su.off.value=off;su.gain.value=t.sg/t.x;sky.visible=t.e>0;scene.background=t.e>0?null:new THREE.Color('#070b16');
+const setTime=k=>{T=k;const t=times[k],e=THREE.MathUtils.degToRad(t.e),a=THREE.MathUtils.degToRad(t.a);dir.set(Math.cos(e)*Math.sin(a),Math.sin(e),-Math.cos(e)*Math.cos(a));const off=t.u0-(Math.atan2(dir.z,dir.x)/6.2831853+.5),su=sky.material.uniforms;for(const q of times)if(q.sk!==t.sk)q.sk.dispose();/* one sky on the graphics card */su.map.value=t.sk;su.off.value=off;su.gain.value=t.sg/t.x;sky.visible=t.e>0;scene.background=t.e>0?null:new THREE.Color('#070b16');
  const eq=t.en.make(off);env?.dispose();env=pm2.fromEquirectangular(eq);eq.dispose();scene.environment=env.texture;scene.environmentIntensity=t.i;
  sun.color.set(t.c);sun.intensity=t.s;if(t.e<0)dir.set(.4,.75,.35).normalize();scene.fog.color.set(t.f);scene.fog.near=t.wet?40:120;scene.fog.far=t.wet?620:1000;su.fogc.value.copy(scene.fog.color);hemi.intensity=t.h;R.toneMappingExposure=t.x;U.day.value=t.dn;U.night.value=t.nt;wetTo=t.wet||0;wet.visible=!!t.wet;
  scene.getObjectByName('stars').visible=t.e<0;plainB.emissiveIntensity=t.l?t.l*1.6:0;lampL.forEach(l=>l.intensity=t.l>1?55:0);$('time').textContent=t.n[0].toUpperCase()+t.n.slice(1)};
 // picture quality
-let comp,sharp=1.75,Q=0,qn=['high','medium','low'];const setQ=k=>{Q=k;$('qual').textContent='Graphics: '+qn[k];const s=[4096,2048,1024][k];sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(s,s);const d=[95,75,50][k],c=sun.shadow.camera;c.left=c.bottom=-d;c.right=c.top=d;c.near=1;c.far=420;c.updateProjectionMatrix();blades.userData.level(k);sharp=[1.75,1.25,.85][k];size()};
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,sharp,Math.sqrt([2.6e6,1.7e6,9e5][Q]/(w*h))));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();comp?.dispose();comp=null;{const pr=R.getPixelRatio(),rt=new THREE.WebGLRenderTarget(w*pr,h*pr,{type:THREE.HalfFloatType,samples:[0,2,2][Q]});comp=new EffectComposer(R,rt);comp.setPixelRatio(1);comp.setSize(w*pr,h*pr);if(Q===0){const ao=new N8AOPass(scene,cam,w*pr,h*pr);Object.assign(ao.configuration,{aoRadius:2.2,distanceFalloff:1,intensity:2.6,halfRes:true,gammaCorrection:false});ao.setQualityMode('Medium');ao.beautyRenderTarget.samples=4;/* smooth edges: without it lamps, rails and leaves flicker when you turn */comp.addPass(ao)}else comp.addPass(new RenderPass(scene,cam));if(Q<2){const bl=new UnrealBloomPass(new THREE.Vector2(w/2,h/2),.1,.5,1.05);safeGlow(bl);comp.addPass(bl)}comp.addPass(new OutputPass());comp.addPass(new ShaderPass(GRADE));if(Q===0)comp.addPass(new SMAAPass(w*pr,h*pr))}}
+// what the picture passes in post.js need to know
+const look={time:0,blur:!reduced(),behind:true,indoors:false},mirror=makeMirror({R,scene,cam,hide:o=>o===wet||/^(motes|blades|stars|front)$/.test(o.name)||o===folkG||o===birds||!!o.material?.userData?.mirror});
+let comp,sharp=1.75,Q=0,qn=['high','medium','low'];const setQ=k=>{Q=k;$('qual').textContent='Graphics: '+qn[k];const s=[3072,2048,1024][k];sun.shadow.radius=k?1:4;/* over 1.5: soft edges, see speed.js */sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(s,s);const d=[95,75,50][k],c=sun.shadow.camera;c.left=c.bottom=-d;c.right=c.top=d;c.near=1;c.far=420;c.updateProjectionMatrix();blades.userData.level(k);sharp=[1.75,1.25,.85][k];size()};
+function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,sharp,Math.sqrt([2.6e6,1.7e6,9e5][Q]/(w*h))));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();comp?.dispose();comp=null;const pr=R.getPixelRatio();comp=makePost({R,scene,cam,sun,state:look,Q,w:Math.floor(w*pr),h:Math.floor(h*pr)})}
 addEventListener('resize',size);setTime(0);
 let readyNow;const ready=new Promise(r=>readyNow=r);
 setQ(matchMedia('(pointer:coarse)').matches?2:0);
@@ -238,15 +232,15 @@ function tick(){const now=performance.now();if(!done&&drew)cost=Math.max(cost,no
  if(room?.sq)room.sq.update(dt);
  blades.userData.update(cam.position,!!room);swap(cam);folkG.visible=!room;if(!room)folkG.userData.show(cam);mine.show=bike.visible;if(bike.visible){mine.x=bike.position.x;mine.y=-bike.position.z;mine.a=bike.rotation.y;mine.h=bike.position.y;mine.tip=bike.rotation.z;/* it goes down the ramps with you */mine.roll+=(me.v||0)*dt/.225;fleet.place(mine)}fleet.update(cam,!!room);{const w=wet.material.uniforms;w.uC.value.copy(cam.position);w.uA.value=room||(me.mode!=='fly'&&playing&&(low<-.3||inside(me.x,me.y,deck.p)||ctx.roofs.some(f=>f(me.x,me.y))))?0:U.wet.value}sky.position.copy(cam.position).setY(0);
  cam.getWorldDirection(fw);aim(playing?cam.position.x+fw.x*45:5,playing?cam.position.z+fw.z*45:20);
- stand(dt);const t0=performance.now();if(done||cost<80||t0-drawn>cost*3){comp?comp.render():R.render(scene,cam);drawn=performance.now();cost=drawn-t0;drew=now}if(onFrame){const f=onFrame;onFrame=null;f()}cam.position.y-=lift;bars.position.copy(barsAt)}
+ stand(dt);const t0=performance.now();if(done||cost<80||t0-drawn>cost*3){look.time=T;look.behind=third&&me.mode!=='fly';look.indoors=!!room;dust.visible=T<2&&!room&&!Q&&playing;if(dust.visible){const q=dust.material.uniforms;q.uC.value.copy(cam.position);q.uSun.value.copy(dir);q.uCol.value.copy(sun.color);q.uH.value=R.domElement.height}mirror(!Q&&!room&&!match&&U.wet.value>.15);comp?comp.render():R.render(scene,cam);drawn=performance.now();cost=drawn-t0;drew=now}if(onFrame){const f=onFrame;onFrame=null;f()}cam.position.y-=lift;bars.position.copy(barsAt)}
 let onFrame=null,cost=0,drawn=0,drew=0;
-const api={busy:true,ready,fleet,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,input,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},stop:()=>speed.stop(),get speed(){return speed}};
+const api={busy:true,ready,fleet,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,input,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},get comp(){return comp},set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},set blur(v){look.blur=v&&!reduced()},stop:()=>speed.stop(),get speed(){return speed}};
 Object.assign(api,{mine,bars});// your own scooter and its handlebar: fun/coins.js paints them gold
 const groundLast=()=>{const G=new Set([M.asphalt,M.paver,M.grass,M.soil]);scene.traverse(o=>{if(o.isMesh&&G.has(o.material))o.renderOrder=3})};groundLast();
 speed=perf(api);if(speed.soft){const s=$('slow'),msg='Your browser is not using the graphics card, so the game will be slow. In Chrome: Settings, System, turn on graphics acceleration, then restart Chrome.';if(s){s.textContent=msg;s.hidden=false}else{const p=document.createElement('p');p.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff4dc;color:#16202e;font-size:14px';p.textContent=msg;$('play').after(p)}}
 $('play').textContent='Drawing the campus…';await new Promise(r=>setTimeout(r,20));
 // get every material and picture ready, so the first look round has no short stops
-const warm=async()=>{const rt=R.getRenderTarget();R.setRenderTarget(comp.renderTarget1);const ready=R.compileAsync(scene,cam);R.setRenderTarget(rt);await Promise.race([ready,new Promise(r=>setTimeout(r,6000))]).catch(()=>{});const t=new Set();scene.traverse(o=>{for(const m of[].concat(o.material||[]))for(const k in m)if(m[k]?.isTexture&&m[k].image)t.add(m[k])});const l=[...t],next=()=>{for(let i=0;i<2&&l.length;i++)R.initTexture(l.pop());if(l.length)requestAnimationFrame(next)};next()};await warm();
+const warm=async()=>{const rt=R.getRenderTarget();R.setRenderTarget(comp.renderTarget1);const ready=R.compileAsync(scene,cam);R.setRenderTarget(rt);await Promise.race([ready,new Promise(r=>setTimeout(r,6000))]).catch(()=>{});const t=new Set();scene.traverse(o=>{for(const m of[].concat(o.material||[]))for(const k in m)if(m[k]?.isTexture&&m[k].image&&!later(m[k]))t.add(m[k])});const l=[...t],next=()=>{for(let i=0;i<2&&l.length;i++)R.initTexture(l.pop());if(l.length)requestAnimationFrame(next)};next()};await warm();
 tick();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));// the first picture is drawn before the button is on, so "Play" answers at once
 R.setAnimationLoop(tick);bar.style.width='100%';$('play').textContent='Enter the campus';$('play').disabled=false;$('play').focus();
 document.body.classList.add('early');// the coin button and friends show when they work, see index.html
@@ -266,7 +260,7 @@ ctx.gap=null;
 // the people of the rooms: after all modules, because some of them bring their own (the hostel canteen)
 for(const q of ROOMS)if(q.people?.length)try{q.sq=new Squad(ctx.PP,dress(q.people));q.g.add(q.sq.g)}catch(e){broke=true;console.error(e)}
 done=true;window.__g=api;for(const o of hidden)o.visible=true;for(const[m,q]of late)take(m,q);cull=makeCull(scene,cam,squads);Squad.all=null;BP.more();await warm();
-api.kept=keep(cv,()=>{setTime(T);setQ(Q);dispatchEvent(new Event('gfxback'));R.shadowMap.needsUpdate=true});api.renew=fresh();// after a reset of the graphics card, see keep.js
+api.kept=keep(cv,()=>{setTime(T);setQ(Q);dispatchEvent(new Event('gfxback'));R.shadowMap.needsUpdate=true});api.slim=slim({R,scene,kept:api.kept,busy:()=>!!match});api.kept.start(api.slim.ready);api.renew=fresh();// after a reset of the graphics card, see keep.js
 api.busy=false;document.body.classList.remove('early');window.__ready=true;readyNow();
 if(broke)say('One part of the campus could not load. All the rest works. Reload to try again.',7);
 if(pend){const p=pend;pend=null;$('msg').hidden=true;if(!room&&!match&&me.mode!=='fly'&&Math.hypot(p.out[0]-me.x,p.out[1]-me.y)<(p.r||5.5)+2){if(open(p))openDoor(p);else say('This room is closed for now.',3)}}

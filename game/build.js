@@ -156,9 +156,16 @@ export class Batch {
     const m = new THREE.Mesh(g, mat);
     m.castShadow = shadow;
     m.receiveShadow = true;
+    Batch.done.add(this);
     return m;
   }
+  // after everything is built: the lists were copied into the meshes and nobody needs them (slim.js)
+  static clear() {
+    for (const b of Batch.done) for (const k of ['p', 'n', 'u', 'c', 'i', 'w', 'sd']) if (b[k]) b[k].length = 0;
+    Batch.done.clear();
+  }
 }
+Batch.done = new Set();
 export const ccw = (p) => {
   let a = 0;
   p.forEach((q, i) => {
