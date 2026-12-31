@@ -1,5 +1,5 @@
 // Choices kept on this device only. Nothing is sent anywhere.
-const KEY='pccoeUI',DEF={name:'',look:{k:4,shirt:'#a9bfe0',shorts:'#1b2340',tone:.55,bag:'#2b3a55'},quality:'auto',sound:true,volume:.6,mouse:1,invert:false,blur:true,behind:true,text:1,contrast:false,quests:{},track:'coffee'};
+const KEY='pccoeUI',DEF={name:'',look:{k:4,shirt:'#a9bfe0',shorts:'#1b2340',tone:.55,bag:'#2b3a55'},quality:'auto',fps:60,sound:true,volume:.6,mouse:1,invert:false,blur:true,behind:true,text:1,contrast:false,quests:{},track:'coffee'};
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),copy=v=>JSON.parse(JSON.stringify(v)),str=JSON.stringify,parse=t=>{try{const v=JSON.parse(t);return isObj(v)?v:{}}catch{return{}}};
 // raw, T: what was last seen in the storage. B: this tab's values at that moment, so S minus B is what this tab changed
 let raw;try{raw=localStorage[KEY]}catch{}
@@ -26,7 +26,7 @@ export const store=S,save=()=>{pull();if(gone)return;const out={...T,...S};for(c
 addEventListener('storage',pull);
 // Start again from zero: coins, stamps, jobs, ID card, helmet, bought things, awards and attendance go. Only the choices in KEEP stay.
 // `gone` and pagehide stop the running game from writing the old progress back before the page has loaded again.
-const KEEP=['name','look','quality','sound','volume','mouse','invert','blur','behind','behind2','text','contrast'];
+const KEEP=['name','look','quality','fps','sound','volume','mouse','invert','blur','behind','behind2','text','contrast'];
 export const resetGame=()=>{const k=JSON.stringify({...Object.fromEntries(KEEP.map(n=>[n,S[n]])),reset:Date.now()}),wipe=()=>{try{localStorage[KEY]=k;localStorage.removeItem('pccoeStamps');localStorage.removeItem('pccoeHow')}catch{}};gone=true;wipe();addEventListener('pagehide',wipe);location.reload()};
 // buildings are saved by game.js, the other places (S.places) by quests.js
 // `known`: game.js writes only the buildings of its own tab, so put back what another tab has written over

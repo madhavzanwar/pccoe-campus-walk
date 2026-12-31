@@ -22,6 +22,7 @@ Run `npm install` once. It is only for these tools, the game does not need it.
 | `node tools/routes.mjs` | Ways and places of people, vehicles, coins and tasks: what stands in a wall or is cut off | |
 | `npm run walls` | A robot walks 312,000 steps: `wentInside` must be 0 | 1 to 2 min |
 | `npm run memory` | Memory of the browser processes, and the shapes and pictures that the game keeps | 40 s |
+| `npm run load` | Pictures per second, and load of the graphics card and the processor, while walking, standing, in a menu. `-- --game folder` measures another copy | 1 min |
 | `npm run live` | Serves http://localhost:8000 and reloads the page after changes | |
 
 ## Work in this order
@@ -46,6 +47,7 @@ Run `npm install` once. It is only for these tools, the game does not need it.
 | Soft shadows of the sun | `speed.js`, `sun.shadow.radius` in `game.js` |
 | Light in skin | `flesh()` in `uniform.js` |
 | Memory | `slim.js`, `bc.js` |
+| How often a picture is drawn | `frames.js` |
 | Ground height | `land.js`: `terrace()` walls and steps of the campus, `drive()` Gate 4 and boys hostel, `court()` sports complex and the lane beside it, `walk()` in front of the Academic building, `field()` sports ground. The big slopes: `KNOWN` in `tools/make_land.mjs`, then `node tools/make_land.mjs` |
 | Paving, roads, stone walls, stairs | `floor.js` |
 | Gates and campus wall, street outside | `gates.js`, `street.js` |

@@ -19,6 +19,7 @@ Plain JavaScript (ES modules) with Three.js 0.180. No build step: the folder `ga
 | `game/look.js` | Shaders for windows, paint and ground, the sky, rain, dust in the sun |
 | `game/post.js` | What happens to the finished picture, and the reflection in wet roads |
 | `game/slim.js`, `bc.js` | Lower the memory use after loading |
+| `game/frames.js` | How often a picture is drawn |
 | `game/canteen.js`, `girlscanteen.js`, `studio.js`, `parking.js`, `openpark.js`, `railway.js`, `talav*.js` | One place each |
 | `game/athlete.js`, `bump.js` | People who move; nobody walks through them |
 | `game/sports/` | Badminton, table tennis, carrom, football and other ground games |
@@ -121,6 +122,13 @@ To add a module: write `game/yourthing.js` with `export async function build(ctx
 - `makeMirror()` draws the campus upside down in every third picture, only at high quality, outdoors, when it is wet. `ground()` in `look.js` shows it.
 - The roughness of ground and paint comes from the colour picture and from noise in the shader. There are no extra pictures for it.
 
+## Load
+- `frames.js` decides for each turn of the screen if a picture is drawn. Moving or in a match: 60 per second. Nothing moves the view for 2.5 seconds, or the start page: 30. A menu is open, or another window is in front: 20.
+- The player can choose 30, 60 or as many as the screen shows in the settings.
+- Pictures come at every second, third or fourth turn of the screen, so the movement stays even. A screen with 144 Hz shows 72 and not 60.
+- `G.tick()` always draws. `G.stop()` turns the limit off, for tools that count pictures.
+- Glow, light shafts with motion blur, smooth edges, leaves and people each take less than a tenth of the time of a picture (measured on an M5 Pro at high quality). `npm run load` measures the sum.
+
 ## Memory
 - `slim.js` starts when the campus is ready and works in small steps. A worker (`bc.js`) compresses the pictures to BC1 or BC3. Directions and colours of the shapes are stored in fewer bytes. The canvases are emptied, and the points of a shape leave the page when the graphics card has them.
 - Zipped copies stay in the page. If the graphics card is reset, the campus is built from them again.
@@ -158,6 +166,7 @@ npm test         # check and all tests that need no browser
 npm run walls    # needs Chrome. A robot walks around: wentInside must be 0
 npm run shot -- '["gate2","green"]'    # needs Chrome. Pictures and page errors
 node tools/routes.mjs    # ways and places of people, vehicles, coins and tasks: nothing in a wall, nothing cut off
+npm run load     # needs Chrome. Pictures per second, load of the graphics card and the processor
 npm run memory   # needs Chrome. Memory of the browser, and what the game keeps
 npm run screens  # needs Chrome. Start page, buttons and dialogs at many screen sizes
 ```
