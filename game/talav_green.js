@@ -158,12 +158,18 @@ const farM=add(new THREE.Mesh(fg,fm));farM.userData.keep=true;farM.name='far tre
 // ------------------------------------------------ every frame
 const hard=[...A.map(t=>({x:t.x,y:t.y,r:.2*t.s+.28})),...Bt.map(t=>({x:t.x,y:t.y,r:.18*t.s+.28})),...pal.map(t=>({x:t.x,y:t.y,r:.5})),...bam.map(t=>({x:t.x,y:t.y,r:1.1*t.s})),...arch.map(t=>({x:t.x,y:t.y,r:.95*t.s}))];let day=-1,out=false,hx=1e9,hy=0;c.trees=hard;
 const near=(t,x,y)=>hypot(t.x-x,t.y-y)<7;
-// While the start page still stands: draw the whole park once, very small, sun and all. Then the first visit has no short stop for shaders and shapes.
-let warm=0;const ready=()=>{const Rn=ctx.R,sc=ctx.scene,sun=sc.children.find(o=>o.isDirectionalLight&&o.castShadow);if(!sun)return;const was=[],cam=new THREE.PerspectiveCamera(70,1,.1,900),t=new THREE.WebGLRenderTarget(32,32,{type:THREE.HalfFloatType}),old=Rn.getRenderTarget(),p=sun.position.clone(),q=sun.target.position.clone(),d=V(60,300,0).sub(q);cam.position.copy(V(60,200,30));cam.lookAt(V(60,300,0));cam.updateMatrixWorld();
- try{live.traverse(o=>{was.push([o,o.visible,o.frustumCulled,o.count]);o.visible=true;o.frustumCulled=false;if(o.isInstancedMesh)o.count=min(1,o.instanceMatrix.count)});sun.position.add(d);sun.target.position.add(d);sun.updateMatrixWorld();sun.target.updateMatrixWorld();Rn.shadowMap.needsUpdate=true;Rn.setRenderTarget(t);Rn.render(sc,cam)}
- finally{for(const[o,v,f,n]of was){o.visible=v;o.frustumCulled=f;if(o.isInstancedMesh)o.count=n}Rn.setRenderTarget(old);sun.position.copy(p);sun.target.position.copy(q);sun.updateMatrixWorld();sun.target.updateMatrixWorld();Rn.shadowMap.needsUpdate=true;t.dispose()}};
+// Draw the whole park once, very small, sun and all, so that the first visit has no short stops for shaders and shapes.
+// Only a few shapes in each picture: all of them at once stopped the game for many seconds right after "Play".
+let warm=0,todo=null;const ready=n=>{const Rn=ctx.R,sc=ctx.scene,sun=sc.children.find(o=>o.isDirectionalLight&&o.castShadow);if(!sun){todo=[];return}if(!todo){todo=[];live.traverse(o=>{if(o.isMesh||o.isPoints||o.isLine)todo.push(o)})}
+ const part=new Set(todo.splice(0,n)),was=[],cam=new THREE.PerspectiveCamera(70,1,.1,900),t=new THREE.WebGLRenderTarget(32,32,{type:THREE.HalfFloatType}),old=Rn.getRenderTarget(),p=sun.position.clone(),q=sun.target.position.clone(),d=V(60,300,0).sub(q);cam.position.copy(V(60,200,30));cam.lookAt(V(60,300,0));cam.updateMatrixWorld();
+ const keep=o=>{was.push([o,o.visible,o.frustumCulled,o.count])},lit=o=>{let l=false;o.traverse(x=>{if(x.isLight)l=true});return l},up=new Set();for(let o=live;o;o=o.parent)up.add(o);
+ try{for(const o of sc.children)if(!up.has(o)&&!lit(o)){keep(o);o.visible=false}// the rest of the campus is not drawn here
+  for(let o=live;o&&o!==sc;o=o.parent){keep(o);o.visible=true}
+  live.traverse(o=>{if(o===live)return;keep(o);const mesh=o.isMesh||o.isPoints||o.isLine;o.visible=!mesh||part.has(o)||o.children.length>0;o.frustumCulled=false;if(o.isInstancedMesh)o.count=part.has(o)?min(1,o.instanceMatrix.count):0});
+  sun.position.add(d);sun.target.position.add(d);sun.updateMatrixWorld();sun.target.updateMatrixWorld();Rn.shadowMap.needsUpdate=true;Rn.setRenderTarget(t);Rn.render(sc,cam)}
+ finally{for(let i=was.length-1;i>=0;i--){const[o,v,f,c]=was[i];o.visible=v;o.frustumCulled=f;if(o.isInstancedMesh)o.count=c}Rn.setRenderTarget(old);sun.position.copy(p);sun.target.position.copy(q);sun.updateMatrixWorld();sun.target.updateMatrixWorld();Rn.shadowMap.needsUpdate=true;t.dispose()}};
 return live.userData.green={hard,pools,counts:{A:A.length,B:Bt.length,pal:pal.length,bam:bam.length,arch:arch.length,hed:hed.length,bo:bo.length,ta:ta.length,ix:ix.length,fe:fe.length,he:he.length,re:re.length,li:li.length},
- far(on){if(warm<4&&++warm===4)ready();if(on){out=false;return}if(!out){out=true;lq=-1}},
+ far(on){if((!todo||todo.length)&&++warm>3&&(on||warm%2===0))ready(on?1e9:6);if(on){out=false;return}if(!out){out=true;lq=-1}},
  update(){const cam=ctx.cam,e=cam.position,me=ctx.me,q=ctx.quality(),t=ctx.time();if(t!==day){day=t;glow.value=[.75,.32,.012,.4][t];mBo.color.setRGB(...[[1,1,1],[.9,.85,.85],[.3,.34,.24],[.9,.9,.9]][t])}/* the flowers are dark at night */
   // trunks are solid: the player slides round them
   if(me.mode!=='fly'){if(hypot(me.x-hx,me.y-hy)>4){hx=me.x;hy=me.y;close=hard.filter(t=>near(t,hx,hy))}for(const t of close){const dx=me.x-t.x,dy=me.y-t.y,d=hypot(dx,dy);if(d<t.r&&d>1e-4){me.x=t.x+dx/d*t.r;me.y=t.y+dy/d*t.r}}}
