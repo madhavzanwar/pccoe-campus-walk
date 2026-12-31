@@ -10,7 +10,7 @@ export function energy(ctx){const{me}=ctx,$=id=>document.getElementById(id);
   const kind=g=>{const l=g.match.label;return/badminton/i.test(l)||l===''&&g.room?.id==='sport'?'badminton':/table tennis/i.test(l)?'tableTennis':/carrom/i.test(l)?'carrom':null};
   let last=performance.now(),x=me.x,y=me.y,low=false,down=0;
   // wake up at the canteen: a little energy back, a small price only if you have it
-  function wake(g){if(g.room||g.match)g.leave();if(g.match)g.endMatch();if(me.mode!=='walk')g.mode('walk');
+  function wake(g){dispatchEvent(new Event('fainted'));if(g.room||g.match)g.leave();if(g.match)g.endMatch();if(me.mode!=='walk')g.mode('walk');
     const s=g.spots.find(q=>q.label.startsWith('Coffee shop'));if(s){me.x=s.x;me.y=s.y;me.v=0;me.h=1.7}x=me.x;y=me.y;eat(ENERGY.wake-bag.energy);
     const paid=bag.coins>=ENERGY.faintFee?lose(ENERGY.faintFee,'Fainted: glucose at the canteen'):0;
     ctx.say(paid?`You fainted! Friends carried you to the canteen. Glucose cost ${paid} coins. Now eat something.`:'You fainted! Canteen anna gave you a free glass of water and a biscuit. Now earn a few coins and eat.',6)}

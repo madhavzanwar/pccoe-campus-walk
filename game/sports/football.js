@@ -435,4 +435,4 @@ export async function build(ctx){
     {const w=hyp(b.sx,b.sy,b.sz);if(w>.05){const c=Math.cos(fr.a),s=Math.sin(fr.a),x=b.sx*c-b.sy*s,y=b.sx*s+b.sy*c;ax.set(x/w,b.sz/w,-y/w);spin.setFromAxisAngle(ax,w*dt);bm.quaternion.premultiply(spin)}}
     for(const g of goals)g.update(dt);if((half+=dt)>.03){crowd(half);half=0}};
   update(.001);goalsSeen=m.stat.goal[0]+m.stat.goal[1];crowd(.03);
-  return{c:fr.c,range:150,live,update,m,view,goals,fr,fans}}
+  return{c:fr.c,range:150,live,play:[sq.g,bm]/* the running match, hidden while somebody takes penalties */,update,m,view,goals,fr,fans}}
