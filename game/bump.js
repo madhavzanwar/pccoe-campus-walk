@@ -65,7 +65,7 @@ export function bump(g){
   const beside=(q,d,T,o)=>{const i=Math.round(d*2),end=T*2|0;let lo=-9,hi=9;for(let k=-2;k<=2;k++){const r=row(q,clamp(i+k,0,end));if(max(lo,r[0])<=min(hi,r[1])){lo=max(lo,r[0]);hi=min(hi,r[1])}}return clamp(o,lo,hi)};
   const update=dt=>{gather();if(!off())settle(dt);if(g.room()?.sq)glance(g.room(),dt);
     for(const w of folk){const x0=w.x,y0=w.y,d0=w.d,bx=w.bx,by=w.by,v0=w.v,on=react(w,dt),go=w.st===0||w.st===4;w.rs=(w.rs??1)+((go?1:0)-(w.rs??1))*min(1,dt*5);
-      if(go||w.x===undefined){w.d+=w.v*w.sp*w.r*w.rs*dt;if(w.d<0||w.d>w.T){w.v*=-1;w.d=max(0,min(w.T,w.d))}}
+      if(go||w.x===undefined){w.d+=w.v*w.sp*w.r*w.rs*max(0,cos(w.m-(w.dir??w.m)))*dt;/* who still turns round does not walk backwards */if(w.d<0||w.d>w.T){w.v*=-1;w.d=max(0,min(w.T,w.d))}}
       const p=at(w.q,w.d),a=w.dir=w.v>0?p[2]:p[2]+PI,o=beside(w.q,w.d,w.T,(w.v>0?1:-1)*(1.2+abs(w.o)*.5)),X=p[0]-sin(p[2])*o,Y=p[1]+cos(p[2])*o;
       if(w.bx===undefined){w.bx=X;w.by=Y;w.m=a}else if(go){const mx=X-w.bx,my=Y-w.by,d=hypot(mx,my),k=min(d*min(1,dt*5),2.2*dt)/(d||1);w.bx+=mx*k;w.by+=my*k;w.m=turn(w.m,a,dt*4)}
       const nx=w.bx+w.ox,ny=w.by+w.oy;if(x0!==undefined&&!may(w,nx,ny)){w.bx=bx;w.by=by;w.d=d0;w.v=v0;w.ox=x0-bx;w.oy=y0-by;if(go){w.st=1;w.t=0}}else{w.x=nx;w.y=ny}
