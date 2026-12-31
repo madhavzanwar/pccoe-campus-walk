@@ -1,5 +1,5 @@
 // Ganesh Talav (Veer Savarkar Udyan): where everything is. Lake and park border: OpenStreetMap (ODbL).
-// The places inside the park are read from videos where docs/handover/talav.md says SEEN, the rest is a guess.
+// The places inside the park are read from videos where docs/FACTS.md says SEEN, the rest is a guess.
 // Map metres: x east, y north.
 export const inside=(x,y,p)=>{let s=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])s=!s}return s};
 export const near=(x,y,q,shut)=>{let m=1e9;for(let i=0;i<q.length-(shut?0:1);i++){const a=q[i],b=q[(i+1)%q.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t);if(d<m)m=d}return m};

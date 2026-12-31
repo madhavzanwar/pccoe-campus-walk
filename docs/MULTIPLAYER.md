@@ -1,10 +1,20 @@
-# Playing together: ideas and plan
-Nothing here is built yet. This is the plan to choose from.
+# Playing together
 
-## Pick first
-**Shared walk with 20 to 30 people in a room, then Stamp race.** The map, stamps, characters and doors already exist, so only the network part is new.
+## What works today
+Two friends can play table tennis, badminton or carrom. Press "Play with a friend", make a room and send the code or link.
+- `game/net/room.js`: the room. Its comments explain how a sport uses it. The two browsers talk directly (PeerJS, MIT, in `game/net/vendor`); a free public server only helps them find each other.
+- `game/ui/friends.js` and `friends.css`: the screen.
+- `game/sports/tt_duel.js`, `badminton_friend.js`, `badminton_net.js`, `carrom_play.js`: the games.
+- The maker of the room decides the points. Everything from the friend is checked and only shown as plain text.
 
-## Game ideas
+## Tests
+- `node tools/badminton_net_test.mjs` (no browser).
+- `tools/badminton_two.py`, `tools/friends_two.py`, `tools/carrom_two.py`: two real pages (see the top of each file).
+
+## Weak points
+- Two devices on different networks have not been tested. Some college Wi-Fi and mobile networks block the direct connection; a TURN relay is not set up.
+
+## Ideas for more (not built)
 | Idea | How it plays | Work |
 |---|---|---|
 | Shared walk | See friends as students, wave, sit, emoji | small |
@@ -15,9 +25,8 @@ Nothing here is built yet. This is the plan to choose from.
 | Hide and seek | One guard, others hide in the campus and rooms | medium |
 | Library whisper | In the library only people close to you can read your chat | medium |
 | Department cup | Points per department for the week | medium |
-| Badminton 1 v 1 | In the sports hall | large, needs exact timing |
 
-## How it works
+## How a shared walk could work (needs a room server, not built)
 ```
  Player A --- position, 10 times a second ---> ROOM SERVER ---> Player B
           <-- everyone's positions ------------ (checks speed, walls, score)
@@ -28,7 +37,7 @@ Nothing here is built yet. This is the plan to choose from.
 4. `people.js` already makes a character from a small list of choices, so send the choices once and not the model.
 5. Send only people within about 80 m or in the same room. Far friends show as dots on the map.
 
-## Which tool
+## Tools to look at
 | Tool | Good for | Licence |
 |---|---|---|
 | [Colyseus](https://github.com/colyseus/colyseus) | Game rooms, shared state, matchmaking. **Best fit** | MIT |
@@ -41,11 +50,10 @@ Nothing here is built yet. This is the plan to choose from.
 | [obscenity](https://github.com/jo3-l/obscenity) | Filter bad words in names | MIT |
 
 ## Steps
-1. `game/net.js` with two tabs on one computer: see each other move.
-2. Room codes, name, choose shirt or T-shirt, map dots.
+1. Extend `game/net/` so that two tabs see each other move.
+2. Name, clothes, map dots.
 3. Wave, sit, emoji. Test with 20 people on college Wi-Fi.
-4. Stamp race and shared bell race, with the server as judge.
-5. Hide and seek, then badminton and table tennis against a friend.
+4. Stamp race with the server as judge.
 
 ## Safety
 - Room codes, no open lobby at first. Quick phrases before free chat.

@@ -1,4 +1,4 @@
-// Ganesh Talav: the lake park outside gate 4. Plan: talav_plan.js. What was seen in videos: docs/handover/talav.md
+// Ganesh Talav: the lake park outside gate 4. Plan: talav_plan.js. What was seen in videos: docs/FACTS.md
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {U,ground,weather} from './look.js';

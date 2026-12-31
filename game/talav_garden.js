@@ -1,5 +1,5 @@
 // Ganesh Talav, garden part: two log bridges, stream, waterfall with viewing place, play area, exercise machines, benches, lamps, small things.
-// Seen in videos (docs/handover/talav.md): shapes and colours. Exact places inside the park are a guess.
+// Seen in videos (docs/FACTS.md): shapes and colours. Exact places inside the park are a guess.
 import {weather,ground,U} from './look.js';
 import {slides} from './talav_slides.js';
 export const garden=c=>{

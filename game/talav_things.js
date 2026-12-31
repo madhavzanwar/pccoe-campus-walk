@@ -1,5 +1,5 @@
 // Ganesh Talav: road gate, side gate, stone gate, drive with lamp statues, memorial wall, terrace with jetty, parked vehicles.
-// Seen in videos (docs/handover/talav.md); the side gate and all sizes are a guess.
+// Seen in videos (docs/FACTS.md); the side gate and all sizes are a guess.
 import {ground,weather} from './look.js';
 import {lens} from './speed.js';
 import {Fleet,parkRow} from './vehicles.js';
