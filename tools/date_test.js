@@ -23,7 +23,7 @@ set(1999);open();item().click();eq('coins with 1999',bag.coins,1999);eq('got wit
 set(2500);open();const b=item();b.click();b.click();eq('coins after double click',bag.coins,500);eq('got',bag.got.date,true);eq('paid lines',bag.log.filter(l=>l.n===-PRICE.date).length,1);
 if(!/brave|flowers/i.test(words()))bad.push('no scene');q()[0]?.click();if(!/share your Maggi/.test(words()))bad.push('no yes');q()[0]?.click();tick(3);if(!D.hearts.visible)bad.push('no hearts');log.push('coins 2500 -> '+bag.coins);
 clock+=900;const had=bag.coins;open();if(!/Walk with me: on/.test(item().textContent))bad.push('no switch');item().click();eq('switched off',bag.got.date,'off');eq('no new pay',bag.coins,had);item().click();eq('switched on',bag.got.date,true);shut();
-if(JSON.parse(localStorage.pccoeUI).fun.got.date!==true)bad.push('not saved');sessionStorage.dateDone=bag.coins;
+if(JSON.parse(localStorage.pccoeUI).fun.got.date!==true)bad.push('not saved');
 }
 const starts=[// from, towards
  [[106.6,212],[106.5,232]],[[101,213],[108,224]],[[112,214],[104,225]],[[-12,184],[-14.5,200]],[[-17,186],[-10,198]],[[40,196],[38,230]],[[-40,240],[10,240]],[[125,215],[100,250]]];
@@ -49,6 +49,8 @@ face(106.6,200);G.key.KeyW=1;for(let i=0;i<120&&T.inPark(me.x,me.y);i++){face(10
 // ---- with a partner the guard lets you in, on foot, at both times; the lake pass works as before, 1500
 bag.got.date=true;for(const t of[1,2]){G.setTime(t);shut();const r=go([106.6,214],[106.5,232],'walk',50);if(!r.inside||r.asked)bad.push('partner kept out t'+t)}
 tick(3);if(!/saath mein ho/.test($('bubbles').textContent))bad.push('no welcome');
+// switched off: still allowed in, but the guard does not say "you are together"
+tick(130);bag.got.date='off';shut();{const r=go([106.6,214],[106.5,232],'walk',50);if(!r.inside||r.asked)bad.push('switched off kept out');tick(3);if(/saath mein ho/.test($('bubbles').textContent))bad.push('welcome without the partner')}bag.got.date=true;
 eq('lake price',PRICE.lakePass,1500);set(1400);clock+=9000;shut();mode('walk');[me.x,me.y]=[106.6,214];tick(2);mode('ride');[me.x,me.y]=T.DRIVE[2];tick(3);shut();clock+=9000;[me.x,me.y]=[50,262];tick(3);
 if(!/Buy the lake pass, 1500 coins/.test(words()))bad.push('no lake offer: '+words());{const c=bag.coins;q()[0]?.click();eq('1499 kept',bag.coins,c)}shut();set(1600);mode('walk');[me.x,me.y]=[106.6,214];tick(175);/* the lake guard also waits 8 seconds */mode('ride');[me.x,me.y]=T.DRIVE[2];tick(3);shut();clock+=9000;[me.x,me.y]=[50,262];tick(3);{const c=bag.coins,l=q()[0];l?.click();l?.click();eq('lake paid once',bag.coins,c-1500)}shut();delete bag.got.lake;
 }
@@ -63,7 +65,10 @@ tick(60);{const d=H(W.x-me.x,W.y-me.y);log.push('standing: '+d.toFixed(2)+' m');
 mode('ride');tick(3);if(D.partner.g.visible)bad.push('shown on the scooter');mode('walk');tick(3);if(!D.partner.g.visible||H(W.x-me.x,W.y-me.y)>2.5)bad.push('not back after the scooter');
 mode('fly');tick(3);if(D.partner.g.visible)bad.push('shown with the drone');mode('walk');tick(3);
 {const room=G.ROOMS.find(r=>r.id==='lib')||G.ROOMS[0];G.enter(room);tick(3);if(D.partner.g.visible)bad.push('shown in a room');G.leave();tick(4);if(!D.partner.g.visible)bad.push('not back after the room')}
+// seen from behind: after turning round on the spot the partner is not left between the camera and you
+G.setView(true);{const R2=G.ctx.ROAD.main;let block=0,turns=0;for(const i of[1,4,7,10]){[me.x,me.y]=R2[i-1];tick(2);walk([R2[i-1],R2[i]],0);const y0=me.yaw;for(let a=-3;a<=3;a+=.25){me.yaw=y0+a;for(let k=0;k<80;k++){bag.energy=100;tick(1)}turns++;const c=G.ctx.cam.position,cx=c.x,cy=-c.z,dx=me.x-cx,dy=me.y-cy,l=H(dx,dy)||1,t=((W.x-cx)*dx+(W.y-cy)*dy)/(l*l);if(D.partner.g.visible&&(t>-.1&&t<.85&&Math.abs((W.x-cx)*dy-(W.y-cy)*dx)/l<.55||/* or large at the edge of the picture: well behind you */(W.y-me.y)*Math.cos(me.yaw)-(W.x-me.x)*Math.sin(me.yaw)<-.9))block++}}log.push(`view from behind: ${turns} turns, partner in the way ${block}`);if(block>turns*.02)bad.push('in front of the camera '+block)}
 D.say=0;shut();tick(3);const talk=$('bubbles').textContent;if(!/attendance|Bas 5|Maggi|walk|photo|assignment|Chai|waiting|angry|padhai|exercise|ghoomne/i.test(talk))bad.push('quiet partner: '+talk);
 bag.got.date='off';tick(3);if(D.partner.g.visible)bad.push('shown when switched off');bag.got.date=true;tick(3);
 }
+if(!part||part==='shop')sessionStorage.dateDone=bag.coins;
 log.push(Math.round((clock-t0)/1000)+' s of game time');return JSON.stringify({bad,log})}catch(e){return 'STOP '+e.stack.slice(0,600)}})()

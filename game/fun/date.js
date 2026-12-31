@@ -22,8 +22,9 @@ function scene_(){const g=girl(),who=g?'He':'She';
   ask({name:'Your brave moment',text:`You hold out the flowers and the chocolates.\n"Will you be my ${g?'boyfriend':'girlfriend'}?"\n\n${who} thinks... and thinks...`,options:[{t:'Please say something',go(){
     const yes=()=>party();ask({name:who,text:'"Yes! 😊 But only if you share your Maggi."',options:[{t:'Deal, half is yours ❤️',go:yes},{t:'Take the whole plate ❤️',go:yes}]})}}]})}
 // ---------- what the partner says now and then
+// the same jokes for a girlfriend and a boyfriend, only the verb follows the person
 const LINES=g=>['Tumhara attendance kitna hai?',g?'Bas 5 minute mein ready hota hoon.':'Bas 5 minute mein ready hoti hoon.','Maggi kab khila rahe ho?','You walk fast. Is the class that interesting?',
-  'Ek photo lo na. Nahi, wapas lo.','Did you finish the assignment? Me neither.','Chai? Chai. Chai!',g?'I was not waiting. I was only standing for 40 minutes.':'I am not angry. I am just quiet. Loudly.','Kal pakka padhai karenge.','This walk counts as exercise, right?'];
+  'Ek photo lo na. Nahi, wapas lo.','Did you finish the assignment? Me neither.','Chai? Chai. Chai!','I was not waiting. I was only standing for 40 minutes.','I am not angry. I am just quiet. Loudly.','Kal pakka padhai karenge.','This walk counts as exercise, right?'];
 // ---------- the guard
 const LOOKS={gf:{k:6,shirt:null,shorts:null,tone:.45,bag:null},bf:{k:3,shirt:'#2f6b4f',shorts:'#23262d',tone:.55,bag:null},guard:{k:3,shirt:'#b59b6a',shorts:'#6e5f40',tone:.75,bag:null}};
 const GATES=[{g:GATE,out:[106.6,215.6],man:[104.7,219.2]},{g:SIDE,out:[-12.9,189.4],man:[-14.9,191.2]}];
@@ -70,6 +71,9 @@ export async function build(ctx){const{scene,me,PP,solids}=ctx,G=()=>window.__g,
     while(step>1e-5){const q=trail[0]||[me.x,me.y],d=hypot(q[0]-W.bx,q[1]-W.by);if(d>1e-4)W.hd=after(W.hd,atan2(q[1]-W.by,q[0]-W.bx),dt*5);if(d<=step){W.bx=q[0];W.by=q[1];step-=d;if(!trail.shift())break}else{W.bx+=(q[0]-W.bx)/d*step;W.by+=(q[1]-W.by)/d*step;step=0}}
     // beside you where there is room, else behind
     let tx=W.bx,ty=W.by;for(const s of[1.25,-1.25,.65]){const x=W.bx-sin(W.hd)*s,y=W.by+cos(W.hd)*s;if(hypot(x-me.x,y-me.y)>1&&line(W.bx,W.by,x,y)){tx=x;ty=y;break}}
+    // seen from behind: she or he walks right next to you, never between the camera and you (the camera is behind your right shoulder)
+    if($('view').getAttribute('aria-pressed')==='true'){const rx=cos(me.yaw),ry=sin(me.yaw),c=(W.x-me.x)*rx+(W.y-me.y)*ry>.5?1.35:-1.3;
+      for(const s of[c,-c,c*.75]){const x=me.x+rx*s-ry*.25,y=me.y+ry*s+rx*.25;if(line(me.x,me.y,x,y)){tx=x;ty=y;break}}}
     const moving=pv>.3,d=hypot(tx-W.x,ty-W.y);
     if(d>(moving||W.v>.2?.05:.6)){const s=min(d,min(12,pv+d*3)*dt),x=W.x+(tx-W.x)/d*s,y=W.y+(ty-W.y)/d*s;if(open(x,y)){W.x=x;W.y=y}else{const e=hypot(W.bx-W.x,W.by-W.y),t=min(e,(pv+2)*dt);if(e>1e-4){W.x+=(W.bx-W.x)/e*t;W.y+=(W.by-W.y)/e*t}}}
     // never inside you: step aside
@@ -103,7 +107,7 @@ export async function build(ctx){const{scene,me,PP,solids}=ctx,G=()=>window.__g,
   let wasOut=true;
   const night=()=>{const t=ctx.time(),out=!inPark(me.x,me.y);const stopped=check();
     // with a partner the guard waves you in
-    if(!out&&wasOut&&ok&&(t===1||t===2)&&has()&&me.mode!=='fly'){const q=gateNear(me.x,me.y);if(hypot(q.g[0]-me.x,q.g[1]-me.y)<12)bubble(()=>[q.man[0],q.man[1],2.1],PASS,5,'guard')}
+    if(!out&&wasOut&&ok&&(t===1||t===2)&&bag.got.date===true/* walking with you */&&me.mode!=='fly'){const q=gateNear(me.x,me.y);if(hypot(q.g[0]-me.x,q.g[1]-me.y)<12)bubble(()=>[q.man[0],q.man[1],2.1],PASS,5,'guard')}
     wasOut=out;return stopped};
   const before=ctx.stop;ctx.stop=(x,y)=>{const a=before?.(x,y),b=night();return a||b};
   // the guard stands at the gate in the evening and at night (the gate nearer to you)
