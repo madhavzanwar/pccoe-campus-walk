@@ -59,14 +59,14 @@ import {Squad} from '../athlete.js';
 Then paste this just above the line `//JOKES`, and change the place, look and words:
 
 ```js
-  const AT=[30,-184]; // map x (east), y (north): near Gate 3
+  const AT=[-3,-118]; // map x (east), y (north): footpath outside the New Computer Science building
   const mySquad=new Squad(ctx.PP,[{k:3,x:AT[0],y:AT[1],h:0,f:0,clip:'talk',tone:.5,shirt:'#2f6b4f',shorts:'#23262d',staff:true}]);
   ctx.scene.add(mySquad.g);
   tick.push(dt=>mySquad.update(dt));
   arrive(()=>outside()&&near(AT,3),()=>voice(AT,'Your funny line here',5,'my-character'));
 ```
 
-Walk up to your character to hear the line. Check that it does not stand in the middle of a path.
+Walk up to your character to hear the line. Pick a place away from other characters: only one can talk at a time.
 
 ## 5. Test
 - The game loads, with no red errors in the console.
