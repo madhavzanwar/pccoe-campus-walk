@@ -43,9 +43,12 @@ Open http://localhost:8000 in Chrome. There is nothing to build: save a file and
 | A new funny character | `game/fun/jokes.js` (see below) |
 | Badminton, table tennis, carrom | `game/sports/badminton.js`, `tabletennis.js`, `carrom_core.js` |
 | Football and other ground games | `game/sports/football.js`, `ground.js` |
+| A building, or what lies behind it | `game/bld/` |
+| Shops and houses beside the campus | `game/near/` |
+| Controls | `game/input.js` |
 | A room | `game/details.js`: `ROOMS` and `buildRooms` |
 
-More about how things fit together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). For coins, read the coin rules there first.
+More about how things fit together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Working with an AI coding agent? It should read [AGENTS.md](AGENTS.md) first. For coins, read the coin rules there first.
 
 ## Add your own funny character
 You are welcome to put yourself in the game. Choose a body with `k` (3 or 4 man, 6 woman), skin with `tone` (0.3 to 1) and colours with `shirt` and `shorts`. Do not add any other real person, and do not use photos of faces.
@@ -71,7 +74,7 @@ Walk up to your character to hear the line. Pick a place away from other charact
 ## 5. Test
 - The game loads, with no red errors in the console.
 - Walk, scooter and drone still work. Try a phone-sized window (F12, then the phone icon).
-- Optional automatic tests: see [Tests](docs/ARCHITECTURE.md#tests). If you changed coins, run `node tools/money_test.mjs`. If you changed the quiz, run `node tools/quiz_test.mjs`.
+- Optional automatic tests: run `npm install` once, then `npm run check`, `npm run build-check` and `npm test`. See [Tests](docs/ARCHITECTURE.md#tests). If you changed coins, run `node tools/money_test.mjs`. If you changed the quiz, run `node tools/quiz_test.mjs`.
 
 ## 6. Open a pull request
 Take a screenshot before and after your change, then:

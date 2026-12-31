@@ -71,7 +71,7 @@ export class Match{
     if(ready){this.rt=(this.rt||0)+DT}else this.rt=0;if(this.pt>25&&!ready){for(const p of this.p)if(p.goal){p.x=p.goal.x;p.z=p.goal.z}}
     if(S.stroke){if(t>=S.stroke.T)this.contact(S);return}
     if(S.me){this.waiting=ready;if(ready&&this.want){this.serve(S,this.want);this.want=null}else if(this.want&&t-this.want.t>1.5)this.want=null;return}
-    if(ready&&this.rt>this.wait)this.serve(S,null)}
+    this.want=null;/* a key pressed before the serve is not a stroke */if(ready&&this.rt>this.wait)this.serve(S,null)}
   serve(p,w){const high=w?w.shot==='clear'||w.shot==='smash':p.high,kind=high&&!this.doubles?'serveF':'serveB',q=OFF[kind],at={x:p.x+p.s*q[0],y:kind==='serveF'?.78:1.0,z:p.z-p.s*q[1]};this.waiting=false;for(const o of this.p){o.goal=null;o.mode='play'}
     p.stroke={kind,shot:high?'high':'short',T:this.t+(kind==='serveF'?.62:.5),t0:this.t,at,body:{x:p.x,z:p.z},serve:true,ax:w?.ax||0,q:w?.6:1}}
   // ---- a hit ----

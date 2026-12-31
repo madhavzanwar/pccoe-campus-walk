@@ -1,0 +1,199 @@
+// Below the Architecture college: the car park on the level of the driveway, half under the ground, and the walls of the canteen above it.
+// SEEN in a photo of May 2024 from above the main road: cream wall and a dark row of windows below the blue beam, open gap below them with two-wheelers in it,
+// orange and blue posts down to the driveway, dark drain line, low cream wall with plants towards the main road, cars parked along that wall.
+// GUESS: how deep the car park goes, its posts and lamps. The shape of the ground is dip(), eastOf() and kerbOf() in land.js.
+import * as THREE from 'three';
+import { GLASS } from '../build.js';
+import { DRIVE_END, eastOf, kerbOf, rise } from '../land.js';
+import { KIND, material, parkRow } from '../vehicles.js';
+
+const CREAM = '#ecdfb8',
+  DARK = '#55534e',
+  FLOOR = '#77736a',
+  WALL = '#b9b2a0',
+  SIDES = [2, 3, 4, 5, 6, 7, 8],
+  SLAB = -0.28; // underside of the canteen floor
+// the back of the car park, x for each y
+const back = (y) => 11.7 + (y + 42.2) * 0.1786;
+// people can walk neither from the canteen into the driveway nor over the low wall: lines on the map
+export const BLOCKS = [];
+
+export function below({ b, B, G, scene, edge }) {
+  const ground = (x, y) => rise(x, y) - b.y,
+    // level of the car park beside the wall at y
+    deep = (y) => ground(eastOf(y) + 0.75, y);
+  for (const i of SIDES) {
+    const { a, b: e, L, u, n, P } = edge(i),
+      box = (s, t, o, d, h, k, c) => B.box(...P((s + t) / 2, o), h, u, t - s, d, k - h, c, true);
+    // wall and windows of the canteen
+    box(0, L, 0.02, 0.24, SLAB, 1.25, CREAM);
+    box(0, L, 0.06, 0.36, SLAB, SLAB + 0.12, '#d8cba6');
+    box(0, L, 0.05, 0.34, 1.25, 1.33, '#d8cba6');
+    G.kind = GLASS.slide;
+    G.quad(
+      [...P(0.3, 0.06), 1.33],
+      [...P(L - 0.3, 0.06), 1.33],
+      [...P(L - 0.3, 0.06), 2.75],
+      [...P(0.3, 0.06), 2.75],
+      [...n, 0],
+      '#4a4d4e',
+    );
+    G.kind = 0;
+    for (let k = 0, m = Math.max(2, Math.round(L / 1.25)); k <= m; k++)
+      box((L * k) / m - 0.035, (L * k) / m + 0.035, 0.1, 0.09, 1.33, 2.75, '#3f4243');
+    box(0, L, 0.02, 0.24, 2.75, 3.25, CREAM);
+    // posts down to the driveway: the same places and colours as in deck() of campus.js, which counts them along b.p
+    const count = (w) => {
+        const [c, d] = [b.p[w], b.p[(w + 1) % b.p.length]];
+        return Math.max(1, Math.round(Math.hypot(d[0] - c[0], d[1] - c[1]) / 5.6));
+      },
+      m = count(i),
+      before = Array.from({ length: i }, (_, w) => count(w)).reduce((v, w) => v + w, 0),
+      [c, d] = [b.p[i], b.p[(i + 1) % b.p.length]];
+    for (let k = 0; k < m; k++) {
+      const x = c[0] + ((d[0] - c[0]) * k) / m,
+        y = c[1] + ((d[1] - c[1]) * k) / m,
+        z = Math.min(deep(y), ground(x + n[0], y + n[1])) - 0.15;
+      B.box(x, y, z, u, 0.62, 0.62, 0.3 - z, (before + k) % 2 ? '#3f7dbd' : '#f39a26');
+    }
+    // drain line at the foot
+    const parts = Math.max(1, Math.round(L / 2));
+    for (let k = 0; k < parts; k++) {
+      const p = P((L * k) / parts, 0.62),
+        q = P((L * (k + 1)) / parts, 0.62),
+        r = P((L * (k + 1)) / parts, 0.98),
+        s = P((L * k) / parts, 0.98),
+        at = ([x, y]) => [x, y, Math.min(ground(x, y), deep(y) + 0.06) + 0.045];
+      B.quad(at(s), at(r), at(q), at(p), [0, 0, 1], DARK);
+    }
+    BLOCKS.push([a, e]);
+  }
+  // the front near the corner is closed too: cream wall and windows between the orange posts, below the words
+  {
+    const { a, u, n, P, L } = edge(9),
+      corner = Math.hypot(a[0] - b.p[9][0], a[1] - b.p[9][1]) < 0.1,
+      [from, to] = corner ? [0.3, (L * 3) / 7] : [(L * 4) / 7, L - 0.3],
+      box = (s, e, o, d, h, k, c) => B.box(...P((s + e) / 2, o), h, u, e - s, d, k - h, c, true);
+    box(from, to, 0.02, 0.24, 0.1, 1.9, CREAM);
+    G.kind = GLASS.slide;
+    G.quad(
+      [...P(from, 0.06), 1.9],
+      [...P(to, 0.06), 1.9],
+      [...P(to, 0.06), 2.85],
+      [...P(from, 0.06), 2.85],
+      [...n, 0],
+      '#4a4d4e',
+    );
+    G.kind = 0;
+    for (let k = 0; k <= 13; k++) {
+      const s = from + ((to - from) * k) / 13;
+      box(s - 0.03, s + 0.03, 0.1, 0.09, 1.9, 2.85, '#3f4243');
+    }
+    box(from, to, 0.02, 0.24, 2.85, 3.25, CREAM);
+    BLOCKS.push([P(from), P(to)]);
+  }
+  // floor, ceiling and walls of the car park
+  const ys = [];
+  for (let y = -50; y < DRIVE_END; y += 1.5) ys.push(y);
+  ys.push(DRIVE_END - 0.05);
+  // the inner end: along the front wall in the south, along the long west wall in the north
+  const inner = (y) => Math.max(back(y), y < -42.2 ? 20.9 - (y + 50) * 1.18 : -100, y > 9.3 ? 20.9 + (y - 9.3) * 0.858 : -100);
+  for (let k = 0; k < ys.length - 1; k++) {
+    const [y, t] = [ys[k], ys[k + 1]],
+      [i, j] = [inner(y), inner(t)],
+      [o, p] = [eastOf(y) + 0.5, eastOf(t) + 0.5],
+      [g, h] = [deep(y), deep(t)];
+    B.quad([i, y, g], [o, y, g], [p, t, h], [j, t, h], [0, 0, 1], FLOOR);
+    B.quad([j, t, SLAB], [p - 0.5, t, SLAB], [o - 0.5, y, SLAB], [i, y, SLAB], [0, 0, -1], '#8f8a7e');
+    const l = Math.hypot(j - i, t - y);
+    B.quad([i, y, g], [j, t, h], [j, t, SLAB], [i, y, SLAB], [(t - y) / l, (i - j) / l, 0], WALL);
+  }
+  {
+    const y = DRIVE_END - 0.05,
+      [i, o, g] = [inner(y), eastOf(y), deep(y)];
+    B.quad([i, y, g], [o, y, g], [o, y, SLAB], [i, y, SLAB], [0, -1, 0], WALL);
+    // the wall across the end of the driveway, from the college to the low wall at the road
+    const e = kerbOf(y),
+      top = ground(o + 3, y + 0.6) + 0.5;
+    B.box((o + e) / 2, y + 0.12, g - 0.2, [1, 0], e - o + 0.3, 0.45, top - g + 0.2, CREAM);
+    B.box((o + e) / 2, y + 0.12, top, [1, 0], e - o + 0.4, 0.57, 0.07, '#cfc6ae');
+    BLOCKS.push([
+      [o, y + 0.12],
+      [e, y + 0.12],
+    ]);
+  }
+  for (let y = -40; y < 12; y += 6.2)
+    for (let x = inner(y) + 4.4; x < eastOf(y) - 3; x += 5.4) {
+      const g = deep(y);
+      B.box(x, y, g, [0.98, 0.17], 0.5, 0.5, SLAB - g, '#cfc9b8');
+      B.box(x, y, g, [0.98, 0.17], 0.53, 0.53, 0.8, '#3f7dbd');
+    }
+  // two-wheelers in the car park: they stand on its floor, the ground of the map above them is the canteen
+  for (let y = -44, s = 40; y < 9; y += 5.6, s++) {
+    const x = Math.min(eastOf(y - 0.5), eastOf(y + 1.8), eastOf(y + 4)) - 1.9;
+    if (x - inner(y) < 3) continue;
+    parkRow(scene, {
+      from: [x, y],
+      to: [x - 0.3, y + 3.6],
+      face: s % 3 ? 0.1 : 3.2,
+      skip: 0.15,
+      seed: s,
+      h: deep(y + 1.8) + b.y - rise(x, y + 1.8) + 0.02,
+    });
+  }
+  // low wall between the driveway and the main road, with a bed behind it
+  for (let y = -47; y < DRIVE_END - 1; y += 2) {
+    const t = y + 2,
+      u = [0.1772, 0.9842],
+      top = Math.max(ground(kerbOf(y) + 0.6, y), ground(kerbOf(t) + 0.6, t)) + 0.42,
+      low = Math.min(ground(kerbOf(y) - 0.9, y), ground(kerbOf(t) - 0.9, t)) - 0.2,
+      x = (kerbOf(y) + kerbOf(t)) / 2 - 0.14;
+    B.box(x, y + 1, low, u, 2.04, 0.5, top - low, CREAM);
+    B.box(x, y + 1, top, u, 2.04, 0.62, 0.07, '#cfc6ae');
+  }
+  // cars parked along that wall, nose to tail
+  const cars = [
+    ['hatch', -44.6, '#a9adb0'],
+    ['hatch', -39.4, '#8f9396'],
+    ['suv', -34.2, '#e9e9e6'],
+    ['suv', -29, '#dfe1df'],
+    ['hatch', -18.4, '#6b1a18'],
+    ['suv', -13.2, '#e9e9e6'],
+    ['hatch', -8, '#d8dad8'],
+    ['suv', -2.8, '#a9adb0'],
+    ['hatch', 2.4, '#5d1f1e'],
+    ['suv', 7.6, '#e9e9e6'],
+  ];
+  for (const kind of ['hatch', 'suv']) {
+    const list = cars.filter((c) => c[0] === kind),
+      g = KIND[kind](1).done(),
+      m = new THREE.InstancedMesh(g, material(), list.length),
+      d = new THREE.Object3D(),
+      iv = new Float32Array(list.length * 4);
+    list.forEach(([, y, c], i) => {
+      const x = kerbOf(y) - 1.5,
+        a = 1.3926;
+      d.position.set(x, 0.03, -y);
+      d.rotation.set(0, a, 0);
+      d.updateMatrix();
+      m.setMatrixAt(i, d.matrix);
+      m.setColorAt(i, new THREE.Color(c));
+      iv.set([(i * 3) % 8, 0.25 + 0.05 * (i % 4), i * 1.1, 0], i * 4);
+      for (const k of [-0.75, 0.75])
+        BLOCKS.push([
+          [x + k - 0.35, y - 2],
+          [x + k + 0.35, y + 2],
+        ]);
+    });
+    g.setAttribute('iv', new THREE.InstancedBufferAttribute(iv, 4));
+    m.castShadow = m.receiveShadow = true;
+    m.name = 'cars below architecture ' + kind;
+    m.userData.ground = true;
+    m.computeBoundingSphere();
+    scene.add(m);
+  }
+  BLOCKS.push([
+    [kerbOf(-47), -47],
+    [kerbOf(DRIVE_END), DRIVE_END],
+  ]);
+}

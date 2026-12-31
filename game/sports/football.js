@@ -234,7 +234,7 @@ export class Match{
   body(p,dt){if(p.dive)return;let dx=p.tx-p.x,dy=p.ty-p.y,d=hyp(dx,dy),v=Math.min(p.ts,Math.sqrt(2*3.2*d)+.05);if(p.hands&&p.hands.kind!=='catch')v=0;let wx=d>.02?dx/d*v:0,wy=d>.02?dy/d*v:0,A=5.6;const busy=p.act&&!p.act.done;if(busy&&p.exact){[wx,wy]=p.exact;const q=hyp(wx,wy),m=p.top*1.02;if(q>m){wx*=m/q;wy*=m/q}A=9}p.exact=null;
     // go round other people
     const o=this.own;for(const q of this.p){if(q===p)continue;const ex=p.x-q.x,ey=p.y-q.y,e=hyp(ex,ey),fight=(q===o||p===o)&&!this.dead,r=fight?.85:q.team===p.team?1.7:1.25;if(e<r&&e>.01){const k=(r-e)/r*(busy?.7:2.4);wx+=ex/e*k;wy+=ey/e*k;const c=wx*ex+wy*ey;if(c<0&&!busy){/* sidestep */const n=Math.sign(ex*wy-ey*wx)||1;wx+=-ey/e*n*k*.6;wy+=ex/e*n*k*.6}}}
-    const m=this.me;if(m){const lx=m.x+m.vx*.4,ly=m.y+m.vy*.4;for(const[X,Y,r,g]of[[m.x,m.y,1.6,3.4],[lx,ly,1.9,2]]){const ex=p.x-X,ey=p.y-Y,e=hyp(ex,ey);if(e<r&&e>.01){const k=(r-e)/r*g;wx+=ex/e*k;wy+=ey/e*k;const n=Math.sign(ex*wy-ey*wx)||1;if(v>.5){wx+=-ey/e*n*k*.7;wy+=ex/e*n*k*.7}}}}
+    const m=this.me;if(m&&!(this.dead?.taker===p&&this.dead.all>8)/* somebody stands at the ball: go to it all the same, or the match never goes on */){const lx=m.x+m.vx*.4,ly=m.y+m.vy*.4;for(const[X,Y,r,g]of[[m.x,m.y,1.6,3.4],[lx,ly,1.9,2]]){const ex=p.x-X,ey=p.y-Y,e=hyp(ex,ey);if(e<r&&e>.01){const k=(r-e)/r*g;wx+=ex/e*k;wy+=ey/e*k;const n=Math.sign(ex*wy-ey*wx)||1;if(v>.5){wx+=-ey/e*n*k*.7;wy+=ex/e*n*k*.7}}}}
     for(const[X,Y]of this.still){const ex=p.x-X,ey=p.y-Y,e=hyp(ex,ey);if(e<.95&&e>.01){wx+=ex/e*(.95-e)*5;wy+=ey/e*(.95-e)*5}}
     for(const s of[-1,1])for(const y of[-GW,GW]){const ex=p.x-s*HL,ey=p.y-y,e=hyp(ex,ey);if(e<.55&&e>.01){wx+=ex/e*(.55-e)*6;wy+=ey/e*(.55-e)*6}}
     const cur=hyp(p.vx,p.vy);let ax=wx-p.vx,ay=wy-p.vy;const q=hyp(ax,ay),lim=A*(hyp(wx,wy)<cur-.2?1.25:1)*dt;if(q>lim){ax*=lim/q;ay*=lim/q}p.vx+=ax;p.vy+=ay;const f=Math.min(1,dt*7);p.ax+=(ax/dt-p.ax)*f;p.ay+=(ay/dt-p.ay)*f;p.x+=p.vx*dt;p.y+=p.vy*dt;
@@ -363,7 +363,7 @@ function markings(ctx,fr,h){
   for(let i=-76;i<76;i++)for(let j=-48;j<48;j++){const q=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]];if(!q.every(([a,b])=>inn(a*st,b*st)))continue;const v=q.map(a=>vx(...a));if(Math.max(...v.map(a=>wa[a]))<.02)continue;wi.push(v[0],v[1],v[2],v[0],v[2],v[3])}
   const nt=texture(canvas(n,n,(q,w)=>{const d=q.createImageData(w,w);for(let i=0;i<w*w;i++){d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=clamp((N[i]-.25)*2)*255;d.data[i*4+3]=255}q.putImageData(d,0,0)}),false);
   const wm=new THREE.MeshStandardMaterial({color:'#a98458',roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-14});if(ctx.M?.soil?.map){wm.map=ctx.M.soil.map.clone();wm.map.repeat.set(1,1);wm.map.needsUpdate=true;wm.color.set('#b9b69a')}
-  wm.onBeforeCompile=s=>{s.uniforms.uN={value:nt};s.vertexShader='attribute float cov;varying float vCov;varying vec2 vN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCov=cov;vN=position.xz;');s.fragmentShader='uniform sampler2D uN;varying float vCov;varying vec2 vN;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat n1=texture2D(uN,vN*.31).r,n2=texture2D(uN,vN*1.7+.3).r;diffuseColor.a=smoothstep(.0,.42,vCov*1.25-n1*.62-n2*.3)*.9;diffuseColor.rgb*=.8+.35*n2;')};
+  wm.onBeforeCompile=s=>{s.uniforms.uN={value:nt};s.vertexShader='attribute float cov;varying float vCov;varying vec2 vN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCov=cov;vN=position.xz;');s.fragmentShader='uniform sampler2D uN;varying float vCov;varying vec2 vN;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat n1=texture2D(uN,vN*.31).r,n2=texture2D(uN,vN*1.7+.3).r;diffuseColor.a=smoothstep(.0,.75,vCov*1.25-n1*.62-n2*.3)*.85;diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.5)*vec3(1.55,1.4,1.15)*(.8+.35*n2);')};
   const w=new THREE.Mesh(flatGeo(wp,wi,{uv:[wu,2],cov:[wa,1]}),wm);w.receiveShadow=true;w.renderOrder=1;grp.add(w);return grp}
 
 // one goal: blue-green box of round tubes and a sagging net that gives way
@@ -426,13 +426,17 @@ export async function build(ctx){
   ctx.scene.add(kitBags([['bag',-2.6,A-.75,.5,'#2b3f66'],['bag',-2.05,A-.62,1.4,'#7b2326'],['bag',-1.35,A-.95,2.7,'#3b4148',1],['bag',-8.4,A-.6,-.3,'#4c6a43'],['bag',10.6,Z+.7,2.9,'#26282c'],['bag',11.3,Z+.62,3.4,'#8a5a1f'],['bottle',-3.1,A-.8,0,'#b9d6de'],['bottle',-.75,A-.7,1,'#c4dde3',1],['bottle',-1.75,A-1.15,0,'#4c86b8'],['bottle',10.1,Z+.95,.6,'#b9d6de'],['bottle',1.9,A-.55,2,'#dfe7e6']],fr,H));
   const spare=bm.clone();{const[X,Y]=fr.to(-3.7,A-.9);spare.position.set(X,H+R,-Y);spare.rotation.set(1,2,.4)}ctx.scene.add(spare,live);
   const spin=new THREE.Quaternion(),ax=V(),me={x:0,y:0,vx:0,vy:0,on:false};let left=0,half=0,goalsSeen=0;
-  const update=dt=>{dt=Math.min(dt,.05);
+  const update=dt=>{dt=Math.min(dt,.1);
     // the visitor, if he walks on the grass
     const M=ctx.me,[X,Y]=fr.un(M.x,M.y),on=M.mode!=='fly'&&Math.abs(X)<HL+6&&Math.abs(Y)<HW+4.6;if(on){const f=Math.min(1,dt*12),vx=me.on&&dt?(X-me.x)/dt:0,vy=me.on&&dt?(Y-me.y)/dt:0,ok=hyp(vx,vy)<14;me.vx+=((ok?vx:0)-me.vx)*f;me.vy+=((ok?vy:0)-me.vy)*f;me.x=X;me.y=Y;m.me=me}else m.me=null;me.on=on;m.wet=ctx.time()===3?1:0;
-    left+=dt;const b=m.b;let n=0;while(left>1e-4&&n++<4){const h=Math.min(left,1/60);m.step(h);left-=h;if(b.hitNet){goals[b.hitNet.s>0?1:0].hit(b.hitNet);b.hitNet=null}}
+    left+=dt;const b=m.b;let n=0;while(left>1e-4&&n++<7){const h=Math.min(left,1/60);m.step(h);left-=h;if(b.hitNet){goals[b.hitNet.s>0?1:0].hit(b.hitNet);b.hitNet=null}}
     const totalGoals=m.stat.goal[0]+m.stat.goal[1];if(totalGoals>goalsSeen){goalsSeen=totalGoals;/* only for somebody who stands near the pitch, not for somebody who runs past in a race */if(M.mode!=='fly'&&!window.__g?.room&&Math.hypot(Math.max(Math.abs(X)-HL,0),Math.max(Math.abs(Y)-HW,0))<30&&document.getElementById('bell')?.textContent!=='Stop race')dispatchEvent(new CustomEvent('campus',{detail:'football-goal'}))}
     view.update(dt);view.w(b.x,b.y,b.z,bm.position);
     {const w=hyp(b.sx,b.sy,b.sz);if(w>.05){const c=Math.cos(fr.a),s=Math.sin(fr.a),x=b.sx*c-b.sy*s,y=b.sx*s+b.sy*c;ax.set(x/w,b.sz/w,-y/w);spin.setFromAxisAngle(ax,w*dt);bm.quaternion.premultiply(spin)}}
     for(const g of goals)g.update(dt);if((half+=dt)>.03){crowd(half);half=0}};
+  // far away, or when nobody looks at it, the match is worked out in fewer pictures but with the same clock
+  let wait=0,nth=0;const way=V(),paced=dt=>{wait+=Math.min(dt,.05);const c=ctx.cam,p=c.position,x=fr.c[0]-p.x,z=-fr.c[1]-p.z,d=hyp(x,z),r=hyp(HL,HW)+4;let e=1;
+    if(d>50){e=d>90?3:2;c.getWorldDirection(way);const l=hyp(way.x,way.z)||1,a=Math.acos(clamp((way.x*x+way.z*z)/l/d,-1,1))-Math.asin(Math.min(1,r/d));if(Math.abs(way.y)<.5&&a>Math.atan(Math.tan(c.fov/114.6)*c.aspect)+.15)e=4}
+    if(++nth%e&&wait<.06)return;const t=wait;wait=0;update(t)};
   update(.001);goalsSeen=m.stat.goal[0]+m.stat.goal[1];crowd(.03);
-  return{c:fr.c,range:150,live,play:[sq.g,bm]/* the running match, hidden while somebody takes penalties */,update,m,view,goals,fr,fans}}
+  return{c:fr.c,range:150,live,play:[sq.g,bm]/* the running match, hidden while somebody takes penalties */,update:paced,m,view,goals,fr,fans}}

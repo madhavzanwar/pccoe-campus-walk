@@ -1,7 +1,7 @@
 // Things that stand on the wide ground: worn earth and dry grass, chalk lines, nets, stumps, chair, benches, bags, bottles, shoes, score boards.
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {ground,grassPatch} from '../look.js';
+import {ground,grassPatch,fewer} from '../look.js';
 import {RED} from '../campus.js';
 import {W as VW,VC,VA as VAng,cx,cy,NET} from './ground_volley.js';
 import {Y0} from './ground_move.js';
@@ -51,9 +51,12 @@ export class Kit{constructor(){this.l=[]}
   add(g,c,x=0,y=0,h=0,o={}){g=paint(g,c);if(o.rx)g.rotateX(o.rx);if(o.rz)g.rotateZ(o.rz);if(o.ry)g.rotateY(o.ry);g.translate(x,h,-y);this.l.push(g);return this}
   rod(a,b,r,c,seg=10){const d=V().subVectors(b,a),l=d.length(),g=paint(new THREE.CylinderGeometry(r,r,l,seg),c);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);this.l.push(g);return this}
   box(w,h,d,c,x,y,z,ry=0,o={}){return this.add(new THREE.BoxGeometry(w,h,d),c,x,y,z,{ry,...o})}
-  mesh(mat,shadow=true){let n=0;for(const g of this.l)n+=g.attributes.position.count;const p=new Float32Array(n*3),q=new Float32Array(n*3),c=new Float32Array(n*3);let o=0;for(const g of this.l){p.set(g.attributes.position.array,o);q.set(g.attributes.normal.array,o);c.set(g.attributes.color.array,o);o+=g.attributes.position.array.length}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(q,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));const m=new THREE.Mesh(g,mat);m.castShadow=shadow;m.receiveShadow=true;return m}}
+  mesh(mat,shadow=true){let n=0;for(const g of this.l)n+=g.attributes.position.count;const p=new Float32Array(n*3),q=new Float32Array(n*3),c=new Float32Array(n*3);let o=0;for(const g of this.l){p.set(g.attributes.position.array,o);q.set(g.attributes.normal.array,o);c.set(g.attributes.color.array,o);o+=g.attributes.position.array.length}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(q,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));const m=this.m=new THREE.Mesh(g,mat);m.castShadow=shadow;m.receiveShadow=true;return m}
+  // beyond 110 m: simple shapes, no shadow
+  far(ctx){let on=false,near,simple;ctx.near2?.push(()=>{const p=ctx.cam.position,f=Math.hypot(p.x-80,p.z+106,p.y)>110;if(f===on||!this.m)return;on=f;near||=this.m.geometry;this.m.geometry=f?simple||=fewer(near,.1):near;this.m.castShadow=!f})}}
 const meshTex=(n,col,w,bg)=>{const[c,g]=canvas(64,64);if(bg){g.fillStyle=bg;g.fillRect(0,0,64,64)}g.strokeStyle=col;g.lineWidth=w;const s=64/n;for(let i=0;i<=n;i++){g.beginPath();g.moveTo(i*s,0);g.lineTo(i*s,64);g.moveTo(0,i*s);g.lineTo(64,i*s);g.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=16;return t};
 export function volleyNet(ctx,group,kit,solids){
+  kit.far(ctx);
   // net 9.5 m long, 1 m tall with a small sag
   const L=9.5,seg=40,mk=(h0,h1,rep)=>{const p=[],u=[],ix=[];for(let i=0;i<=seg;i++){const s=(i/seg-.5)*L,sag=.035*Math.cos(s/L*Math.PI);for(const[h,v]of[[h0,0],[h1,1]]){const q=VW(0,s,h-sag);p.push(q.x,q.y,q.z);u.push(i/seg*L*rep,v*(h1-h0)*rep)}if(i<seg){const k=i*2;ix.push(k,k+2,k+3,k,k+3,k+1)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();return g};
   const m=new THREE.Mesh(mk(NET-1,NET-.05,2.5),new THREE.MeshStandardMaterial({map:meshTex(4,'rgba(26,27,30,1)',2.2),transparent:true,side:THREE.DoubleSide,depthWrite:false,roughness:.9}));m.renderOrder=3;group.add(m);

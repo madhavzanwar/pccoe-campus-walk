@@ -7,10 +7,10 @@ const free=n=>{let f=0;const x=me.x,y=me.y;for(let i=0;i<12;i++){me.x=x;me.y=y;f
 const sum=()=>ok('coins = earned - spent, never below 0',bag.coins>=0&&bag.coins===bag.earned-bag.spent,bag.coins);
 view({x:me.x,y:me.y,m:'walk',t:0,q:2});await wait();
 ok('starts at Gate 3',Math.hypot(me.x-26,me.y+199.5)<30,Math.round(me.x),Math.round(me.y));ok('about 150 coins',bag.coins>=150&&bag.coins<=175,bag.coins);free('start');
-// Xerox shop
-const xerox=spot('Talk to the shop owner');[me.x,me.y]=G.ctx.shopAt(-.6,-1.5);await step(2);let c=bag.coins;G.startMatch(xerox);await sleep(80);
+// general store
+const store=spot('Talk to the shopkeeper');[me.x,me.y]=G.ctx.shopAt(0,-1.7);await step(2);let c=bag.coins;G.startMatch(store);await sleep(80);
 ok('ID card bought',press('#talk','ID card'),bag.coins-c);for(let i=0;i<4&&T.talking();i++){document.querySelector('#talk button')?.click()}await wait(4);T.close();if(G.match)G.endMatch();ok('has ID card, 50 coins',bag.id,bag.coins-c);
-c=bag.coins;G.startMatch(xerox);await sleep(80);press('#talk','helmet');await sleep(20);for(let i=0;i<3&&T.talking();i++)document.querySelector('#talk button')?.click();T.close();if(G.match)G.endMatch();await wait();ok('has helmet, 40 coins',bag.helmet,bag.coins-c);sum();free('shop');
+c=bag.coins;G.startMatch(store);await sleep(80);press('#talk','helmet');await sleep(20);for(let i=0;i<3&&T.talking();i++)document.querySelector('#talk button')?.click();T.close();if(G.match)G.endMatch();await wait();ok('has helmet, 40 coins',bag.helmet,bag.coins-c);sum();free('shop');
 // ride in through the gate
 const g=G.ctx.gates.find(q=>q.name==='Gate 3');G.mode('walk');[me.x,me.y]=g.P(0,-9);await step(3);[me.x,me.y]=g.P(0,-2.2);await wait(.5);for(let i=0;i<4&&T.talking();i++){(btn('#talk','Yes')||document.querySelector('#talk button'))?.click();await sleep(20)}T.close();
 if(me.mode!=='ride')G.mode('ride');for(let i=0;i<60;i++)G.move(g.v[0]*.2,g.v[1]*.2);ok('rides in through Gate 3',g.so(me.x,me.y)[1]>1,me.mode);G.mode('walk');G.mode('walk');free('inside');

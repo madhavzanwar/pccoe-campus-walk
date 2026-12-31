@@ -102,7 +102,7 @@ const step=(a,x,y,v,dt)=>{const dx=x-a.x,dy=y-a.y,d=hypot(dx,dy),s=min(d,v*dt);i
 
 export async function build(ctx){const all=[vlogger(ctx),teacher(ctx),messman(ctx)];
   const M={always:true,c:[0,0],update(dt){for(const p of all)try{p.update(dt)}catch(e){if(!p.bad)console.error(p.bad=e)}},people:all};if(typeof window!=='undefined')window.__funPeople=all;return M}
-const far=(ctx,x,y)=>hypot(ctx.cam.position.x-x,-ctx.cam.position.z-y,ctx.cam.position.y),hudOff=()=>document.getElementById('hud').hidden||document.getElementById('hud').classList.contains('match');
+const far=(ctx,x,y)=>hypot(ctx.cam.position.x-x,-ctx.cam.position.z-y,ctx.cam.position.y),hudOff=()=>document.getElementById('hud').hidden||!document.getElementById('cap').hidden/* the guided tour flies over */||document.getElementById('hud').classList.contains('match');
 
 // ---------- 1. the vlogger. s = metres beside the hostel door, o = metres out from the wall
 function vlogger(ctx){const{scene,PP,me,side}=ctx,W=side('boys',0),spot=s=>W.P(.5,s,7.9),A=4.6,B=8.2;const[x,y]=spot(A);
@@ -120,7 +120,7 @@ function vlogger(ctx){const{scene,PP,me,side}=ctx,W=side('boys',0),spot=s=>W.P(.
   const b=document.createElement('button');b.type='button';b.className='go';b.id='vlogbtn';b.textContent='Talk to the vlogger (E)';b.hidden=true;b.style.cssText='position:fixed;left:50%;bottom:calc(134px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;width:auto;min-height:46px';document.body.append(b);
   let s=A,go=B,rest=1,n=0,say=1.5,lv=0,near=false,offered=false,dance=0,t=0,d=99,vis=false;const line=(w,k=4.5)=>{bubble(()=>{const u=P.up();u[2]+=.56;return u},w,k,'vlogger');say=k+1.4};
   const open=()=>{if(!offered||b.hidden||talking())return;b.hidden=true;offered='done';ask({name:VLOG_TALK.name,text:VLOG_TALK.text,options:VLOG_TALK.options.map(([w,r],i)=>({t:w,go(){if(i===1)dance=6;line(r,6);dispatchEvent(new CustomEvent('campus',{detail:'vlogger'}))}}))})};
-  b.onclick=()=>{open();ctx.cv.focus()};addEventListener('keydown',e=>{if(e.code==='KeyE'&&!b.hidden&&!talking()){e.stopImmediatePropagation();open()}},true);
+  b.onclick=()=>{open();ctx.cv.focus()};addEventListener('keydown',e=>{if(e.code==='KeyE'&&!b.hidden&&!talking()&&!document.querySelector('dialog[open]')){e.stopImmediatePropagation();open()}},true);
   return{id:'vlogger',P,update(dt){const D=far(ctx,a.x,a.y);vis=me.x<600&&D<70;if(P.g.visible!==vis){P.g.visible=vis;t=1;/* place hat, head and hands at once, not one moment later */if(!vis){hush('vlogger');b.hidden=true}}if(!vis)return;t+=dt;if(t<(D<25?.03:.1))return;dt=min(t,.25);t=0;n+=dt;
      d=me.mode==='fly'?99:hypot(me.x-a.x,me.y-a.y);const was=near;near=d<(near?3.8:3);if(near&&!was&&offered!=='done'&&!hudOff()){line(pick(VLOG_NEAR),4);offered=true}if(d>12)offered=false;b.hidden=!(near&&offered===true&&!talking()&&!hudOff());
      let v=0;if(dance>0){dance-=dt;a.f=turn(a.f,atan2(me.y-a.y,me.x-a.x),dt*5)}else if(near)a.f=turn(a.f,atan2(me.y-a.y,me.x-a.x),dt*4);else if(rest>0){rest-=dt;a.f+=dt*.55*(go>s?1:-1)}else{const q=spot(go);v=step(a,q[0],q[1],.75,dt);s+=(go-s)*min(1,dt);if(hypot(q[0]-a.x,q[1]-a.y)<.12){go=go===B?A:B;rest=2.5+Math.random()*2.5}}

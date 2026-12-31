@@ -16,13 +16,13 @@ export function peerPipe(first,{peer,caller,ticket,onReady}){
       if(q.r===received+1){received=q.r;p.got(q.m)}raw(c,JSON.stringify({a:received}));return}
     p.got(d)};
   const bind=q=>{const old=c;c=q;attempt=null;clear();waiting=false;
-    let f=null;try{f=q.peerConnection.createDataChannel('fast',{negotiated:true,id:101,ordered:false,maxRetransmits:0});f.onmessage=e=>{if(c===q&&typeof e.data==='string')p.got(e.data)}}catch{}
+    let f=null;try{f=q.peerConnection.createDataChannel('fast',{negotiated:true,id:101,ordered:false,maxRetransmits:0});f.onmessage=e=>{if(c===q&&!dead&&typeof e.data==='string')p.got(e.data)}}catch{}
     fast=f;q.on('data',d=>{if(c===q&&!dead)data(d)});
     const lost=()=>{if(c===q&&!dead)wait()};q.on('close',lost);q.on('error',lost);q.on('iceStateChanged',s=>{if(s==='failed'||s==='closed')lost()});
     if(old!==q)old?.close();flush();if(enabled)p.status(false)};
   const prove=q=>{let done=false;const timer=setTimeout(()=>{if(done)return;done=true;q.off('data',check);q.close();if(attempt===q){attempt=null;schedule()}},4000);
     const check=d=>{if(done||dead||typeof d!=='string'||d.length>200)return;let v;try{v=JSON.parse(d)}catch{return}
-      if(v.proof!==other)return;done=true;clearTimeout(timer);q.off('data',check);bind(q)};
+      if(v?.proof!==other)return;done=true;clearTimeout(timer);q.off('data',check);bind(q)};
     q.on('data',check);raw(q,JSON.stringify({proof:ticket}))};
   const schedule=()=>{clearTimeout(retryTimer);if(!dead&&waiting&&caller)retryTimer=setTimeout(connect,1000)};
   const connect=()=>{if(dead||!waiting||attempt)return;if(peer.disconnected||peer.destroyed)return schedule();

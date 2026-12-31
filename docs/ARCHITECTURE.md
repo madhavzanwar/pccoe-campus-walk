@@ -7,7 +7,16 @@ Plain JavaScript (ES modules) with Three.js 0.180. No build step: the folder `ga
 |---|---|
 | `game/index.html` | The page, the import map and styles |
 | `game/game.js` | Main loop, walking, scooter, drone, doors, loading of all modules |
-| `game/campus.js`, `details.js`, `places.js`, `signs.js` | Buildings, rooms, small things outdoors |
+| `game/boot.js` | Tells the player when the game cannot load. A normal script without imports, so it works when no module does |
+| `game/input.js` | Keyboard, mouse, locked mouse, touch and gamepad. A gamepad button sends the same key events as the keyboard |
+| `game/campus.js`, `details.js`, `places.js`, `signs.js` | Campus plan, rooms, small things outdoors |
+| `game/bld/` | One file for each building, and files for what lies behind or below it: `academic_back.js`, `boys_back.js`, `central_below.js`, `mech_back.js` with `mech_walk.js`, `mech_shade.js` and `mech_workshop.js` |
+| `game/build.js`, `kit.js`, `lay.js` | Tools to draw walls, windows, boxes and strips |
+| `game/land.js`, `land_grid.js` | Height of the ground |
+| `game/near.js`, `game/near/` | Shops, houses and roadsides right beside the campus, one file for each side |
+| `game/floor.js`, `gates.js`, `street.js`, `trees.js`, `hood.js` | Paving and roads, gates and campus wall, footpath outside, trees, houses around the campus |
+| `game/pots.js` | Potted plants and nets, drawn many times from one shape |
+| `game/look.js` | Shaders for windows, paint and ground, the sky, the colour grade |
 | `game/canteen.js`, `girlscanteen.js`, `studio.js`, `parking.js`, `openpark.js`, `railway.js`, `talav*.js` | One place each |
 | `game/athlete.js`, `bump.js` | People who move; nobody walks through them |
 | `game/sports/` | Badminton, table tennis, carrom, football and other ground games |
@@ -21,6 +30,68 @@ Plain JavaScript (ES modules) with Three.js 0.180. No build step: the folder `ga
 - Metres: `x` = east, `y` = north, centre = 18.6528 N, 73.7621 E.
 - In Three.js a map point is `(x, height, -y)`. A heading `f` is a map angle (0 = east, PI/2 = north).
 - Rooms are built far away, at map x of about 1200. A room in `ROOMS` (`details.js`) has centre `c`, width `w`, depth `d` (keep it under 80), height `h` and a group `g` that is hidden when nobody is inside.
+
+## Ground height
+- All code works as if the ground was flat: height 0 is the ground at that place. This holds for walking, collisions, games and people.
+- `rise(x,y)` in `land.js` gives the real height. The graphics card adds it to every point, so people, trees and cars always stand on the ground. The camera goes up by the same amount for the picture only.
+- `rise` is made in steps. Each step takes the height of the step before and changes it in one part of the map:
+
+| Function in `land.js` | What it makes |
+|---|---|
+| `land` | The smooth slopes, from `land_grid.js`. `tools/make_land.mjs` makes that file from the open height data in `tools/heights.json` and the heights in `KNOWN`, which come from photos. The lake is level |
+| `terrace` | Added to `land`: walls, steps and driveways between the gates and the Academic Building |
+| `drive` | Gate 4 and the front of the boys hostel on one level. The road drops behind the gate |
+| `court` | The level, low ground around and below the sports complex |
+| `field` | The level sports ground below the main road |
+
+- All these functions exist twice, in JavaScript and in `GLSL`. Change both. `npm run check` compares them.
+- They are made of soft steps, `sm(from, to, x)`. A short distance from `from` to `to` is a wall, a long one is a slope. Each function returns at once outside its own box, so it must fade out before the edge of the box.
+- The walls you see at such a step are drawn in `floor.js`. They must stand where the step is.
+- `dip`, `eastOf` and `kerbOf` give the shape of the driveway beside the Architecture college. `terrace` uses them.
+- `underTerraces()` puts the open land under the paving. It follows `land` only, so it never comes through a terrace.
+- The GLSL copies of `drive`, `court` and `field` are `landDrive`, `landCourt` and `landLow`. The walls and rails that belong to them are in `fieldWall` in `floor.js`.
+- The level of each building is the ground at its door: `DOOR` in `campus.js`. Things that hang on a building but are built in another file go through `attach(batch)` or `attachMesh(mesh)` from `campus.js`, so they stay on its level.
+- `drapeAll()` cuts long walls, rails and wires so that they follow the ground. It runs once at the end of loading and leaves out what `settle()` has put on one level.
+- Rooms stand far in the east (x 1200), where the land is flat.
+- A building must not bend with the ground. `settle()` puts it on the level of its main door, and `buildCampus` adds a plinth where the ground is lower.
+- `bend()` cuts big flat faces into tiles so that they follow the ground. Call it for every new batch of paving or lines.
+- A light has no points, so add `rise(x,y)` to its height yourself.
+
+## Around the campus
+`near.js` draws what stands right beside the campus, one file for each side in `near/`. Each file exports:
+- `AREA`: a map shape. `hood.js` leaves out the houses of the open map in it, so the file must draw all of them. `npm run build-check` lists those that nobody draws. `wires.js` and `life.js` have no `AREA`.
+- `build(kit)`: draws the side. The comment above `buildNear` in `near.js` lists the kit.
+
+Roads come from `around.json`. The fifth value of a road is its width in metres. Without it `wide(road)` in `hood.js` takes the width of the road class. Always ask `wide()`.
+
+What the kit does with heights:
+- Things drawn directly follow the ground, point by point. This is right for kerbs, walls and parked scooters.
+- `level(at, fn)` puts all that `fn` draws on one level, the ground at `at`. `house()` does this for a whole house and adds a foot below the walls.
+- All paint of a side becomes one mesh, all glass one mesh, all signs one picture. More houses cost triangles, but no draw calls.
+
+`hood.js` draws the houses further away, by rules and not one by one.
+
+## Buildings
+Each file in `game/bld/` has two exports:
+- `export default {id, name, sure, p, o, per}`: `p` is the outline, `o` holds options for all walls, `per` options for one wall.
+- `export function more(kit)`: everything that `building()` cannot draw, such as porches, names and roof things. `kit.edge(i)` gives a wall, `kit.b` takes painted boxes and `kit.G` takes glass.
+
+More fields of the default export:
+- `noPlinth: [0, 2]`: these walls get no plinth, because the ground floor is open there.
+- `under(x, y, h)`: true where people can walk below the building. `h` is the height above the ground.
+- `lift`: metres between the ground and the first floor of a building on posts.
+
+`buildCampus` puts every mesh that `more` adds to the scene on the level of the building. Set `mesh.userData.ground = true` for a mesh that must stay on the ground, such as paving or a drain. Meshes with the name `vehicles` stay on the ground too.
+
+### Open car park below a building
+Examples: `boys.js` with `boys_back.js`, `central.js` with `central_below.js`, `sports.js` with `parking.js`.
+1. Shape the ground in `land.js`, in both copies, so that the car park lies on the level of the ground beside it.
+2. Leave the wall open: `gap` in `per`, or `lift`. Add the wall to `noPlinth`.
+3. Say where people can walk with `under`. In `sports.js` the parking module sets it.
+4. Push posts and closed walls into `INSIDE`.
+5. Set `userData.ground` for floor marks. Place vehicles with `parkRow`.
+
+`buildCampus` makes one painted mesh and one glass mesh for each building. Window frames, bars and rooms behind the glass are drawn by a shader and cost no triangles. `GLASS` in `build.js` lists the kinds. `reseed(n)` starts the random numbers again, so a change in one part does not move the trees and cars of the next part.
 
 ## Modules
 `game.js` calls `build(ctx)` of each module. It returns `null` or an object:
@@ -63,17 +134,22 @@ A row of parked two-wheelers: `parkRow` in `vehicles.js`.
 - A new campus fact goes in [FACTS.md](FACTS.md), marked SEEN (with the source) or GUESS.
 
 ## Tests
-Without a browser (Node):
+The tools need `npm install` once. [AGENTS.md](../AGENTS.md) lists all of them.
 ```sh
-node tools/quiz_test.mjs
-node tools/money_test.mjs
-node tools/balance.mjs
-node tools/carrom_test.mjs 20
-node tools/badminton_net_test.mjs
+npm run check    # syntax and wrong imports, 1 second
+npm run build-check    # builds the campus in node and looks for mistakes, 10 seconds
+npm test         # check and all tests that need no browser
+npm run walls    # needs Chrome. A robot walks around: wentInside must be 0
+npm run shot -- '["gate2","green"]'    # needs Chrome. Pictures and page errors
+node tools/routes.mjs    # ways and places of people, vehicles, coins and tasks: nothing in a wall, nothing cut off
+npm run screens  # needs Chrome. Start page, buttons and dialogs at many screen sizes
 ```
-In a browser (needs Python with Playwright, Chrome or Chromium, and `npm i three@0.180.0 n8ao@2.1.2`; set `CHROME` to the browser's path if Playwright has none of its own):
+- `build-check` puts a small canvas in the place of the browser and builds in the order of `game.js`. It does not build what `game.js` makes itself and the modules with `build(ctx)`.
+- `npm run preload` brings the list of modules in `game/index.html` up to date. Run it after you add or remove a file that the start page loads. `check` says when it is needed.
+- `shot` changes the copy of `game.js` that its own browser gets: shaders are prepared once at the end, and `--fast` leaves out late modules. If the lines it looks for change, it says so and loads in the normal way.
+
+Longer browser tests need Python with Playwright. Set `CHROME` to the browser's path if Playwright has none of its own:
 ```sh
-python3 tools/shot.py '["start",{"js":"@robot.js"}]'    # walls: wentInside must be 0
 python3 tools/rig.py . /tmp/out tools/long_test.js      # a long day of play: must end with WRONG: 0
 ```
 Other files in `tools/` test one place each; the first lines say how.

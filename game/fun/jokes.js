@@ -2,6 +2,7 @@
 // Map metres: x = east, y = north. THE WORDS are in the lists below, change them freely.
 import {ask,bubble,talking} from './talk.js';
 import {el} from '../ui/store.js';
+import {behind} from '../bld/academic_back.js';
 // ---------- words ----------
 const FIVE={wait:'5 minutes, bhaiya',again:'Fresh 5 minutes, sir.',done:'Your food is here. It was worth 10 minutes.',skip:'Skip the wait'};
 const SHH='SHHHHH!';
@@ -20,6 +21,7 @@ const BORROW=['Bro, give your charger. Five minutes only.','Bro, that shirt. I h
 const BORROW_YES=['OK, take it','No bro'],BORROW_SAY=['You are a real friend. I will return it in the next life.','Wow. After all I took from you.'];
 const UNCLE=['In my time this lake was uphill both ways.','Walk slowly. The fish are watching.'];
 const REPORT={name:'Report card',end:'Overall: excellent student.'};
+const SMELL='Phew, what a smell! All the drain pipes come down here.';
 //LISTS
 // ---------- end of the words ----------
 
@@ -34,6 +36,7 @@ export async function build(ctx){
   const made=new Set(),sound=(k,make,g=.9)=>{const f=ctx.sfx;if(!f)return;if(!made.has(k)){made.add(k);f.add(k,make)}f.play(k,{x:me.x,y:me.y,g,ref:9})},wave=(s,fn)=>sr=>{const a=new Float32Array(s*sr|0);for(let i=0;i<a.length;i++)a[i]=fn(i/sr);return a};
   // true once when you come to a place; again only after you have gone away
   const arrive=(where,fn)=>{let was=false;tick.push(()=>{const is=where();if(is&&!was&&quiet()){was=true;fn()}else if(!is)was=false})};
+  let smelt=false;arrive(()=>!smelt&&outside()&&behind(me.x,me.y),()=>{smelt=true;say(SMELL,4)});
   // paid and counted already when ordered, so nothing can be lost: this is only the waiting
   let timer=null;addEventListener('ordered',e=>{if(e.detail.label!=='Food counter'||timer)return;
     const text=el('div',{}),skip=el('button',{type:'button'},FIVE.skip),card=el('div',{id:'fivemin',role:'status'},text,skip);/* at the bottom, or in the bottom right corner on a wide screen, so that the counter title and prices stay free */card.style.cssText=(innerWidth<760?'left:50%;transform:translateX(-50%);white-space:nowrap;':'right:12px;')+'position:fixed;bottom:12px;z-index:50;background:#f6f6f1;color:#16202e;border-radius:14px;padding:12px 18px;text-align:center;font:700 18px/1.5 Inter,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35);pointer-events:auto';document.body.append(card);
@@ -64,7 +67,7 @@ export async function build(ctx){
     // fast before, much slower now, and something solid right in front
     if(was==null||was<6||v>was*.7||hit>0||!quiet()||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const s=Math.sign(me.v||1);
     if(![.6,1.1,1.6].some(d=>G().within(me.x-sin(me.yaw)*d*s,me.y+cos(me.yaw)*d*s,1.2)))return;hit=20;
-    const fov=cam.fov,to=k=>{cam.fov=k;cam.updateProjectionMatrix()};[.75,.56,.4].forEach((k,i)=>setTimeout(()=>{to(fov*k);sound('dhoom'+i,wave(.45,t=>.8*sin(6.283*(90-15*i)*t*(1-t*.6))*Math.exp(-t*7)),1)},i*330));setTimeout(()=>to(fov),1600)});
+    const to=k=>{/* zoom, not fov: a game or the photo mode that starts meanwhile keeps its own fov */const f=cam.fov/114.6;cam.zoom=k===1?1:Math.tan(f)/Math.tan(f*k);cam.updateProjectionMatrix()};[.75,.56,.4].forEach((k,i)=>setTimeout(()=>{to(k);sound('dhoom'+i,wave(.45,t=>.8*sin(6.283*(90-15*i)*t*(1-t*.6))*Math.exp(-t*7)),1)},i*330));setTimeout(()=>to(1),1600)});
   // real numbers of this visit
   const seen=new Set();let metres=0,samosas=0,bites=0,paid=0,got=0,px=me.x,py=me.y;
   addEventListener('money',({detail:d})=>{if(d.n>0)got+=d.n;else paid-=d.n;if(d.w==='Samosa')samosas++;if(/bite|bit /i.test(d.w))bites++});

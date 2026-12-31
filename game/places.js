@@ -2,6 +2,7 @@
 // Map units are metres: x = east, y = north. In 3D: (x, height, -y).
 import {side} from './details.js';
 import {bubble} from './fun/talk.js';
+import {rise} from './land.js';
 import * as THREE from 'three';
 import {Batch,inside} from './build.js';
 import {ROAD,BOUND} from './campus.js';
@@ -15,7 +16,8 @@ let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const Q=ROAD.main.filter(p=>p[1]>-61&&p[1]<41),R=(d,o)=>{for(let i=0;i<Q.length-1;i++){const a=Q[i],b=Q[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l];if(d<=l||i===Q.length-2)return{p:[a[0]+u[0]*d+u[1]*o,a[1]+u[1]*d-u[0]*o],u,n:[u[1],-u[0]]};d-=l}};
 // [from, to, kind]. x = benches in pairs, face to face, one end at the road. l = two rows that look at each other. Free between them: ways to the lawn, the zebra crossing and the main door.
 const PARTS=[[12.6,19.4,'x'],[22.4,33.8,'l'],[36.6,46.4,'x'],[47.8,57.2,'l'],[59.4,64.6,'x'],[72.8,82.8,'x'],[84.6,92.6,'l']];
-const RED='#b3202a',STEEL='#aeb4b8',COL=[RED,RED,STEEL,RED,RED,RED,STEEL];
+// yellow-brown, green-blue and dark red benches side by side (college's own video, July 2026)
+const RED='#a3222a',WOOD='#d08f2c',TEAL='#1f8a83',STEEL='#aeb4b8',COL=[WOOD,RED,TEAL,WOOD,RED,WOOD,STEEL];
 export const BENCHES=[],SHADE=[];
 for(const[a,b,k]of PARTS){if(k==='x'){const n=Math.floor((b-a+.1)/2.36),s=(b-a)/n;for(let i=0;i<n;i++)for(const e of[-1,1]){const q=R(a+s*(i+.5)+e*.82,5.95);BENCHES.push({p:q.p,u:e>0?q.n:[-q.n[0],-q.n[1]]})}}
  else{const n=Math.floor((b-a)/1.92),s=(b-a)/n;for(let i=0;i<n;i++)for(const e of[-1,1]){const q=R(a+s*(i+.5),e<0?5.22:7.35);BENCHES.push({p:q.p,u:e<0?[q.u[0],q.u[1]]:[-q.u[0],-q.u[1]]})}}
@@ -40,8 +42,10 @@ export const BIKES=[];for(const[a,b]of RUNS)for(let s=a+.42;s<b;s+=.84)if(rnd()>
 SCOOTS.push(...BIKES); // game.js draws them with all the other parked scooters
 
 // one metal bench like the ones on campus: flat bars, arm rests, all in one colour. u = along the seat, the back is on its left. archfront.js uses it too
-export const bench=(B,solids,{p,u,c})=>{const v=[-u[1],u[0]],P=(s,t)=>[p[0]+u[0]*s+v[0]*t,p[1]+u[1]*s+v[1]*t];for(let k=0;k<5;k++)B.box(...P(0,-.23+k*.1),.425-(k===4?.012:0),u,1.6,.075,.025,c);for(let k=0;k<4;k++)B.box(...P(0,.265+k*.03),.53+k*.115,u,1.6,.022,.085,c);
-    for(const s of[-.81,.81]){B.box(...P(s,-.23),0,u,.035,.045,.64,STEEL);B.box(...P(s,.25),0,u,.035,.05,.64,STEEL);B.box(...P(s,.33),.62,u,.035,.05,.33,c);B.box(...P(s,.02),.625,u,.05,.56,.03,c);B.box(...P(s,.01),.39,u,.035,.46,.035,c)}
+// Only the faces that can be seen are drawn: t top, f and k the two long sides, e both ends
+export const bench=(B,solids,{p,u,c})=>{const v=[-u[1],u[0]],P=(s,t)=>[p[0]+u[0]*s+v[0]*t,p[1]+u[1]*s+v[1]*t],bar=(s,t,h,l,d,H,c,show)=>{const Q=(a,b,z)=>[...P(s+a*l/2,t+b*d/2),h+z*H];if(show.includes('t'))B.quad(Q(-1,-1,1),Q(1,-1,1),Q(1,1,1),Q(-1,1,1),[0,0,1],c);if(show.includes('f'))B.quad(Q(-1,-1,0),Q(1,-1,0),Q(1,-1,1),Q(-1,-1,1),[-v[0],-v[1],0],c);if(show.includes('k'))B.quad(Q(-1,1,0),Q(1,1,0),Q(1,1,1),Q(-1,1,1),[v[0],v[1],0],c);if(show.includes('e'))for(const e of[-1,1])B.quad(Q(e,-1,0),Q(e,1,0),Q(e,1,1),Q(e,-1,1),[u[0]*e,u[1]*e,0],c)};
+    for(let k=0;k<5;k++)bar(0,-.23+k*.1,.425-(k===4?.012:0),1.6,.075,.025,c,k===0?'tf':k===4?'tk':'t');for(let k=0;k<4;k++)bar(0,.265+k*.03,.53+k*.115,1.6,.022,.085,c,'tfk');
+    for(const s of[-.81,.81]){bar(s,-.23,0,.035,.045,.64,STEEL,'fke');bar(s,.25,0,.035,.05,.64,STEEL,'fke');bar(s,.33,.62,.035,.05,.33,c,'tfke');bar(s,.02,.625,.05,.56,.03,c,'tfke');bar(s,.01,.39,.035,.46,.035,c,'e')}
     solids.push([P(-.7,.02),P(.7,.02)])};
 export const benchPaint=std=>std({roughness:.5,metalness:.05,side:THREE.DoubleSide}),benchColour=i=>COL[i%7];
 // flower pot with long leaves
@@ -86,7 +90,7 @@ export function build(ctx){const{scene,M,std,solids,PP}=ctx;
   {const q=W(DRAIN.to+.95,MID);D.box(...q,0,wu,1.6,WIDE+.5,.06,'#a8a294');D.cyl(...q,.06,.46,.012,'#4a4440',24);D.cyl(...q,.072,.37,.006,'#5b534c',24)}
   // rubbish on the ground: cups, wrappers, crushed bottles
   for(let i=0;i<34;i++){const q=W(DRAIN.from+rnd()*L,i%2?.2+rnd()*2.6:DRAIN.in-.3+rnd()*(WIDE+.6)),a=rnd()*6.3,u=[Math.cos(a),Math.sin(a)];if(i%3)D.box(...q,.08,u,.1+rnd()*.07,.07,.012,['#d8d8d2','#b8432f','#d9a52a','#3d6ea5'][i%4]);else D.box(...q,.08,u,.19,.055,.05,i%2?'#a9c4c9':'#7fa58a')}
-  leaves(scene,L);
+  leaves(ctx,L);
   // compound wall: rain streaks, damp and moss, and three wires on leaning iron posts
   {const w=1024,h=256,c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),X=(x,f)=>{f(x);f(x-w);f(x+w)};
    for(let i=0;i<150;i++){const x=rnd()*w,l=30+Math.pow(rnd(),2)*190,b=2+rnd()*9,k=.1+rnd()*.26;X(x,x=>{const g=q.createLinearGradient(0,0,0,l);g.addColorStop(0,`rgba(38,36,28,${k})`);g.addColorStop(1,'rgba(38,36,28,0)');q.fillStyle=g;q.fillRect(x,0,b,l)})}
@@ -94,8 +98,8 @@ export function build(ctx){const{scene,M,std,solids,PP}=ctx;
    for(let i=0;i<260;i++){const x=rnd()*w,y=rnd()*14;X(x,x=>{q.fillStyle=`rgba(58,72,28,${.2+rnd()*.3})`;q.beginPath();q.ellipse(x,y,4+rnd()*12,2+rnd()*5,0,0,6.3);q.fill()})}
    const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const G=new THREE.BufferGeometry(),a=DRAIN.from-9,b=wl-1,P=[[a,.03],[b,.03],[b,2],[a,2]];G.setAttribute('position',new THREE.Float32BufferAttribute(P.flatMap(([s,z])=>{const p=W(s,.128);return[p[0],z,-p[1]]}),3));G.setAttribute('normal',new THREE.Float32BufferAttribute(P.flatMap(()=>[wn[0],0,-wn[1]]),3));G.setAttribute('uv',new THREE.Float32BufferAttribute([a/12,0,b/12,0,b/12,1,a/12,1],2));G.setIndex([0,1,2,0,2,3]);
    const m=new THREE.Mesh(G,new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:1,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));m.receiveShadow=true;m.renderOrder=4;m.name='wall moss';scene.add(m);
-   const I=new Batch(),n=Math.round((b-a)/3),st=(b-a)/n,at=(s,k)=>{const p=W(s,.02-k*.24);return[...p,2.08+k*.5]};for(let i=0;i<=n;i++)for(let k=0;k<6;k++){const p=at(a+i*st,k/6+.08);I.box(p[0],p[1],p[2]-.05,wu,.04,.04,.1,i%4?'#6d5a4a':'#7f8487')}
-   for(const k of[.25,.6,.95])for(let i=0;i<n;i++){const s=a+(i+.5)*st,p=at(s,k),d=.012;I.box(p[0],p[1],p[2]-d/2,wu,st,d,d,'#73706a',true);for(let j=-3;j<=3;j++){const e=W(s+j*.4,.02-k*.24);I.box(e[0],e[1],p[2]-.022,wu,.01,.05,.045,'#73706a')}}
+   const I=new Batch(),n=Math.round((b-a)/3),st=(b-a)/n,at=(s,k)=>{const p=W(s,.02-k*.24);return[...p,2.08+k*.5]};for(let i=0;i<=n;i++){const s=a+i*st,A=at(s-.02,-.04),D=at(s+.02,-.04),e=at(s-.02,1.02),f=at(s+.02,1.02),c=i%4?'#6d5a4a':'#7f8487',o=q=>[q[0]-wn[0]*.04,q[1]-wn[1]*.04,q[2]];I.quad(A,D,f,e,[wn[0],wn[1],.3],c);I.quad(A,o(A),o(e),e,[-wu[0],-wu[1],0],c);I.quad(D,o(D),o(f),f,[wu[0],wu[1],0],c)}
+   for(const k of[.25,.6,.95])for(let i=0;i<n;i++){const s=a+(i+.5)*st,p=at(s,k),d=.012;I.box(p[0],p[1],p[2]-d/2,wu,st,d,d,'#73706a',true);for(let j=-3;j<=3;j++){const q=(x,z)=>[...W(s+j*.4+x,.03-k*.24),p[2]+z];I.quad(q(-.022,-.028),q(-.01,-.028),q(.022,.028),q(.01,.028),[wn[0],wn[1],.2],'#73706a')}}
    const wire=I.mesh(M.paint,false);wire.name='wall wire';scene.add(wire)}
   const edge=D.mesh(M.paint,false);edge.name='drain edge';scene.add(edge);
   // lamps on the compound wall, so that the lane behind Mechanical can be used at night (GUESS: the real lamps are not known)
@@ -109,7 +113,7 @@ export function build(ctx){const{scene,M,std,solids,PP}=ctx;
   pools.name='drain lamp light';scene.add(pools);
   let night=false;const lampLight=()=>{const t=ctx.time(),k=[0,.45,1,.2][t];pools.visible=k>0;pm.opacity=.26*k;lm.color.set(k?'#ffe9bd':'#8d9498');if(k)lm.color.multiplyScalar(1+2*k);
     const l=ctx.light;if(!l||window.__g?.room)return;const x=ctx.cam.position.x,y=-ctx.cam.position.z;let best=null,d=45;for(const s of LAMPS){const p=W(s,2.4),e=Math.hypot(p[0]-x,p[1]-y);if(e<d){d=e;best=p}}
-    if(best&&t===2){night=true;l.position.set(best[0],3.4,-best[1]);l.intensity=16*Math.min(1,(45-d)/12)}else if(night){night=false;l.intensity=0}};
+    if(best&&t===2){night=true;l.position.set(best[0],3.4+rise(...best),-best[1]);l.intensity=16*Math.min(1,(45-d)/12)}else if(night){night=false;l.intensity=0}};
   // one piece of net between each two crossings
   const G=new THREE.BufferGeometry(),E=[DRAIN.from,...SLABS.flatMap(s=>[s-.9,s+.9]),DRAIN.to],c=[],J=[];for(let i=0;i<E.length;i+=2){const k=c.length;c.push([E[i],DRAIN.in],[E[i+1],DRAIN.in],[E[i+1],DRAIN.out],[E[i],DRAIN.out]);J.push(k,k+1,k+2,k,k+2,k+3)}
   G.setAttribute('position',new THREE.Float32BufferAttribute(c.flatMap(q=>{const p=W(...q);return[p[0],.045,-p[1]]}),3));G.setAttribute('normal',new THREE.Float32BufferAttribute(c.flatMap(()=>[0,1,0]),3));G.setAttribute('run',new THREE.Float32BufferAttribute(c.flatMap(q=>[q[0]-DRAIN.from,q[1]-DRAIN.in]),2));G.setIndex(J);
@@ -151,14 +155,17 @@ export function guard({scene,M,PP,solids},at=GUARD){const[x,y,a]=at,g=new THREE.
   return(dt,cx,cy,out)=>{g.visible=out&&Math.hypot(cx-x,cy-y)<75;if(!g.visible)return;t+=dt;n+=dt;if(t<.05)return;m.look=.55*Math.sin(n*.31)+.2*Math.sin(n*.83);m.pitch=.06+.12*Math.max(0,Math.sin(n*.17));sq.update(t);t=0;cap.matrix.multiplyMatrices(m.W,m.M[H]).multiply(back)}}
 
 // Fallen leaves: most are yellow, some brown. They lie everywhere in the lane, more at the kerbs of the drain and along the wall.
-function leaves(scene,L){const n=5200,pts=[[0,-.5],[.2,-.2],[.23,.08],[0,.5],[-.23,.08],[-.2,-.2]],P=[],I=[];P.push(0,.0,0);for(const[x,y]of pts)P.push(x,.05+Math.abs(x)*.55,y);for(let k=1;k<=6;k++)I.push(0,k%6+1,k);
+function leaves({scene,cam,near2},L){const n=5200,pts=[[0,-.5],[.2,-.2],[.23,.08],[0,.5],[-.23,.08],[-.2,-.2]],P=[],I=[];P.push(0,.0,0);for(const[x,y]of pts)P.push(x,.05+Math.abs(x)*.55,y);for(let k=1;k<=6;k++)I.push(0,k%6+1,k);
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3));G.setIndex(I);
   const m=new THREE.InstancedMesh(G,new THREE.MeshStandardMaterial({roughness:.75,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-12,polygonOffsetUnits:-40}),n),o=new THREE.Object3D(),c=new THREE.Color(),T=['#e0b32a','#d9a21f','#e8c545','#c98f1d','#d8b53c','#b9a032','#a8742a','#7c5426'];
   // heaps, as the wind leaves them
   const H=Array.from({length:46},()=>[DRAIN.from+rnd()*L,[.3,DRAIN.in-.1,DRAIN.out+.1,DRAIN.out+1.9][rnd()*4|0],.5+rnd()*1.3]);
   for(let i=0;i<n;i++){let s,w;if(i%5<2){const h=H[i%46],a=rnd()*6.28,d=Math.pow(rnd(),.8)*h[2];s=h[0]+Math.cos(a)*d*1.7;w=h[1]+Math.sin(a)*d*.45}else if(i%5===2){s=DRAIN.from+rnd()*L;w=(i%2?DRAIN.in-.12:DRAIN.out+.12)+(rnd()-.5)*.5}else{s=DRAIN.from-3+rnd()*(L+4);w=.2+rnd()*9.6}
     w=Math.max(.18,Math.min(10,w));if(s>125&&w>8.1)w=8.1-rnd()*3;const p=W(s,w),z=.056+rnd()*.018,k=.1+rnd()*.075;o.position.set(p[0],z,-p[1]);o.rotation.set((rnd()-.5)*.35,rnd()*6.28,(rnd()-.5)*.35);o.scale.set(k,k*(.5+rnd()*.7),k);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(T[Math.pow(rnd(),1.35)*8|0]).multiplyScalar(.82+rnd()*.3))}
-  m.computeBoundingSphere();m.receiveShadow=true;m.name='fallen leaves';scene.add(m)}
+  m.computeBoundingSphere();m.receiveShadow=true;m.name='fallen leaves';scene.add(m);
+  // farther than 60 m a leaf is smaller than a dot on the screen
+  const A=m.instanceMatrix.array.slice(),C=m.instanceColor.array.slice(),R=60;let x=1e9,z=0;near2.push(()=>{const p=cam.position;if(Math.hypot(p.x-x,p.z-z)<4)return;x=p.x;z=p.z;let k=0;for(let i=0;i<n;i++)if(Math.hypot(A[i*16+12]-x,A[i*16+14]-z)<R+4){m.instanceMatrix.array.set(A.subarray(i*16,i*16+16),k*16);m.instanceColor.array.set(C.subarray(i*3,i*3+3),k*3);k++}
+    m.count=k;m.visible=k>0;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true})}
 
 // The sound of slow water in a covered drain: a soft low rush and many small bubbles. Worked out in code, 7 seconds that join up without a gap.
 function flow(sr){const n=7*sr|0,f=sr*.6|0,N=new Float32Array(n+f),a=new Float32Array(n);let l1=0,l2=0,h=0;const k1=1-Math.exp(-6.283*750/sr),k2=1-Math.exp(-6.283*1100/sr),k3=1-Math.exp(-6.283*170/sr);
@@ -172,7 +179,7 @@ function flow(sr){const n=7*sr|0,f=sr*.6|0,N=new Float32Array(n+f),a=new Float32
 // The bars are measured over the size of the dot, so far away they melt into an even grey and do not flicker.
 function grating(wide){const m=new THREE.MeshStandardMaterial({roughness:.72,metalness:0,polygonOffset:true,polygonOffsetFactor:-9,polygonOffsetUnits:-18});
   m.userData.t={value:0};m.onBeforeCompile=s=>{s.uniforms.uNow=m.userData.t;s.uniforms.uU={value:new THREE.Vector2(wu[0],-wu[1])};s.uniforms.uN={value:new THREE.Vector2(wn[0],-wn[1])};
-   s.vertexShader='attribute vec2 run;varying vec2 vR;varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR=run;vP=position;');
+   s.vertexShader='attribute vec2 run;varying vec2 vR;varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR=run;vP=position;vP.y+=landRise((modelMatrix*vec4(position,1.)).xyz);');
    s.fragmentShader=`varying vec2 vR;varying vec3 vP;uniform vec2 uU,uN;uniform float uNow;
 float bars(float x,float p,float w){float f=max(fwidth(x),1e-4),a=x-f*.5,b=x+f*.5;return clamp((floor(b/p)*w+min(mod(b,p),w)-floor(a/p)*w-min(mod(a,p),w))/f,0.,1.);}
 float side0(float a,float b){return a>b?1.:0.;}

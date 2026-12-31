@@ -60,7 +60,7 @@ export async function build(ctx){
   import('../net/room.js').then(({room})=>{const load=()=>import('./badminton_friend.js'),bye=n=>{if(bye.t&&performance.now()-bye.t<900)ctx.say(`${n||'Your friend'} left the game. You are back in the hall.`,4);bye.t=0};
     const go={x:X,y:C[0].Y,r:0,label:'',update(){},start(){play=fp;opp.visible=me.visible=false;fp.start()},stop(){play.stop();Object.assign(ctx.me,{x:X+3.4,y:C[0].Y-3.7,yaw:Math.atan2(2.4,2.6),pitch:0});over();room.quit()}};
     room.on('open',load);room.on('quit',d=>bye(d?.name));room.on('close',d=>{if(d?.why!=='me')bye(d?.name)});
-    room.games.set('badminton',{label:'Badminton',async start(){const my=++job,{FriendPlay,pair}=await load();if(my!==job||room.playing!=='badminton')return;const g=G2();if(g.match)g.endMatch();if(g.room&&g.room!==r)g.leave();if(!g.room)g.enter(r);fp??=new FriendPlay(ctx,C[0],live,room);two=pair(ctx,room,C[0],live);g.startMatch(go)},
+    room.games.set('badminton',{label:'Badminton',async start(){const my=++job;try{const{FriendPlay,pair}=await load();if(my!==job||room.playing!=='badminton')return;const g=G2();if(g.match)g.endMatch();if(g.room&&g.room!==r)g.leave();if(!g.room)g.enter(r);fp??=new FriendPlay(ctx,C[0],live,room);two=pair(ctx,room,C[0],live);g.startMatch(go)}catch(e){console.error(e);if(my!==job)return;/* else both would wait for ever */const g=G2();if(g.match===go)g.endMatch();else{over();room.quit()}ctx.say('The game could not start. Please try again.',4)}},
       stop(){const g=G2();job++;if(g.match===go){bye.t=performance.now();g.endMatch()}}})}).catch(e=>console.error(e));
   return{room:'sport',live,update,play:[spot(-4.6),spot(0),spot(4.6)],test:{G,all,squad,get play(){return play},get two(){return two},st,hall,C,watch,opp:oL,me:mL,list}}
 }

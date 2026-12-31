@@ -52,16 +52,18 @@ const startGame=id=>{const g=room.games.get(id),G=window.__g,$=i=>document.getEl
 const inner={
   '~me':d=>them(d),
   '~ping':d=>out('~pong',{a:num(d?.a,0,1e12),b:performance.now()}),
-  '~pong':d=>{const n=performance.now(),r=n-num(d?.a,0,1e12,-1);if(r<0||r>20000)return;room.ping=room.ping?room.ping+(r-room.ping)*.25:r;best.push([r,num(d?.b,0,1e12)+r/2-n]);if(best.length>20)best.shift();room.shift=best.reduce((a,b)=>b[0]<a[0]?b:a)[1]},
+  '~pong':d=>{const n=performance.now(),r=n-num(d?.a,0,1e12,-1);if(r<0||r>5000)return;/* it waited in the queue while the line was down: not the speed of the line */room.ping=room.ping?room.ping+(r-room.ping)*.25:r;best.push([r,num(d?.b,0,1e12)+r/2-n]);if(best.length>20)best.shift();room.shift=best.reduce((a,b)=>b[0]<a[0]?b:a)[1]},
   '~ask':d=>{const id=text(d?.id,20);if(!window.__g||!room.games.has(id)||room.playing){out('~no',{id,why:window.__g?'busy':'loading'});return}if(asked===id){out('~yes',{id});startGame(id);return}wanted=id;emit('ask',{id,label:room.games.get(id).label,name:room.peerName})},
-  '~yes':d=>{if(asked&&asked===d?.id)startGame(asked)},
+  '~yes':d=>{if(asked&&asked===d?.id)startGame(asked);else if(d?.id!==room.playing)out('~quit',{})/* we took the question back while the yes was on its way: the friend must not play alone */},
   '~no':d=>{if(asked&&asked===d?.id){asked='';emit('no',{name:room.peerName,why:d.why==='loading'?'loading':''})}},
   '~unask':()=>{if(wanted){wanted='';emit('unask',{})}},
   '~quit':()=>{if(room.playing){stopGame();emit('quit',{name:room.peerName})}},
   '~say':d=>{const i=d?.i;if(Number.isInteger(i)&&room.phrases[i])emit('say',{i,text:room.phrases[i],name:room.peerName})},
   '~bye':()=>lost('left')};
 const take=m=>{heard=performance.now();bucket=Math.min(400,bucket+(heard-filled)*.3);filled=heard;if(bucket<1||typeof m!=='string'||m.length>BIG)return null;bucket--;try{const o=JSON.parse(m);return o&&typeof o==='object'&&typeof o.t==='string'&&o.t.length<25?o:null}catch{return null}};
-const read=m=>{const o=take(m);if(!o)return;if(o.t[0]==='~'){if(Object.hasOwn(inner,o.t))inner[o.t](o.d);return}if(o.n!==undefined){const n=num(o.n,0,1e12,-1);if(n<=(seqIn.get(o.t)??-1))return;seqIn.set(o.t,n)}emit(o.t,o.d)};
+// names of our own events: a friend must not be able to set them off with a message
+const OURS=new Set(['open','close','connection','version','ask','unask','no','quit','say','start','stop','game']);
+const read=m=>{const o=take(m);if(!o||OURS.has(o.t))return;if(o.t[0]==='~'){if(Object.hasOwn(inner,o.t))inner[o.t](o.d);return}if(o.n!==undefined){const n=num(o.n,0,1e12,-1);if(n<=(seqIn.get(o.t)??-1))return;seqIn.set(o.t,n)}emit(o.t,o.d)};
 const opened=(p,d)=>{pipe=p;them(d);room.open=true;room.state='open';heard=ticked=performance.now();p.got=read;p.gone=()=>lost('lost');p.status=on=>{room.reconnecting=on;if(!on)heard=performance.now();emit('connection',{reconnecting:on})};p.resume?.(d?.session);
   clearInterval(beat);beat=setInterval(()=>{const n=performance.now();if(n-ticked>3000)heard+=n-ticked;/* our own page was asleep */ticked=n;if(n-heard>SILENT){if(p.retry?.())return;return lost('lost')}out('~ping',{a:n})},1000);out('~ping',{a:performance.now()});emit('open',{name:room.peerName})};
 const busy=()=>{if(room.open)room.leave();wipe();return++job};
@@ -88,9 +90,9 @@ export const room={
       try{await Promise.race([l.host(code,p=>this.friend(p,l)),new Promise((_,no)=>t=patience(()=>no(err('offline'))))]);if(my!==job){l.end();return''}this.code=code;this.state='waiting';return code}
       catch(e){l.end();if(my!==job)return'';if(e.type==='unavailable-id'&&k<4)continue;wipe();throw e.why?e:err('offline')}finally{clearInterval(t)}}},
   // somebody knocks at our room
-  friend(p,l){if(link!==l)return;p.got=m=>{const o=take(m);if(o?.t!=='~hi')return;if(this.open||link!==l){p.send(JSON.stringify({t:'~full'}));p.shut();return}p.send(JSON.stringify({t:'~hi',d:mine()}));if(num(o.d?.v,0,1e6,-1)!==PROTO){p.shut();emit('version',{});return}opened(p,o.d)}},
+  friend(p,l){if(link!==l)return;p.got=m=>{const o=take(m);if(o?.t!=='~hi'){p.shut();return}if(this.open||link!==l){p.send(JSON.stringify({t:'~full'}));p.shut();return}p.send(JSON.stringify({t:'~hi',d:mine()}));if(num(o.d?.v,0,1e6,-1)!==PROTO){p.shut();emit('version',{});return}opened(p,o.d)}},
   async join(raw){const code=cleanCode(raw);if(code.length!==5)throw err('wrong');const my=busy();this.state='joining';this.host=false;const l=link=FAKE?fakeLink():realLink();let t;
-    try{await Promise.race([(async()=>{const p=await l.join(code);if(my!==job)return p.shut();await new Promise((ok,no)=>{p.gone=()=>no(err('timeout'));p.got=m=>{const o=take(m);if(o?.t==='~full'){p.gone=()=>{};no(err('full'))}else if(o?.t==='~hi'){if(num(o.d?.v,0,1e6,-1)!==PROTO){p.gone=()=>{};return no(err('version'))}this.code=code;opened(p,o.d);ok()}};p.send(JSON.stringify({t:'~hi',d:mine()}))})})(),new Promise((_,no)=>t=patience(()=>no(err('timeout'))))])}
-    catch(e){l.end();if(my===job)wipe();throw e.why?e:err('offline')}finally{clearInterval(t)}},
+    try{await Promise.race([(async()=>{const p=await l.join(code);if(my!==job)return p.shut();await new Promise((ok,no)=>{p.gone=()=>no(err('timeout'));p.got=m=>{if(my!==job)return p.shut();const o=take(m);if(o?.t==='~full'){p.gone=()=>{};no(err('full'))}else if(o?.t==='~hi'){if(num(o.d?.v,0,1e6,-1)!==PROTO){p.gone=()=>{};return no(err('version'))}this.code=code;opened(p,o.d);ok()}};p.send(JSON.stringify({t:'~hi',d:mine()}))})})(),new Promise((_,no)=>t=patience(()=>no(err('timeout'))))])}
+    catch(e){l.end();if(my!==job)return;/* cancelled: no late error on the next screen */wipe();throw e.why?e:err('offline')}finally{clearInterval(t)}},
   leave(){job++;if(this.open){pipe.send(JSON.stringify({t:'~bye'}));stopGame();const name=this.peerName;pipe.shut();wipe();emit('close',{why:'me',name})}else wipe()}};
 bucket=400;addEventListener('pagehide',()=>{if(room.open)pipe.send('{"t":"~bye"}')});

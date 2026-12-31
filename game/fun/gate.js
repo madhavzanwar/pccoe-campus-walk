@@ -1,10 +1,10 @@
-// The funny gates and the copy shop beside Gate 3.
-// Gate 3 asks for an ID card, every gate asks a scooter rider for a helmet, and LAST MINUTE XEROX (invented) solves both problems.
+// The funny gates, and the place where you buy the ID card and the helmet.
+// Gate 3 asks for an ID card, every gate asks a scooter rider for a helmet. Both are sold at the general store near the roundabout: near/station_east.js builds the house, here are only the seller and the talk.
+// The store is a real place: no jokes about its work, and the seller has no name.
 // Map metres: x = east, y = north. At a gate: s = metres along the gate, o = metres to the inside (below 0 = outside).
 import {PRICE,spend,canPay} from './money.js';
-import {Batch,C,sign,inside} from '../build.js';
+import {Batch,inside} from '../build.js';
 import {GATES,BOUND} from '../campus.js';
-import {SCOOTS} from '../details.js';
 import {Squad} from '../athlete.js';
 import {ask,bubble,hush,bag,keep,onBag,talking} from './talk.js';
 import {store,el} from '../ui/store.js';
@@ -14,18 +14,17 @@ const last={},pick=(id,l)=>{let i=Math.random()*l.length|0;if(i===last[id])i=(i+
 const W={
  noCard:['No card? Then who are you? Google does not know. I also do not know.','No ID card, no entry. Rule is rule. Even my own son shows me his card.','"I forgot it at home." Today I heard this 214 times. You are number 215.','Beta, without a card you are only a tourist.','Your face says student. Your attendance says visitor.','I cannot let you in. The CCTV is on, and today it is really working.'],
  wait:['Card first, then college.','I am standing here since 6 in the morning. You will not win.','Arre, where are you going?','Stop stop stop. Card?','No card, no Gate 3.','Try Gate 2. He is always in a good mood.'],
- look:['This photo... is this a photocopy of a photocopy?','Why is there a thumb in the photo?','"Department of Attendance Shortage"? Very big department, I know it.','The card is still warm. When was it made, 2 minutes ago?','It says "100% ORIGINAL (COPY)". Hmm. At least it is honest.'],
- excuse:['Sir, the printer was low on ink.','Sir, it is a limited edition.','Sir, in real life I also look blurry.','Sir, that is the new digital look.','Sir, please do not touch, the ink is wet.'],
- ok:['Hmm... stamp is there, plastic is there. All correct! Go, go.','My eyes are weak and my tea is getting cold. Go inside.','Better quality than my own card. Welcome, sir!','Fine. But who laminates a selfie? Go.','I have seen nothing. You have seen nothing. Go.'],
- pass:['Welcome back, Mr. Photocopy!','Salute! How is the printer?','Go go, the lecture started yesterday.','Blurry sir has come!','Your card is dry now?','Full attendance today? Impossible.'],
+ look:['This photo... is this you, or your cousin?','Why is there a thumb in the photo?','"Department of Attendance Shortage"? Very big department, I know it.','The ribbon still has the price on it. New card?','You wrote "valid till: guard looks closely". Hmm. I am looking closely.'],
+ excuse:['Sir, the wind was strong that day.','Sir, it is a limited edition.','Sir, in real life I also look blurry.','Sir, that is the new digital look.','Sir, I was more awake in the other photo.'],
+ ok:['Hmm... stamp is there, plastic is there. All correct! Go, go.','My eyes are weak and my tea is getting cold. Go inside.','Nicer ribbon than my own. Welcome, sir!','Fine. But who puts a selfie on a card? Go.','I have seen nothing. You have seen nothing. Go.'],
+ pass:['Welcome back, Mr. Selfie!','Salute! Nice ribbon.','Go go, the lecture started yesterday.','Blurry sir has come!','Card is still there? Very good.','Full attendance today? Impossible.'],
  noHelmet:['No helmet, no entry! Your hair style is not a helmet.','No helmet, no entry! Your head has the whole syllabus in it. Protect it.','No helmet, no entry! "College is very near" is not a helmet.','No helmet, no entry! Even my cap is safer than your plan.','No helmet, no entry! The scooter can be repaired. You have your exams.'],
  helmet:['Helmet! 👍 Super.','👍 Look at this, a responsible student!','👍 Nice helmet. Whose father in law?','👍 Safe ride. Slow near the canteen.','👍 Hero! Now also attend the lecture.'],
  gate2:['Card? What card? Go, go.','Gate 3 sent you, na? He is too serious.','Come in, come in. I am only here for the breeze.','I checked you with my eyes. All good.','Entry is free. Exit is after 4 years.','If anybody asks, I was awake.'],
  gate:['Good morning! Lecture or canteen?','Walk slowly, the marks will not run away.','Late again? I did not see anything.','Submission today? I can see it on your face.','Welcome. The canteen has fresh samosa.'],
- owner:['One rupee one side, two rupees full tension.','Submission is tomorrow? Then the queue is till tomorrow.','Black and white only. Colour is for final years.','Pen drive has virus. Student also has virus.','I have copied more notes than all toppers together.','Spiral binding makes every project look finished.','Do not write the name yet. First copy, then name.'],
- student:['He is copying my friend\'s copy of my copy.','Bhaiya, 40 pages, 2 minutes, please!','Submission was yesterday. I am still positive.','I need page 7. He printed page 7 seven times.','This file is my whole semester.','I came for one print. That was on Monday.'],
- hello:['Come, come! Xerox, print, lamination, life advice. What do you want?','Yes boss, tell me. Fast, the machine is getting cold.','Welcome! If it is on paper, I can make it two.','Tell me. Assignment? Notes? Somebody else\'s notes?','Yes? If it is urgent, it is one rupee. If it is not urgent, also one rupee.'],
- idle:['Looking is free. Copy of looking is one rupee.','See, see. The stapler is also famous.','No problem. Everybody comes back before submission.','Take your time. The machine also takes its time.','Fine. Do not touch the big one, it bites.']
+ owner:['Submission is tomorrow? Then the day after tomorrow you can sleep.','Pens are near the front. They always leave first.','Everybody comes in for one thing and goes out with four.','Exam week again? I can see it on your face.','Do not run at the roundabout. The lecture will wait. Maybe.'],
+ hello:['Hello! What do you need?','Yes, tell me.','Come, come. What can I get you?','Good to see you. What are you looking for?'],
+ idle:['Take your time.','No problem. I am here.','Looking is free.','Come back any time.']
 };
 
 // ---- gates. in: arrow to the inside, w: half of the zone that is watched
@@ -33,11 +32,10 @@ const U={'Side gate':[.79,-.61],'Gate 1':[.79,-.61],'Gate 2':[.83,-.56],'Gate 3'
 const G=GATES.map(([name,x,y])=>{const u=U[name];let v=[-u[1],u[0]];if(!inside(x+v[0]*4+u[0],y+v[1]*4+u[1],BOUND))v=[-v[0],-v[1]];return{name,x,y,u,v,w:name==='Side gate'?5.6:7.5,P:(s,o)=>[x+u[0]*s+v[0]*o,y+u[1]*s+v[1]*o],so:(a,b)=>[(a-x)*u[0]+(b-y)*u[1],(a-x)*v[0]+(b-y)*v[1]]}});
 const g3=G.find(g=>g.name==='Gate 3'),g2=G.find(g=>g.name==='Gate 2');
 export const START=[...g3.P(0,-9),g3.x,g3.y];
-// ---- shop: on the right when you stand outside Gate 3, at the corner behind the small lane. s = to the right for a customer who looks at it, o = into the shop
-const SH=[56.6,-213.6],sn=[-.5,-.866],su=[.866,-.5],S=(s,o)=>[SH[0]+su[0]*s-sn[0]*o,SH[1]+su[1]*s-sn[1]*o],HW=2.6,DP=4.1;
-SCOOTS.push([...S(-4,-.6),Math.atan2(-sn[1],-sn[0])+.15]);
-// no trees in the shop or in front of the gate (used by game.js)
-export const clear=(x,y)=>Math.hypot(x-SH[0],y-SH[1])<7.5||Math.hypot(x-S(0,-6)[0],y-S(0,-6)[1])<5||Math.hypot(x-START[0],y-START[1])<7;
+// ---- the general store in the corner house near the roundabout. SH = middle of its wall under the white board, sn = out of the wall, s = to the right for a customer who looks at it, o = into the house
+const SH=[84.3,-214.8],sn=[-.426,-.905],su=[.905,-.426],S=(s,o)=>[SH[0]+su[0]*s-sn[0]*o,SH[1]+su[1]*s-sn[1]*o],TALK=S(0,-1.7);
+// no trees in front of the store, at the corner beside Gate 3 and in front of the gate (used by trees.js)
+export const clear=(x,y)=>Math.hypot(x-TALK[0],y-TALK[1])<4||Math.hypot(x-56.6,y+213.6)<7.5||Math.hypot(x-START[0],y-START[1])<7;
 
 const css=`#idcard{position:fixed;left:50%;top:18%;z-index:40;width:min(330px,86vw);transform:translateX(-50%) rotate(-4deg);background:#fdfcf4;color:#16202e;border-radius:14px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.45);font:600 14px/1.35 Inter,system-ui,sans-serif;pointer-events:none}
 #idcard h3{margin:0 0 10px;font-size:15px;text-align:center}#idcard .r{display:flex;gap:12px}#idcard .f{flex:none;width:84px;height:100px;border-radius:6px;overflow:hidden;background:#9fc0d8}#idcard .f i{display:block;width:100%;height:100%;filter:blur(5px);background:radial-gradient(ellipse 22px 27px at 58% 44%,#b98058 98%,#0000),radial-gradient(ellipse 27px 28px at 57% 33%,#1d1512 98%,#0000),radial-gradient(ellipse 44px 34px at 55% 100%,#7c94bd 98%,#0000)}
@@ -76,14 +74,14 @@ export async function build(ctx){
   // ---- arrow over the place to go to
   const arrow=new THREE.Group(),am=new THREE.MeshBasicMaterial({color:'#ffc21f',depthTest:false,transparent:true,opacity:.92,fog:false,toneMapped:false});{const a=new THREE.Mesh(new THREE.ConeGeometry(.75,1.3,4),am),b=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,1.1,8),am);a.rotation.x=Math.PI;b.position.y=1.15;a.renderOrder=b.renderOrder=30;arrow.add(a,b);arrow.visible=false;scene.add(arrow)}
   let goal=null;const point=(x,y,r=6)=>{goal=[x,y,r]};
-  const toShop=()=>{point(...S(-.6,-1),4);say('The Xerox shop is on the right side of Gate 3. Follow the yellow arrow.',5)},toGate2=()=>{point(g2.x,g2.y,7);say('Gate 2 is down the road to the left. Follow the yellow arrow.',5)};
+  const toShop=()=>{point(...TALK,4);say('The general store is on the right, along the road to the roundabout. Follow the yellow arrow.',5)},toGate2=()=>{point(g2.x,g2.y,7);say('Gate 2 is down the road to the left. Follow the yellow arrow.',5)};
 
   // ---- who may come in? null = yes
   const need=g=>g===g3&&!bag.got.gate3?'card':me.mode==='ride'&&!bag.helmet?'helmet':null;
   const who=g=>g.name+' guard';
   const showCard=g=>ask({name:who(g),text:pick('look',W.look),options:[{t:pick('excuse',W.excuse),go(){ask({name:who(g),text:pick('look',W.look)+'\n\n'+pick('ok',W.ok),options:[{t:'Thank you, sir!',go(){bag.got.gate3=true;keep();g.salute=2.6;bubble(()=>[g.men[0].a.x,g.men[0].a.y,2.15],'Salute! 🫡',3,'g'+g.name+0);if(need(g))g.arm=true}}]})}}]});
-  const stopBox=g=>{g.arm=false;g.calm=5;const k=need(g);if(k==='card')ask({name:who(g),text:'Stop! Do you have an ID card?',options:bag.id?[{t:'Yes, here it is',go:()=>showCard(g)},{t:'One minute, I will find it'}]:[{t:'No...',go(){ask({name:who(g),text:pick('noCard',W.noCard),options:[{t:`Buy one at the Xerox shop on the right, ${PRICE.idCard} coins`,go:toShop},{t:'Use another gate, they need no card',go:toGate2}]})}}]});
-    else if(k==='helmet')ask({name:who(g),text:pick('noHelmet',W.noHelmet),options:[{t:`Buy one at the Xerox shop next to Gate 3, ${PRICE.helmet} coins`,go:toShop},{t:'Park it, I will walk',go(){doc.getElementById('walk').click();say('Scooter parked. Now you are on foot.',3)}}]})};
+  const stopBox=g=>{g.arm=false;g.calm=5;const k=need(g);if(k==='card')ask({name:who(g),text:'Stop! Do you have an ID card?',options:bag.id?[{t:'Yes, here it is',go:()=>showCard(g)},{t:'One minute, I will find it'}]:[{t:'No...',go(){ask({name:who(g),text:pick('noCard',W.noCard),options:[{t:`Buy one at the general store near the roundabout, ${PRICE.idCard} coins`,go:toShop},{t:'Use another gate, they need no card',go:toGate2}]})}}]});
+    else if(k==='helmet')ask({name:who(g),text:pick('noHelmet',W.noHelmet),options:[{t:`Buy one at the general store near the roundabout, ${PRICE.helmet} coins`,go:toShop},{t:'Park it, I will walk',go(){doc.getElementById('walk').click();say('Scooter parked. Now you are on foot.',3)}}]})};
   onBag(()=>{for(const g of G)g.arm=true});
 
   // ---- the closed line. game.js calls ctx.stop after every small step of the player, so frame time does not matter.
@@ -97,59 +95,25 @@ export async function build(ctx){
   // the drone lands anywhere: after a flight the place decides
   let mode0=me.mode;
 
-  // ---- the shop
-  const shop=new THREE.Group(),glow={value:.1};root.add(shop);
-  {const B=new Batch(),I=new Batch(),L=new Batch(),wall='#e9dfc6',b=(q,s,o,h,l,d,t,c,n)=>q.box(...S(s,o),h,su,l,d,t,c,n);
-    b(B,0,.9,0,HW*2+1.4,DP+3.2,.05,'#a9a59a');b(I,0,DP/2+.1,.05,HW*2-.2,DP-.2,.03,'#c9c3b2');
-    for(const e of[-1,1]){b(B,e*(HW-.09),DP/2,.05,.18,DP,3.1,wall);b(I,e*(HW-.19),DP/2,.05,.02,DP-.2,2.9,'#cfe0d8')}b(B,0,DP-.09,.05,HW*2,.18,3.1,wall);b(I,0,DP-.19,.05,HW*2-.4,.02,2.9,'#cfe0d8');
-    b(B,0,DP/2-.1,3.15,HW*2+.3,DP+.5,.14,'#b9b4a6',true);b(I,0,DP/2,3.12,HW*2-.3,DP-.3,.03,'#f1efe6',true);b(B,0,.09,2.62,HW*2,.18,.55,wall,true);
-    b(B,0,.0,2.45,HW*2-.3,.3,.3,'#8d959b',true);for(const e of[-1,1])b(B,e*(HW-.2),.02,.05,.06,.1,2.45,'#7b8388');for(let k=0;k<5;k++)b(B,0,-.155,2.48+k*.055,HW*2-.32,.012,.02,'#6d757b',true);// rolled up shutter
-    b(B,0,-.35,3.29,HW*2+.3,1.2,.05,'#3f6f8f',true);
-    // counter with glass front, things on it
-    b(I,-.85,.45,.08,3,.5,.95,'#8a5f3c');b(I,-.85,.45,1.03,3.1,.6,.05,'#e8e2d2');b(I,-.85,.19,.3,2.8,.02,.6,'#a8c4cc');for(let k=0;k<14;k++)b(I,-2.1+k*.19,.175,.36+(k%3)*.17,.13,.01,.12,['#c4281f','#e9c33c','#24578f','#2f7a4b','#f2f2f0'][k%5]);
-    for(const[s,h,c]of[[-1.95,.22,'#f6f5ef'],[-1.6,.13,'#fbfaf5'],[-.05,.18,'#f3f1e6']])b(I,s,.5,1.08,.23,.32,h,c);b(I,-1.6,.5,1.21,.2,.28,.03,'#c4281f');b(I,.3,.42,1.08,.09,.2,.07,'#c4281f');I.cyl(...S(-1.2,.35),1.08,.045,.11,'#24578f',10);for(let k=0;k<5;k++)I.cyl(...S(-1.23+k*.015,.33+k%2*.03),1.16,.005,.11,['#c4281f','#16181b','#24578f'][k%3],5);
-    // big copy machine: body, paper trays, glass, lid, screen, paper that comes out
-    const cp=(s,o,k,c,d)=>{b(I,s,o,.1,1.05*k,.72*k,.85*k,c);for(let i=0;i<3;i++){b(I,s,o-.365*k,.16+i*.22*k,.92*k,.03,.18*k,d);b(I,s,o-.385*k,.24+i*.22*k,.2*k,.03,.03,'#5d666d')}b(I,s,o,.1+.85*k,1.1*k,.76*k,.1,d);b(I,s-.62*k,o,.62*k,.28*k,.5*k,.03,d);b(I,s-.62*k,o,.65*k,.2*k,.34*k,.03,'#fbfaf5');b(I,s+.3*k,o-.4*k,.98*k,.36*k,.1,.05,'#20262b')};
-    cp(1.65,1.05,1.05,'#dfe2e0','#b9c0c2');b(I,1.65,1.42,1.12,1.02,.06,.42,'#cfd4d4');b(I,1.97,.62,1.09,.2,.02,.09,'#4fb0e0');cp(-1.75,3.2,.9,'#cfc8b0','#aaa48f');b(I,-1.75,3.25,.98,.95,.62,.09,'#b8b19a');b(I,-1.75,3.1,1.07,.5,.36,.24,'#c79a62');
-    // computer table
-    b(I,.35,3.45,.72,1.3,.6,.04,'#8a5f3c');for(const e of[-.6,.6])b(I,.35+e,3.45,.08,.05,.55,.64,'#6d4a2e');b(I,.3,3.55,.76,.2,.16,.12,'#1c1f22');b(I,.3,3.56,.86,.56,.05,.36,'#1c1f22');b(I,.3,3.53,.89,.5,.01,.3,'#6fb4e6');b(I,.3,3.28,.76,.44,.15,.025,'#d8d6cc');b(I,.8,3.4,.1,.2,.45,.42,'#cfc9b6');b(I,1.75,3.5,.1,.9,.5,.7,'#c79a62');b(I,1.75,3.5,.8,.7,.4,.45,'#d8ab70');
-    // shelves with files and paper
-    for(let r=0;r<3;r++){b(I,0,DP-.36,1.55+r*.45,4.6,.32,.03,'#8a5f3c');for(let k=0;k<30;k++)if((k*7+r*3)%11)b(I,-2.15+k*.148,DP-.36,1.58+r*.45,(k+r)%6===5?.13:.07,.24,.22+(k*5+r)%4*.03,['#24578f','#c4281f','#2f7a4b','#e9c33c','#f2f2f0','#5b2430','#1d2536'][(k*3+r)%7])}
-    // pens, sachets and files hang on strips at the front
-    for(let k=0;k<8;k++){const s=-2.25+k*.33;b(I,s,.16,1.72,.015,.01,.74,'#d8d8d2');for(let j=0;j<6;j++)b(I,s+(j%2?.03:-.03),.14,1.74+j*.115,k%3===1?.05:.1,.012,.09,['#24578f','#c4281f','#e9c33c','#2f7a4b','#e07ab0','#f2f2f0'][(k+(k%2?j:0))%6])}
-    // extension board with too many plugs, wires, stool, bin, notice pole
-    b(I,.95,.72,1.2,.08,.06,.02,'#fff');b(B,2.35,-.14,1.15,.34,.04,.13,'#f2f0e8');for(let k=0;k<4;k++)b(B,2.23+k*.08,-.18,1.18,.05,.06,.06,['#16181b','#c4281f','#16181b','#f2f2f0'][k]);b(B,2.35,-.14,.05,.02,.02,1.1,'#16181b');
-    B.cyl(...S(-2.2,-1.1),.05,.02,.42,'#7b8388',6);for(const[x,y]of[[-.12,-.12],[.12,-.12],[0,.14]])B.cyl(...S(-2.2+x,-1.1+y),.05,.016,.44,'#7b8388',6);B.cyl(...S(-2.2,-1.1),.48,.17,.04,'#b3202a',14);B.cyl(...S(2.95,-.4),.05,.17,.42,'#2f7a4b',12,.21);
-    for(const o of[1,2.7]){b(L,-.4,o,2.98,1.25,.05,.045,'#ffffff',true)}
-    const im=std({roughness:.75});im.onBeforeCompile=s=>{s.uniforms.uG=glow;s.fragmentShader='uniform float uG;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uG;')};
-    const lm=new THREE.MeshStandardMaterial({color:'#f4f6f4',emissive:'#f2fbff',emissiveIntensity:1.4});shop.add(B.mesh(M.plain||std({})),I.mesh(im),L.mesh(lm,false));shop.lm=lm;
-    const put=(m,s,o,h)=>{const[x,y]=S(s,o);m.position.set(x,h,-y);m.rotation.y=Math.atan2(sn[0],-sn[1]);m.material.emissive?.set('#ffffff');if(m.material.map&&m.material.emissive){m.material.emissiveMap=m.material.map;m.material.emissiveIntensity=.12}(shop.signs||=[]).push(m);shop.add(m);return m};
-    b(B,0,0,0,.01,.01,.01,wall);const fr=new Batch();fr.box(...S(0,-.02),3.34,su,HW*2+.1,.1,1.3,'#1d3f8f',true);shop.add(fr.mesh(std({})));
-    put(sign('',5.1,.86,{bg:'#f7d417',ink:'#b3150f',lines:['LAST MINUTE XEROX','& STATIONERY']}),0,-.08,4.15);
-    put(sign('',1.15,.62,{bg:'#ffffff',ink:'#c4281f',lines:['XEROX','Rs 1']}),1.8,-.02,2.05);
-    put(sign('',2.3,.3,{bg:'#1c5fae',ink:'#ffffff',lines:['PRINT OUT, LAMINATION, SPIRAL BINDING']}),-1.2,-.02,2.92);
-    put(sign('',2.2,.3,{bg:'#fff7d8',ink:'#16202e',lines:['Assignment submitted late? We understand.']}),1.25,-.02,2.92);
-    put(sign('',1.5,.26,{bg:'#f2f2f0',ink:'#16202e',lines:['No credit. Only stress.']}),-1.2,.12,.62)}
-  // green light of the big machine
-  const lamp=new THREE.Mesh(new THREE.BoxGeometry(.09,.02,.66),new THREE.MeshBasicMaterial({color:'#7dffa0',toneMapped:false})),beam=new THREE.Mesh(new THREE.PlaneGeometry(1,.7),new THREE.MeshBasicMaterial({color:'#4dff86',transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));lamp.visible=beam.visible=false;lamp.rotation.y=beam.rotation.y=Math.atan2(su[1],su[0]);beam.rotation.order='YXZ';beam.rotation.x=-1.1;shop.add(lamp,beam);
-  {const p=[S(-HW,0),S(HW,0),S(HW,DP),S(-HW,DP)],c=S(0,DP/2);ctx.blocks.push({p,h:3.6,c,r:Math.hypot(HW,DP/2)+2})}
-  ctx.solids.push([S(-2.25,-1.1),S(-2.15,-1.1)],[S(2.9,-.4),S(3,-.4)]);
-  const face=Math.atan2(sn[1],sn[0]),crew=new Squad(PP,[person(...S(-.75,1.15),face,{k:4,clip:'idle',clip2:null,tone:.6,shirt:'#c9772e',shorts:'#3a3d42'}),person(...S(.62,-1.2),face+Math.PI-.5,{k:3,clip:'talk',clip2:null,tone:.45,shirt:'#4a7fb0',shorts:'#27303f'})]),[owner,buyer]=crew.a;shop.add(crew.g);
-  // copy = seconds the machine still works, then = what happens after it
-  let copy=0,next=6,then=null,ct=0,bt=2,turn=0,cardT=0;const run=(s,f)=>{copy=s;then=f||null};
-  const card=()=>{doc.getElementById('idcard')?.remove();const c=el('div',{id:'idcard',role:'status'},el('h3',{},'STUDENT (PROBABLY)'),el('div.r',{},el('div.f',{},el('i')),el('div',{},el('b',{},store.name||'Unknown Engineer'),'Department of Attendance Shortage',el('br'),'Roll no: ask my friend',el('br'),'Valid till: guard looks closely')),el('em',{},'100% ORIGINAL (COPY)'));doc.body.append(c);cardT=4};
-  const O='Xerox shop owner',nm=()=>store.name||'Unknown Engineer';
-  const talk=()=>ask({name:O,text:pick('hello',W.hello),options:[{t:`I need an ID card (a fake one), ${PRICE.idCard} coins`,go:fake},{t:`Can I get a helmet? ${PRICE.helmet} coins`,go:lend},{t:'Just looking',go(){bubble(ownerAt,pick('idle',W.idle),4,'owner')}}]});
+  // ---- the seller stands beside the place where you talk
+  const shop=new THREE.Group();root.add(shop);
+  const face=Math.atan2(sn[1],sn[0]),crew=new Squad(PP,[person(...S(.9,-.75),face,{k:4,clip:'idle',clip2:null,tone:.6,shirt:'#7a8a6a',shorts:'#3a3d42'})]),owner=crew.a[0];shop.add(crew.g);
+  // wait = seconds until the card is ready, then = what happens after that
+  let wait=0,then=null,ct=0,bt=2,cardT=0;
+  const card=()=>{doc.getElementById('idcard')?.remove();const c=el('div',{id:'idcard',role:'status'},el('h3',{},'STUDENT (PROBABLY)'),el('div.r',{},el('div.f',{},el('i')),el('div',{},el('b',{},store.name||'Unknown Engineer'),'Department of Attendance Shortage',el('br'),'Roll no: ask my friend',el('br'),'Valid till: guard looks closely')),el('em',{},'FILLED IN BY HAND'));doc.body.append(c);cardT=4};
+  const O='General store',nm=()=>store.name||'Unknown Engineer';
+  const talk=()=>ask({name:O,text:pick('hello',W.hello),options:[{t:`I need an ID card, ${PRICE.idCard} coins`,go:idCard},{t:`Do you have a helmet? ${PRICE.helmet} coins`,go:lend},{t:'Just looking',go(){bubble(ownerAt,pick('idle',W.idle),4,'owner')}}]});
   const ownerAt=()=>[owner.x-sn[0]*-.2,owner.y-sn[1]*-.2,2.1];
-  function fake(){if(bag.id)return ask({name:O,text:'Again? One fake is a joke. Two fakes is a business. You already have your card.',options:[{t:'Right. Sorry, boss.'}]});if(copy>0&&then)return ask({name:O,text:'It is printing! Do not look at the machine, it gets shy.'});
-    ask({name:O,text:'Shhh! Not "fake". We say "creative". Which name should I print?',options:[{t:nm(),go:()=>photo('Good name. I will make only one spelling mistake.')},{t:'Topper Kumar',go:()=>photo('Nobody will believe that. I am printing "'+nm()+'".')},{t:'Principal',go:()=>photo('Arre, the guard knows the principal! I am printing "'+nm()+'".')}]})}
-  const photo=t=>ask({name:O,text:t+'\n\nNow the photo. You have one?',options:[{t:'This blurry selfie from last night',go:()=>dept('Perfect. Blurry is good. Nobody can say it is not you.')},{t:'My 10th class photo',go:()=>dept('This is a baby. I am using the blurry selfie from your phone.')}]});
-  const dept=t=>ask({name:O,text:t+'\n\nAnd which department?',options:[{t:'Department of Attendance Shortage',go:pay},{t:'I do not know, I never went',go(){ask({name:O,text:'Ah! Department of Attendance Shortage. Our biggest one.',options:[{t:'Yes, that is me',go:pay}]})}}]});
-  const pay=()=>ask({name:O,text:`Ready to print. ${PRICE.idCard} coins, cash only. Placement is too far away.`,options:[{t:`Print it, ${PRICE.idCard} coins`,go(){if(bag.id)return;if(!pays(PRICE.idCard,'Fake ID card'))return;bag.id=true;keep();/* paid and given in the same moment */say('Copying... please do not breathe.',3);run(3,()=>{card();bubble(ownerAt,'Fresh and hot! Do not bend it.',5,'owner');say('You got an ID card (sort of). Show it to the guards at Gate 3.',5);point(g3.x-g3.v[0]*2,g3.y-g3.v[1]*2,6)})}},{t:'Not now'}]});
+  // the shop sells the blank card with cover and ribbon. The player fills it in, so the jokes are about the player
+  function idCard(){if(bag.id)return ask({name:O,text:'You already have your card. It is round your neck.',options:[{t:'Oh. Right.'}]});
+    ask({name:O,text:'Card, cover and ribbon. You fill it in yourself. What do you write as your name?',options:[{t:nm(),go:()=>photo('A good name.')},{t:'Topper Kumar',go:()=>photo('You look at your marks and write "'+nm()+'" instead.')},{t:'Principal',go:()=>photo('The guard knows the principal. You write "'+nm()+'" instead.')}]})}
+  const photo=t=>ask({name:O,text:t+'\n\nNow the photo. Which one do you put on it?',options:[{t:'The blurry selfie from last night',go:()=>dept('Nobody can say it is not you.')},{t:'My 10th class photo',go:()=>dept('That was a long time ago. You take the blurry selfie from last night.')}]});
+  const dept=t=>ask({name:O,text:t+'\n\nAnd your department?',options:[{t:'Department of Attendance Shortage',go:pay},{t:'I do not know, I never went',go(){ask({name:O,text:'Then you write: Department of Attendance Shortage.',options:[{t:'Yes, that is me',go:pay}]})}}]});
+  const pay=()=>ask({name:O,text:`That makes ${PRICE.idCard} coins.`,options:[{t:`Buy it, ${PRICE.idCard} coins`,go(){if(bag.id)return;if(!pays(PRICE.idCard,'ID card'))return;bag.id=true;keep();/* paid and given in the same moment */say('You put the photo in the cover...',2);wait=2;then=()=>{card();bubble(ownerAt,'Here you are. Good luck with the lectures!',5,'owner');say('You got an ID card (sort of). Show it to the guards at Gate 3.',5);point(g3.x-g3.v[0]*2,g3.y-g3.v[1]*2,6)}}},{t:'Not now'}]});
   // takes the money once; if there is not enough, says how to earn it
-  const pays=(n,why)=>{if(canPay(n))return spend(n,why);ask({name:O,text:`${n} coins, you have ${bag.coins}. My machine does not run on promises.\n\nEarn some: gold coins on the road, 10 for every new stamp, jobs in the Jobs list, or win the race to the bell. Gate 2 is free meanwhile.`,options:[{t:'I will be back, rich'}]});return false};
-  function lend(){if(bag.helmet)return ask({name:O,text:'You already have it! It is on your head, or it should be.',options:[{t:'Oh. Yes.'}]});ask({name:O,text:`I have one. Old, scratched, but strong. ${PRICE.helmet} coins. It was my father in law's.`,options:[{t:`Take it, ${PRICE.helmet} coins`,go(){if(bag.helmet||!pays(PRICE.helmet,'Helmet'))return;bag.helmet=true;keep();say('You got a helmet. You wear it when you ride the scooter.',5);bubble(ownerAt,'If he calls, you never saw me.',5,'owner');if(bag.id&&!bag.got.gate3||me.mode==='ride')point(g3.x-g3.v[0]*2,g3.y-g3.v[1]*2,6)}},{t:'It smells of 1987. No.',go(){bubble(ownerAt,'That is the smell of safety.',4,'owner')}}]})}
-  const spot={label:'Talk to the shop owner',x:S(-.6,-1.1)[0],y:S(-.6,-1.1)[1],r:2.3,start(){setTimeout(()=>{ctx.endMatch();talk()})},update(){},stop(){}};
+  const pays=(n,why)=>{if(canPay(n))return spend(n,why);ask({name:O,text:`${n} coins, you have ${bag.coins}.\n\nEarn some: gold coins on the road, 10 for every new stamp, jobs in the Jobs list, or win the race to the bell. Gate 2 is free meanwhile.`,options:[{t:'I will be back, rich'}]});return false};
+  function lend(){if(bag.helmet)return ask({name:O,text:'You already have one. Wear it when you ride.',options:[{t:'Oh. Yes.'}]});ask({name:O,text:`Yes, one is left. It has some scratches from the shelf, but it is strong. ${PRICE.helmet} coins.`,options:[{t:`Take it, ${PRICE.helmet} coins`,go(){if(bag.helmet||!pays(PRICE.helmet,'Helmet'))return;bag.helmet=true;keep();say('You got a helmet. You wear it when you ride the scooter.',5);bubble(ownerAt,'Ride slowly near the canteen.',5,'owner');if(bag.id&&!bag.got.gate3||me.mode==='ride')point(g3.x-g3.v[0]*2,g3.y-g3.v[1]*2,6)}},{t:'Not now',go(){bubble(ownerAt,'No problem. Then please walk.',4,'owner')}}]})}
+  const spot={label:'Talk to the shopkeeper',x:TALK[0],y:TALK[1],r:2.3,start(){setTimeout(()=>{ctx.endMatch();talk()})},update(){},stop(){}};
 
   // ---- old scratched helmet on your own head
   let hm=null,hk=null,hh=null;const helmet=a=>{hk=a.kit;hh=headOf(a);if(hm)scene.remove(hm);const c=doc.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#8f1f1c';g.fillRect(0,0,256,128);g.fillStyle='#e9dfc6';g.fillRect(0,56,256,9);for(let i=0;i<60;i++){g.strokeStyle=i%3?'rgba(235,225,215,.55)':'rgba(30,10,10,.5)';g.lineWidth=.6+Math.random()*1.3;const x=Math.random()*256,y=Math.random()*128;g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*34,y+(Math.random()-.5)*16);g.stroke()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
@@ -160,7 +124,7 @@ export async function build(ctx){
   const mine=()=>window.__g?.ui?.hero?.person?.a||ctx.hero?.a[0];
 
   const steer=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*Math.min(1,k);let shown=null;
-  const update=(dt,now)=>{const cx=cam.position.x,cy=-cam.position.z,low=cam.position.y<120,playing=startBox.hidden,free=playing&&!talking()&&!hud.classList.contains('match')&&me.mode!=='fly';
+  const update=(dt,now)=>{const cx=cam.position.x,cy=-cam.position.z,low=cam.position.y<120,playing=startBox.hidden,free=playing&&!talking()&&!hud.classList.contains('match')&&me.mode!=='fly'&&doc.getElementById('cap').hidden;/* not in the guided tour */
     if(me.mode!==mode0){if(mode0==='fly')out=side();mode0=me.mode;for(const g of G)g.arm=true}
     // helmet and visor
     const rides=playing&&me.mode==='ride'&&bag.helmet&&ctx.hero;const hv=!!(rides&&ctx.hero.g.visible);if(hv){const a=mine();if(a&&a.kit!==hk)helmet(a)}if(hm)hm.visible=hv;const vis=!!rides&&!hv&&!hud.classList.contains('match')&&!hud.hidden&&doc.getElementById('cap').hidden;if(vis!==shown){shown=vis;visor.hidden=!vis}
@@ -181,11 +145,9 @@ export async function build(ctx){
         const rel=Math.atan2(Math.sin(at-a.f),Math.cos(at-a.f));m.look+=((close&&Math.abs(rel)<1.5?rel*.75:.45*Math.sin(now*.31+i*2))-m.look)*Math.min(1,t*4);a.look=m.look;a.pitch=m.sit&&!close?.22:.03});
       g.sq.update(t);for(const m of g.men)onHead(m.a,m.h,m.c.matrix);
       if(g===g3){const open=!need(g)||!out||!playing;up+=((open?1.38:0)-up)*Math.min(1,t*3);boom.rotation.z=up}}
-    // shop
-    const d=Math.hypot(cx-SH[0],cy-SH[1]);if(copy>0){copy-=dt;if(copy<=0){const f=then;then=null;next=5+Math.random()*7;f?.()}}
-    shop.visible=low&&d<170;if(!shop.visible)return;
-    const night=ctx.time();glow.value=[.16,.3,.62,.3][night];shop.lm.emissiveIntensity=[.7,1.3,2.2,1.4][night];for(const m of shop.signs)if(m.material.emissiveMap)m.material.emissiveIntensity=[.05,.15,.4,.15][night];
-    if(copy<=0&&(next-=dt)<=0)run(2.2);const on=copy>0;lamp.visible=beam.visible=on;if(on){const p=S(1.65+Math.sin(now*3.2)*.42,1.02);lamp.position.set(p[0],1.105,-p[1]);beam.position.set(S(1.65,1.02)[0],1.28,-S(1.65,1.02)[1]);beam.material.opacity=.16+.1*Math.abs(Math.sin(now*3.2))}
-    if(d<55){ct+=dt;if(ct>.04){const a=Math.atan2(me.y-owner.y,me.x-owner.x),rel=Math.atan2(Math.sin(a-face),Math.cos(a-face));owner.look+=((d<9&&Math.abs(rel)<1.4?rel*.7:on?-.8:.3*Math.sin(now*.4))-owner.look)*Math.min(1,ct*4);crew.update(ct);ct=0}}
-    if(free&&d<13&&(bt-=dt)<=0){bt=6.5;turn^=1;if(turn)bubble(ownerAt,pick('owner',W.owner),4.5,'owner');else bubble(()=>[buyer.x,buyer.y,2.12],pick('student',W.student),4.5,'buyer')}};
+    // general store
+    if(wait>0&&(wait-=dt)<=0){const f=then;then=null;f?.()}
+    const d=Math.hypot(cx-SH[0],cy-SH[1]);shop.visible=low&&d<120;if(!shop.visible)return;
+    if(d<55){ct+=dt;if(ct>.04){const a=Math.atan2(me.y-owner.y,me.x-owner.x),rel=Math.atan2(Math.sin(a-face),Math.cos(a-face));owner.look+=((d<9&&Math.abs(rel)<1.4?rel*.7:.3*Math.sin(now*.4))-owner.look)*Math.min(1,ct*4);crew.update(ct);ct=0}}
+    if(free&&d<13&&(bt-=dt)<=0){bt=13;bubble(ownerAt,pick('owner',W.owner),4.5,'owner')}};
   ctx.gates=G;ctx.bag=bag;ctx.gateStart=START;ctx.shopAt=S;return{always:true,c:[g3.x,g3.y],update,play:[spot]}}

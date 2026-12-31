@@ -12,10 +12,10 @@ const {hypot,sin,cos,atan2,min,max,round,ceil,floor,abs,sign,PI,random}=Math,dis
 const pick=l=>l[random()*l.length|0],clock=s=>`${floor(s/60)}:${String(floor(s%60)).padStart(2,'0')}`;
 
 // ---------- scooter ride: the way (tested on the walking code), RINGS are the numbers of the points that carry a ring
-export const ROUTE=[[31,-184],[37,-155],[17,-139],[17,-133],[9,-118],[10,-94],[33,-60],[50,12],[58,79],[36,150],[45,121],[57,93],[58,75],[52,50],[84,36],[55,40],[45,45],[40,41],[29,30],[20,20],[8,5],[-11,-17],[-28,-35],[-40,-49],[-55,-67],[-64,-78]];
+export const ROUTE=[[31,-184],[37,-155],[17,-139],[8,-131],[7,-118],[10,-94],[36,-60],[50,12],[58,79],[36,150],[45,121],[57,93],[58,75],[53,42],[84,36],[55,40],[45,45],[40,41],[29,30],[20,20],[8,5],[-11,-17],[-28,-35],[-40,-49],[-55,-67],[-64,-78]];
 export const RINGS=[3,5,6,7,8,9,11,14,16,20,23,25],TIMES=[[80,'Gold','rideGold'],[100,'Silver','rideSilver'],[140,'Bronze','rideBronze']];
 // ---------- lost ID cards: every place is tested to be reachable on foot
-export const CARD_PLACES=[[-84,-112],[-66,-96],[14,-156],[30,-168],[40,-185],[5,-70],[-8,-88],[-30,-70],[-48,-62],[-22,-40],[-2,-48],[46,-70],[52,-30],[56,0],[80,90],[96,130],[58,150],[40,175],[12,130],[30,75],[44,28],[-18,-104],[-24,-110],[0,-92],[45,-75],[52,-48],[58,22],[30,45],[-12,-20],[75,70],[75,100],[90,160],[48,150],[28,185],[-55,-80]];
+export const CARD_PLACES=[[-84,-112],[-66,-96],[14,-156],[30,-168],[40,-185],[5,-70],[-8,-88],[-30,-70],[-48,-62],[-22,-40],[-2,-48],[46,-70],[52,-30],[56,0],[80,90],[96,130],[58,150],[40,175],[12,130],[30,75],[44,28],[-18,-104],[-24,-110],[0,-92],[45,-75],[52,-49],[57,22],[30,45],[-12,-20],[75,70],[75,100],[90,160],[48,150],[28,185],[-55,-80]];
 export const CARD_TIME=240;
 // ---------- photo walk: a building (id) or a point, seen from between near and far metres
 export const PHOTOS=[{t:'the whole Architecture building',id:'central',near:14,far:70},{t:'the whole Academic Building',id:'academic',near:14,far:70},{t:'the whole Mechanical building',id:'mech',near:14,far:65},{t:'the whole Admin and IT building',id:'office',near:14,far:70},{t:'the tall Computer Science building',id:'hostel3',near:18,far:70},{t:'the long Polytechnic block',id:'long',near:14,far:60},{t:'the flag',p:[-25,-47],near:5,far:25},{t:'the tall floodlight pole',p:[53.5,-60],near:12,far:40}];
@@ -74,7 +74,7 @@ export async function build(ctx){
   // ---------- 1. scooter time ride
   const route=ROUTE;
   const startRide=()=>{if(!begin({id:'ride',i:0,w:1,count:3,t:0}))return;G().leave();G().mode('ride');[me.x,me.y]=route[0];me.v=0;me.yaw=atan2(-(route[1][0]-me.x),route[1][1]-me.y);me.pitch=.02;cur.px=me.x;cur.py=me.y;say(pick(PAVAN),3.5)};
-  const offerRide=()=>{if(!bag.helmet)return ask({name:'Pavan bhai',text:'No helmet, no race. My mother made this rule, not me.\nThe Xerox shop next to Gate 3 has one.',options:[{t:'OK, I will get a helmet'}]});
+  const offerRide=()=>{if(!bag.helmet)return ask({name:'Pavan bhai',text:'No helmet, no race. My mother made this rule, not me.\nThe general store near the roundabout has one.',options:[{t:'OK, I will get a helmet'}]});
     ask({name:'Pavan bhai',text:`12 rings around the campus. Fast is good, alive is better.\nUnder ${clock(TIMES[0][0])}: ${REWARD.rideGold} coins. Under ${clock(TIMES[1][0])}: ${REWARD.rideSilver}. Under ${clock(TIMES[2][0])}: ${REWARD.rideBronze}.${bag.rideBest?`\nYour best: ${bag.rideBest.toFixed(1)} s`:''}${note('ride')}`,options:[{t:'Start the ride',go:startRide},{t:'Not now'}]})};
   const finishRide=()=>{const t=cur.t,m=TIMES.find(q=>t<=q[0]),n=m?REWARD[m[2]]:0,got=pay(n,m?`Time ride: ${m[1]}`:'',  'ride'),best=!bag.rideBest||t<bag.rideBest;if(best){bag.rideBest=t;keep()}
     end(`${m?m[1]+'!':'Finished.'} ${t.toFixed(1)} s${best?', your best':''}. ${paid(n,got)}. ${m?'Pavan bhai is crying happy tears.':'Pavan bhai took a nap while waiting.'}`,6)};
@@ -143,7 +143,7 @@ export async function build(ctx){
       if(good)f.goals[1].hit({k:'b',x:.9,y:s.y,z:s.z,d:.35});ctx.beep(good?620:150,0,.25,.25,'triangle',good?1000:90);s.ph='wait';s.t=0;draw()};
     const finish=()=>{const g=s.goals,n=g*REWARD.penaltyGoal+(g===5?REWARD.penaltyAll:0),got=pay(n,`Penalty shootout: ${g} of 5`,'penalty');s.ph='over';s.say=`${g} of 5 goals. ${paid(n,got)}.`;draw();say(s.say,5)};
     const spot={x:at(SPOT-1,0)[0],y:at(SPOT-1,0)[1],r:3.5,label:'Penalty shootout',
-      start(){const b=busy();if(b){say(b,3);queueMicrotask(()=>G().endMatch());return}
+      start(){const b=busy()||(fmod()?'':'The football ground did not load. Reload the page.');if(b){say(b,3);queueMicrotask(()=>G().endMatch());return}
         makeBall();s=pen={n:0,goals:0,marks:[],t:0,v:0,say:''};oldUpdate=f.update;for(const o of f.play)o.visible=false;addEventListener('keydown',keys,true);f.update=dt=>{for(const g of f.goals)g.update(dt)};
         const go=el('button',{type:'button',onclick:e=>{if(e.detail)press();/* the keys are read by keys() */}}),line=el('i'),bar=el('div',{className:'bar'},line),text=el('div'),tip=el('div');ui={go,bar,line,text,tip,box:el('div',{id:'pen'},text,bar,tip,go)};ctx.ui.append(ui.box);
         ball.visible=pivot.visible=true;oldFov=cam.fov;ready();say(offerText()+note('penalty'),4)},
@@ -156,7 +156,7 @@ export async function build(ctx){
         else if(s.ph==='wait'){if(s.goal){const u=min(1,s.t*1.6);P(HL+.75*u,s.y,max(.11,s.z*(1-u*u)),ball.position)}else{const u=min(1,s.t*1.3);if(s.saved||s.post)P(HL-(s.saved?.45:0)-u*2.6,s.y*(1+u*.25),max(.11,s.z*(1-u)+sin(PI*u)*.5),ball.position);
           else if(abs(s.y)>1.95)P(HL+u*1.4,s.y*(1+u*.25),max(.11,s.z*(1-u*u)),ball.position);else{/* over the bar: it stays high until it is behind the net */const d=max(0,u-.55)/.45;P(HL+u*2.4,s.y,max(.11,(s.z+min(u,.55)*.6)*(1-d*d)),ball.position)}}if(s.t>1.6)s.n<5?ready():finish()}
         keeper.update(dt)},
-      stop(){if(s&&s.ph!=='over'&&s.marks.length)say('Shootout stopped. No coins.',3);s=pen=null;removeEventListener('keydown',keys,true);cam.clearViewOffset();for(const o of f?.play||[])o.visible=true;if(oldUpdate)f.update=oldUpdate;oldUpdate=null;if(ball)ball.visible=false;pivot.visible=mark.visible=false}};
+      stop(){if(s?.ph==='fly'&&s.n===4)settle();if(s?.ph==='wait'&&s.n===5)finish();/* all five are taken: pay also when the player leaves early */if(s&&s.ph!=='over'&&s.marks.length)say('Shootout stopped. No coins.',3);s=pen=null;removeEventListener('keydown',keys,true);cam.clearViewOffset();for(const o of f?.play||[])o.visible=true;if(oldUpdate)f.update=oldUpdate;oldUpdate=null;if(ball)ball.visible=false;pivot.visible=mark.visible=false}};
     return{spot,shoot,press,fr,keeper,get s(){return s}}})();
   {const f=penalty&&penalty.fr;if(f){const p=f.to(29.5-9.5,4.2),q=board('',1.3,.62,{bg:'#fff6d8',ink:'#14532d',lines:['PENALTY SHOOTOUT','Stand on the spot']});q.position.set(p[0],1.2,-p[1]);q.rotation.y=atan2(-cos(f.a),sin(f.a));const t=q.clone();t.rotation.y+=PI;const m=new THREE.Mesh(post,mat('#4b5563'));m.position.set(p[0],.45,-p[1]);root.add(q,t,m);solids.push([[p[0]-.3,p[1]],[p[0]+.3,p[1]]])}}
 
@@ -165,7 +165,7 @@ export async function build(ctx){
   const shut=()=>!doc.getElementById('start').hidden||me.x>600||me.mode==='fly'||G().room||hud.classList.contains('match')||touring()||racing();
   const press=()=>{if(act&&!talking()){const b=busy();b?say(b,3):OFFER[act.id]()}};
   btn.onclick=e=>{if(e.detail>1)return;press();ctx.cv.focus()};
-  addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyE'&&act&&!btn.hidden){e.stopImmediatePropagation();press()}else if(e.code==='KeyF'&&cur?.id==='photo'&&!talking()&&!G().match)snap()},true);
+  addEventListener('keydown',e=>{if(e.repeat||doc.querySelector('dialog[open]'))return;if(e.code==='KeyE'&&act&&!btn.hidden){e.stopImmediatePropagation();press()}else if(e.code==='KeyF'&&cur?.id==='photo'&&!talking()&&!G().match)snap()},true);
   // places on the big map (ui/map.js)
   ctx.tasking=()=>!!cur;
   addEventListener('fainted',()=>{if(cur?.id==='ride')end('')});/* energy.js says what happened */

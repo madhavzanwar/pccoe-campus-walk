@@ -15,7 +15,7 @@ const shop=(G,label)=>G.spots?.find(s=>s.label===label),COFFEE={x:-.57,y:-22.41}
 const at=(x,y,r)=>G=>!G.room&&near(G.me,{x,y},r);
 export const PLACES=[
 ['gate3','Gate 3','The gate with the strict guard',at(26,-199.5,14)],
-['xerox','Xerox shop','Beside Gate 3',G=>{const p=G.ctx.shopAt?.(-.6,-1);return !!p&&!G.room&&near(G.me,{x:p[0],y:p[1]},6)}],
+['xerox','General store','Near the roundabout, east of Gate 3',G=>{const p=G.ctx.shopAt?.(0,-1.7);return !!p&&!G.room&&near(G.me,{x:p[0],y:p[1]},6)}],
 ['canteen','Canteen','Under the Architecture college',at(FOOD.x,FOOD.y,14)],
 ['bank','Railway bank','Outside Gate 3, below the tracks',G=>!G.room&&!inside(G.me.x,G.me.y,BOUND)&&onBank(G.me.x,G.me.y,4)],
 ['talav','Ganesh Talav','The lake beyond Gate 4',G=>!G.room&&TALAV.some(w=>w[0].some(p=>near(G.me,{x:p[0],y:p[1]},6)))],
@@ -51,7 +51,7 @@ times('vlogger',20,'Say hi to the vlogger','Find the vlogger at the boys hostel 
 times('scold',20,'Get a free lecture','Walk near the teacher by the Academic Building.','scold'),
 times('delivery',30,'First delivery','Do one delivery job.','delivery'),
 times('delivery3',50,'Delivery expert','Do delivery jobs','delivery',3),
-{id:'idcard',pay:20,t:'Get an ID card',how:'Buy one at the Xerox shop beside Gate 3.',test:()=>bag.id},
+{id:'idcard',pay:20,t:'Get an ID card',how:'Buy one at the general store near the roundabout.',test:()=>bag.id},
 {id:'gate3',pay:25,t:'Pass the Gate 3 guard',how:'Show your ID card at Gate 3.',test:()=>bag.got.gate3},
 times('road',25,'Coin hunter','Pick up coins on the road','road',20),
 {id:'attend',pay:30,t:'Attendance 80%',how:'Sit in a study hall or on the benches until attendance is 80%.',test:()=>bag.att>=80},
