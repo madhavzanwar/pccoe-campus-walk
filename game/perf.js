@@ -12,6 +12,5 @@ export function perf(G){const R=G.R,gl=R.getContext(),x=gl.getExtension('WEBGL_d
   const autoPick=()=>soft?4:touch?3:weak?3:0;
   const set=q=>{auto=q==='auto';slow=0;t0=0;level(auto?autoPick():[0,1,3][Number(q)]??3)};
   requestAnimationFrame(tick);level(autoPick());
-  // Every lamp makes every surface slower to draw and its shader slower to prepare, by day too. A weak device keeps two street lamps. Only now, before the first picture: later all shaders would be made again
-  if(L[at][0]>1){let n=0;for(const l of G.scene.children)if(l.isPointLight&&l.distance===26&&n++>1)l.visible=false}
+  // All lamps stay on every device: a lamp that is off or far away costs nothing (look.js). With fewer lamps here than in the table tennis room, 29 programs were made again at its door
   return{set,stop:()=>{auto=false},soft,name,get level(){return at},get auto(){return auto}}}
