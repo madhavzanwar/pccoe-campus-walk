@@ -52,3 +52,16 @@ else P.renderTransparency=function(R){const sc=this.scene,q=this.depthCopyPass,o
    const own=[];for(const o of l)if(o.children.length){own.push([o,o.children]);o.children=none}sc.children=[...this.lamps.filter(o=>on(o,f)),...l];
    try{R.render(sc,this.camera)}finally{sc.children=kids;for(const[o,c]of own)o.children=c}}
   extra.on=false;sc.matrixWorldAutoUpdate=auto;R.setClearColor(old,alpha);sc.background=bg;R.autoClearDepth=depth}}
+
+// SHADERS. A shader that is not ready when something is drawn for the first time stops the game, on Windows for a tenth of a second and more.
+// So all of them are prepared beside the game: here those that draw shadows (three.js prepares only the others) ...
+const SIDE={[THREE.FrontSide]:THREE.BackSide,[THREE.BackSide]:THREE.FrontSide,[THREE.DoubleSide]:THREE.DoubleSide};
+export function warmShadows(R,scene,cam){const by=new Map(),lamps=[],hold=new THREE.Object3D(),at=new THREE.Scene(),old=R.getRenderTarget(),rt=new THREE.WebGLRenderTarget(4,4);
+  scene.traverseVisible(o=>{if(o.isLight)lamps.push(o)});
+  scene.traverse(o=>{const d=o.isMesh&&o.castShadow&&o.customDepthMaterial;if(!d||Array.isArray(o.material))return;const k=d.uuid+!!o.isInstancedMesh+!!o.instanceColor+o.material.side+o.material.alphaTest;if(by.has(k))return;
+    // the same settings that three.js gives it when it draws the shadow
+    d.side=o.material.shadowSide??SIDE[o.material.side];d.alphaTest=o.material.alphaTest;d.map=o.material.map;d.alphaMap=o.material.alphaMap;const c=Object.create(o);c.material=d;c.children=[];by.set(k,c)});
+  hold.children=[...by.values()];at.children=lamps;R.setRenderTarget(rt);try{R.compile(hold,cam,at)}finally{R.setRenderTarget(old);rt.dispose()}return by.size}
+// ... and here each one that is ready is opened once: three.js asks the graphics card for a list of its inputs, and that waits too. Call it often, it does a few at a time.
+const open=new WeakSet();
+export function warm(R,ms=2){const t=performance.now();let left=0;for(const p of R.info.programs){if(open.has(p))continue;if(performance.now()-t>ms||!p.isReady()){left++;continue}p.getUniforms();p.getAttributes();open.add(p)}return left}

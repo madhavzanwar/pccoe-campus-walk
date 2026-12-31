@@ -2,7 +2,7 @@ import {land,rise,underTerraces,drapeAll} from './land.js';// first: it changes 
 import {keep,fresh} from './keep.js';import {slim,later} from './slim.js';
 import * as THREE from 'three';
 import {cells,swap,front} from './speed.js';
-import {perf} from './perf.js';import {makePost,makeMirror} from './post.js';import {makeFrames} from './frames.js';
+import {makeReveal} from './reveal.js';import {perf} from './perf.js';import {makePost,makeMirror} from './post.js';import {makeFrames} from './frames.js';
 import {makeInput,glide,reduced} from './input.js';
 import {U,weather,ground,rooms,skyDome,loadEnv,grassPatch,loadPeople,crowd,rain,motes} from './look.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -17,14 +17,9 @@ import {ROAD,BOUND,GATES,FIELD,RED,LIST,centre,buildCampus,TOUR,INSIDE,CAN} from
 import {loadAthletes,Squad,Athlete} from './athlete.js';
 import {bump} from './bump.js';
 import {dress,dressWalkers} from './uniform.js';
-import * as studio from './studio.js';
 import {campusSound} from './sound.js';
-import * as badminton from './sports/badminton.js';
-import * as tabletennis from './sports/tabletennis.js';
-import * as funTasks from './fun/tasks.js';
 import * as football from './sports/football.js';
-import * as ground4 from './sports/ground.js';
-import * as canteen from './canteen.js';import * as girlscanteen from './girlscanteen.js';
+import * as canteen from './canteen.js';
 import {Fleet,oldCar,cockpit,GRIP,FOOT} from './vehicles.js';
 import * as railway from './railway.js';
 import * as places from './places.js';import * as archfront from './archfront.js';
@@ -33,27 +28,21 @@ import * as talk from './fun/talk.js';
 import {pace,running,tooTired} from './fun/money.js';
 import * as funGate from './fun/gate.js';
 import {makeCull} from './cull.js';
-import * as funPeople from './fun/people.js';
-import * as funCoins from './fun/coins.js';
-import * as funDogs from './fun/dogs.js';
-import * as funMess from './fun/mess.js';
-import * as funJobs from './fun/jobs.js';
-import * as funJokes from './fun/jokes.js';
-import * as funQuiz from './fun/quiz.js';
-import * as funDate from './fun/date.js';
-import * as TV from './talav_plan.js';import * as talav from './talav.js';
-import * as parking from './parking.js';import * as openpark from './openpark.js';
+import * as TV from './talav_plan.js';
+import * as parking from './parking.js';
 import {PALMS,BUSHES,CARS,SCOOTS,ROOMS,UNIFORM,addDetails,buildRooms,side} from './details.js';
 const $=i=>document.getElementById(i),bar=$('bar').firstElementChild,step=async(p,t)=>{bar.style.width=p+'%';$('play').textContent=t;await new Promise(r=>setTimeout(r,20))};
 try{await main()}catch(e){console.error(e);window.startFailed?.(e)}/* boot.js */
 async function main(){
 const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;
+R.debug.checkShaderErrors=/[?&]check\b/.test(location.search);/* asking for the log of a program makes the page wait for it */R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(68,1,.15,2600);scene.fog=new THREE.Fog('#cfdbe6',140,950);
 await step(8,'Loading surfaces…');
-const TL=new THREE.TextureLoader(),tex=async(n,s)=>{const[a,b]=await Promise.all([TL.loadAsync(n+(/^(asphalt|grass|paver|soil)$/.test(n)?'.webp':'.jpg')),TL.loadAsync(n+'_n.jpg')]);for(const t of[a,b]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/s,1/s);t.anisotropy=8}a.colorSpace=THREE.SRGBColorSpace;return{map:a,normalMap:b}};
-const one=async(n,srgb=true)=>{const t=await TL.loadAsync(n);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
-const[tA,tG,tP,tS,tW,around,tLa,tLb,tB,tBn,skD,skE,skR,enD,enE,enR,PP]=await Promise.all([tex('asphalt',9),tex('grass',5),tex('paver',2.4),tex('soil',7),tex('plaster',4),fetch('around.json').then(r=>{if(!r.ok)throw Error('fetch around.json '+r.status);return r.json()}),one('leaf_a.webp'),one('leaf_b.webp'),one('bark.jpg'),one('bark_n.jpg',false),one('sky_day.webp'),one('sky_eve.webp'),one('sky_rain.webp'),loadEnv('day'),loadEnv('eve'),loadEnv('rain'),loadPeople(TL)]);for(const t of[tB,tBn]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3)};
+// The pictures arrive while the campus is built. Only the first picture of the game waits for them, see `pics`
+const TL=new THREE.TextureLoader(),pics=[],load=(n,list=pics)=>{let t;list.push(new Promise((ok,no)=>{t=TL.load(n,ok,undefined,no)}));return t},tex=(n,s)=>{const a=load(n+(/^(asphalt|grass|paver|soil)$/.test(n)?'.webp':'.jpg')),b=load(n+'_n.jpg');for(const t of[a,b]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/s,1/s);t.anisotropy=8}a.colorSpace=THREE.SRGBColorSpace;return{map:a,normalMap:b}};
+const one=(n,srgb=true)=>{const t=load(n);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const tA=tex('asphalt',9),tG=tex('grass',5),tP=tex('paver',2.4),tS=tex('soil',7),tW=tex('plaster',4),tLa=one('leaf_a.webp'),tLb=one('leaf_b.webp'),tB=one('bark.jpg'),tBn=one('bark_n.jpg',false),skD=one('sky_day.webp'),people=loadPeople(TL),bodies=loadAthletes(TL);for(const p of[...pics,people,bodies])p.catch(()=>{});// a fault is told where it is waited for
+const[around,enD]=await Promise.all([fetch('around.json').then(r=>{if(!r.ok)throw Error('fetch around.json '+r.status);return r.json()}),loadEnv('day')]);for(const t of[tB,tBn]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3)};
 const std=o=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,...o}),off=(m,k)=>{m.polygonOffset=true;m.polygonOffsetFactor=-k;m.polygonOffsetUnits=-k*2;return m};
 const M={paint:std({...tW,roughness:.82,normalScale:new THREE.Vector2(.5,.5)}),glass:rooms(new THREE.MeshStandardMaterial({roughness:.05,metalness:1,color:'#50585f'}),false),lit:rooms(new THREE.MeshStandardMaterial({roughness:.05,metalness:1,color:'#50585f'}),true),bark:std({map:tB,normalMap:tBn,roughness:.95}),solar:std({roughness:.16,metalness:.7}),
  asphalt:off(std(tA),3),grass:off(std({...tG,roughness:1}),4),paver:off(std(tP),1),soil:off(std({...tS,roughness:1}),4),plain:std({}),line:off(std({roughness:.7}),7)};
@@ -103,7 +92,7 @@ const still=[],put=(x,y,f,a='idle',k=rnd()*10|0,z=.05)=>still.push({k,a,x,y,f,z}
 put(-90.4,-106.6,2.4,'idle',10);put(-34.6,-148.6,2.5,'idle',10);put(32.6,185.6,-.2,'idle',10);
 for(const[x,y,n]of[[-59,-76,3],[...archfront.at(-13.7,12.4),4],[...archfront.at(-13.6,39),3],[33,24,3],[55.6,-22,3],[56.8,4,2],[60.6,14.5,3],[50.2,-52,3],[19.4,-104,3],[54.6,50,3],[33,128,3],[60,166,3],[75,170,4],[-6,-116,3],[-34,-58,3],[-54,-105,2]])if(!LIST.some(b=>!b.base&&inside(x,y,b.p)))group(x,y,n);
 {const q=n=>ROOMS.find(r=>r.id===n).c,[a,b]=q('admin');put(a-4.5,b+.1,0,'talk');put(a+1.6,b+.1,.2);put(a-1.5,b+2.4,3.14,'talk',0);put(a+4.5,b+2.4,3.14,'idle',7);const[l,m]=q('lib');put(l-10.3,m+2.6,1.4);put(l-1,m-4.4,2,'talk');const[u,v]=q('innov');put(u-3.2,v+1,1.5,'talk');put(u+3,v+2.4,-1.8,'idle',3)}
-const folkG=crowd(PP,dressWalkers([...folk,...still]));scene.add(folkG);for(const s of still)folkG.userData.set(s,s.x,s.z,-s.y,s.f+Math.PI);
+const PP=await people,folkG=crowd(PP,dressWalkers([...folk,...still]));scene.add(folkG);for(const s of still)folkG.userData.set(s,s.x,s.z,-s.y,s.f+Math.PI);
 {const p=[];for(let i=0;i<900;i++){const a=rnd()*6.28,e=.08+rnd()*1.4;p.push(Math.cos(a)*Math.cos(e)*1800,Math.sin(e)*1800,Math.sin(a)*Math.cos(e)*1800)}const s=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(p,3)),new THREE.PointsMaterial({color:'#dfe8ff',size:1.6,sizeAttenuation:false,fog:false}));s.name='stars';s.visible=false;scene.add(s)}
 // of many tiny things spread over the campus, only those near you are drawn
 const near2=[],nearOnly=(m,R)=>{const M=m.instanceMatrix.array.slice(),C=m.instanceColor.array.slice(),N=m.count;let x=1e9,z=0;near2.push(()=>{const p=cam.position;if(Math.hypot(p.x-x,p.z-z)<4)return;x=p.x;z=p.z;let n=0;for(let i=0;i<N;i++)if(Math.hypot(M[i*16+12]-x,M[i*16+14]-z)<R+4){m.instanceMatrix.array.set(M.subarray(i*16,i*16+16),n*16);m.instanceColor.array.set(C.subarray(i*3,i*3+3),n*3);n++}m.count=n;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true})};
@@ -112,19 +101,27 @@ const near2=[],nearOnly=(m,R)=>{const M=m.instanceMatrix.array.slice(),C=m.insta
 const birds=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.3,0,0,-.28,.55,.02,-.08, 0,0,-.28,0,0,.3,-.55,.02,-.08],3));g.computeVertexNormals();const mt=new THREE.MeshBasicMaterial({color:'#23262b',side:THREE.DoubleSide});mt.onBeforeCompile=s=>{s.uniforms.uT=wind;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y+=abs(position.x)*sin(uT*8.+instanceMatrix[3].y*3.)*.75;')};const m=new THREE.InstancedMesh(g,mt,16);m.frustumCulled=false;scene.add(m);return m})();
 drapeAll(scene);await step(92,'Setting the light…');
 // sky and sun
-for(const t of[skD,skE,skR]){t.generateMipmaps=false;t.minFilter=THREE.LinearFilter}const sky=skyDome();sky.renderOrder=5;scene.add(sky);const sun=new THREE.DirectionalLight('#fff',3);sun.castShadow=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.06;scene.add(sun,sun.target);const hemi=new THREE.HemisphereLight('#dbe6f0','#a08f6c',.5);scene.add(hemi);
+const flat=t=>{t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;return t};flat(skD);const sky=skyDome();sky.renderOrder=5;scene.add(sky);const sun=new THREE.DirectionalLight('#fff',3);sun.castShadow=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.06;scene.add(sun,sun.target);const hemi=new THREE.HemisphereLight('#dbe6f0','#a08f6c',.5);scene.add(hemi);
 const lampL=lampAt.filter((_,i)=>i%2===0).slice(0,6).map(([x,y])=>{const l=new THREE.PointLight('#ffd08a',0,26,1.6);l.position.set(x,5.4+rise(x,y),-y);scene.add(l);return l});
 const pm2=new THREE.PMREMGenerator(R),dir=new THREE.Vector3();let env,T=0,wetTo=0;
-const times=[{n:'morning',e:42,a:236,s:4.1,c:'#ffe9cc',f:'#d5d5d9',h:1.6,i:1.1,x:.84,sk:skD,en:enD,u0:.5947,sg:1.02,dn:.26,nt:.7},{n:'evening',e:10,a:282,s:5.2,c:'#ffa561',f:'#c9a893',h:.5,i:.65,x:.95,sk:skE,en:enE,u0:.6045,sg:.9,dn:.2,nt:1.25,l:.35},{n:'night',e:-4,a:285,s:.4,c:'#a9bfff',f:'#0c111b',h:.55,i:.07,x:1.15,sk:skE,en:enE,u0:.6,sg:0,dn:.05,nt:2.4,l:2.4},{n:'monsoon rain',e:52,a:230,s:.4,c:'#e6edf2',f:'#9ba3a8',h:.75,i:.85,x:.95,sk:skR,en:enR,u0:.4668,sg:.8,dn:.24,nt:1.2,wet:1,l:.25}];
-const setTime=k=>{T=k;const t=times[k],e=THREE.MathUtils.degToRad(t.e),a=THREE.MathUtils.degToRad(t.a);dir.set(Math.cos(e)*Math.sin(a),Math.sin(e),-Math.cos(e)*Math.cos(a));const off=t.u0-(Math.atan2(dir.z,dir.x)/6.2831853+.5),su=sky.material.uniforms;for(const q of times)if(q.sk!==t.sk)q.sk.dispose();/* one sky on the graphics card */su.map.value=t.sk;su.off.value=off;su.gain.value=t.sg/t.x;sky.visible=t.e>0;scene.background=t.e>0?null:new THREE.Color('#070b16');
+const times=[{n:'morning',e:42,a:236,s:4.1,c:'#ffe9cc',f:'#d5d5d9',h:1.6,i:1.1,x:.84,sk:skD,en:enD,u0:.5947,sg:1.02,dn:.26,nt:.7},{n:'evening',e:10,a:282,s:5.2,c:'#ffa561',f:'#c9a893',h:.5,i:.65,x:.95,sky:'eve',u0:.6045,sg:.9,dn:.2,nt:1.25,l:.35},{n:'night',e:-4,a:285,s:.4,c:'#a9bfff',f:'#0c111b',h:.55,i:.07,x:1.15,sky:'eve',u0:.6,sg:0,dn:.05,nt:2.4,l:2.4},{n:'monsoon rain',e:52,a:230,s:.4,c:'#e6edf2',f:'#9ba3a8',h:.75,i:.85,x:.95,sky:'rain',u0:.4668,sg:.8,dn:.24,nt:1.2,wet:1,l:.25}];
+// The skies of the evening, the night and the rain are fetched after the start, or when somebody asks for them
+const skies={},fetchSky=n=>skies[n]||=(async()=>{const l=[],sk=flat(load(`sky_${n}.webp`,l));sk.colorSpace=THREE.SRGBColorSpace;sk.anisotropy=8;const[en]=await Promise.all([loadEnv(n),...l]);for(const t of times)if(t.sky===n)Object.assign(t,{sk,en})})().catch(e=>{delete skies[n];throw e});
+const setTime=k=>{T=k;const t=times[k];if(!t.en){fetchSky(t.sky).then(()=>{if(T===k){setTime(k);dispatchEvent(new Event('skyready'))}}).catch(e=>{console.error(e);if(T===k)setTime(0)});return}const e=THREE.MathUtils.degToRad(t.e),a=THREE.MathUtils.degToRad(t.a);dir.set(Math.cos(e)*Math.sin(a),Math.sin(e),-Math.cos(e)*Math.cos(a));const off=t.u0-(Math.atan2(dir.z,dir.x)/6.2831853+.5),su=sky.material.uniforms;for(const q of times)if(q.sk!==t.sk)q.sk?.dispose();/* one sky on the graphics card */su.map.value=t.sk;su.off.value=off;su.gain.value=t.sg/t.x;sky.visible=t.e>0;scene.background=t.e>0?null:new THREE.Color('#070b16');
  const eq=t.en.make(off);env?.dispose();env=pm2.fromEquirectangular(eq);eq.dispose();scene.environment=env.texture;scene.environmentIntensity=t.i;
  sun.color.set(t.c);sun.intensity=t.s;if(t.e<0)dir.set(.4,.75,.35).normalize();scene.fog.color.set(t.f);scene.fog.near=t.wet?40:120;scene.fog.far=t.wet?620:1000;su.fogc.value.copy(scene.fog.color);hemi.intensity=t.h;R.toneMappingExposure=t.x;U.day.value=t.dn;U.night.value=t.nt;wetTo=t.wet||0;wet.visible=!!t.wet;
  scene.getObjectByName('stars').visible=t.e<0;plainB.emissiveIntensity=t.l?t.l*1.6:0;lampL.forEach(l=>l.intensity=t.l>1?55:0);$('time').textContent=t.n[0].toUpperCase()+t.n.slice(1)};
 // picture quality
 // what the picture passes in post.js need to know
 const look={time:0,blur:!reduced(),behind:true,indoors:false},mirror=makeMirror({R,scene,cam,hide:o=>o===wet||/^(motes|blades|stars|front)$/.test(o.name)||o===folkG||o===birds||!!o.material?.userData?.mirror});
-let comp,sharp=1.75,Q=0,qn=['high','medium','low'];const setQ=k=>{Q=k;$('qual').textContent='Graphics: '+qn[k];const s=[3072,2048,1024][k];sun.shadow.radius=k?1:4;/* over 1.5: soft edges, see speed.js */sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(s,s);const d=[95,75,50][k],c=sun.shadow.camera;c.left=c.bottom=-d;c.right=c.top=d;c.near=1;c.far=420;c.updateProjectionMatrix();blades.userData.level(k);sharp=[1.75,1.25,.85][k];size()};
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,sharp,Math.sqrt([2.6e6,1.7e6,9e5][Q]/(w*h))));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();comp?.dispose();comp=null;const pr=R.getPixelRatio();comp=makePost({R,scene,cam,sun,state:look,Q,w:Math.floor(w*pr),h:Math.floor(h*pr)})}
+let comp,sharp=1.75,share=1,Q=0,qn=['high','medium','low'];const posts=[];// share = part of the usual sharpness, see perf.js
+const setQ=(k,part=1)=>{const other=k!==Q||!comp;Q=k;share=part;sharp=[1.75,1.25,.85][k];if(other||!sun.shadow.map){$('qual').textContent='Graphics: '+qn[k];const s=[3072,2048,1024][k];sun.shadow.radius=k?1:4;/* over 1.5: soft edges, see speed.js */if(sun.shadow.mapSize.x!==s){sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(s,s)}const d=[95,75,50][k],c=sun.shadow.camera;c.left=c.bottom=-d;c.right=c.top=d;c.near=1;c.far=420;c.updateProjectionMatrix();blades.userData.level(k)}size()};
+// how many dots the picture has at quality k: never more than the screen shows
+const dots=(k=Q,part=share)=>Math.min(devicePixelRatio,k===Q?sharp:[1.75,1.25,.85][k],Math.sqrt([2.6e6,1.7e6,9e5][k]/(innerWidth*innerHeight)))*part;
+// A new size keeps all passes and their shaders: only the layers change. The passes of another quality wait without layers, so a change back has nothing to prepare
+const post=k=>{const w=innerWidth,h=innerHeight,p=dots(k);return posts[k]||=makePost({R,scene,cam,sun,state:look,Q:k,w:Math.floor(w*p),h:Math.floor(h*p)})};
+function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(dots());R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const pr=R.getPixelRatio(),old=posts[Q];if(comp&&comp!==old)comp.rest();comp=post(Q);if(old)comp.setSize(Math.floor(w*pr),Math.floor(h*pr))}
+addEventListener('gfxback',()=>{for(const c of posts)c?.dispose();posts.length=0;comp=null;size()});
 addEventListener('resize',size);setTime(0);
 let readyNow;const ready=new Promise(r=>readyNow=r);
 setQ(matchMedia('(pointer:coarse)').matches?2:0);
@@ -158,18 +155,18 @@ $('play').onclick=()=>{api.late=!done;playing=true;$('start').hidden=true;$('hud
 let room=null,door=null;const rl=new THREE.PointLight('#fffaf2',0,40,1.2);scene.add(rl);
 const leave=()=>{if(match)endMatch();if(!room)return;talk.close();room.g.visible=false;[me.x,me.y]=room.out;me.yaw=Math.atan2(-room.n[0],room.n[1]);me.pitch=.02;rl.intensity=0;room=null},enter=q=>{talk.close();if(me.mode!=='walk')mode('walk');room=q;q.g.visible=true;[me.x,me.y]=q.start;me.yaw=0;me.pitch=0;me.h=1.7;rl.position.set(q.c[0],q.h-.5,-q.c[1]);rl.intensity=q.w*.55;say(q.name+'. '+q.note+'.',3)},openDoor=p=>ctx.lift?.(p)||enter(p),use=()=>{if(match)return;if(door?.label){const p=door;door=null;return startMatch(p)}if(room&&door==='out'){room=WAYS.find(q=>q.id===room.id&&Math.hypot(me.x-q.start[0],me.y-q.start[1])<2.2)||room;ctx.lift?.(room,1)||leave()}else if(!room&&door){if(done)openDoor(door);else{pend=door;say('Opening the door…',9);return}}door=null;$('door').hidden=true;cv.focus()};addEventListener('keydown',e=>{if(playing&&e.code==='KeyE'&&door)use()});
 // sports and other live places. Each module gives {room:'id'} or {c:[x,y],range}, a group `live`, update(dt,now) and play spots
-let match=null;const open=q=>!q.own||!done||mods.some(m=>m.room===q.id);await step(96,'Calling the players…');const ctx={roofs:[],fleet,near2,THREE,scene,M,R,cam,cv,me,key,stick,std,ui:$('game'),say,beep:(...a)=>beep(...a),get sfx(){return sfx},get hero(){return heroS},PP:await loadAthletes(TL),wood,TL,solids,blocks,light:rl,Fleet:typeof Fleet==='undefined'?null:Fleet,scootG:typeof scootG==='undefined'?null:scootG,carG:typeof carG==='undefined'?null:carG,lv:LV,LIST,ROOMS,FIELD,RED,ROAD,BOUND,side,rnd,inside,ccw,Batch,sign,C,quality:()=>Q,time:()=>T,endMatch:()=>endMatch()},mods=[];
+let match=null;const open=q=>!q.own||!done||mods.some(m=>m.room===q.id);await step(96,'Calling the players…');const ctx={roofs:[],fleet,near2,THREE,scene,M,R,cam,cv,me,key,stick,std,ui:$('game'),say,beep:(...a)=>beep(...a),get sfx(){return sfx},get hero(){return heroS},PP:await bodies,wood,TL,solids,blocks,light:rl,Fleet:typeof Fleet==='undefined'?null:Fleet,scootG:typeof scootG==='undefined'?null:scootG,carG:typeof carG==='undefined'?null:carG,lv:LV,LIST,ROOMS,FIELD,RED,ROAD,BOUND,side,rnd,inside,ccw,Batch,sign,C,quality:()=>Q,time:()=>T,endMatch:()=>endMatch()},mods=[];
 // Only what the start needs is built now: walls, gates, floors and talking. The rest comes after "Play" is on (see the end of this file).
 let done=false,pend=null,broke=false;const WAYS=[...ROOMS],spots=[],late=[],ms=window.__ms={};
 const take=(m,q)=>{mods.push(q);spots.push(...(q.play||[]).map(p=>Object.assign(p,{mod:q})))};
 // a module built late waits until all are built: its update() and its play spots may need the whole game
-const add=async(m,later)=>{const t=performance.now();try{const q=await m.build(ctx);if(q){if(later){if(q.live)q.live.visible=false;late.push([m,q])}else take(m,q)}}catch(e){broke=true;console.error(e)}
- for(const w of ctx.ways||[])if(!WAYS.includes(w))WAYS.push(w);ms[m===parking.second?'second':NAMES.get(m)||'?']=Math.round(performance.now()-t)};
-const NAMES=new Map(Object.entries({girlscanteen,openpark,signs,places,parking,talk,gate:funGate,archfront,badminton,tabletennis,football,ground:ground4,canteen,railway,talav,people:funPeople,coins:funCoins,dogs:funDogs,mess:funMess,jobs:funJobs,jokes:funJokes,quiz:funQuiz,studio,tasks:funTasks,date:funDate}).map(([a,b])=>[b,a]));
+const add=async(m,name,later)=>{const t=performance.now();try{const q=await m.build(ctx);if(q){if(later){if(q.live)q.live.visible=false;late.push([m,q])}else take(m,q)}}catch(e){broke=true;console.error(e)}
+ for(const w of ctx.ways||[])if(!WAYS.includes(w))WAYS.push(w);ms[name]=Math.round(performance.now()-t)};
 // the canteen's two lamps are made now: a lamp added later would make the computer prepare every surface again
 ctx.canLamps=[0,1].map(()=>{const l=new THREE.PointLight('#fff1dc',0,13,1.5);scene.add(l);return l});
-for(const m of[signs,places,parking,talk,funGate,archfront])await add(m);
-const LATE=[[studio,'the studio'],[canteen,'the canteen'],[girlscanteen,'the hostel canteen'],[badminton,'the badminton hall'],[tabletennis,'the table tennis room'],[football,'the football ground'],[ground4,'the other games'],[parking.second,'the second parking'],[openpark,'the open parking'],[funPeople,'people'],[funCoins,'coins'],[funDogs,'dogs'],[funMess,'the mess'],[funJobs,'jobs'],[funJokes,'jokes'],[funTasks,'small jobs'],[funDate,'the date'],[funQuiz,'the maths quiz'],[railway,'the railway'],[talav,'the lake']];
+for(const[m,n]of[[signs,'signs'],[places,'places'],[parking,'parking'],[talk,'talk'],[funGate,'gate'],[archfront,'archfront']])await add(m,n);
+// The files of these are asked for after "Play" is on, so the start does not wait for them
+const LATE=[['studio',()=>import('./studio.js')],['canteen',()=>canteen],['girlscanteen',()=>import('./girlscanteen.js')],['badminton',()=>import('./sports/badminton.js')],['tabletennis',()=>import('./sports/tabletennis.js')],['football',()=>football],['ground',()=>import('./sports/ground.js')],['second',()=>parking.second],['openpark',()=>import('./openpark.js')],['people',()=>import('./fun/people.js')],['coins',()=>import('./fun/coins.js')],['dogs',()=>import('./fun/dogs.js')],['mess',()=>import('./fun/mess.js')],['jobs',()=>import('./fun/jobs.js')],['jokes',()=>import('./fun/jokes.js')],['tasks',()=>import('./fun/tasks.js')],['date',()=>import('./fun/date.js')],['quiz',()=>import('./fun/quiz.js')],['railway',()=>railway],['talav',()=>import('./talav.js')]];
 let low=0;// every door into a room, and how deep the ground is under your feet
 const startMatch=p=>{if(tooTired(p))return;talk.close();match=p;for(const k in key)key[k]=0;heroS.g.visible=bike.visible=false;$('hud').classList.add('match');$('door').hidden=true;$('game').hidden=false;p.start();cv.focus()},endMatch=()=>{if(!match)return;const p=match;match=null;p.stop?.();$('hud').classList.remove('match');$('game').hidden=true;$('game').textContent='';door=null;me.pitch=0;cv.focus()};$('quit').onclick=endMatch;addEventListener('keydown',e=>{if(e.code==='Escape'&&match)endMatch()});
 // the library and the badminton hall at night: the ceiling lamps are on, so the whole hall is evenly lit
@@ -232,20 +229,20 @@ function tick(){const now=performance.now();if(!done&&drew)cost=Math.max(cost,no
  if(room?.sq)room.sq.update(dt);
  blades.userData.update(cam.position,!!room);swap(cam);folkG.visible=!room;if(!room)folkG.userData.show(cam);mine.show=bike.visible;if(bike.visible){mine.x=bike.position.x;mine.y=-bike.position.z;mine.a=bike.rotation.y;mine.h=bike.position.y;mine.tip=bike.rotation.z;/* it goes down the ramps with you */mine.roll+=(me.v||0)*dt/.225;fleet.place(mine)}fleet.update(cam,!!room);{const w=wet.material.uniforms;w.uC.value.copy(cam.position);w.uA.value=room||(me.mode!=='fly'&&playing&&(low<-.3||inside(me.x,me.y,deck.p)||ctx.roofs.some(f=>f(me.x,me.y))))?0:U.wet.value}sky.position.copy(cam.position).setY(0);
  cam.getWorldDirection(fw);aim(playing?cam.position.x+fw.x*45:5,playing?cam.position.z+fw.z*45:20);
- stand(dt);const t0=performance.now();if(done||cost<80||t0-drawn>cost*3){look.time=T;look.behind=third&&me.mode!=='fly';look.indoors=!!room;dust.visible=T<2&&!room&&!Q&&playing;if(dust.visible){const q=dust.material.uniforms;q.uC.value.copy(cam.position);q.uSun.value.copy(dir);q.uCol.value.copy(sun.color);q.uH.value=R.domElement.height}mirror(!Q&&!room&&!match&&U.wet.value>.15);comp?comp.render():R.render(scene,cam);drawn=performance.now();cost=drawn-t0;drew=now}if(onFrame){const f=onFrame;onFrame=null;f()}cam.position.y-=lift;bars.position.copy(barsAt)}
+ stand(dt);const t0=performance.now();if(done||cost<80||t0-drawn>cost*3){look.time=T;look.behind=third&&me.mode!=='fly';look.indoors=!!room;dust.visible=T<2&&!room&&!Q&&playing;if(dust.visible){const q=dust.material.uniforms;q.uC.value.copy(cam.position);q.uSun.value.copy(dir);q.uCol.value.copy(sun.color);q.uH.value=R.domElement.height}mirror(!Q&&!room&&!match&&U.wet.value>.15);comp?comp.render():R.render(scene,cam);drawn=performance.now();cost=drawn-t0;drew=now}if(onFrame){const f=onFrame;onFrame=null;f()}cam.position.y-=lift;bars.position.copy(barsAt);api.work=performance.now()-now/* time of the processor for this picture, see perf.js */}
 let onFrame=null,cost=0,drawn=0,drew=0;
 // how often a picture is drawn: see frames.js
 const frames=makeFrames({cam,state:()=>({playing,match})}),paced=now=>{if(frames.due(now)){tick();frames.after(now)}};
-const api={busy:true,ready,fleet,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,input,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},get comp(){return comp},set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},set blur(v){look.blur=v&&!reduced()},frames,stop:()=>{speed.stop();frames.free()},get speed(){return speed}};
+const api={busy:true,ready,fleet,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,input,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},get comp(){return comp},dots,post,set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},set blur(v){look.blur=v&&!reduced()},frames,stop:()=>{speed.stop();frames.free()},get speed(){return speed}};
 Object.assign(api,{mine,bars});// your own scooter and its handlebar: fun/coins.js paints them gold
 const groundLast=()=>{const G=new Set([M.asphalt,M.paver,M.grass,M.soil]);scene.traverse(o=>{if(o.isMesh&&G.has(o.material))o.renderOrder=3})};groundLast();
 speed=perf(api);if(speed.soft){const s=$('slow'),msg='Your browser is not using the graphics card, so the game will be slow. In Chrome: Settings, System, turn on graphics acceleration, then restart Chrome.';if(s){s.textContent=msg;s.hidden=false}else{const p=document.createElement('p');p.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff4dc;color:#16202e;font-size:14px';p.textContent=msg;$('play').after(p)}}
 $('play').textContent='Drawing the campus…';await new Promise(r=>setTimeout(r,20));
-// get every material and picture ready, so the first look round has no short stops
-const warm=async()=>{const rt=R.getRenderTarget();R.setRenderTarget(comp.renderTarget1);const ready=R.compileAsync(scene,cam);R.setRenderTarget(rt);await Promise.race([ready,new Promise(r=>setTimeout(r,6000))]).catch(()=>{});const t=new Set();scene.traverse(o=>{for(const m of[].concat(o.material||[]))for(const k in m)if(m[k]?.isTexture&&m[k].image&&!later(m[k]))t.add(m[k])});const l=[...t],next=()=>{for(let i=0;i<2&&l.length;i++)R.initTexture(l.pop());if(l.length)requestAnimationFrame(next)};next()};await warm();
+// only what makes up most of the first picture is prepared now, the rest in the background: see reveal.js
+const shown=makeReveal({R,scene,cam,eye:()=>new THREE.Vector3(me.x,2,-me.y),target:()=>comp.renderTarget1,skip:later});await Promise.all(pics);await shown.first([cam.position]);
 tick();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));// the first picture is drawn before the button is on, so "Play" answers at once
 R.setAnimationLoop(paced);bar.style.width='100%';$('play').textContent='Enter the campus';$('play').disabled=false;$('play').focus();
-document.body.classList.add('early');// the coin button and friends show when they work, see index.html
+shown.rest();for(const n of['eve','rain'])fetchSky(n).catch(()=>{});document.body.classList.add('early');// the coin button and friends show when they work, see index.html
 window.__early={ready,me,key,cam,mods,spots,WAYS,ROOMS,get room(){return room},get door(){return door},get match(){return match}};
 // now the far places and the games, one at a time, with a picture in between
 const gap=()=>new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(go));setTimeout(go,250)});
@@ -257,13 +254,17 @@ const unstick=from=>{if(room||me.mode==='fly')return;free();hit();const fresh=so
  for(let r=.5;r<12;r+=.5)for(let i=0;i<16;i++){const x=me.x+Math.cos(i*Math.PI/8)*r,y=me.y+Math.sin(i*Math.PI/8)*r;if(gapTo(all,x,y)>.5&&!boxed(x,y)&&!blocks.some(k=>!k.under?.(x,y,1.7)&&inside(x,y,k.p))){me.x=x;me.y=y;me.v=0;return}}
  [me.x,me.y]=near(me.x,me.y)};
 api.unstick=unstick;ctx.gap=gap;// a big module may stop for a picture while it is built (talav.js)
-const hidden=[];for(const[m]of LATE){await gap();const had=new Set(scene.children),from=solids.length;await add(m,true);for(const o of scene.children)if(!had.has(o)&&o.visible&&!o.isLight){o.visible=false;hidden.push(o)}try{for(const o of scene.children)if(!had.has(o))drapeAll(o);groundLast();await warm();unstick(from)}catch(e){console.error(e)}}
+const files=LATE.map(([,f])=>Promise.resolve().then(f).catch(()=>new Promise(r=>setTimeout(r,2000)).then(f)).catch(e=>{broke=true;console.error(e)}));// all at once, one more try after two seconds
+const hidden=[];for(const[i,[name]]of LATE.entries()){const m=await files[i];await gap();if(!m)continue;const had=new Set(scene.children),from=solids.length;await add(m,name,true);for(const o of scene.children)if(!had.has(o)&&o.visible&&!o.isLight){o.visible=false;hidden.push(o)}try{for(const o of scene.children)if(!had.has(o))drapeAll(o);groundLast();unstick(from)}catch(e){console.error(e)}}
 ctx.gap=null;
 // the people of the rooms: after all modules, because some of them bring their own (the hostel canteen)
 for(const q of ROOMS)if(q.people?.length)try{q.sq=new Squad(ctx.PP,dress(q.people));q.g.add(q.sq.g)}catch(e){broke=true;console.error(e)}
-done=true;window.__g=api;for(const o of hidden)o.visible=true;for(const[m,q]of late)take(m,q);cull=makeCull(scene,cam,squads);Squad.all=null;BP.more();await warm();
-api.kept=keep(cv,()=>{setTime(T);setQ(Q);dispatchEvent(new Event('gfxback'));R.shadowMap.needsUpdate=true});api.slim=slim({R,scene,kept:api.kept,busy:()=>!!match});api.kept.start(api.slim.ready);api.renew=fresh();// after a reset of the graphics card, see keep.js
-api.busy=false;document.body.classList.remove('early');window.__ready=true;readyNow();
+done=true;window.__g=api;for(const o of hidden)o.visible=true;for(const[m,q]of late)take(m,q);cull=makeCull(scene,cam,squads);Squad.all=null;BP.more();
+const all=shown.rest();// not all in one picture: that stopped the game for seconds
+document.body.classList.remove('early');readyNow();
 if(broke)say('One part of the campus could not load. All the rest works. Reload to try again.',7);
 if(pend){const p=pend;pend=null;$('msg').hidden=true;if(!room&&!match&&me.mode!=='fly'&&Math.hypot(p.out[0]-me.x,p.out[1]-me.y)<(p.r||5.5)+2){if(open(p))openDoor(p);else say('This room is closed for now.',3)}}
+await all;
+api.kept=keep(cv,()=>{setTime(T);setQ(Q);dispatchEvent(new Event('gfxback'));R.shadowMap.needsUpdate=true});api.slim=slim({R,scene,kept:api.kept,busy:()=>!!match});api.kept.start(api.slim.ready);api.renew=fresh();// after a reset of the graphics card, see keep.js
+api.busy=false;window.__ready=true;
 }

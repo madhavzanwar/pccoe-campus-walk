@@ -124,10 +124,21 @@ To add a module: write `game/yourthing.js` with `export async function build(ctx
 
 ## Load
 - `frames.js` decides for each turn of the screen if a picture is drawn. Moving or in a match: 60 per second. Nothing moves the view for 2.5 seconds, or the start page: 30. A menu is open, or another window is in front: 20.
+- "Auto" in the graphics settings (`perf.js`) has nine levels: a quality, a part of the usual sharpness, and how often the shadow is drawn. It starts from the name of the card, or from the level that was good last time on this device (`auto` in `ui/store.js`). It lowers the sharpness first, because that costs nothing, and goes up only when there is clear room. A level that was too slow is not tried again. High, Medium and Low in the settings are fixed and never changed. `tools/perf_test.mjs` tests the choices without a browser.
+- A change of size or quality keeps the steps of `post.js` and their shaders (`size()` in `game.js`). Shaders for the shadows of people are prepared after the start (`warmShadows()` in `speed.js`).
+- All street lamps stay on every device. Another number of visible lamps makes all shaders new.
+- `cull.js` puts the copies of all squares of trees, lamps and railings that you see into one mesh for each shape, and cuts very big meshes into squares. Do not move a tree after the start without `needsUpdate` on its `instanceMatrix`.
 - The player can choose 30, 60 or as many as the screen shows in the settings.
 - Pictures come at every second, third or fourth turn of the screen, so the movement stays even. A screen with 144 Hz shows 72 and not 60.
 - `G.tick()` always draws. `G.stop()` turns the limit off, for tools that count pictures.
 - Glow, light shafts with motion blur, smooth edges, leaves and people each take less than a tenth of the time of a picture (measured on an M5 Pro at high quality). `npm run load` measures the sum.
+
+## Start
+- A surface needs its program (shader) before it can be drawn, and each program can take a graphics card up to a second. So keep their number low: put what differs between two things into a uniform and not into the shader text, and give the same `customProgramCacheKey`. All bodies of people share a few programs this way (`uniform.js`, `look.js`, `athlete.js`).
+- `reveal.js` prepares only the big things of the first picture before "Play". The rest is prepared next to the game, the nearest first, and shown in small steps. Things that wait are hidden with layer 0.
+- The list `LATE` in `game.js` names the parts whose files are fetched after "Play" is on. Put new rooms and games there, with `import()`, and not at the top of the file.
+- Pictures arrive while the campus is built. The skies of the evening, the night and the rain come after the start.
+- The number of lamps that are on must not change: three.js makes all programs again when it does. Set `intensity` to 0 instead. A lamp that is off or out of reach costs nothing.
 
 ## Memory
 - `slim.js` starts when the campus is ready and works in small steps. A worker (`bc.js`) compresses the pictures to BC1 or BC3. Directions and colours of the shapes are stored in fewer bytes. The canvases are emptied, and the points of a shape leave the page when the graphics card has them.

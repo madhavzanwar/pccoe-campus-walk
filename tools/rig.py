@@ -44,7 +44,7 @@ with sync_playwright() as p:
   g=b.new_page(viewport={'width':int(os.environ.get('W',900)),'height':int(os.environ.get('H',560))});g.set_default_timeout(280000);g.route(lambda u:'127.0.0.1' not in u,rt)
   g.on('console',lambda m:m.type in('error','warning') and 'ERR_FAILED' not in m.text and print(m.type,m.text[:600],flush=True));g.on('pageerror',lambda e:print('PAGE ERROR',str(e)[:600],flush=True))
   g.expose_function('__log',lambda s:print(s,flush=True));g.expose_function('__save',lambda n:g.screenshot(path=f'{out}/{n}.png',timeout=120000) and None)
-  g.add_init_script(INIT);g.goto(f'http://127.0.0.1:{srv.server_port}/');g.wait_for_function("window.__g||/could not/.test(document.getElementById('play').textContent)",timeout=120000)
+  g.add_init_script(INIT);g.goto(f'http://127.0.0.1:{srv.server_port}/');g.wait_for_function("window.__ready||/could not/.test(document.getElementById('play').textContent)",timeout=120000)
   g.evaluate(f"__g.stop();__g.setQ({os.environ.get('Q','1')})")
   try:g.evaluate("async()=>{"+PRE+open(script).read().replace('@ROBOT',open(root+'/tools/robot.js').read().strip().rstrip(';'))+"\n}")
   except Exception as e:print('SCRIPT ERROR',str(e)[:900])

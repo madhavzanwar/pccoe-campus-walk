@@ -14,7 +14,9 @@ export function bump(g){
     for(const q of squads)if(shown(q.g))for(const a of q.a)if(a.visible!==false)take(a)};
   // free space between the player at x,y and person p. Below 0 = inside each other
   const gap=(x,y,p,yaw=me.yaw)=>{const dx=p.x-x,dy=p.y-y;if(!riding())return hypot(dx,dy)-(p.clip==='sit'?.42:.52);const ux=-sin(yaw),uy=cos(yaw),t=clamp(dx*ux+dy*uy,-BACK,FRONT);return hypot(dx-ux*t,dy-uy*t)-HALF-BODY};
-  const wall=(x,y,r)=>{for(const[a,b]of solids){if(min(a[0],b[0])-r>x||max(a[0],b[0])+r<x||min(a[1],b[1])-r>y||max(a[1],b[1])+r<y)continue;const dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);if(hypot(x-a[0]-dx*t,y-a[1]-dy*t)<r)return true}return false};
+  // walls sorted into squares of 4 m, with .6 m room round each. There are thousands of them, and every walker asks many times
+  let grid=new Map(),count=0,end;const cell=(x,y)=>Math.floor(x/4)*8192+Math.floor(y/4),none=[],sorted=()=>{grid=new Map();count=solids.length;end=solids.at(-1);for(const q of solids){const[a,b]=q,x1=max(a[0],b[0])+.6,y1=max(a[1],b[1])+.6;for(let x=Math.floor((min(a[0],b[0])-.6)/4)*4;x<=x1;x+=4)for(let y=Math.floor((min(a[1],b[1])-.6)/4)*4;y<=y1;y+=4){const k=cell(x,y),l=grid.get(k);l?l.push(q):grid.set(k,[q])}}};
+  const wall=(x,y,r)=>{if(count!==solids.length||end!==solids.at(-1))sorted();for(const[a,b]of grid.get(cell(x,y))||none){if(min(a[0],b[0])-r>x||max(a[0],b[0])+r<x||min(a[1],b[1])-r>y||max(a[1],b[1])+r<y)continue;const dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);if(hypot(x-a[0]-dx*t,y-a[1]-dy*t)<r)return true}return false};
   const open=(x,y,r=.4)=>!within(x,y,1.7)&&!wall(x,y,r);
   // is x,y no worse than x0,y0 for every person?
   const fine=(x,y,x0,y0)=>{for(const p of near){const c=gap(x,y,p);if(c<-1e-4&&c<gap(x0,y0,p)-1e-6)return false}return true};
@@ -65,7 +67,7 @@ export function bump(g){
   const beside=(q,d,T,o)=>{const i=Math.round(d*2),end=T*2|0;let lo=-9,hi=9;for(let k=-2;k<=2;k++){const r=row(q,clamp(i+k,0,end));if(max(lo,r[0])<=min(hi,r[1])){lo=max(lo,r[0]);hi=min(hi,r[1])}}return clamp(o,lo,hi)};
   const update=dt=>{gather();if(!off())settle(dt);if(g.room()?.sq)glance(g.room(),dt);
     for(const w of folk){const x0=w.x,y0=w.y,d0=w.d,bx=w.bx,by=w.by,v0=w.v,on=react(w,dt),go=w.st===0||w.st===4;w.rs=(w.rs??1)+((go?1:0)-(w.rs??1))*min(1,dt*5);
-      if(go||w.x===undefined){w.d+=w.v*w.sp*w.r*w.rs*dt;if(w.d<0||w.d>w.T){w.v*=-1;w.d=max(0,min(w.T,w.d))}}
+      if(go||w.x===undefined){w.d+=w.v*w.sp*w.r*w.rs*max(0,cos(w.m-(w.dir??w.m)))*dt;/* who still turns round does not walk backwards */if(w.d<0||w.d>w.T){w.v*=-1;w.d=max(0,min(w.T,w.d))}}
       const p=at(w.q,w.d),a=w.dir=w.v>0?p[2]:p[2]+PI,o=beside(w.q,w.d,w.T,(w.v>0?1:-1)*(1.2+abs(w.o)*.5)),X=p[0]-sin(p[2])*o,Y=p[1]+cos(p[2])*o;
       if(w.bx===undefined){w.bx=X;w.by=Y;w.m=a}else if(go){const mx=X-w.bx,my=Y-w.by,d=hypot(mx,my),k=min(d*min(1,dt*5),2.2*dt)/(d||1);w.bx+=mx*k;w.by+=my*k;w.m=turn(w.m,a,dt*4)}
       const nx=w.bx+w.ox,ny=w.by+w.oy;if(x0!==undefined&&!may(w,nx,ny)){w.bx=bx;w.by=by;w.d=d0;w.v=v0;w.ox=x0-bx;w.oy=y0-by;if(go){w.st=1;w.t=0}}else{w.x=nx;w.y=ny}

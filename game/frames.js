@@ -21,6 +21,8 @@ export function makeFrames({ cam, state }) {
     addEventListener(k, wake, { passive: true, capture: true });
   const frames = {
     most: 60,
+    // milliseconds of one turn of the screen, the best seen so far: when the graphics card is late the browser asks less often
+    screen: 1000,
     // every picture the screen can show, for tools that count pictures
     free: () => (free = true),
     // pictures per second that make sense now
@@ -45,11 +47,14 @@ export function makeFrames({ cam, state }) {
       const screen = Math.max(1, sum / k),
         step = 1000 / frames.want(now),
         every = Math.max(1, Math.floor(step / screen + 0.3));
+      if (n > gaps.length) frames.screen = Math.min(frames.screen, screen);
       if (++skipped < every && now - drawn < every * screen * 0.95) return false;
       skipped = 0;
       drawn = now;
       return true;
     },
+    // milliseconds from one picture to the next that are planned now, never faster than 60 pictures per second (perf.js compares them with the real ones)
+    plan: (now) => 1000 / Math.min(60, frames.want(now)),
     // after a picture: a view that moves by itself (tour, train, gamepad) also counts as movement
     after(now) {
       const p = cam.position,

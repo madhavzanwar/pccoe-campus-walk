@@ -10,6 +10,7 @@ const TESTS = [
   ['build_check'],
   ['quiz_test'],
   ['frames_test'],
+  ['perf_test'],
   ['money_test'],
   ['balance'],
   ['carrom_test', '20'],

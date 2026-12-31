@@ -251,6 +251,18 @@ float landRise(vec3 wp){return landLow(wp.x,-wp.z,landCourt(wp.x,-wp.z,landDrive
   );
   C.common += '\n#ifndef LAND_RISE\n#define LAND_RISE' + GLSL + '#endif\n';
 }
+// Height of the ground under the middle of a thing. It is worked out again only when the thing has moved: most never do, and they are asked several times for each picture
+export const lift = (o, x, y) => {
+  let k = lifted.get(o);
+  if (!k) lifted.set(o, (k = [NaN, 0, 0]));
+  if (k[0] !== x || k[1] !== y) {
+    k[0] = x;
+    k[1] = y;
+    k[2] = rise(x, y);
+  }
+  return k[2];
+};
+const lifted = new WeakMap();
 // three.js skips what is outside the picture. It must look where the things really are, not where they were built.
 {
   const ball = new THREE.Sphere();
@@ -265,7 +277,7 @@ float landRise(vec3 wp){return landLow(wp.x,-wp.z,landCourt(wp.x,-wp.z,landDrive
     }
     ball.copy(s).applyMatrix4(o.matrixWorld);
     // inside a big ball the land goes up and down by up to a tenth of its size
-    const up = rise(ball.center.x, -ball.center.z);
+    const up = lift(o, ball.center.x, -ball.center.z);
     ball.radius += Math.min(16, 1.5 + ball.radius * 0.1);
     ball.center.y += up;
     return this.intersectsSphere(ball);

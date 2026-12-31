@@ -212,20 +212,18 @@ const TYPES = {
 };
 let stop; // ends the loading at once
 const stopped = new Promise((done) => (stop = done));
-// The game prepares all shaders and pictures again after each of its 20 late parts, so that a player feels no stops. Once at the end is enough here.
 // --fast leaves out the late parts that a picture of buildings and streets does not show. Only the copy that this browser gets is changed.
-const KEEP = ['canteen', 'girlscanteen', 'parking.second', 'openpark', ...more];
+const KEEP = ['canteen', 'girlscanteen', 'second', 'openpark', ...more];
 const quick = (code) => {
   const change = (a, b) => {
     if (code.includes(a)) code = code.replace(a, () => b);
     else console.log(`shot.mjs: game.js has changed, "${a}" is not there. Loading takes longer`);
   };
   if (lane === 'walls') return code;
-  change('groundLast();await warm();unstick(from)', 'groundLast();unstick(from)');
   if (fast) {
     change(
-      'const hidden=[];for(const[m]of LATE)',
-      `{const keep=${JSON.stringify(KEEP)};for(let i=LATE.length;i--;)if(!keep.includes(LATE[i][0]===parking.second?'parking.second':NAMES.get(LATE[i][0])))LATE.splice(i,1)}const hidden=[];for(const[m]of LATE)`,
+      'const files=LATE.map(',
+      `{const keep=${JSON.stringify(KEEP)};for(let i=LATE.length;i--;)if(!keep.includes(LATE[i][0]))LATE.splice(i,1)}const files=LATE.map(`,
     );
     change('for(const q of ROOMS)if(q.people?.length)try', 'for(const q of[])try');
   }
