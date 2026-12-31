@@ -71,3 +71,7 @@ Carrom: the way the computer player thinks follows CARROM-X by Nikhil Chary Srir
 Badminton uses ideas and code from pickleball_1226 by panther37027 (MIT), badminton_simulation by 2537885597 (MIT) and DeepSeek-Badminton3D by epcdiy (MIT). Their licences are in `game/sports/licenses`.
 Sounds: CC0 recordings by Kenney, Joseph Sardin and people on OpenGameArt and Freesound, listed one by one in game/sounds/CREDITS.md. Check them with `python3 tools/sound_test.py`.
 
+
+## Licence
+
+The code of this game is under the [MIT licence](LICENSE). Map data, sounds, pictures, people and code from others keep their own licences, listed under Credits.
