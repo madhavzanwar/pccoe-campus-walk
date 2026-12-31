@@ -39,7 +39,7 @@ This is a student project, not an official PCCOE product. Some places and detail
 
 A gamepad works too: left stick to walk, right stick to look, A for doors and activities. Settings lists all keys.
 
-If the game feels slow, choose Low graphics in Settings.
+If the game feels slow, choose Low graphics in Settings. To save battery, choose 30 pictures per second there.
 
 ## Run it on your computer
 There is no build step and nothing to install with npm. You need three free programs and about five minutes.

@@ -13,7 +13,8 @@
     "screens": "node tools/screens.mjs",
     "test": "node tools/test.mjs",
     "walls": "node tools/shot.mjs --walls",
-    "memory": "node tools/shot.mjs --memory"
+    "memory": "node tools/shot.mjs --memory",
+    "load": "node tools/load.mjs"
   },
   "devDependencies": {
     "acorn": "8.15.0",

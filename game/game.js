@@ -2,7 +2,7 @@ import {land,rise,underTerraces,drapeAll} from './land.js';// first: it changes 
 import {keep,fresh} from './keep.js';import {slim,later} from './slim.js';
 import * as THREE from 'three';
 import {cells,swap,front} from './speed.js';
-import {perf} from './perf.js';import {makePost,makeMirror} from './post.js';
+import {perf} from './perf.js';import {makePost,makeMirror} from './post.js';import {makeFrames} from './frames.js';
 import {makeInput,glide,reduced} from './input.js';
 import {U,weather,ground,rooms,skyDome,loadEnv,grassPatch,loadPeople,crowd,rain,motes} from './look.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -234,7 +234,9 @@ function tick(){const now=performance.now();if(!done&&drew)cost=Math.max(cost,no
  cam.getWorldDirection(fw);aim(playing?cam.position.x+fw.x*45:5,playing?cam.position.z+fw.z*45:20);
  stand(dt);const t0=performance.now();if(done||cost<80||t0-drawn>cost*3){look.time=T;look.behind=third&&me.mode!=='fly';look.indoors=!!room;dust.visible=T<2&&!room&&!Q&&playing;if(dust.visible){const q=dust.material.uniforms;q.uC.value.copy(cam.position);q.uSun.value.copy(dir);q.uCol.value.copy(sun.color);q.uH.value=R.domElement.height}mirror(!Q&&!room&&!match&&U.wet.value>.15);comp?comp.render():R.render(scene,cam);drawn=performance.now();cost=drawn-t0;drew=now}if(onFrame){const f=onFrame;onFrame=null;f()}cam.position.y-=lift;bars.position.copy(barsAt)}
 let onFrame=null,cost=0,drawn=0,drew=0;
-const api={busy:true,ready,fleet,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,input,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},get comp(){return comp},set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},set blur(v){look.blur=v&&!reduced()},stop:()=>speed.stop(),get speed(){return speed}};
+// how often a picture is drawn: see frames.js
+const frames=makeFrames({cam,state:()=>({playing,match})}),paced=now=>{if(frames.due(now)){tick();frames.after(now)}};
+const api={busy:true,ready,fleet,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,input,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},get comp(){return comp},set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},set blur(v){look.blur=v&&!reduced()},frames,stop:()=>{speed.stop();frames.free()},get speed(){return speed}};
 Object.assign(api,{mine,bars});// your own scooter and its handlebar: fun/coins.js paints them gold
 const groundLast=()=>{const G=new Set([M.asphalt,M.paver,M.grass,M.soil]);scene.traverse(o=>{if(o.isMesh&&G.has(o.material))o.renderOrder=3})};groundLast();
 speed=perf(api);if(speed.soft){const s=$('slow'),msg='Your browser is not using the graphics card, so the game will be slow. In Chrome: Settings, System, turn on graphics acceleration, then restart Chrome.';if(s){s.textContent=msg;s.hidden=false}else{const p=document.createElement('p');p.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff4dc;color:#16202e;font-size:14px';p.textContent=msg;$('play').after(p)}}
@@ -242,7 +244,7 @@ $('play').textContent='Drawing the campus…';await new Promise(r=>setTimeout(r,
 // get every material and picture ready, so the first look round has no short stops
 const warm=async()=>{const rt=R.getRenderTarget();R.setRenderTarget(comp.renderTarget1);const ready=R.compileAsync(scene,cam);R.setRenderTarget(rt);await Promise.race([ready,new Promise(r=>setTimeout(r,6000))]).catch(()=>{});const t=new Set();scene.traverse(o=>{for(const m of[].concat(o.material||[]))for(const k in m)if(m[k]?.isTexture&&m[k].image&&!later(m[k]))t.add(m[k])});const l=[...t],next=()=>{for(let i=0;i<2&&l.length;i++)R.initTexture(l.pop());if(l.length)requestAnimationFrame(next)};next()};await warm();
 tick();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));// the first picture is drawn before the button is on, so "Play" answers at once
-R.setAnimationLoop(tick);bar.style.width='100%';$('play').textContent='Enter the campus';$('play').disabled=false;$('play').focus();
+R.setAnimationLoop(paced);bar.style.width='100%';$('play').textContent='Enter the campus';$('play').disabled=false;$('play').focus();
 document.body.classList.add('early');// the coin button and friends show when they work, see index.html
 window.__early={ready,me,key,cam,mods,spots,WAYS,ROOMS,get room(){return room},get door(){return door},get match(){return match}};
 // now the far places and the games, one at a time, with a picture in between
