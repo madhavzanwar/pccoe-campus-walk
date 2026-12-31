@@ -20,7 +20,7 @@ This is a student project, not an official PCCOE product. Some places and detail
 7. Set **Build output directory** to `game`. Leave the root directory at the repository root.
 8. Choose **Save and Deploy**. Wait for a successful deployment and open the provided `pages.dev` link.
 9. Use the **Pages** setup that asks for a build output directory. This guide is for Pages. A Workers screen asking for a Wrangler deploy command is a different setup.
-10. Replace https://pccoe-campus-walk.madhavzanwar13.workers.dev in the release writing and share tags with the final HTTPS URL. Ask the game developer to deploy the final tags, then test again.
+10. Replace https://pccoewalk.pages.dev in the release writing and share tags with the final HTTPS URL. Ask the game developer to deploy the final tags, then test again.
 
 ## Check the public link on a computer
 
@@ -46,7 +46,7 @@ This is a student project, not an official PCCOE product. Some places and detail
 
 ## Check WhatsApp sharing
 
-- [ ] Open `https://pccoe-campus-walk.madhavzanwar13.workers.dev/share/cover.jpg` directly. Check the picture and words load.
+- [ ] Open `https://pccoewalk.pages.dev/share/cover.jpg` directly. Check the picture and words load.
 - [ ] Share the public game link in a private WhatsApp chat.
 - [ ] Check the title, description and cover. Read it at the small preview size.
 - [ ] Confirm no vlogger, teacher, real face or college logo appears in the picture.
