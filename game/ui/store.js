@@ -1,15 +1,36 @@
 // Choices kept on this device only. Nothing is sent anywhere.
-const KEY='pccoeUI',DEF={name:'',look:{k:4,shirt:'#a9bfe0',shorts:'#1b2340',tone:.55,bag:'#2b3a55'},quality:'auto',sound:true,volume:.6,mouse:1,behind:true,text:1,contrast:false,quests:{},track:'coffee'};
-let S;try{const s=JSON.parse(localStorage[KEY]||'{}');S={...DEF,...s,look:{...DEF.look,...s.look},quests:{...s.quests}}}catch{S={...DEF,look:{...DEF.look},quests:{}}}
+const KEY='pccoeUI',DEF={name:'',look:{k:4,shirt:'#a9bfe0',shorts:'#1b2340',tone:.55,bag:'#2b3a55'},quality:'auto',sound:true,volume:.6,mouse:1,invert:false,blur:true,behind:true,text:1,contrast:false,quests:{},track:'coffee'};
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),copy=v=>JSON.parse(JSON.stringify(v)),str=JSON.stringify,parse=t=>{try{const v=JSON.parse(t);return isObj(v)?v:{}}catch{return{}}};
+// raw, T: what was last seen in the storage. B: this tab's values at that moment, so S minus B is what this tab changed
+let raw;try{raw=localStorage[KEY]}catch{}
+let T=parse(raw);const S={...DEF,...T,look:{...DEF.look,...(isObj(T.look)&&T.look)},quests:{...(isObj(T.quests)&&T.quests)}};let B=copy(S);
 // the game now starts with the view from behind. Older saves get it once too, after that your own choice is kept
 if(!S.behind2){S.behind=S.behind2=true}
-let gone=false;export const store=S,save=()=>{if(gone)return;try{localStorage[KEY]=JSON.stringify(S)}catch{}};
+// Two open tabs: before each write, and when the other tab writes, its progress is merged into S.
+// Coins and counts add up, lists and finished things are joined. Of the other values the last change is stored, and each open tab keeps its own settings.
+const PROGRESS=['quests','places','count','fun'],ADD=['coins','spent','binned','energy'],BEST={rideBest:Math.min,quizBest:Math.max},num=Number.isFinite;
+const merge=(m,b,t,sum)=>{for(const k in t){const v=t[k];
+  if(isObj(v)){if(m[k]===undefined)m[k]={};if(!isObj(b[k]))b[k]={};if(isObj(m[k]))merge(m[k],b[k],v,sum||k==='count')}
+  else if(Array.isArray(v)){if(m[k]!==undefined&&!Array.isArray(m[k]))continue;const old=[].concat(b[k]??[]).map(x=>str(x)),own=(m[k]||[]).filter(x=>{const i=old.indexOf(str(x));if(i>=0)old.splice(i,1);return i<0});
+    m[k]=[...own,...v].filter(Boolean).sort((x,y)=>k==='log'?y.t-x.t:x-y);if(k==='log')m[k].length=Math.min(300,m[k].length);b[k]=v}
+  else if(sum||ADD.includes(k)){if(!num(v))continue;/* no old value: a new player in both tabs gets the first coins once */const d=num(b[k])?(num(m[k])?m[k]:b[k])-b[k]:sum||k==='binned'?m[k]||0:0;m[k]=Math.max(0,Math.min(k==='energy'?100:Infinity,v+d));b[k]=v}
+  else if(BEST[k]){if(num(v))m[k]=num(m[k])?BEST[k](m[k],v):v}
+  else if(v&&(!m[k]||m[k]===b[k]))m[k]=b[k]=v}};
+let gone=false;
+const pull=()=>{if(gone)return;let r;try{r=localStorage[KEY]}catch{return}if(r===raw)return;raw=r;T=parse(r);
+  if(T.reset>(S.reset||0)){gone=true;location.reload();return}// the other tab started again from zero
+  for(const k of PROGRESS)if(isObj(T[k]))merge(S,B,{[k]:T[k]});
+  const f=S.fun;if(f&&num(f.coins)&&num(f.spent))f.earned=f.coins+f.spent};
+export const store=S,save=()=>{pull();if(gone)return;const out={...T,...S};for(const k in S)if(!PROGRESS.includes(k)&&k in T&&str(S[k])===str(B[k]))out[k]=T[k];
+  try{const r=str(out);localStorage[KEY]=r;raw=r;T=parse(r);B=copy(S)}catch{}};
+addEventListener('storage',pull);
 // Start again from zero: coins, stamps, jobs, ID card, helmet, bought things, awards and attendance go. Only the choices in KEEP stay.
 // `gone` and pagehide stop the running game from writing the old progress back before the page has loaded again.
-const KEEP=['name','look','quality','sound','volume','mouse','behind','behind2','text','contrast'];
-export const resetGame=()=>{const k=JSON.stringify(Object.fromEntries(KEEP.map(n=>[n,S[n]]))),wipe=()=>{try{localStorage[KEY]=k;localStorage.removeItem('pccoeStamps');localStorage.removeItem('pccoeHow')}catch{}};gone=true;wipe();addEventListener('pagehide',wipe);location.reload()};
+const KEEP=['name','look','quality','sound','volume','mouse','invert','blur','behind','behind2','text','contrast'];
+export const resetGame=()=>{const k=JSON.stringify({...Object.fromEntries(KEEP.map(n=>[n,S[n]])),reset:Date.now()}),wipe=()=>{try{localStorage[KEY]=k;localStorage.removeItem('pccoeStamps');localStorage.removeItem('pccoeHow')}catch{}};gone=true;wipe();addEventListener('pagehide',wipe);location.reload()};
 // buildings are saved by game.js, the other places (S.places) by quests.js
-export const stamps=()=>{try{return{...JSON.parse(localStorage.pccoeStamps||'{}'),...S.places}}catch{return{...S.places}}};
+// `known`: game.js writes only the buildings of its own tab, so put back what another tab has written over
+let known={};export const stamps=()=>{try{const b=parse(localStorage.pccoeStamps);if(Object.keys(known).some(k=>!b[k])){pull();if(!gone)localStorage.pccoeStamps=str({...known,...b})}if(!gone)known={...known,...b}}catch{}return{...known,...S.places}};
 export const $=i=>document.getElementById(i);
 // small helper to make page parts: el('button.go',{onclick},'Play')
 export const el=(tag,props={},...kids)=>{const[t,...c]=tag.split('.'),e=document.createElement(t||'div');if(c.length)e.className=c.join(' ');for(const[k,v]of Object.entries(props))k in e&&k!=='list'?e[k]=v:e.setAttribute(k,v);e.append(...kids.flat().filter(x=>x!=null));return e};

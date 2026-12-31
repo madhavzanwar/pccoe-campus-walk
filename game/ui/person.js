@@ -23,12 +23,17 @@ export class Person{
 // Woman 1 wears a pink jacket that looks like skin to athlete.js. This tells the two apart by their place in the picture.
 export function jacket(m){const old=m.onBeforeCompile;m.onBeforeCompile=s=>{old(s);s.fragmentShader=s.fragmentShader.replace('bool sk=','vec2 ju=vec2(vMapUv.x,1.-vMapUv.y);bool jk=ju.x<.665&&ju.y<.8&&!(ju.y<.3&&(ju.x<.21||ju.x>.46));bool sk=!jk&&')};m.customProgramCacheKey=()=>'ui-jacket'}
 // the live 3D picture on the start screen
-export function preview(cv,look){let r,p,raf=0,turn=.5,drag=null,last=0,dead=false;const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,.1,20);cam.position.set(0,1.12,4.5);cam.lookAt(0,.93,0);
-  scene.add(new THREE.HemisphereLight('#ffffff','#b9b39d',1.5));const s=new THREE.DirectionalLight('#fff3df',2.7);s.position.set(2.200,4,3.500);s.castShadow=true;s.shadow.mapSize.set(1024,1024);Object.assign(s.shadow.camera,{left:-1.500,right:1.500,top:2.200,bottom:-.5});scene.add(s);const f=new THREE.DirectionalLight('#cfe0ff',1.1);f.position.set(-3,2,-2);scene.add(f);
+// The preview has its own canvas and its own pictures: slim.js takes the pictures of the game out of the page.
+// It stands at x = 1200, where the ground height that every shader adds is 0
+export function preview(cv,look){let r,p,raf=0,turn=.5,drag=null,last=0,dead=false;const own=[],X=1200,world=new THREE.Scene(),scene=new THREE.Group(),cam=new THREE.PerspectiveCamera(26,1,.1,20);scene.position.x=X;world.add(scene);cam.position.set(X,1.12,4.5);cam.lookAt(X,.93,0);
+  const mine=t=>{const q=new THREE.Texture(t.image);q.colorSpace=t.colorSpace;q.anisotropy=t.anisotropy;q.needsUpdate=true;own.push(q);return q},
+   // not one of the people on the campus: cull.js would give it the simple body for far away
+   alone=f=>{const all=Squad.all;Squad.all=null;try{return f()}finally{Squad.all=all}};
+  scene.add(new THREE.HemisphereLight('#ffffff','#b9b39d',1.5));const s=new THREE.DirectionalLight('#fff3df',2.7);s.position.set(2.200,4,3.500);s.castShadow=true;s.shadow.mapSize.set(1024,1024);Object.assign(s.shadow.camera,{left:-1.500,right:1.500,top:2.200,bottom:-.5});scene.add(s,s.target);const f=new THREE.DirectionalLight('#cfe0ff',1.1);f.position.set(-3,2,-2);scene.add(f,f.target);
   const fl=new THREE.Mesh(new THREE.CircleGeometry(.72,48).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#d9d4c2',roughness:1}));fl.receiveShadow=true;scene.add(fl);
   const loop=t=>{raf=requestAnimationFrame(loop);if(!cv.offsetParent||t-last<30)return;const dt=Math.min(.1,(t-last)/1000);last=t;if(!r){r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.1;r.shadowMap.enabled=true}
     const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(2,devicePixelRatio);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){r.setPixelRatio(d);r.setSize(w,h,false);cam.aspect=w/h;cam.position.z=Math.max(4.500,1.95/cam.aspect);cam.updateProjectionMatrix()}
-    if(p){if(!drag)turn+=dt*.35;p.a.f=-Math.PI/2+turn;p.a.h=0;p.update(dt)}r.render(scene,cam)};
+    if(p){if(!drag)turn+=dt*.35;p.a.f=-Math.PI/2+turn;p.a.h=0;p.update(dt)}r.render(world,cam)};
   cv.addEventListener('pointerdown',e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(drag!=null){turn+=(e.clientX-drag)*.012;drag=e.clientX}});for(const q of['pointerup','pointercancel'])cv.addEventListener(q,()=>drag=null);
-  kits().then(P=>{if(dead)return;p=new Person(P,look);scene.add(p.g);cv.closest('.stage')?.classList.add('ready')}).catch(e=>console.error(e));raf=requestAnimationFrame(loop);
-  return{set:l=>p?.set(l),end(){dead=true;cancelAnimationFrame(raf);r?.dispose();r?.forceContextLoss()}}}
+  kits().then(P=>{if(dead)return;p=alone(()=>new Person(P.map(q=>({...q,map:mine(q.map)})),look));scene.add(p.g);cv.closest('.stage')?.classList.add('ready')}).catch(e=>console.error(e));raf=requestAnimationFrame(loop);
+  return{set:l=>alone(()=>p?.set(l)),end(){dead=true;cancelAnimationFrame(raf);for(const t of own)t.dispose();r?.dispose();r?.forceContextLoss()}}}

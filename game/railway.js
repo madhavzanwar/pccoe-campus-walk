@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import {Batch} from './build.js';
 import {cells,lens} from './speed.js';
 import {TRAIN} from './sounds/train.js';
+import {rise} from './land.js';
 const RAIL=6.15,BASE=5.55,GAP=2.7,GAUGE=1.676,STEP=2,SLOPE=1.5,HEAR=180;
 const RAW=[[-637.9,677.6],[-598.1,609.1],[-363.1,151],[-349.1,128.8],[-319.5,83.3],[-285.2,30.5],[-248,-17.4],[-209,-61.6],[-170.4,-103.3],[-126.9,-144.3],[-75.9,-188.8],[42.7,-290.8],[69.2,-313.8],[253.9,-472.3],[461.5,-650.8],[485.8,-671.9],[532.4,-710.2],[576.2,-743.4],[625.9,-776.4],[675.3,-808.1]];
 const walk=(q,d)=>{const o=[q[0]];let r=d;for(let i=0;i<q.length-1;i++){const a=q[i],b=q[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);while(r<=l){o.push([a[0]+(b[0]-a[0])*r/l,a[1]+(b[1]-a[1])*r/l]);r+=d}r-=l}return o};
@@ -163,17 +164,19 @@ function line(ctx){const{scene,M,rnd,TL}=ctx,far=[],top=[],put=(m,a,b,up)=>{m.re
   for(const[s,e,tx,w,h,bg,ink]of[[G3-46,-1,'W/L',.7,.7,'#f0c21c','#151515'],[G3+20,-1,'90',.7,.55,'#f0a31c','#151515'],[BR[1]+60,1,'W/L',.7,.7,'#f0c21c','#151515'],[G2-20,-1,'161/4',.8,.4,'#f4f4ee','#151515']]){const p=at(s,e*6.3),u=[p[2],p[3]];B.cyl(p[0],p[1],BASE-.3,.045,2.1,'#ecebe4',8);const m=ctx.sign(tx,w,h,{bg,ink});m.position.set(p[0]+u[0]*e*.06,BASE+2,-(p[1]+u[1]*e*.06));m.rotation.y=Math.atan2(u[1]*e,u[0]*e)+Math.PI/2;scene.add(m);far.push([m,p[0],p[1],0]);B.box(p[0],p[1],BASE+2-h/2,u,.05,w+.05,h,'#777')}
   put(B.mesh(M.paint),G2-60,G3+80);
   return{sleepers,show(cam,room,busy=null){for(const[s,e,p,L]of lamps){const v=!room&&Math.hypot(cam.position.x-p[0],cam.position.z+p[1])<420;for(const l of L)l.visible=v;if(!v)continue;const k=busy?busy(s,e):2;for(let i=0;i<3;i++)L[i].material.color.set(i===k?['#ff2413','#ffb21c','#25ff8a'][i]:'#1d1f22')}
-    const high=cam.position.y>RAIL-.3&&!room;for(const[m,x,y]of sleepers)m.visible=high&&Math.hypot(cam.position.x-x,cam.position.z+y)<(ctx.quality()===2?110:190);for(const m of top)m.visible=high||!room&&near(cam.position.x,-cam.position.z)[0]<40}}}
+    // the eye can see the top of the bank from high land too, so both real heights count
+    const X=cam.position.x,Y=-cam.position.z,eye=cam.position.y+rise(X,Y)-RAIL+.3,n=room?null:near(X,Y),q=n&&at(n[1]);let high=!!n&&eye>rise(q[0],q[1]);for(const[m,x,y]of sleepers){m.visible=!!n&&Math.hypot(X-x,Y-y)<(ctx.quality()===2?110:190)&&eye>rise(x,y);high||=m.visible}for(const m of top)m.visible=high||!!n&&n[0]<40}}}
 
 // ---- sound: three real recordings in sounds/train.mp3 (all CC0, see sounds/CREDITS.md): wheels over the rail joints, a heavy train going past, a horn.
 // Works with a live or an offline sound context; t is the time in that context.
 let raw=null;const DEC=new WeakMap(),recording=ac=>{if(!DEC.has(ac)){raw||=fetch(new URL('sounds/train.mp3',import.meta.url)).then(r=>{if(!r.ok)throw Error('train sound '+r.status);return r.arrayBuffer()});DEC.set(ac,raw.then(b=>ac.decodeAudioData(b.slice(0))))}return DEC.get(ac)};
-export class TrainSound{constructor(ac,out){this.ac=ac;this.rec=null;this.ready=recording(ac).then(b=>{this.rec=b},()=>{raw=null;DEC.delete(ac)});
+export class TrainSound{constructor(ac,out){this.ac=ac;this.rec=null;this.tried=-1;this.load();
     const g=v=>{const x=ac.createGain();x.gain.value=v;return x},f=(ty,fr,Q=.7)=>{const x=ac.createBiquadFilter();x.type=ty;x.frequency.value=fr;x.Q.value=Q;return x};
     this.bus=g(0);this.wall=f('lowpass',14000,.5);this.pan=ac.createStereoPanner();this.wall.connect(this.pan).connect(this.bus).connect(out);
     this.wheels=g(0);this.body=g(0);this.wheels.connect(this.wall);this.body.connect(this.wall);
     this.horn=g(1);this.hp=ac.createStereoPanner();this.hWall=f('lowpass',11000,.5);this.horn.connect(this.hp).connect(this.hWall).connect(out);
     this.src=null;this.honkN=0}
+  load(){this.failed=false;this.ready=recording(this.ac).then(b=>{this.rec=b},()=>{raw=null;DEC.delete(this.ac);this.failed=true})}
   start(t){if(this.src)return;const go=(k,to,skip)=>{const[a,l]=TRAIN[k],s=this.ac.createBufferSource();s.buffer=this.rec;s.loop=true;s.loopStart=a;s.loopEnd=a+l;s.connect(to);s.start(t,a+skip*l);return s};this.src=[go('joints',this.wheels,0),go('roll',this.body,(this.honkN*.37)%1)]}
   stop(t){if(!this.src)return;for(const n of this.src)try{n.stop(t+.5)}catch{}this.src=null;this.bus.gain.setTargetAtTime(0,t,.08)}
   close(){this.stop(this.ac.currentTime);this.bus.disconnect();this.hWall.disconnect()}
@@ -181,7 +184,8 @@ export class TrainSound{constructor(ac,out){this.ac=ac;this.rec=null;this.ready=
   blow(t,rate=1,vol=1){if(!this.rec)return;const[a,l]=TRAIN.horn;for(const[at,len]of this.honkN++%3===1?[[0,l],[l/HORN+.25,1.1]]:[[0,l]]){const s=this.ac.createBufferSource(),e=this.ac.createGain(),r=HORN*rate,end=t+at+len/r;s.buffer=this.rec;s.playbackRate.value=r;e.gain.setValueAtTime(vol,t+at);e.gain.setValueAtTime(vol,end-.18);e.gain.linearRampToValueAtTime(0,end);s.connect(e).connect(this.horn);s.start(t+at,a,len)}}
   // now = game seconds; ear: {x,y,h,yaw,room}; list: running trains
   step(t,now,ear,list){const line=near(ear.x,ear.y),W=Math.max(0,Math.min(1,(HEAR-line[0])/(HEAR-25)));let best=null,bd=1e9,bs=0;if(W>0)for(const q of list){const h=q.head(now),a=Math.max(0,q.dir>0?h-q.len:LEN-h),b=Math.min(LEN,q.dir>0?h:LEN-h+q.len);if(b<=0||a>=LEN||b<=a)continue;const s=Math.max(a,Math.min(b,line[1])),p=at(s,q.o),d=Math.hypot(p[0]-ear.x,p[1]-ear.y,RAIL+1-ear.h);if(d<bd){bd=d;best=q;bs=s}}
-    this.gain=0;this.dist=bd;if(!best||bd>420||!this.rec){this.stop(t);return}
+    this.gain=0;this.dist=bd;if(this.failed&&bd<=420&&best.no>this.tried){this.tried=best.no;this.load()}/* no recording yet: one new try for each train */
+    if(!best||bd>420||!this.rec){this.stop(t);return}
     this.start(t);const A=Math.pow(Math.min(1,14/bd),.85)*W*Math.max(0,1-bd/420)*(ear.room?.22:1),k=.08;this.gain=A;this.bus.gain.setTargetAtTime(A,t,k);this.wall.frequency.setTargetAtTime(ear.room?480:Math.max(1800,14000-bd*70),t,k);
     const side=(x,y)=>{const dx=x-ear.x,dy=y-ear.y,l=Math.hypot(dx,dy)||1;return Math.max(-.85,Math.min(.85,(dx*Math.cos(ear.yaw)+dy*Math.sin(ear.yaw))/l*Math.min(1,l/8)))},p=at(bs,best.o);this.pan.pan.setTargetAtTime(side(p[0],p[1]),t,k);
     // a faster train knocks faster; the knocks are clear close by, from far away only the rumble is left
@@ -204,7 +208,7 @@ export async function build(ctx){const{scene,cam,me}=ctx,track=line(ctx),mark=G2
   const glow=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,248,225,1)');r.addColorStop(.07,'rgba(255,240,205,.8)');r.addColorStop(.2,'rgba(255,230,180,.16)');r.addColorStop(.5,'rgba(255,225,170,.03)');r.addColorStop(1,'rgba(255,220,160,0)');x.fillStyle=r;x.fillRect(0,0,64,64);const m=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false});return[0,1,2].map(()=>{const s=new THREE.Sprite(m);s.visible=false;g.add(s);return s})})();
   const bGeo=new THREE.ConeGeometry(3.8,34,16,1,true);bGeo.translate(0,-17,0);bGeo.rotateZ(Math.PI/2-.075);
   const bMat=new THREE.ShaderMaterial({uniforms:{uOp:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
-    vertexShader:'varying vec2 vU;varying vec3 vN,vV;void main(){vU=uv;vN=normalMatrix*normal;vec4 mv=modelViewMatrix*vec4(position,1.);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}',
+    vertexShader:'#include <common>\nvarying vec2 vU;varying vec3 vN,vV;void main(){vU=uv;vN=normalMatrix*normal;vec4 mv=modelMatrix*vec4(position,1.);/* the whole beam goes up with its lamp */mv.y+=landRise(modelMatrix[3].xyz);mv=viewMatrix*mv;vV=-mv.xyz;gl_Position=projectionMatrix*mv;}',
     fragmentShader:'uniform float uOp;varying vec2 vU;varying vec3 vN,vV;void main(){float f=pow(abs(dot(normalize(vN),normalize(vV))),1.8);float a=smoothstep(0.,.08,1.-vU.y)*pow(vU.y,1.6)*f*uOp;gl_FragColor=vec4(1.,.93,.76,a);}'});
   const beams=[0,1,2].map(()=>{const m=new THREE.Mesh(bGeo,bMat);m.visible=false;m.frustumCulled=false;g.add(m);return m});
   // timetable: `next` is when the nose passes gate 3
@@ -216,9 +220,9 @@ export async function build(ctx){const{scene,cam,me}=ctx,track=line(ctx),mark=G2
   // place of one bogie; d = metres behind the nose
   const spot=(q,h,d,r)=>{const w=h-d;at(q.dir>0?w:LEN-w,q.o,r);r[4]=Math.atan2(r[3]*q.dir,r[2]*q.dir);return r};
   const LB=[[-1.85,0,1.85],[-1.448,1.448]];let idle=false,snd=null,sndOn=false,shown=0;
-  const draw=(now,inRoom)=>{for(const m of all)m.count=0;for(const s of glow)s.visible=false;for(const bm of beams)bm.visible=false;shown=0;if(!inRoom){let F=null;const C=cam.position,low=ctx.quality()===2,nd=low?70:130,wd=low?60:95;
+  const draw=(now,inRoom)=>{for(const m of all)m.count=0;for(const s of glow)s.visible=false;for(const bm of beams)bm.visible=false;shown=0;if(!inRoom){let F=null;const C=cam.position,g0=rise(C.x,-C.z),/* the ground lifts both the train and the eye */low=ctx.quality()===2,nd=low?70:130,wd=low?60:95;
       for(let t=0;t<list.length;t++){const q=list[t],h=q.head(now);if(h<0||h-q.len>LEN)continue;F||=lens(cam);
-        for(let i=0;i<=q.n;i++){const L=i===0,mid=L?LOCO/2:LOCO+CAR*(i-.5),w=h-mid;if(w<12||w>LEN-12)continue;const hb=L?6:7.4;spot(q,h,mid-hb,a);spot(q,h,mid+hb,b);const x=(a[0]+b[0])/2,z=-(a[1]+b[1])/2,d=Math.hypot(x-C.x,RAIL-C.y,z-C.z);sph.center.set(x,RAIL+2,z);if(d>1050||d>45&&!F.intersectsSphere(sph))continue;shown++;
+        for(let i=0;i<=q.n;i++){const L=i===0,mid=L?LOCO/2:LOCO+CAR*(i-.5),w=h-mid;if(w<12||w>LEN-12)continue;const hb=L?6:7.4;spot(q,h,mid-hb,a);spot(q,h,mid+hb,b);const x=(a[0]+b[0])/2,z=-(a[1]+b[1])/2,d=Math.hypot(x-C.x,RAIL-C.y,z-C.z);sph.center.set(x,RAIL+2+rise(x,-z)-g0,z);if(d>1050||d>45&&!F.intersectsSphere(sph))continue;shown++;
           const yaw=Math.atan2(a[1]-b[1],a[0]-b[0]),full=d<nd,m=L?(full?I.locN:I.locF):full?(i>=q.ac[0]&&i<q.ac[1]?I.carA:I.carN):I.carF;if(m===I.carN||m===I.carA){const k=(q.no*5+i)%32;(m===I.carN?num:numA).setXY(m.count,(k%4)*123/512,Math.floor(k/4)*61/512)}else if(m===I.locN||m===I.locF){const k=(q.no*7+3)%32;(m===I.locN?numL:numLF).setXY(m.count,(k%4)*123/512,Math.floor(k/4)*61/512)}const sway=Math.min(1,q.v/20)*(.0065*Math.sin(now*4.1+i*2.3)+.004*Math.sin(now*6.7+i*4.1));set(m,x,RAIL+.012*Math.sin(now*7.3+i*1.7),z,yaw,null,sway);if(i===q.n&&d<400)set(I.tail,x,RAIL,z,yaw,null,sway);
           if(L){const s=glow[t%3],bm=beams[t%3],T=ctx.time(),nx=x+Math.cos(yaw)*9.75,nz=z-Math.sin(yaw)*9.75,f=((C.x-nx)*Math.cos(yaw)-(C.z-nz)*Math.sin(yaw))/(Math.hypot(C.x-nx,C.z-nz)||1);if(f>.05){s.visible=true;s.position.set(nx,RAIL+3.66,nz);const k=[1,2.2,3.4,2][T]*Math.sqrt(f)*(1+Math.min(3,d/140));s.scale.set(k,k,1)}bm.visible=T!==0;if(bm.visible){bMat.uniforms.uOp.value=[0,.11,.22,.13][T];bm.position.set(nx,RAIL+3.66,nz);bm.rotation.set(0,yaw,0)}}
           if(!full||d>wd)continue;for(const p of[a,b]){set(L?I.lbog:I.bog,p[0],RAIL,-p[1],p[4]);const r=L?.546:.457;for(const e of LB[L?0:1])set(L?I.lwh:I.wh,p[0]+Math.cos(p[4])*e,RAIL+r,-(p[1]+Math.sin(p[4])*e),p[4],-(h/r)%6.28319)}}}}
@@ -229,6 +233,6 @@ export async function build(ctx){const{scene,cam,me}=ctx,track=line(ctx),mark=G2
     // a drone cannot be inside a train
     if(run&&me.mode==='fly'&&me.h>RAIL-1&&me.h<RAIL+5.2){const n=near(me.x,me.y);if(n[0]<6)for(const q of list){const w=q.dir>0?n[1]:LEN-n[1],h=q.head(now);if(Math.abs(n[2]-q.o)<2.6&&w<h+4&&w>h-q.len-2)me.h=RAIL+5.2}}
     // sound: only after Play, only with sound switched on, only near the line
-    const f=ctx.sfx,A=f?(f.on&&f.ac&&f.bus('out')?{ac:f.ac,master:f.bus('out')}:null):ctx.audio?.(),go=A&&!document.hidden&&document.getElementById('start').hidden&&(f||A.master.gain.value>.1);if(go){snd||=new TrainSound(A.ac,A.master);const r=inRoom?home():null,e=r?{x:r.out[0],y:r.out[1],h:1.7,yaw:cam.rotation.y,room:true}:{x:cam.position.x,y:-cam.position.z,h:cam.position.y,yaw:cam.rotation.y};snd.step(A.ac.currentTime,now,e,list);sndOn=true}else if(sndOn){snd.stop(A?A.ac.currentTime:snd.ac.currentTime);sndOn=false}};
+    const f=ctx.sfx,A=f?(f.on&&f.ac&&f.bus('out')?{ac:f.ac,master:f.bus('out')}:null):ctx.audio?.(),go=A&&A.ac.state==='running'&&!document.hidden&&document.getElementById('start').hidden&&(f||A.master.gain.value>.1);if(go){snd||=new TrainSound(A.ac,A.master);const r=inRoom?home():null,e=r?{x:r.out[0],y:r.out[1],h:1.7,yaw:cam.rotation.y,room:true}:{x:cam.position.x,y:-cam.position.z,h:cam.position.y,yaw:cam.rotation.y};snd.step(A.ac.currentTime,now,e,list);sndOn=true}else if(sndOn){snd.stop(A?A.ac.currentTime:snd.ac.currentTime);sndOn=false}};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&snd&&sndOn){const t=snd.ac.currentTime;snd.bus.gain.cancelScheduledValues(t);snd.bus.gain.setValueAtTime(0,t);snd.stop(t);sndOn=false}});
   return{always:true,c:[26,-240],update,rail:{list,draw,spot,inst:I,near,at,LEN,RAIL,G2,G3,BR,PL,TrainSound,get shown(){return shown},get sound(){return snd},reset(t=null){list.length=0;next=t;no=0}}}}

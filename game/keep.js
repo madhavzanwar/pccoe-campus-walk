@@ -20,7 +20,12 @@ export function keep(cv,again){
   cv.addEventListener('webglcontextrestored',async()=>{await wait(50);again();const L=new Map();for(const t of all)if(mine(t))(L.get(t.image)||L.set(t.image,[]).get(t.image)).push(t);let miss=0;
     for(const[c,l]of L){const s=saved.get(c);if(!s){miss++;continue}try{await paint(c,s);busy=true;for(const t of l){t.needsUpdate=true;s.v=t.version}busy=false}catch(e){busy=false;miss++;console.warn('picture not repaired',e)}}
     again();down=false;if(miss>2)offer('The graphics were reset. Load the game again')});
-  save();return{all,saved}}
+  // slim.js goes first: pictures that it takes over need no PNG
+  return{all,saved,start:p=>Promise.resolve(p).then(save,save)}}
+
+// The graphics card stopped and does not come back, or it was reset while the game was still being built (then keep() is not there yet): the picture would stand still without a word
+{const cv=document.getElementById('c');let late=0;cv?.addEventListener('webglcontextlost',()=>{clearTimeout(late);late=setTimeout(()=>offer('The graphics stopped. Load the game again'),5000)});
+  cv?.addEventListener('webglcontextrestored',()=>{clearTimeout(late);if(!window.__ready)offer('The graphics were reset. Load the game again');else if(document.getElementById('newgame')?.textContent.startsWith('The graphics stopped'))document.getElementById('newgame').remove()})}
 
 // A tab that stays open for days would play an old game. Now and then ask the server if a file has changed, and offer the new game.
 export function fresh(){if(!/^https:/.test(location.protocol))return;

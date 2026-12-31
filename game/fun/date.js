@@ -20,7 +20,7 @@ export const DATE={k:'date',sw:'Walk with me',c:PRICE.date,
 let party=()=>{};
 function scene_(){const g=girl(),who=g?'He':'She';
   ask({name:'Your brave moment',text:`You hold out the flowers and the chocolates.\n"Will you be my ${g?'boyfriend':'girlfriend'}?"\n\n${who} thinks... and thinks...`,options:[{t:'Please say something',go(){
-    const yes=()=>party();ask({name:who,text:'"Yes! 😊 But only if you share your Maggi."',options:[{t:'Deal, half is yours ❤️',go:yes},{t:'Take the whole plate ❤️',go:yes}]})}}]})}
+    const yes=()=>party();ask({name:who,text:'"Yes! 😊 But only if you share your Maggi."',options:[{t:'Deal, half is yours ❤️',go:yes},{t:'Take the whole plate ❤️',go:yes}],esc:yes})}}]})}
 // ---------- what the partner says now and then
 // the same jokes for a girlfriend and a boyfriend, only the verb follows the person
 const LINES=g=>['Tumhara attendance kitna hai?',g?'Bas 5 minute mein ready hota hoon.':'Bas 5 minute mein ready hoti hoon.','Maggi kab khila rahe ho?','You walk fast. Is the class that interesting?',

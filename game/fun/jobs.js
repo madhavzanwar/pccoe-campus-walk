@@ -99,7 +99,7 @@ export async function build(ctx){
   const shut=()=>me.x>600||doc.getElementById('hud').classList.contains('match')||!!doc.querySelector('.touring'); // near a door both buttons show, and E does the job first
   const refresh=()=>{act=shut()||talking()?null:todo();btn.hidden=!act;if(act){const t=act[0]+(matchMedia('(pointer:fine)').matches?' (E)':'');if(btn.textContent!==t)btn.textContent=t}};
   btn.onclick=e=>{if(e.detail>1)return;press();ctx.cv.focus()};
-  addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat&&act&&!btn.hidden){e.stopImmediatePropagation();press()}},true);
+  addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat&&act&&!btn.hidden&&!doc.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||'')){e.stopImmediatePropagation();press()}},true);
   let clock=0;
   return{always:true,c:[0,0],update(dt){clock+=dt;wait-=dt;if(me.x<600){friend.g.visible=true;friend.update(dt);if(wait<=0&&near(PX,9)&&!talking())bubble(()=>[PX[0],PX[1],1.9],done('proxy-done')?'Thanks for the proxy, champion!':'Psst! Proxy please!',1,'proxy')}else friend.g.visible=false;
       R.forEach((q,i)=>{if(q.off>0&&(q.off-=dt)<=0){q.p=place();q.off=0;draw(i)}});

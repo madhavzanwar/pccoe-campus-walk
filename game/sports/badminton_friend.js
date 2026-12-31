@@ -17,13 +17,13 @@ export class FriendPlay extends Play{
   go(){const m=this.m;if(!m)return;if(m.over)m.again();else if(this.pz)this.hold(false)}
   // the same for both players: the aim is fixed when you press
   input(){const m=this.m,k=this.ctx.key,x=this.aim(),z=Math.max(-1,Math.min(1,(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0)+this.stick.y)),l=Math.max(1,Math.hypot(x,z)),still=m.paused;m.input=still?{x:0,z:0}:{x:x/l,z:z/l};
-    const busy=!!document.querySelector('dialog[open]');if(!m.over)m.pause(this.pz||busy||document.hidden);else if(m.offP)m.pause(false);
+    const busy=!!document.querySelector('dialog[open]');if(!m.over)m.pause(this.pz||busy||document.hidden||this.room.reconnecting);/* no points while the line is cut */else if(m.offP)m.pause(false);
     if(still&&!m.paused&&m.phase!=='dead')this.msg('Go on. This rally is played again',1.8);this.screen(busy)}
   // one panel: pause, or the end of the match
-  screen(busy){const m=this.m,f=this.friend,w=m.over&&this.res?'end'+(m.againMe?1:0)+(m.againF?1:0):m.paused&&!busy&&!m.over?'pause'+(this.pz?1:0)+(m.offF?1:0):'';this.menu=!!w||busy;if(w===this.panel)return;this.panel=w;const p=this.el.pn;p.hidden=!w;this.pads();this.pb.hidden=!!w;if(!w){this.hint(this.rallies<4);this.ctx.cv.focus({preventScroll:true});return}
+  screen(busy){const m=this.m,f=this.friend,w=m.over&&this.res?'end'+(m.againMe?1:0)+(m.againF?1:0):m.paused&&!busy&&!m.over?'pause'+(this.pz?1:0)+(m.offF?1:0)+(this.room.reconnecting?'r':''):'';this.menu=!!w||busy;if(w===this.panel)return;this.panel=w;const p=this.el.pn;p.hidden=!w;this.pads();this.pb.hidden=!!w;if(!w){this.hint(this.rallies<4);this.ctx.cv.focus({preventScroll:true});return}
     this.el.hp.hidden=true;const row=make('div','row'),r=this.res,b=(t,go,fn)=>{const q=make('button',go?'go':'',t,fn);row.append(q);return q};let t,s;
     if(w[0]==='e'){t=r.win?'You won!':f+' won';s=`Final score ${r.a} : ${r.b}. `+(m.againMe?`Waiting for ${f}…`:m.againF?`${f} wants to play again.`:r.win?'Well played.':'Good fight.');if(!m.againMe)b('Play again',true,()=>m.again());b('Back to the hall',false,()=>this.ctx.endMatch())}
-    else{t='Paused';s=this.pz?m.offF?`${f} paused too.`:`${f} is waiting for you.`:`${f} paused the game. It goes on when ${f} comes back.`;if(this.pz)b('Go on',true,()=>this.hold(false));b('Back to the hall',false,()=>this.ctx.endMatch())}
+    else{t='Paused';s=this.room.reconnecting?`The connection to ${f} is cut. Trying again…`:this.pz?m.offF?`${f} paused too.`:`${f} is waiting for you.`:`${f} paused the game. It goes on when ${f} comes back.`;if(this.pz)b('Go on',true,()=>this.hold(false));b('Back to the hall',false,()=>this.ctx.endMatch())}
     p.replaceChildren(make('h2','',t),make('p','',s),row);row.querySelector('.go')?.focus({preventScroll:true})}
   menuShow(res){this.res=res||null}
   score(){const m=this.m,e=this.el,n=this.room.name;e.a.textContent=n;e.b.textContent=this.friend;e.x.textContent=m.score[0];e.y.textContent=m.score[1];e.a.className=m.live&&m.serving===0?'on':'';e.b.className=m.live&&m.serving===1?'on':''}
