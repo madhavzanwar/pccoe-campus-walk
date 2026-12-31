@@ -38,14 +38,84 @@ This is a student project, not an official PCCOE product. Some places and detail
 If the game feels slow, choose Low graphics in Settings.
 
 ## Run it on your computer
-You need Git and Python 3.
+There is no build step and nothing to install with npm. You need three free programs and about five minutes.
+
+### 1. Install once
+| Program | Why | Check that it works |
+|---|---|---|
+| [Git](https://git-scm.com/downloads) | downloads the code | `git --version` |
+| [Python 3](https://www.python.org/downloads/) | serves the game on your computer | Windows: `py --version`, Mac and Linux: `python3 --version` |
+| Chrome or Edge | plays the game | |
+
+On Windows, open **PowerShell** for the commands. On Mac and Linux, open **Terminal**. If you installed a program just now, close the window and open it again.
+
+### 2. Download the code
+Only want to play or look around?
 
 ```sh
 git clone https://github.com/madhavzanwar/pccoe-campus-walk.git
+```
+
+Want to change something? Press **Fork** at the top of this page first, then download your own copy (put your GitHub name in place of `YOUR-NAME`):
+
+```sh
+git clone https://github.com/YOUR-NAME/pccoe-campus-walk.git
+```
+
+### 3. Start the game
+Go into the `game` folder. This matters: the page is inside it.
+
+```sh
 cd pccoe-campus-walk/game
+```
+
+Windows:
+
+```sh
+py -m http.server 8000
+```
+
+Mac or Linux:
+
+```sh
 python3 -m http.server 8000
 ```
-On Windows, use `py -m http.server 8000` for the last line. Open http://localhost:8000 in Chrome. There is no build step; the game loads its browser libraries from the internet.
+
+Leave this window open and go to **http://localhost:8000** in Chrome. Press **Play** when the button is ready. The first start can take up to a minute on a slow computer, and you need internet because Three.js is loaded from the web.
+
+To stop, go back to the window and press **Ctrl + C**.
+
+### 4. Change something and see it
+1. Open the `pccoe-campus-walk` folder in an editor such as [VS Code](https://code.visualstudio.com/).
+2. Open `game/fun/people.js`, change one line in `VLOGGER` and save.
+3. Reload the page with **Ctrl + Shift + R** (Mac: **Cmd + Shift + R**) and walk to the vlogger at the boys hostel.
+4. Press **F12** and open **Console**. Red text means something is broken.
+
+Next: [CONTRIBUTING.md](CONTRIBUTING.md) shows which file to open for what, and how to send your change.
+
+### Get the newest version later
+```sh
+git pull
+```
+
+With a fork, press **Sync fork** on your GitHub page first.
+
+### Play with a friend on localhost
+Open http://localhost:8000 in two browser windows. Choose **Play with a friend** and make a room in one window, then type the room code in the other.
+
+### If it does not work
+| What you see | What to do |
+|---|---|
+| `py` or `python3` is not recognised | Install Python again and tick **Add python.exe to PATH**, then open a new window |
+| `git` is not recognised | Install Git, then open a new window |
+| A list of files, or "404 not found" | You are in the wrong folder. Stop with Ctrl + C, go into `game` and start again |
+| "Address already in use" | Another program uses 8000. Use `8001` in the command and in the address |
+| The page never loads, or red errors about `three` | Check your internet. A college or office network may block `cdn.jsdelivr.net` |
+| You opened `index.html` by double click and nothing works | Always use http://localhost:8000, browsers block the game when it is opened as a file |
+| Your change does not show | Save the file, then reload with Ctrl + Shift + R |
+| Very slow | Choose Low in Settings, and turn on graphics acceleration in Chrome: Settings, System |
+
+Still stuck? Ask in [discussions](https://github.com/madhavzanwar/pccoe-campus-walk/discussions) or open an [issue](https://github.com/madhavzanwar/pccoe-campus-walk/issues) with a picture of what you see.
 
 ## Folder structure
 ```
