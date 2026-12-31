@@ -212,6 +212,8 @@ export function makePost({ R, scene, cam, sun, state, Q, w, h }) {
     for (const t of [edges._edgesRT, edges._weightsRT]) t.texture.type = THREE.UnsignedByteType;
     comp.addPass(edges);
   }
+  // not used for now: gives the layers back and keeps the shaders
+  comp.rest = () => comp.setSize(64, 64);
   // EffectComposer frees only its own two layers. Without this every change of size or quality left some 300 MB behind
   const own = comp.dispose;
   comp.dispose = () => {
@@ -224,18 +226,36 @@ export function makePost({ R, scene, cam, sun, state, Q, w, h }) {
   return comp;
 }
 // all layers, materials and pictures that hang on a pass
-function free(pass) {
+function parts(pass) {
   const seen = new Set(),
+    list = [],
     go = (o, deep) => {
       if (!o || typeof o !== 'object' || seen.has(o) || o.isScene || o.isCamera || o.isLight || o.isWebGLRenderer) return;
       seen.add(o);
-      if (o.isWebGLRenderTarget || o.isMaterial || o.isTexture) {
-        o.depthTexture?.dispose();
-        o.dispose();
-      } else if (Array.isArray(o) || deep < 2) for (const v of Object.values(o)) go(v, deep + 1);
+      if (o.isWebGLRenderTarget || o.isMaterial || o.isTexture) list.push(o);
+      else if (Array.isArray(o) || deep < 2) for (const v of Object.values(o)) go(v, deep + 1);
     };
   for (const [k, v] of Object.entries(pass))
     if (!['scene', 'camera', 'cam', 'sun', 'state', 'deep', 'pick', 'lamps'].includes(k)) go(v, 0);
+  return list;
+}
+function free(pass) {
+  for (const o of parts(pass)) {
+    o.depthTexture?.dispose();
+    o.dispose();
+  }
+}
+// Prepares the shaders of all passes before they are needed. The graphics card works on them beside the game (see warm() in speed.js)
+export function preparePost(R, comp) {
+  const eye = new THREE.Camera(),
+    shape = new THREE.PlaneGeometry(2, 2),
+    old = R.getRenderTarget();
+  R.setRenderTarget(comp.renderTarget1);
+  try {
+    for (const pass of comp.passes) for (const m of parts(pass)) if (m.isMaterial) R.compile(new THREE.Mesh(shape, m), eye);
+  } finally {
+    R.setRenderTarget(old);
+  }
 }
 
 // Wet roads show the houses, trees and lamps upside down. The scene is drawn a second time, small, from below the road where you stand.
