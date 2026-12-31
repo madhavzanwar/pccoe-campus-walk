@@ -1,10 +1,11 @@
 // A room for two friends. The two browsers talk directly to each other; a free public PeerJS server only helps them find each other.
 // How a sport uses it is written in the part "for the sports" below. Everything that comes from the friend is checked and never used as HTML.
+import {peerPipe} from './peer-pipe.js';
 import {store as S} from '../ui/store.js';
 import {BODIES,SHIRTS,TROUSERS,BAGS} from '../ui/person.js';
 // The meeting server. To use your own: npx peer --port 9000, then {host:'your.address',port:9000,path:'/',secure:true}
 const SERVER={host:'0.peerjs.com',port:443,path:'/',secure:true};
-const PROTO=1;                                            // change this number when messages change, so that old and new pages do not mix
+const PROTO=2;                                            // change this number when messages change, so that old and new pages do not mix
 const PREFIX='pccoe-campus-walk-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ',WAIT=12000,SILENT=10000,BIG=8000;
 const Q=new URLSearchParams(location.search),LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const FAKE=Q.get('net')==='local',OWN=LOCAL&&/^(127\.0\.0\.1|localhost):\d+$/.exec(Q.get('net')||'')?.[0];   // ?net=local: two tabs without internet. ?net=127.0.0.1:9000: own meeting server, only for tests
@@ -23,19 +24,17 @@ function fakeLink(){let ch,dead=false;const end=()=>{dead=true;ch?.close()};
   const pipe=(me,to)=>({send:m=>{if(!dead)ch.postMessage({to,me,m})},fast(m){this.send(m)},shut(){if(!dead)ch.postMessage({to,me,bye:1})},got(){},gone(){}});
   return{end,host:async(code,friend)=>{const L=new Map();ch=new BroadcastChannel(PREFIX+code);ch.onmessage=({data:d})=>{if(d.to!=='host')return;let p=L.get(d.me);if(d.hello){L.set(d.me,p=pipe('host',d.me));ch.postMessage({to:d.me,me:'host',ok:1});friend(p)}else if(d.bye){L.delete(d.me);p?.gone()}else p?.got(d.m)}},
     join:code=>new Promise(ok=>{const id=Math.random().toString(36).slice(2),p=pipe(id,'host');ch=new BroadcastChannel(PREFIX+code);ch.onmessage=({data:d})=>{if(d.to!==id)return;if(d.ok)ok(p);else if(d.bye)p.gone();else p.got(d.m)};ch.postMessage({to:'host',me:id,hello:1})})}}
-function realLink(){let peer,csp=false,dead=false,stop=null;const see=e=>{if(e.effectiveDirective==='connect-src'&&String(e.blockedURI).includes(OWN||SERVER.host)){csp=true;stop?.(err('blocked'))}};/* the page forbids our connection: say it at once */addEventListener('securitypolicyviolation',see);
-  const end=()=>{dead=true;removeEventListener('securitypolicyviolation',see);peer?.destroy()};
+function realLink(){let peer,csp=false,dead=false,stop=null,active=null;const ticket=crypto.randomUUID?.()||[...crypto.getRandomValues(new Uint8Array(18))].map(n=>n.toString(16).padStart(2,'0')).join('');const pipes=new Set();const see=e=>{if(e.effectiveDirective==='connect-src'&&String(e.blockedURI).includes(OWN||SERVER.host)){csp=true;stop?.(err('blocked'))}};/* the page forbids our connection: say it at once */addEventListener('securitypolicyviolation',see);
+  const end=()=>{dead=true;removeEventListener('securitypolicyviolation',see);for(const p of pipes)p.shut();pipes.clear();peer?.destroy()};
   const sick=e=>{const t=e?.type;if(t==='peer-unavailable')return err('wrong');if(csp||t==='browser-incompatible'||typeof RTCPeerConnection==='undefined'||/(^|\.)(claude\.(ai|com)|claudeusercontent\.com|anthropic\.com)$/.test(location.hostname)||location.origin==='null')return err('blocked');return err('offline')};
   const up=id=>new Promise(async(ok,no)=>{stop=no;let P;try{({Peer:P}=await import('./vendor/peerjs.min.js'))}catch(e){return no(sick(e))}if(dead)return;const own=OWN?{host:OWN.split(':')[0],port:+OWN.split(':')[1],path:'/',secure:false,config:{iceServers:[]}}:SERVER;peer=id?new P(id,{...own,debug:0}):new P({...own,debug:0});
     peer.once('open',ok);peer.on('error',e=>{if(e.type==='unavailable-id')no(e);else setTimeout(()=>no(sick(e)),80)/* the browser tells a moment later that the page forbids connections */});
     // the meeting server may drop us while we wait: come back with the same code
     peer.on('disconnected',()=>{if(!dead&&!peer.destroyed)setTimeout(()=>{if(!dead&&!peer.destroyed&&peer.disconnected)peer.reconnect()},1500)})});
-  const wrap=c=>{let f=null,over=false;const p={send:m=>{if(c.open)c.send(m)},fast:m=>{if(f?.readyState==='open'){if(f.bufferedAmount<20000)f.send(m)}else p.send(m)},shut:()=>setTimeout(()=>c.close(),150),got(){},gone(){}},gone=()=>{if(!over){over=true;p.gone()}};
-    // a second line that never waits for lost messages
-    try{f=c.peerConnection.createDataChannel('fast',{negotiated:true,id:101,ordered:false,maxRetransmits:0});f.onmessage=e=>typeof e.data==='string'&&p.got(e.data)}catch{f=null}
-    c.on('data',d=>typeof d==='string'&&p.got(d));c.on('close',gone);c.on('error',gone);c.on('iceStateChanged',s=>{if(s==='failed'||s==='closed')gone()});return p};
-  return{end,host:async(code,friend)=>{await up(PREFIX+code);peer.on('connection',c=>c.on('open',()=>friend(wrap(c))))},
-    join:async code=>{await up();return new Promise((ok,no)=>{peer.on('error',e=>no(sick(e)));const c=peer.connect(PREFIX+code,{reliable:true,serialization:'json'});c.on('open',()=>ok(wrap(c)));c.on('error',()=>no(err('timeout')))})}}}
+  const wrap=(c,caller)=>{const p=peerPipe(c,{peer,caller,ticket,onReady:p=>active=p});pipes.add(p);return p};
+  return{end,ticket,host:async(code,friend)=>{await up(PREFIX+code);peer.on('connection',c=>c.on('open',()=>{if(!active?.replace(c))friend(wrap(c,false))}))},
+    join:async code=>{await up();return new Promise((ok,no)=>{peer.on('error',e=>no(sick(e)));const c=peer.connect(PREFIX+code,{reliable:true,serialization:'json'});c.on('open',()=>ok(wrap(c,true)));c.on('error',()=>no(err('timeout')))})}}}
+
 // ---------- the room
 const ons=new Map();let link=null,pipe=null,beat=0,heard=0,ticked=0,seqOut=0,seqIn=new Map(),bucket=0,filled=0,best=[],asked='',wanted='',job=0;
 const emit=(t,d)=>{for(const f of[...ons.get(t)||[]])try{f(d)}catch(e){console.error(e)}};
@@ -43,9 +42,9 @@ const lag=()=>FAKE||OWN?num(+Q.get('lag'),0,2000)+Math.random()*num(+Q.get('shak
 const drop=()=>(FAKE||OWN)&&Math.random()*100<num(+Q.get('loss'),0,50);   // ?loss=3: 3 of 100 messages get lost, for tests. The ones that must arrive come later, as on a real line
 const late=[];const out=(t,d,fast)=>{const p=pipe;if(!p)return;const lose=drop();if(fast&&lose)return;const m=JSON.stringify(fast?{t,d,n:++seqOut}:{t,d}),w=lag()+(lose?350:0);if(m.length>BIG){console.warn('message too long',t);return}if(!w)return fast?p.fast(m):p.send(m);
   if(fast)return setTimeout(()=>p.fast(m),w);const at=Math.max(performance.now()+w,late.at(-1)?.at||0),go=()=>{while(late[0]&&late[0].at<=performance.now()+1){const q=late.shift();q.p.send(q.m)}if(late[0])setTimeout(go,late[0].at-performance.now())};late.push({at,p,m});if(late.length===1)setTimeout(go,w)};
-const mine=()=>({v:PROTO,name:text(S.name),look:cleanLook(S.look)});
+const mine=()=>({v:PROTO,name:text(S.name),look:cleanLook(S.look),session:link?.ticket});
 const them=d=>{room.peerName=text(d?.name)||'Your friend';room.peerLook=cleanLook(d?.look)};
-const wipe=()=>{clearInterval(beat);const l=link;link=pipe=null;room.open=false;room.state='idle';room.code='';room.ping=0;asked=wanted='';seqIn.clear();best=[];if(l)setTimeout(l.end,400)};
+const wipe=()=>{clearInterval(beat);const l=link;link=pipe=null;room.open=false;room.reconnecting=false;room.state='idle';room.code='';room.ping=0;asked=wanted='';seqIn.clear();best=[];if(l)setTimeout(l.end,400)};
 const lost=why=>{if(!room.open)return;const name=room.peerName;stopGame();pipe?.shut();wipe();emit('close',{why,name})};
 const stopGame=()=>{const g=room.playing;if(!g)return;room.playing='';try{room.games.get(g)?.stop?.()}catch(e){console.error(e)}emit('stop',{id:g})};
 // both agreed: leave whatever the player is doing, then the sport takes over
@@ -63,12 +62,12 @@ const inner={
   '~bye':()=>lost('left')};
 const take=m=>{heard=performance.now();bucket=Math.min(400,bucket+(heard-filled)*.3);filled=heard;if(bucket<1||typeof m!=='string'||m.length>BIG)return null;bucket--;try{const o=JSON.parse(m);return o&&typeof o==='object'&&typeof o.t==='string'&&o.t.length<25?o:null}catch{return null}};
 const read=m=>{const o=take(m);if(!o)return;if(o.t[0]==='~'){if(Object.hasOwn(inner,o.t))inner[o.t](o.d);return}if(o.n!==undefined){const n=num(o.n,0,1e12,-1);if(n<=(seqIn.get(o.t)??-1))return;seqIn.set(o.t,n)}emit(o.t,o.d)};
-const opened=(p,d)=>{pipe=p;them(d);room.open=true;room.state='open';heard=ticked=performance.now();p.got=read;p.gone=()=>lost('lost');
-  clearInterval(beat);beat=setInterval(()=>{const n=performance.now();if(n-ticked>3000)heard+=n-ticked;/* our own page was asleep */ticked=n;if(n-heard>SILENT)return lost('lost');out('~ping',{a:n})},1000);out('~ping',{a:performance.now()});emit('open',{name:room.peerName})};
+const opened=(p,d)=>{pipe=p;them(d);room.open=true;room.state='open';heard=ticked=performance.now();p.got=read;p.gone=()=>lost('lost');p.status=on=>{room.reconnecting=on;if(!on)heard=performance.now();emit('connection',{reconnecting:on})};p.resume?.(d?.session);
+  clearInterval(beat);beat=setInterval(()=>{const n=performance.now();if(n-ticked>3000)heard+=n-ticked;/* our own page was asleep */ticked=n;if(n-heard>SILENT){if(p.retry?.())return;return lost('lost')}out('~ping',{a:n})},1000);out('~ping',{a:performance.now()});emit('open',{name:room.peerName})};
 const busy=()=>{if(room.open)room.leave();wipe();return++job};
 export const room={
   // ---------- for the sports
-  host:false,open:false,code:'',ping:0,peerName:'',peerLook:cleanLook(),playing:'',
+  host:false,open:false,reconnecting:false,code:'',ping:0,peerName:'',peerLook:cleanLook(),playing:'',
   get name(){return text(S.name)||'You'},
   on(t,f){if(!ons.has(t))ons.set(t,new Set());ons.get(t).add(f);return()=>ons.get(t).delete(f)},
   send(t,d){out(t,d,false)},          // arrives always and in order
