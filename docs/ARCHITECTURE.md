@@ -124,6 +124,10 @@ To add a module: write `game/yourthing.js` with `export async function build(ctx
 
 ## Load
 - `frames.js` decides for each turn of the screen if a picture is drawn. Moving or in a match: 60 per second. Nothing moves the view for 2.5 seconds, or the start page: 30. A menu is open, or another window is in front: 20.
+- "Auto" in the graphics settings (`perf.js`) has nine levels: a quality, a part of the usual sharpness, and how often the shadow is drawn. It starts from the name of the card, or from the level that was good last time on this device (`auto` in `ui/store.js`). It lowers the sharpness first, because that costs nothing, and goes up only when there is clear room. A level that was too slow is not tried again. High, Medium and Low in the settings are fixed and never changed. `tools/perf_test.mjs` tests the choices without a browser.
+- A change of size or quality keeps the steps of `post.js` and their shaders (`size()` in `game.js`). Shaders for the shadows of people are prepared after the start (`warmShadows()` in `speed.js`).
+- All street lamps stay on every device. Another number of visible lamps makes all shaders new.
+- `cull.js` puts the copies of all squares of trees, lamps and railings that you see into one mesh for each shape, and cuts very big meshes into squares. Do not move a tree after the start without `needsUpdate` on its `instanceMatrix`.
 - The player can choose 30, 60 or as many as the screen shows in the settings.
 - Pictures come at every second, third or fourth turn of the screen, so the movement stays even. A screen with 144 Hz shows 72 and not 60.
 - `G.tick()` always draws. `G.stop()` turns the limit off, for tools that count pictures.
