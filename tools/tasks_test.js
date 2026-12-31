@@ -32,6 +32,9 @@ let goals=0,all=0,n=0;for(let k=0;k<8;k++){forget();const before=pens().length,c
 log.push(`good aim: ${goals}/${n} goals, ${all} times 5 of 5 out of 8`);
 forget();G.startMatch(sp);tick(2);kick(5,.74,.65);G.endMatch();const b4=pens().length;G.startMatch(sp);tick(2);kick(5,-.74,.65);G.endMatch();eq('shootout again within 10 min',pens().length,b4);
 let wide=0;forget();G.startMatch(sp);tick(2);kick(5,1,.65);wide=m.pen().goals;eq('wide shots score',wide,0);G.endMatch();forget();G.startMatch(sp);tick(2);kick(5,0,1);eq('shots over the bar score',m.pen().goals,0);G.endMatch();
+// the running match is out of the way while you shoot, and the ball is on the screen above the panel. Space is taken on key down
+{forget();const fm=G.mods.find(m=>m.goals);G.startMatch(sp);tick(3);if(fm.play.some(o=>o.visible))bad.push('match players in the way');const fr=m.penalty.fr,b=fr.to(29.5-7.5,0),v=new G.ctx.THREE.Vector3(b[0],.16,-b[1]);G.cam.updateMatrixWorld();v.project(G.cam);const y=(1-v.y)/2*G.ctx.cv.clientHeight,top=document.getElementById('pen').getBoundingClientRect().top;log.push(`ball ${y|0} px, panel from ${top|0}`);if(y>top)bad.push('ball under the panel');
+dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));eq('quick Space tap aims',m.pen().ph,'power');G.endMatch();tick(3);if(fm.play.some(o=>!o.visible))bad.push('match players not back')}
 // one task at a time
 m.startCards();if(m.begin)0;const c0=m.state()?.id;m.startPhoto();eq('one task at a time',m.state()?.id,c0);G.startMatch(sp);await 0;tick(2);if(G.match)bad.push('shootout started during a task');document.getElementById('bell').click();tick(3);if(m.state())bad.push('task not cancelled by the race');document.getElementById('bell').click();
 // the frame of the goal: a ball on a post or the bar is no goal, and it never goes through it

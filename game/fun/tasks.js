@@ -26,6 +26,7 @@ const css=`#taskbtn{position:absolute;left:50%;bottom:206px;transform:translateX
 #task b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}#task p{margin:2px 0 6px;white-space:pre-line}#task button{min-height:44px;margin:0 3px;padding:6px 16px;border:1px solid #c9cdd4;border-radius:10px;background:#fff;color:#16202e;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}#task button.go{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
 @media(max-width:820px) and (min-height:481px){#task{top:150px;max-width:62vw;left:40%}}@media(max-height:480px){#task{top:58px;padding:4px 10px;font-size:12px}#task b{font-size:20px}#taskbtn{bottom:150px}}
 .match #task,.touring #task{display:none}
+body:has(#task:not([hidden])):not(.photo) #msg{top:236px}@media(max-width:820px) and (min-height:481px){body:has(#task:not([hidden])) #msg{top:326px}}@media(max-height:480px){body:has(#task:not([hidden])) #msg{top:170px}}
 #pen{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,92vw);background:#f6f6f1;color:#16202e;border-radius:14px;padding:10px 14px;text-align:center;font:700 15px/1.35 Inter,system-ui,sans-serif;pointer-events:auto}
 #pen .bar{position:relative;height:18px;margin:6px 0;border-radius:9px;overflow:hidden}#pen .bar i{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#16202e}#pen button{width:100%;min-height:54px;border:0;border-radius:12px;background:#1d4ed8;color:#fff;font:800 18px Inter,system-ui,sans-serif;cursor:pointer}#pen button:disabled{opacity:.5}
 #flash{position:fixed;inset:0;background:#fff;pointer-events:none;z-index:50;animation:fl .5s forwards}@keyframes fl{to{opacity:0}}`;
@@ -136,16 +137,18 @@ export async function build(ctx){
       if(!post&&!out&&!over&&power<.3&&random()<.8)saved=true;/* a soft roll: the keeper has time for tea */
       Object.assign(s,{ph:'fly',t:0,y,z,T,guess:saved&&power<.3?sign(y):guess,saved,post,goal:!saved&&!post&&!out&&!over,say:'',power});ui.go.disabled=true;ctx.beep(170,0,.1,.4,'sine',60);draw();return s};
     const press=()=>{if(!s)return;if(s.ph==='aim'){s.aim=s.v;s.ph='power';s.t=0;draw()}else if(s.ph==='power')shoot(s.aim,s.v)};
+    // Space or Enter: taken when the key goes down, so that a quick tap is never lost
+    const keys=e=>{if(!e.repeat&&(e.code==='Space'||e.code==='Enter'||e.code==='NumpadEnter')&&!talking()&&!doc.querySelector('dialog[open]')&&e.target?.id!=='quit'){e.preventDefault();press()}};
     const settle=()=>{const good=s.goal;s.n++;s.marks.push(good?'⚽':'✖');s.goals+=good?1:0;s.say=good?pick(['GOAL! Even the canteen heard it.','GOAL! Keeper is updating his resume.','GOAL! Top class.']):s.post?'Off the post! DONG!':s.saved?pick(['Saved! Keeper ate his Maggi today.','Saved! Too sweet, that one.']):abs(s.y)>1.75?'Wide! The wall says thank you.':'Over the bar! That was a cricket six.';
       if(good)f.goals[1].hit({k:'b',x:.9,y:s.y,z:s.z,d:.35});ctx.beep(good?620:150,0,.25,.25,'triangle',good?1000:90);s.ph='wait';s.t=0;draw()};
     const finish=()=>{const g=s.goals,n=g*REWARD.penaltyGoal+(g===5?REWARD.penaltyAll:0),got=pay(n,`Penalty shootout: ${g} of 5`,'penalty');s.ph='over';s.say=`${g} of 5 goals. ${paid(n,got)}.`;draw();say(s.say,5)};
     const spot={x:at(SPOT-1,0)[0],y:at(SPOT-1,0)[1],r:3.5,label:'Penalty shootout',
       start(){const b=busy();if(b){say(b,3);queueMicrotask(()=>G().endMatch());return}
-        makeBall();s=pen={n:0,goals:0,marks:[],t:0,v:0,say:''};oldUpdate=f.update;f.update=dt=>{for(const g of f.goals)g.update(dt)};
-        const go=el('button',{type:'button',onclick:e=>{if(e.detail)press();/* the keys are read in update */}}),line=el('i'),bar=el('div',{className:'bar'},line),text=el('div'),tip=el('div');ui={go,bar,line,text,tip};ctx.ui.append(el('div',{id:'pen'},text,bar,tip,go));
+        makeBall();s=pen={n:0,goals:0,marks:[],t:0,v:0,say:''};oldUpdate=f.update;for(const o of f.play)o.visible=false;addEventListener('keydown',keys,true);f.update=dt=>{for(const g of f.goals)g.update(dt)};
+        const go=el('button',{type:'button',onclick:e=>{if(e.detail)press();/* the keys are read by keys() */}}),line=el('i'),bar=el('div',{className:'bar'},line),text=el('div'),tip=el('div');ui={go,bar,line,text,tip,box:el('div',{id:'pen'},text,bar,tip,go)};ctx.ui.append(ui.box);
         ball.visible=pivot.visible=true;oldFov=cam.fov;ready();say(offerText()+note('penalty'),4)},
-      update(dt){if(!s)return;f.live.visible=false;s.t+=dt;const k=cam.aspect<1?1.7:1;P(SPOT-4.6*k,0,2.3*k,cam.position);P(HL,0,.7,look);cam.lookAt(look);
-        if(ctx.key.Space||ctx.key.Enter){if(!s.held){s.held=true;press()}}else s.held=false;
+      update(dt){if(!s)return;s.t+=dt;const k=cam.aspect<1?1.7:1;P(SPOT-4.6*k,0,2.3*k,cam.position);P(HL,0,.7,look);cam.lookAt(look);
+        {/* the ball on the spot must stay above the panel: move the picture up as far as that needs */const h=ctx.cv.clientHeight,w=ctx.cv.clientWidth;cam.clearViewOffset();cam.updateMatrixWorld();P(SPOT,0,.11,look).project(cam);const low=(1-look.y)*h/2-(ui.box.getBoundingClientRect().top-22);if(low>0)cam.setViewOffset(w,h,0,low,w,h)}
         if(s.ph==='aim'||s.ph==='power'){const u=(s.t*(s.ph==='aim'?.75:.95))%2,w=u<1?u:2-u;s.v=s.ph==='aim'?w*2-1:w;ui.line.style.left=(s.ph==='aim'?w:s.v)*100+'%';
           mark.visible=true;const a=s.ph==='aim'?s.v:s.aim,pw=s.ph==='power'?s.v:.6;P(HL,-a*2.02,.15+pw*pw*2.35,mark.position)}else mark.visible=false;
         if(s.ph==='fly'){const u=min(1,s.t/s.T),x=SPOT+(HL-SPOT-(s.saved?.45:0))*u;P(x,s.y*u,.11+(s.z-.11)*u+sin(PI*u)*.25,ball.position);ball.rotation.x-=dt*14;
@@ -153,7 +156,7 @@ export async function build(ctx){
         else if(s.ph==='wait'){if(s.goal){const u=min(1,s.t*1.6);P(HL+.75*u,s.y,max(.11,s.z*(1-u*u)),ball.position)}else{const u=min(1,s.t*1.3);if(s.saved||s.post)P(HL-(s.saved?.45:0)-u*2.6,s.y*(1+u*.25),max(.11,s.z*(1-u)+sin(PI*u)*.5),ball.position);
           else if(abs(s.y)>1.95)P(HL+u*1.4,s.y*(1+u*.25),max(.11,s.z*(1-u*u)),ball.position);else{/* over the bar: it stays high until it is behind the net */const d=max(0,u-.55)/.45;P(HL+u*2.4,s.y,max(.11,(s.z+min(u,.55)*.6)*(1-d*d)),ball.position)}}if(s.t>1.6)s.n<5?ready():finish()}
         keeper.update(dt)},
-      stop(){if(s&&s.ph!=='over'&&s.marks.length)say('Shootout stopped. No coins.',3);s=pen=null;if(oldUpdate)f.update=oldUpdate;oldUpdate=null;if(ball)ball.visible=false;pivot.visible=mark.visible=false}};
+      stop(){if(s&&s.ph!=='over'&&s.marks.length)say('Shootout stopped. No coins.',3);s=pen=null;removeEventListener('keydown',keys,true);cam.clearViewOffset();for(const o of f?.play||[])o.visible=true;if(oldUpdate)f.update=oldUpdate;oldUpdate=null;if(ball)ball.visible=false;pivot.visible=mark.visible=false}};
     return{spot,shoot,press,fr,keeper,get s(){return s}}})();
   {const f=penalty&&penalty.fr;if(f){const p=f.to(29.5-9.5,4.2),q=board('',1.3,.62,{bg:'#fff6d8',ink:'#14532d',lines:['PENALTY SHOOTOUT','Stand on the spot']});q.position.set(p[0],1.2,-p[1]);q.rotation.y=atan2(-cos(f.a),sin(f.a));const t=q.clone();t.rotation.y+=PI;const m=new THREE.Mesh(post,mat('#4b5563'));m.position.set(p[0],.45,-p[1]);root.add(q,t,m);solids.push([[p[0]-.3,p[1]],[p[0]+.3,p[1]]])}}
 
