@@ -5,7 +5,7 @@ This is a student project, not an official PCCOE product. Some places and detail
 ## Prepare the release
 
 - [ ] Review the `launch-pack` branch and its pictures. It changes README.md, docs/launch/ and new picture files in game/share/ only.
-- [ ] Ask the game developer to add docs/launch/head-tags.html to game/index.html and replace PLAY_LINK with the final HTTPS site URL. The image URL must be public and absolute.
+- [ ] Ask the game developer to add docs/launch/head-tags.html to game/index.html (the site URL is filled in). The image URL must be public and absolute.
 - [ ] Merge the approved launch pack into the release branch when the code owner is ready. The launch-pack author pushes only launch-pack.
 - [ ] Keep the commit ID of the last good release in the release notes.
 
@@ -20,7 +20,7 @@ This is a student project, not an official PCCOE product. Some places and detail
 7. Set **Build output directory** to `game`. Leave the root directory at the repository root.
 8. Choose **Save and Deploy**. Wait for a successful deployment and open the provided `pages.dev` link.
 9. Use the **Pages** setup that asks for a build output directory. This guide is for Pages. A Workers screen asking for a Wrangler deploy command is a different setup.
-10. Replace PLAY_LINK in the release writing and share tags with the final HTTPS URL. Ask the game developer to deploy the final tags, then test again.
+10. Replace https://pccoe-campus-walk.madhavzanwar13.workers.dev in the release writing and share tags with the final HTTPS URL. Ask the game developer to deploy the final tags, then test again.
 
 ## Check the public link on a computer
 
@@ -46,12 +46,12 @@ This is a student project, not an official PCCOE product. Some places and detail
 
 ## Check WhatsApp sharing
 
-- [ ] Open `PLAY_LINK/share/cover.jpg` directly. Check the picture and words load.
+- [ ] Open `https://pccoe-campus-walk.madhavzanwar13.workers.dev/share/cover.jpg` directly. Check the picture and words load.
 - [ ] Share the public game link in a private WhatsApp chat.
 - [ ] Check the title, description and cover. Read it at the small preview size.
 - [ ] Confirm no vlogger, teacher, real face or college logo appears in the picture.
 - [ ] If WhatsApp shows an older preview, check the deployed tags and allow time for its cache. Test a fresh shared URL after the game developer updates the image URL.
-- [ ] Replace every PLAY_LINK placeholder in the posts before sending them.
+- [x] The game link is filled in in the posts and in README.md.
 
 ## Go back if something breaks
 
