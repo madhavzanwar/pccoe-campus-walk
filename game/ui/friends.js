@@ -19,7 +19,7 @@ const screens={
   open:()=>{const now=room.playing,ready=!!window.__g;return[el('p.on',{},el('i'),el('b',{},room.peerName),room.reconnecting?' — reconnecting…':' is connected'),bad(),
     room.wanted?el('div.ask',{role:'alert'},el('b',{},wants()),el('div.two',{},btn('Accept',()=>{D.close();room.answer(true)},1),btn('Not now',()=>{room.answer(false);draw()}))):
     room.asked?el('div.ask',{role:'status'},el('b',{},`Waiting for ${room.peerName} to accept ${label(room.asked)}…`),el('div.two',{},btn('Stop asking',()=>{room.unask();draw()}))):
-    now?P(`You are playing ${label(now)}.`):el('div',{},el('h3',{},'Choose a game'),el('div.two.big',{},...GAMES.map(([id,t])=>{const b=btn(t,()=>{word='';room.ask(id);draw()},1);b.disabled=!room.games.has(id);return b})),ready?null:P('The campus is still loading. You can choose in a moment.','hint')),
+    now?P(`You are playing ${label(now)}.`):el('div',{},el('h3',{},'Choose a game'),el('div.two.big',{},...GAMES.map(([id,t])=>{const b=btn(t,()=>{word='';room.ask(id);draw()},1);b.disabled=!ready||!room.games.has(id);return b})),ready?null:P('The campus is still loading. You can choose in a moment.','hint')),
     el('h3',{},'Say something'),phrases(),el('div.row.end',{},btn('Leave the room',()=>{room.leave();view='home';draw()}))]}};
 const label=id=>room.games.get(id)?.label.toLowerCase()||'a game',wants=()=>`${room.peerName} wants to play ${label(room.wanted)}`;
 const phrases=()=>el('div.says',{},...room.phrases.map((t,i)=>btn(t,function(){const n=performance.now();if(n-asleep<700)return;asleep=n;room.say(i);bubble('You: '+t);if(!D.open)pop.hidden=true})),el('label.mute',{},el('input',{type:'checkbox',checked:mute,onchange(){mute=this.checked}}),'Hide the phrases of my friend'));

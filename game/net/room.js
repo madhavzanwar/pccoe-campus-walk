@@ -53,7 +53,7 @@ const inner={
   '~me':d=>them(d),
   '~ping':d=>out('~pong',{a:num(d?.a,0,1e12),b:performance.now()}),
   '~pong':d=>{const n=performance.now(),r=n-num(d?.a,0,1e12,-1);if(r<0||r>20000)return;room.ping=room.ping?room.ping+(r-room.ping)*.25:r;best.push([r,num(d?.b,0,1e12)+r/2-n]);if(best.length>20)best.shift();room.shift=best.reduce((a,b)=>b[0]<a[0]?b:a)[1]},
-  '~ask':d=>{const id=text(d?.id,20);if(!room.games.has(id)||room.playing){out('~no',{id,why:window.__g?'busy':'loading'});return}if(asked===id){out('~yes',{id});startGame(id);return}wanted=id;emit('ask',{id,label:room.games.get(id).label,name:room.peerName})},
+  '~ask':d=>{const id=text(d?.id,20);if(!window.__g||!room.games.has(id)||room.playing){out('~no',{id,why:window.__g?'busy':'loading'});return}if(asked===id){out('~yes',{id});startGame(id);return}wanted=id;emit('ask',{id,label:room.games.get(id).label,name:room.peerName})},
   '~yes':d=>{if(asked&&asked===d?.id)startGame(asked)},
   '~no':d=>{if(asked&&asked===d?.id){asked='';emit('no',{name:room.peerName,why:d.why==='loading'?'loading':''})}},
   '~unask':()=>{if(wanted){wanted='';emit('unask',{})}},
@@ -78,7 +78,7 @@ export const room={
   // ---------- for the friends screen
   state:'idle',phrases:['Nice shot','Good game','One more?','Wait'],
   say(i){out('~say',{i})},
-  ask(id){if(!this.open||this.playing||!this.games.has(id))return;out('~me',mine());if(wanted===id)return this.answer(true);asked=id;out('~ask',{id})},
+  ask(id){if(!window.__g||!this.open||this.playing||!this.games.has(id))return;out('~me',mine());if(wanted===id)return this.answer(true);asked=id;out('~ask',{id})},
   unask(){if(asked){asked='';out('~unask',{})}},
   get asked(){return asked},get wanted(){return wanted},
   answer(yes){const id=wanted;if(!id)return;wanted='';if(!yes){out('~no',{id});return}out('~me',mine());out('~yes',{id});startGame(id)},
