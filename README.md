@@ -9,9 +9,9 @@ Walk around, ride a scooter or fly a drone. Visit rooms, explore underground par
 
 | Gate 3 | Badminton hall |
 | --- | --- |
-| ![Gate 3 and open parking](docs/launch/pictures/01-gate-3-open-parking.jpg) | ![Badminton hall](docs/launch/pictures/04-badminton-hall.jpg) |
+| ![Gate 3 and open parking](docs/pictures/01-gate-3-open-parking.jpg) | ![Badminton hall](docs/pictures/04-badminton-hall.jpg) |
 | Canteen | Ganesh Talav |
-| ![Canteen](docs/launch/pictures/06-canteen.jpg) | ![Ganesh Talav at sunset](docs/launch/pictures/09-ganesh-talav-sunset.jpg) |
+| ![Canteen](docs/pictures/06-canteen.jpg) | ![Ganesh Talav at sunset](docs/pictures/09-ganesh-talav-sunset.jpg) |
 
 ## Controls
 

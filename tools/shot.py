@@ -16,7 +16,7 @@ def rt(r):
   elif len(u)>1:r.fulfill(path=NM+'/three/'+u[1],content_type='text/javascript')
   else:r.abort()
 with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+  b=p.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
   g=b.new_page(viewport={'width':1100,'height':680});g.add_init_script("try{localStorage.pccoeHow=1}catch{}");g.route(lambda u:'127.0.0.1' not in u,rt)
   g.on('console',lambda m:m.type in('error','warning') and print(m.type,m.text[:700]));g.on('pageerror',lambda e:print('ERR',str(e)[:500]))
   g.goto(f'http://127.0.0.1:{srv.server_port}/');# waits until the whole game is built (EARLY=1: only until the Play button works, use __early then)

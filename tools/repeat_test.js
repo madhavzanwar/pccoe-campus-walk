@@ -1,6 +1,6 @@
 // No coins twice for one task. The same file runs three times in one page:
 // 1 first play, 2 after loading the page again, 3 after "Reset game". bad must be empty.
-// bash slot.sh python3 tools/shot.py '[{"js":"@repeat_test.js","w":500},{"js":"setTimeout(()=>location.reload(),50);1","w":5000},{"js":"@repeat_test.js","w":8000},{"js":"@repeat_test.js","w":500}]'
+// python3 tools/shot.py '[{"js":"@repeat_test.js","w":500},{"js":"setTimeout(()=>location.reload(),50);1","w":5000},{"js":"@repeat_test.js","w":8000},{"js":"@repeat_test.js","w":500}]'
 (async()=>{try{
 const W=ms=>new Promise(r=>setTimeout(r,ms));while(!window.__g)await W(300);const G=window.__g,$=i=>document.getElementById(i);
 for(let i=0;i<200&&!$('start').hidden;i++){$('play').click();await W(1000)}if(!$('start').hidden)return'STOP the game did not start';G.stop();G.R.render=()=>{};
