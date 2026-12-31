@@ -1,0 +1,21 @@
+name: Idea
+description: Something new or funny for the game
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: Simple English, Hindi, Hinglish or Marathi are all fine.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where in the game?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Do you want to build it?
+      options:
+        - label: I want to try it myself

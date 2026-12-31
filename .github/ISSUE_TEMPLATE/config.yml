@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Play the game
+    url: https://pccoewalk.pages.dev/
+    about: Try it before you report
+  - name: Discussions
+    url: https://github.com/madhavzanwar/pccoe-campus-walk/discussions
+    about: Questions, chat and rough ideas
