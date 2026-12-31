@@ -21,13 +21,18 @@ export async function build(ctx){
   const seg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=max(0,min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return hypot(x-a[0]-dx*t,y-a[1]-dy*t)};
   const clear=(x,y,r)=>!blocks.some(b=>hypot(x-b.c[0],y-b.c[1])<b.r+r&&(inside(x,y,b.p)||b.p.some((a,i)=>seg(x,y,a,b.p[(i+1)%b.p.length])<r)))&&!solids.some(s=>seg(x,y,s[0],s[1])<r)&&!inLake(x,y)&&!(ctx.low?.(x,y)<-.03);
   const free=(x,y,r=.8,far=8)=>{for(let d=0;d<=far;d+=.5)for(let k=0;k<(d?12:1);k++){const p=[x+cos(k*.5236)*d,y+sin(k*.5236)*d];if(clear(...p,r))return p}return null};
+  // no dustbin and no rubbish on the playing grounds
+  const onField=([x,y],r=.3)=>[ctx.FIELD,ctx.RED].some(p=>inside(x,y,p)||p.some((a,i)=>seg(x,y,a,p[(i+1)%p.length])<r));
   // places beside the roads
-  const pool=[];for(const k of['main','two','one','sports']){const q=ROAD[k];let d=9;for(let i=0;i<q.length-1;i++){const a=q[i],b=q[i+1],l=hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l];for(;d<l;d+=9){const o=(pool.length%2?1:-1)*(2.2+pool.length%3*.6),p=free(a[0]+u[0]*d-u[1]*o,a[1]+u[1]*d+u[0]*o,.7,3);if(p)pool.push(p)}d-=l}}
+  const pool=[];for(const k of['main','two','one','sports']){const q=ROAD[k];let d=9;for(let i=0;i<q.length-1;i++){const a=q[i],b=q[i+1],l=hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l];for(;d<l;d+=9){const o=(pool.length%2?1:-1)*(2.2+pool.length%3*.6),p=free(a[0]+u[0]*d-u[1]*o,a[1]+u[1]*d+u[0]*o,.7,3);if(p&&!onField(p))pool.push(p)}d-=l}}
   const std=c=>new THREE.MeshStandardMaterial({color:c,roughness:.7}),mesh=(g,m,x,h,y,into=root)=>{const o=new THREE.Mesh(g,m);o.position.set(x,h,-y);o.castShadow=true;into.add(o);return o};
 
   // ---------- 8 dustbins
   const bins=[],binG=new THREE.CylinderGeometry(.3,.24,.8,14),rimG=new THREE.CylinderGeometry(.34,.34,.07,14),green=std('#1f8a4c'),dark=std('#22272b');
-  for(const[x,y]of[[1,-36],[-18,-80],[58,-20],[74,142],...[.1,.35,.6,.85].map(f=>pool[f*pool.length|0]),...pool]){if(bins.length>=8)break;const p=free(x,y,.9);if(!p||bins.some(b=>hypot(b[0]-p[0],b[1]-p[1])<25))continue;bins.push(p);
+  // a dustbin stands on the footpath, never on a road or a playing ground
+  const HALF={main:3.2,two:2.5,one:2,sports:2.5},onRoad=(x,y,r)=>Object.entries(ROAD).some(([k,q])=>q.some((a,i)=>i&&seg(x,y,q[i-1],a)<(HALF[k]||2.5)+r)),
+    footpath=(x,y)=>{for(let d=0;d<=8;d+=.5)for(let k=0;k<(d?12:1);k++){const p=[x+cos(k*.5236)*d,y+sin(k*.5236)*d];if(!onRoad(...p,.7)&&!onField(p,1)&&clear(...p,.9)&&inside(...p,ctx.BOUND))return p}return null};
+  for(const[x,y]of[[1,-36],[4.5,-52.5],[58,-20],[50.5,110],...[.1,.35,.6,.85].map(f=>pool[f*pool.length|0]),...pool]){if(bins.length>=8)break;const p=footpath(x,y);if(!p||bins.some(b=>hypot(b[0]-p[0],b[1]-p[1])<25))continue;bins.push(p);
     mesh(binG,green,p[0],.4,p[1]);mesh(rimG,dark,p[0],.83,p[1]);const s=ctx.sign('',.56,.24,{bg:'#f6f6f1',ink:'#14532d',lines:['USE ME']});s.position.set(p[0],1.12,-p[1]);root.add(s);const t=s.clone();t.rotation.y=PI;root.add(t);solids.push([[p[0]-.25,p[1]],[p[0]+.25,p[1]]])}
 
   // ---------- rubbish
