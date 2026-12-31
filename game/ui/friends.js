@@ -30,7 +30,8 @@ const box=el('div',{});box.id='fbox';const chip=el('button',{type:'button',oncli
 const bubble=t=>{const b=el('p',{},t);talk.append(b);while(talk.children.length>3)talk.firstChild.remove();setTimeout(()=>b.remove(),3600)};
 const mark=()=>{chip.hidden=!room.open||!playing();chip.replaceChildren(el('i'),el('span',{},room.reconnecting?'Reconnecting…':room.playing?'Say something':room.peerName));card.hidden=!room.wanted||D.open;if(!card.hidden)card.replaceChildren(el('b',{},wants()),el('div.two',{},btn('Accept',()=>{card.hidden=true;room.answer(true)},1),btn('Not now',()=>{room.answer(false);mark()})));menu?.classList.toggle('new',room.open)};
 D.addEventListener('close',()=>mark());
-let menu=null;if($('menu')){menu=el('button',{type:'button',onclick:()=>open(),title:'Play with a friend','aria-label':'Play with a friend'},icon('me'),el('span',{},'Friend'));$('menu').prepend(menu)}
+let menu=null;if($('menu')){menu=el('button',{type:'button',onclick(){const u=window.__g?.ui;PH.matches&&u?u.character():open()}},icon('me'),el('span',{}));$('menu').prepend(menu);
+  /* on the round phone menu this button is the profile: your character, and from there play with a friend */const PH=matchMedia('(max-width:820px) and (min-height:481px)'),name=()=>{const t=PH.matches?'Profile':'Play with a friend';menu.title=t;menu.setAttribute('aria-label',t);menu.querySelector('span').textContent=PH.matches?t:'Friend'};name();PH.addEventListener('change',name);addEventListener('friends',()=>open())}
 $('play').after(el('button.friend',{type:'button',onclick:()=>open()},'Play with a friend'));
 const tell=t=>{word=t;if(D.open)draw();else{bubble(t);mark()}word=''};
 room.on('open',()=>{clean();word='';draw();if(!D.open)bubble(room.peerName+' is here')});
