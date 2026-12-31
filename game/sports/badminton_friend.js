@@ -3,7 +3,7 @@
 import {Play} from './badminton_game.js';
 import {NetMatch} from './badminton_net.js';
 import {Players,Athlete,Look,FLOOR} from './badminton_view.js';
-const NETCSS=`.bdm.two .sc{display:grid;grid-template-columns:minmax(96px,1fr) minmax(96px,1fr);gap:0 2px}.bdm.two .sc span{padding:5px 12px 4px;max-width:150px;overflow:hidden;text-overflow:ellipsis}.bdm.two .sc b{padding:5px 12px 6px;font-size:22px}.bdm.two .sc [data-a]{grid-area:1/1}.bdm.two .sc [data-b]{grid-area:1/2}.bdm.two .sc [data-x]{grid-area:2/1}.bdm.two .sc [data-y]{grid-area:2/2}.bdm.two .ms{top:98px}.bdm .pz{position:absolute;right:16px;top:68px}.bdm .pn .row{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:620px){.bdm.two .ms{top:150px}}`;
+const NETCSS=`.bdm.two .sc{display:grid;grid-template-columns:minmax(96px,1fr) minmax(96px,1fr);gap:0 2px}.bdm.two .sc span{padding:5px 12px 4px;max-width:150px;overflow:hidden;text-overflow:ellipsis}.bdm.two .sc b{padding:5px 12px 6px;font-size:22px}.bdm.two .sc [data-a]{grid-area:1/1}.bdm.two .sc [data-b]{grid-area:1/2}.bdm.two .sc [data-x]{grid-area:2/1}.bdm.two .sc [data-y]{grid-area:2/2}.bdm.two .ms{top:98px}.bdm .pz{position:absolute;right:16px;top:68px}.bdm .pn .row{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:620px){.bdm.two .ms{top:150px}}@media(max-height:400px){.bdm.two .sc{top:14px;grid-template-columns:1fr 1fr;max-width:calc(100% - 360px)}.bdm.two .sc span{min-width:0}.bdm.two .pz{left:16px;right:auto}.bdm.two .ms{top:86px;max-width:calc(100% - 360px);font-size:14px}}`;
 const make=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(f){e.type='button';e.onclick=f}return e};
 export class FriendPlay extends Play{
   constructor(ctx,court,group,room){super(ctx,court,group);this.room=room}

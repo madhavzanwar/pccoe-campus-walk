@@ -16,10 +16,10 @@ const screens={
   wait:()=>room.code?[P(room.local?'You play from your own computer, so send your friend the code, not a link. Your friend starts the game too, presses "Play with a friend", then "Join a room", and types this code.':'Tell your friend this code, or send the link.'),el('div.code',{'aria-label':'Room code '+[...room.code].join(' ')},...[...room.code].map(c=>el('span',{'aria-hidden':'true'},c))),el('div.two',{},el('button.go',{type:'button',onclick(){copy(this)}},what()),btn('Close the room',()=>{room.leave();view='home';draw()})),el('p.spin',{role:'status'},'Waiting for your friend…')]:[el('p.spin',{role:'status'},'Making a room…')],
   join:()=>{const i=el('input.codebox',{id:'fcode',value:typed,maxLength:8,autocomplete:'off',autocapitalize:'characters',spellcheck:false,placeholder:'ABCDE',oninput(){typed=i.value=cleanCode(i.value)},onkeydown(e){if(e.key==='Enter')join()}});return[P('Type the code from your friend.'),el('div.fld',{},el('label',{htmlFor:'fcode'},'Room code'),i),S.name?null:nick(),bad(),el('div.two',{},btn('Join',join,1),btn('Back',()=>{word='';view='home';clean();draw()}))]},
   joining:()=>[el('p.spin',{role:'status'},'Looking for your friend…'),el('div.two',{},btn('Stop',()=>{room.leave();view='join';draw()}))],
-  open:()=>{const now=room.playing,ready=!!window.__g;return[el('p.on',{},el('i'),el('b',{},room.peerName),' is connected'),bad(),
+  open:()=>{const now=room.playing,ready=!!window.__g;return[el('p.on',{},el('i'),el('b',{},room.peerName),room.reconnecting?' — reconnecting…':' is connected'),bad(),
     room.wanted?el('div.ask',{role:'alert'},el('b',{},wants()),el('div.two',{},btn('Accept',()=>{D.close();room.answer(true)},1),btn('Not now',()=>{room.answer(false);draw()}))):
     room.asked?el('div.ask',{role:'status'},el('b',{},`Waiting for ${room.peerName} to accept ${label(room.asked)}…`),el('div.two',{},btn('Stop asking',()=>{room.unask();draw()}))):
-    now?P(`You are playing ${label(now)}.`):el('div',{},el('h3',{},'Choose a game'),el('div.two.big',{},...GAMES.map(([id,t])=>{const b=btn(t,()=>{word='';room.ask(id);draw()},1);b.disabled=!room.games.has(id);return b})),ready?null:P('The campus is still loading. You can choose in a moment.','hint')),
+    now?P(`You are playing ${label(now)}.`):el('div',{},el('h3',{},'Choose a game'),el('div.two.big',{},...GAMES.map(([id,t])=>{const b=btn(t,()=>{word='';room.ask(id);draw()},1);b.disabled=!ready||!room.games.has(id);return b})),ready?null:P('The campus is still loading. You can choose in a moment.','hint')),
     el('h3',{},'Say something'),phrases(),el('div.row.end',{},btn('Leave the room',()=>{room.leave();view='home';draw()}))]}};
 const label=id=>room.games.get(id)?.label.toLowerCase()||'a game',wants=()=>`${room.peerName} wants to play ${label(room.wanted)}`;
 const phrases=()=>el('div.says',{},...room.phrases.map((t,i)=>btn(t,function(){const n=performance.now();if(n-asleep<700)return;asleep=n;room.say(i);bubble('You: '+t);if(!D.open)pop.hidden=true})),el('label.mute',{},el('input',{type:'checkbox',checked:mute,onchange(){mute=this.checked}}),'Hide the phrases of my friend'));
@@ -28,7 +28,7 @@ const what=()=>room.local?'Copy code':'Copy link',copy=async b=>{const t=room.lo
 // ---------- small things on top of the game
 const box=el('div',{});box.id='fbox';const chip=el('button',{type:'button',onclick(){if($('hud').classList.contains('match')){pop.hidden=!pop.hidden;if(!pop.hidden)pop.replaceChildren(phrases())}else open()}}),pop=el('div.pop',{hidden:true}),talk=el('div.talk',{role:'status'}),card=el('div.card',{hidden:true,role:'alert'});box.append(chip,pop,talk,card);document.body.append(box);
 const bubble=t=>{const b=el('p',{},t);talk.append(b);while(talk.children.length>3)talk.firstChild.remove();setTimeout(()=>b.remove(),3600)};
-const mark=()=>{chip.hidden=!room.open||!playing();chip.replaceChildren(el('i'),el('span',{},room.playing?'Say something':room.peerName));card.hidden=!room.wanted||D.open;if(!card.hidden)card.replaceChildren(el('b',{},wants()),el('div.two',{},btn('Accept',()=>{card.hidden=true;room.answer(true)},1),btn('Not now',()=>{room.answer(false);mark()})));menu?.classList.toggle('new',room.open)};
+const mark=()=>{chip.hidden=!room.open||!playing();chip.replaceChildren(el('i'),el('span',{},room.reconnecting?'Reconnecting…':room.playing?'Say something':room.peerName));card.hidden=!room.wanted||D.open;if(!card.hidden)card.replaceChildren(el('b',{},wants()),el('div.two',{},btn('Accept',()=>{card.hidden=true;room.answer(true)},1),btn('Not now',()=>{room.answer(false);mark()})));menu?.classList.toggle('new',room.open)};
 D.addEventListener('close',()=>mark());
 let menu=null;if($('menu')){menu=el('button',{type:'button',onclick:()=>open(),title:'Play with a friend','aria-label':'Play with a friend'},icon('me'),el('span',{},'Friend'));$('menu').prepend(menu)}
 $('play').after(el('button.friend',{type:'button',onclick:()=>open()},'Play with a friend'));
@@ -40,6 +40,7 @@ room.on('version',()=>tell('Your friend has a different version of the game. Bot
 room.on('start',()=>{if(D.open)D.close();window.__g?.ui?.close?.();pop.hidden=true;setTimeout(mark)});
 room.on('stop',()=>{pop.hidden=true;mark()});room.on('quit',d=>tell(`${d.name} stopped the game. You are still connected.`));
 room.on('say',d=>{if(!mute)bubble(`${d.name}: ${d.text}`)});
+room.on('connection',d=>{if(D.open)draw();mark();bubble(d.reconnecting?'Connection paused. Trying to reconnect…':'Connected again. Your score is kept.')});
 room.on('close',d=>{if(d.why!=='me')tell(d.why==='left'?`${d.name} left. You can go on alone.`:`The connection to ${d.name} is lost. You can go on alone, or make a new room.`);view='home';if(D.open)draw();mark()});
 new MutationObserver(mark).observe($('start'),{attributes:true,attributeFilter:['hidden']});
 {const w=setInterval(()=>{if(window.__g){clearInterval(w);if(D.open&&room.open)draw()}},400)}
