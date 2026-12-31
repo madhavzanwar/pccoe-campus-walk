@@ -12,7 +12,7 @@ Record vertically at 1080 × 1920. Use Chrome. Set graphics to High if the devic
 | 16–20 s | A safe place outside the railway bank | Record a passing train; wait for it before starting the take | Even the train is here |
 | 20–24 s | Ganesh Talav lakeside path | Choose Evening in photo mode; hold the lake view | Stay for the sunset |
 | 24–27 s | Drone above the campus, looking down at the buildings | Rise gently, then hold | Explore from above |
-| 27–30 s | The same drone view, held still | Put a short link or QR code in the edit | Play in your browser · PLAY_LINK |
+| 27–30 s | The same drone view, held still | Put a short link or QR code in the edit | Play in your browser · https://pccoe-campus-walk.madhavzanwar13.workers.dev/ |
 
 Keep this small footer visible throughout: **Student project · Not an official PCCOE product · Some places are guesses**.
 
