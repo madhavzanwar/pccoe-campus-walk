@@ -1,3 +1,5 @@
+![PCCOE Campus Walk — Explore the campus in your browser](game/share/cover.jpg)
+
 # PCCOE Campus Walk
 
 Explore a student-made 3D version of the PCCOE campus in Nigdi, Pune, in your browser.
