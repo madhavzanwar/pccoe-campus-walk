@@ -1,22 +1,32 @@
 /* Rules for small screens: phones, tablets held upright, and a page zoomed to 200 %. Loaded last. Check every change with: npm run screens
    Files in fun/ add their own styles later, so rules for their boxes start with #hud to win. */
-/* ---------- phone or tablet held upright: menu in a column on the right, stick and round buttons over the row at the bottom */
+/* ---------- phone or tablet held upright: dark glass, one round menu button on the right, stick and round buttons over the row at the bottom */
 @media(max-width:820px) and (min-height:481px){
-#radar{left:10px;top:10px;width:96px;height:96px;border-width:3px}#where{left:114px;top:10px;width:calc(100% - 182px);padding:8px 10px}#where>b{font-size:1rem}
-#menu{right:10px;top:10px;flex-direction:column}#menu button{width:48px;padding:0;justify-content:center;flex-direction:column;gap:0;min-height:48px}#menu .ico{width:22px;height:22px}#menu i{font-size:.68rem;padding:0 4px;line-height:1.3}
-#tools{bottom:10px;gap:6px;padding:0 10px}#tools button{flex:1}#tools .extra:not(.on){display:none}#stick{left:12px;bottom:68px}#thumb{right:12px;bottom:68px}
-#prompts,#cap{bottom:192px;left:10px;right:72px}#cap{transform:none;width:auto;font-size:.98rem}#hud #prompts>#jobline{position:static;transform:none;flex:none;max-width:100%}
-#msg{top:196px;left:10px;right:72px;transform:none;width:auto;max-width:none;padding:10px 12px}
-#hud #funkeys{top:auto;bottom:138px;right:12px;grid-auto-flow:column}
+#hud{--glass:rgba(0,0,0,.45);--rim:rgba(255,255,255,.28);--blur:blur(8px)}.strong #hud{--glass:rgba(0,0,0,.88);--rim:#fff;--blur:none}
+#radar{left:10px;top:10px;width:96px;height:96px;border:3px solid rgba(255,255,255,.6)}#info{position:absolute;left:114px;right:10px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#where,#cap,#door button:not(.go),#thumb button:not(.on),#funkeys button,#tools,#menu button{background:var(--glass);color:#fff;border:1px solid var(--rim);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);text-shadow:0 1px 2px #000}
+#where{position:relative;left:auto;top:auto;width:100%;padding:7px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:1px 8px}#where>b{flex:0 0 100%;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#where>span{font-size:.8rem;color:#fff}
+#job{flex:0 1 auto;width:auto;max-width:100%;min-height:0;margin:-22px 0 -7px;padding:22px 0 7px;border:0;gap:4px;color:#fff;font-size:.8rem;text-shadow:inherit}#job::after{content:'';position:absolute;inset:0;pointer-events:auto}#job .ico{width:14px;height:14px;color:#ff8a7d}#job div{display:flex;gap:4px}#job b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#job span{flex:none;color:#fff;white-space:nowrap}
+/* the round menu: #menu is a point, its buttons lie on a half circle left of it */
+#menu{right:42px;top:auto;bottom:min(330px,calc(100% - 266px));width:0;height:0;display:block}#menu.open{z-index:9}#menu button{position:absolute;left:-22px;top:-22px;width:44px;height:44px;min-height:0;padding:0;justify-content:center;border-radius:50%;visibility:hidden;opacity:0;transform:scale(.4)}#menu .ico{width:22px;height:22px}
+#menu.open button{visibility:visible;opacity:1;transform:translate(var(--x),var(--y));transition:transform .18s ease-out,opacity .18s}#menu button:nth-of-type(1){--x:0px;--y:-118px}#menu button:nth-of-type(2){--x:-69px;--y:-96px}#menu button:nth-of-type(3){--x:-112px;--y:-36px}#menu button:nth-of-type(4){--x:-112px;--y:36px}#menu button:nth-of-type(5){--x:-69px;--y:96px}#menu button:nth-of-type(6){--x:0px;--y:118px}
+#menu span{display:block;position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:.75rem;line-height:16px;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 4px #000}#menu i{position:absolute;right:28px;top:-7px;font-size:.75rem;line-height:1.3;padding:0 4px;background:#fff;color:#16202e;text-shadow:none}
+#menu::before{content:'';position:absolute;left:-118px;top:-118px;width:236px;height:236px;border-radius:50%;border:1px solid rgba(255,255,255,.4);opacity:0;pointer-events:none}#menu.open::before{opacity:1}
+#menu #hub{display:flex;visibility:visible;opacity:1;transform:none;left:-26px;top:-26px;width:52px;height:52px;touch-action:none}#hub .ico{stroke-width:3.4}#menu.open #hub,#menu button.hot{background:var(--blue);border-color:#fff}#menu:has(.new) #hub{outline:3px solid var(--gold)}#menu button.new{background:var(--gold);color:#16202e}#menu button.new span{color:#fff}
+#tools{left:10px;right:10px;bottom:10px;gap:4px;padding:3px;border-radius:26px}#tools button{flex:1;border:0;border-radius:23px;background:none;color:inherit;text-shadow:inherit}#tools button[aria-pressed=true]{background:var(--blue)}#tools .extra:not(.on){display:none}
+#stick{left:12px;bottom:74px;border:2px solid rgba(255,255,255,.6);background:rgba(0,0,0,.25)}#stick i{background:rgba(255,255,255,.75)}#thumb{right:12px;bottom:74px}#thumb button{font-size:.75rem}
+#prompts,#cap{bottom:196px;left:10px;right:76px}#cap{transform:none;width:auto;font-size:.98rem}#hud #prompts>#jobline{position:static;transform:none;flex:none;max-width:100%}
+#msg{top:150px;left:10px;right:76px;transform:none;width:auto;max-width:none;padding:10px 12px}
+#hud #funkeys{top:auto;bottom:144px;right:12px;grid-auto-flow:column}
 #fbox{width:min(330px,calc(100% - 82px - var(--sl) - var(--sr)))}
-#hud #task{top:114px;left:10px;right:72px;transform:none;width:fit-content;max-width:none;margin:0 auto}
+#hud #task{top:114px;left:10px;right:76px;transform:none;width:fit-content;max-width:none;margin:0 auto}
 #start{flex-direction:column;justify-content:flex-start;overflow:auto;gap:10px;--p:10px;padding-top:max(13dvh,var(--st))}#dress{order:-1;flex:none}#card{flex:none;margin-top:auto}#card,#dress{width:100%;overflow:visible;align-self:stretch;max-height:none}
 #card{position:sticky;bottom:calc(-1*max(var(--p),var(--sb)));z-index:1;border:1px solid var(--line)}#card>p:not(.cred,#slow){display:none}#card small{margin-bottom:10px}#card h1{font-size:1.7rem}#card details{margin-top:4px}#card p.cred{margin-top:0}#card>label{display:none}#play{min-height:54px}
 .dress{grid-template-columns:38% 1fr;gap:14px;height:auto}.stage{min-height:0;height:330px;position:sticky;top:0}.stage canvas{height:100%}}
 /* narrow phone */
-@media(max-width:350px) and (min-height:481px){#thumb{gap:6px}#thumb button{width:54px;height:54px}#radar{width:80px;height:80px}#where{left:96px;width:calc(100% - 162px)}}
+@media(max-width:350px) and (min-height:481px){#thumb{gap:6px}#thumb button{width:54px;height:54px}#radar{width:80px;height:80px}#info{left:96px}#where{padding:7px 9px;column-gap:6px}#menu{bottom:min(330px,calc(100% - 274px))}#hud #coins{gap:3px}#hud #coins>:is(span,small,div){padding-right:6px}#hud #coins>:is(small,div){padding-left:6px}}
 /* short phone held upright: the character stays in view above the card */
-@media(max-width:820px) and (min-height:481px) and (max-height:700px){#menu{gap:4px}#menu button{min-height:44px;width:44px}#hud #coins{top:298px}body:has(#task:not([hidden])) #hud #msg{top:306px}
+@media(max-width:820px) and (min-height:481px) and (max-height:700px){body:has(#task:not([hidden])) #hud #msg{top:306px}
 #start{padding-top:max(10px,var(--st))}#card{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;padding:12px 14px 6px}#card>*{grid-column:1/-1}#card h1{font-size:1.4rem}#card #play,#card .friend{grid-column:auto;margin:0;min-height:54px;font-size:1rem;padding:0 6px}#card #play{font-size:1.2rem}#card #play:disabled{font-size:.9rem}#card details{margin:0}.stage{height:240px}}
 /* ---------- phone held sideways, or a small window with a big zoom */
 @media(max-height:480px){

@@ -53,6 +53,10 @@ const SCREENS = {
     },
     hide: () => window.__near.empty(),
   },
+  menu: {
+    show: () => document.getElementById('hub').click(),
+    hide: () => document.getElementById('hub').click(),
+  },
   drone: {
     show() {
       __g.mode('fly');
@@ -101,7 +105,7 @@ const SCREENS = {
   character: { dialog: 1, show: () => __g.ui.character() },
   howto: { dialog: 1, show: async () => (await import('./ui/howto.js')).howto() },
   shop: { dialog: 1, show: () => document.getElementById('coins').click() },
-  friends: { dialog: 1, show: () => document.querySelector('#menu button').click() },
+  friends: { dialog: 1, show: () => dispatchEvent(new Event('friends')) },
   photo: { show: () => __g.ui.photo(true), hide: () => __g.ui.photo(false) },
   talk: {
     dialog: 1,
@@ -186,8 +190,8 @@ function audit({ touch, safe }) {
       if (a.contains(b) || b.contains(a)) continue;
       // on a phone the card with Play stays over the lower end of the clothes while they scroll
       if (a.closest('#card') && b.closest('#dress')) continue;
-      // the question of a friend may cover the place box and the small map: it goes away with one tap
-      if (b.closest('#fbox .card') && a.closest('#where,#radar')) continue;
+      // the question of a friend may cover the place box, the coins and the small map: it goes away with one tap
+      if (b.closest('#fbox .card') && a.closest('#where,#radar,#coins')) continue;
       const w = Math.min(p.r, q.r) - Math.max(p.l, q.l), h = Math.min(p.b, q.b) - Math.max(p.t, q.t);
       if (w > 2 && h > 2) faults.push(`OVERLAP ${name(a)} and ${name(b)}`);
     }
@@ -350,7 +354,7 @@ const run = async () => {
         await page.evaluate(() => new Promise((r) => (__still(false), setTimeout(() => (__still(true), r()), 160))));
         if (screen === 'hud') await page.evaluate(() => __near.fill());
       }
-      await page.waitForTimeout(dialog ? 220 : 30);
+      await page.waitForTimeout(dialog || screen === 'menu' ? 220 : 30);
       await check(screen, size);
       if (dialog) {
         const inside = await page.evaluate(() => !!document.activeElement?.closest('dialog,#talk'));
