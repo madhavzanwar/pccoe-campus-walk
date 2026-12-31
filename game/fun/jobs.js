@@ -63,7 +63,7 @@ export async function build(ctx){
   let run=null;
   // each student, the guard and the proxy friend pay once; later they only say thank you
   const THANKS='You already helped me, champion!',helped=at=>done('deliver-'+at),thank=(x,y,id)=>{bubble(()=>[x,y,1.9],THANKS,4,id);say(THANKS,3)};
-  const offer=i=>{if(helped(JOBS[i][0]))return thank(...P[JOBS[i][0]][1],'job');const[at,what,why]=JOBS[i],from=P[at][1],far=Object.keys(P).filter(k=>k!==at&&hypot(P[k][1][0]-from[0],P[k][1][1]-from[1])>40),to=far[random()*far.length|0],d=hypot(P[to][1][0]-from[0],P[to][1][1]-from[1]),t=round(min(150,max(90,40+d*.8)));
+  const offer=i=>{if(helped(JOBS[i][0]))return thank(...P[JOBS[i][0]][1],'job');if(ctx.tasking?.())return say('Finish your task first (or press Cancel).',3);const[at,what,why]=JOBS[i],from=P[at][1],far=Object.keys(P).filter(k=>k!==at&&hypot(P[k][1][0]-from[0],P[k][1][1]-from[1])>40),to=far[random()*far.length|0],d=hypot(P[to][1][0]-from[0],P[to][1][1]-from[1]),t=round(min(150,max(90,40+d*.8)));
     ask({name:'Student in a hurry',text:`${why}\nPlease take ${what} to ${P[to][0]}. You have ${t} seconds.\nIn time: ${REWARD.job} coins. Late: ${REWARD.late} coins.`,options:[{t:'Yes, I will take it',go(){run={what,to,t,left:t,from:at}}},{t:'Not now'}]})};
   const arrive=()=>{const late=run.left<=0,got=earn(late?REWARD.late:REWARD.job,late?'Late delivery':'Delivery',{once:'deliver-'+run.from}),[x,y]=P[run.to][1];campus('delivery');
     say(got?`${late?'Late, but delivered':'Delivered in time'}: +${got} coins`:THANKS,4);bubble(()=>[x,y,1.9],late?'I have grown old waiting.':'Legend! You are faster than the wifi.',5,'job');run=null;late?award('late','Better late than never'):award('fast','Express delivery')};
