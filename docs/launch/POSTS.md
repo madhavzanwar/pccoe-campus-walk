@@ -4,15 +4,15 @@ The game link is already filled in. If the link changes, change it here too.
 
 ## WhatsApp — funny Hinglish
 
-Campus jaana hai, but ghar se uthna nahi? 😄 Walk, scooter ya drone—PCCOE Campus Walk mein try karo. Badminton, table tennis, carrom aur campus ki jagah explore karo. A student project, not an official PCCOE product. Some places are guesses. https://pccoe-campus-walk.madhavzanwar13.workers.dev/
+Campus jaana hai, but ghar se uthna nahi? 😄 Walk, scooter ya drone—PCCOE Campus Walk mein try karo. Badminton, table tennis, carrom aur campus ki jagah explore karo. A student project, not an official PCCOE product. Some places are guesses. https://pccoewalk.pages.dev/
 
 ## WhatsApp — simple
 
-I made a browser game of the PCCOE campus in Pune. Walk, ride a scooter, fly a drone, explore rooms and play sports. Please try it and share feedback. This is a student project, not an official PCCOE product. Some places are guesses. https://pccoe-campus-walk.madhavzanwar13.workers.dev/
+I made a browser game of the PCCOE campus in Pune. Walk, ride a scooter, fly a drone, explore rooms and play sports. Please try it and share feedback. This is a student project, not an official PCCOE product. Some places are guesses. https://pccoewalk.pages.dev/
 
 ## WhatsApp — short
 
-PCCOE campus, in your browser! Walk, ride, fly and explore. A student project, not an official PCCOE product. Some places are guesses. https://pccoe-campus-walk.madhavzanwar13.workers.dev/
+PCCOE campus, in your browser! Walk, ride, fly and explore. A student project, not an official PCCOE product. Some places are guesses. https://pccoewalk.pages.dev/
 
 ## Instagram
 
@@ -22,7 +22,7 @@ Walk through rooms, ride a scooter, fly a drone, play sports and take a sunset p
 
 I built this as a student project. It is not an official PCCOE product. Some places and details are guesses. Try it and tell me what needs work.
 
-Play: https://pccoe-campus-walk.madhavzanwar13.workers.dev/
+Play: https://pccoewalk.pages.dev/
 
 #PCCOE #CampusWalk #StudentProject #Pune #BrowserGame #ThreeJS #GameDevelopment #CampusLife
 
@@ -36,7 +36,7 @@ This is a student project, not an official PCCOE product. Some places and detail
 
 I would love feedback on the places, controls and performance.
 
-Play: https://pccoe-campus-walk.madhavzanwar13.workers.dev/
+Play: https://pccoewalk.pages.dev/
 
 ## 15 things to try
 

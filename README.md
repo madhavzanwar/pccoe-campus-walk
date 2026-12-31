@@ -3,7 +3,7 @@
 Explore a student-made 3D version of the PCCOE campus in Nigdi, Pune, in your browser.
 **This is a student project, not an official PCCOE product. Some places and details are guesses.**
 
-## [Play](https://pccoe-campus-walk.madhavzanwar13.workers.dev/)
+## [Play](https://pccoewalk.pages.dev/)
 
 Walk around, ride a scooter or fly a drone. Visit rooms, explore underground parking, see the train and relax by Ganesh Talav. Play badminton, table tennis or carrom. Find small jobs and earn game coins.
 
