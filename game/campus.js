@@ -121,8 +121,9 @@ export const HOSTEL_YARD = [
 export const FIELD = [
     [-62.2, -96.4],
     [-26.8, -124.6],
-    [18.6, -70.2],
-    [-14.6, -41.2],
+    // the side at the raised court of the Architecture college (PLAZA in land.js)
+    [23.8, -63.9],
+    [-9.7, -35.5],
   ],
   RED = [
     [64.5, 74.2],
@@ -236,17 +237,26 @@ const plinth = (b, B) => {
       n = [u[1], -u[0]];
     let low = b.y;
     for (let k = 0; k <= 8; k++) low = Math.min(low, rise(a[0] + (u[0] * l * k) / 8 + n[0], a[1] + (u[1] * l * k) / 8 + n[1]));
-    if (b.y - low > 0.02)
-      B.box(
-        (a[0] + e[0]) / 2 + n[0] * -0.04,
-        (a[1] + e[1]) / 2 + n[1] * -0.04,
-        low - b.y - 0.3,
-        u,
-        l + 0.06,
-        0.2,
-        b.y - low + 0.3,
-        '#a49d8e',
-      );
+    if (b.y - low <= 0.02) return;
+    // it leaves out openings that start below the floor of the building
+    let from = -0.03;
+    const wall = (j + 1) % p.length === k ? j : k,
+      cuts = (b.per?.[wall]?.gap || []).filter((g) => g[2] < 0).sort((g, h) => g[0] - h[0]);
+    for (const [to, next] of [...cuts, [l + 0.03]]) {
+      const m = (from + to) / 2;
+      if (to > from)
+        B.box(
+          a[0] + u[0] * m - n[0] * 0.04,
+          a[1] + u[1] * m - n[1] * 0.04,
+          low - b.y - 0.3,
+          u,
+          to - from,
+          0.2,
+          b.y - low + 0.3,
+          '#a49d8e',
+        );
+      from = next;
+    }
   });
 };
 export function buildCampus(scene, mats) {
@@ -366,7 +376,9 @@ function deck(b, B) {
     for (let k = 0; k < n; k++) {
       const x = a[0] + (w[0] * l * k) / n,
         y = a[1] + (w[1] * l * k) / n;
-      B.box(x, y, 0, w, 0.6, 0.6, H - 0.6, z++ % 2 ? '#3f7dbd' : '#f39a26');
+      const c = z++ % 2 ? '#3f7dbd' : '#f39a26';
+      // pale posts end below the blue beam
+      B.box(x, y, 0, w, 0.6, 0.6, H - (b.posts?.[i] ? 1.16 : 0.6), b.posts?.[i] || c);
       INSIDE.push([
         [x - 0.3, y],
         [x + 0.3, y],

@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import {Batch,inside} from './build.js';
 import {ROAD,BOUND} from './campus.js';
 import {SCOOTS,BUSHES,UNIFORM} from './details.js';
+import {drainEnd,END} from './drain_end.js';
 import {Squad} from './athlete.js';
 import {dress} from './uniform.js';
 let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
@@ -118,6 +119,7 @@ export function build(ctx){const{scene,M,std,solids,PP}=ctx;
   const G=new THREE.BufferGeometry(),E=[DRAIN.from,...SLABS.flatMap(s=>[s-.9,s+.9]),DRAIN.to],c=[],J=[];for(let i=0;i<E.length;i+=2){const k=c.length;c.push([E[i],DRAIN.in],[E[i+1],DRAIN.in],[E[i+1],DRAIN.out],[E[i],DRAIN.out]);J.push(k,k+1,k+2,k,k+2,k+3)}
   G.setAttribute('position',new THREE.Float32BufferAttribute(c.flatMap(q=>{const p=W(...q);return[p[0],.045,-p[1]]}),3));G.setAttribute('normal',new THREE.Float32BufferAttribute(c.flatMap(()=>[0,1,0]),3));G.setAttribute('run',new THREE.Float32BufferAttribute(c.flatMap(q=>[q[0]-DRAIN.from,q[1]-DRAIN.in]),2));G.setIndex(J);
   const gm=grating(WIDE),net=new THREE.Mesh(G,gm);net.onBeforeRender=()=>gm.userData.t.value=performance.now()/1000%3600;net.receiveShadow=true;net.name='drain grating';scene.add(net);
+  drainEnd(ctx,W,wu,wn,grating);
   for(const[a,b]of RUNS){SOLID(W(a,1.85),W(b,1.85));SOLID(W(a,.4),W(a,1.85));SOLID(W(b,.4),W(b,1.85))}
   // a few students on the benches
   const list=BENCHES.map((b,i)=>i).filter(i=>i%4!==1&&i%5<2||i%9===5).flatMap((i,j)=>{const b=BENCHES[i],v=[-b.u[1],b.u[0]],f=Math.atan2(-v[1],-v[0]),one=(s,k)=>({k:[3,6,4,6][k%4],clip:'sit',x:b.p[0]+b.u[0]*s+v[0]*.1,y:b.p[1]+b.u[1]*s+v[1]*.1,f,h:0,t:k*1.7,look:s?-Math.sign(s)*.35:0,pitch:s?0:.3,...UNIFORM[k%UNIFORM.length]});return j%2?[one(-.4,j),one(.4,j+1)]:[one(.2,j)]});
@@ -131,7 +133,7 @@ export function build(ctx){const{scene,M,std,solids,PP}=ctx;
     if(out&&(wait-=dt)<0&&Math.hypot(me.x-GUARD2[0],me.y-GUARD2[1])<8){bubble(()=>[GUARD2[0],GUARD2[1],1.75],LINES[line++%LINES.length],4.5,'guard2');wait=7}
     const f=ctx.sfx;if(!f)return;if(heard!==f){heard=f;f.add('drain water',flow)}if(!out)return;
     // the nearest point of the water
-    const s=Math.min(DRAIN.to,Math.max(DRAIN.from,(x-wa[0])*wu[0]+(y-wa[1])*wu[1])),o=Math.min(DRAIN.out,Math.max(DRAIN.in,(x-wa[0])*wn[0]+(y-wa[1])*wn[1])),p=W(s,o);if(Math.hypot(x-p[0],y-p[1],cam.position.y)<32)f.hold('drain water','drain water',{x:p[0],y:p[1],g:.34,ref:3.2,steady:true})}}}
+    const s=Math.min(DRAIN.to,Math.max(END.from,(x-wa[0])*wu[0]+(y-wa[1])*wu[1])),o=Math.min(DRAIN.out,Math.max(DRAIN.in,(x-wa[0])*wn[0]+(y-wa[1])*wn[1])),p=W(s,o);if(Math.hypot(x-p[0],y-p[1],cam.position.y)<32)f.hold('drain water','drain water',{x:p[0],y:p[1],g:.34,ref:3.2,steady:true})}}}
 
 // The security guard on a plastic chair beside the old blue car. To move him change GUARD: x, y, way he looks (0 = east, PI/2 = north).
 export const GUARD=[38.75,-74.35,1.95];
@@ -177,7 +179,7 @@ function flow(sr){const n=7*sr|0,f=sr*.6|0,N=new Float32Array(n+f),a=new Float32
 
 // Steel net over dark water in one flat sheet: for each dot the picture works out whether the eye meets a bar, or goes on down between the bars to the side wall or the water.
 // The bars are measured over the size of the dot, so far away they melt into an even grey and do not flicker.
-function grating(wide){const m=new THREE.MeshStandardMaterial({roughness:.72,metalness:0,polygonOffset:true,polygonOffsetFactor:-9,polygonOffsetUnits:-18});
+function grating(wide,plain=false){/* plain: dark steel with little rust and no frames, as at Gate 3 */const m=new THREE.MeshStandardMaterial({roughness:.72,metalness:0,polygonOffset:true,polygonOffsetFactor:-9,polygonOffsetUnits:-18});
   m.userData.t={value:0};m.onBeforeCompile=s=>{s.uniforms.uNow=m.userData.t;s.uniforms.uU={value:new THREE.Vector2(wu[0],-wu[1])};s.uniforms.uN={value:new THREE.Vector2(wn[0],-wn[1])};
    s.vertexShader='attribute vec2 run;varying vec2 vR;varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR=run;vP=position;vP.y+=landRise((modelMatrix*vec4(position,1.)).xyz);');
    s.fragmentShader=`varying vec2 vR;varying vec3 vP;uniform vec2 uU,uN;uniform float uNow;
@@ -200,8 +202,8 @@ wall=mix(wall,vec3(.05,.075,.025),smoothstep(.5,.75,nz(q*vec2(4.,2.)+vec2(0.,k*5
 vec3 col=mix(water,wall,side);
 float P=.04,wb=.0065,xt=min(.026*abs(ds),P-wb);
 float top=max(bars(vR.x,P,wb),bars(vR.y,.1,.008)),lip=bars(vR.x+(ds>0.?xt:0.),P,wb+xt);
-float row=${(wide/3).toFixed(4)},pn=floor(vR.x)+floor(vR.y/row)*17.,fr=max(max(bars(vR.x+.025,1.,.05),bars(vR.y+.035,row,.07)),1.-smoothstep(.035,.04,min(vR.y,${wide.toFixed(3)}-vR.y)));top=max(top,fr);
-float ru=nz(vR*vec2(5.,4.)+pn*7.)*.6+nz(vR*23.)*.4,old=smoothstep(.47,.82,ru+(h1(vec2(pn,3.))-.5)*.35);
-vec3 steel=mix(vec3(.30,.31,.31),vec3(.22,.105,.05),old)*(.8+.35*h1(vec2(pn,9.)));
+float row=${(wide/3).toFixed(4)},pn=floor(vR.x)+floor(vR.y/row)*17.,fr=max(max(bars(vR.x+.025,1.,.05),bars(vR.y+.035,row,.07)),1.-smoothstep(.035,.04,min(vR.y,${wide.toFixed(3)}-vR.y)));${plain?'':'top=max(top,fr);'}
+float ru=nz(vR*vec2(5.,4.)+pn*7.)*.6+nz(vR*23.)*.4,old=${plain?'.3*':''}smoothstep(.47,.82,ru+(h1(vec2(pn,3.))-.5)*.35);
+vec3 steel=mix(${plain?'vec3(.125,.12,.118)':'vec3(.30,.31,.31)'},vec3(.22,.105,.05),old)*(.8+.35*h1(vec2(pn,9.)));
 diffuseColor.rgb=mix(mix(col,steel*.38,lip),steel,top);`)};
-  m.customProgramCacheKey=()=>'grating';return m}
+  m.customProgramCacheKey=()=>'grating'+wide+plain;return m}

@@ -10,7 +10,7 @@ import {Batch,C,rnd,reseed,inside,ccw,sign} from './build.js';
 import {seg,dist,along} from './lay.js';
 import {buildLand,buildHouses} from './hood.js';
 import {buildNear} from './near.js';
-import {buildFloor,LAWN} from './floor.js';
+import {buildFloor,LAWN,SOIL} from './floor.js';
 import {buildGates} from './gates.js';
 import {buildTrees,busy,onRoad} from './trees.js';
 import {ROAD,BOUND,GATES,FIELD,RED,LIST,centre,buildCampus,TOUR,INSIDE,CAN} from './campus.js';
@@ -63,13 +63,13 @@ await step(65,'Planting trees…');
 reseed(1004);const{trees,wood}=buildTrees({scene,M,pr,solids,around,BUSES,tLa,tLb}),wind=wood.wind,dm=new THREE.Object3D(),cc=new THREE.Color();
 reseed(1005);
 // short grass blades
-const maskC=document.createElement('canvas');maskC.width=780;maskC.height=1380;{const q=maskC.getContext('2d'),X=x=>(x+130)*3,Y=y=>(230-y)*3,F=(p,c)=>{q.fillStyle=c;q.beginPath();p.forEach((a,i)=>q[i?'lineTo':'moveTo'](X(a[0]),Y(a[1])));q.closePath();q.fill()},L=(p,w)=>{q.strokeStyle='#000';q.lineWidth=w*3;q.beginPath();p.forEach((a,i)=>q[i?'lineTo':'moveTo'](X(a[0]),Y(a[1])));q.stroke()};q.fillStyle='#000';q.fillRect(0,0,780,1380);F(FIELD,'#f00');football.worn(FIELD).forEach(p=>F(p,'#000'));F(RED,'#000');LAWN.forEach(l=>F(l,'#ff0'));F([[52,149],[47.4,142.2],[47.4,138.5],[58,143],[74,146],[90,145],[102.6,148],[102.8,150],[99.8,157]],'#000');for(const p of Object.values(ROAD))L(p,7.4)}
+const maskC=document.createElement('canvas');maskC.width=780;maskC.height=1380;{const q=maskC.getContext('2d'),X=x=>(x+130)*3,Y=y=>(230-y)*3,F=(p,c)=>{q.fillStyle=c;q.beginPath();p.forEach((a,i)=>q[i?'lineTo':'moveTo'](X(a[0]),Y(a[1])));q.closePath();q.fill()},L=(p,w)=>{q.strokeStyle='#000';q.lineWidth=w*3;q.beginPath();p.forEach((a,i)=>q[i?'lineTo':'moveTo'](X(a[0]),Y(a[1])));q.stroke()};q.fillStyle='#000';q.fillRect(0,0,780,1380);F(FIELD,'#f00');football.worn(FIELD).forEach(p=>F(p,'#000'));F(RED,'#000');LAWN.forEach(l=>F(l,'#ff0'));F(SOIL,'#000');F([[52,149],[47.4,142.2],[47.4,138.5],[58,143],[74,146],[90,145],[102.6,148],[102.8,150],[99.8,157]],'#000');for(const p of Object.values(ROAD))L(p,7.4)}
 const maskT=new THREE.CanvasTexture(maskC);maskT.generateMipmaps=false;maskT.minFilter=THREE.LinearFilter;const blades=grassPatch(maskT);scene.add(blades);const wet=rain();scene.add(wet);const dust=motes();scene.add(dust);
 await step(82,'Parking scooters…');
 // lamps, floodlight, benches, flag
 const bulbs=new Batch(),lampAt=[];along(ROAD.main,24,(x,y,u)=>{if(busy(x,y,.5)||onRoad(x,y,3)||x<36&&x>20&&y>-64&&y<-49/* mouth of the driveway */)return;lampAt.push([x,y]);pr.cyl(x,y,0,.09,6,'#7b8388',8,.05);pr.box(x+u[1]*.8,y-u[0]*.8,5.9,[u[1],-u[0]],1.7,.1,.08,'#7b8388');bulbs.box(x+u[1]*1.5,y-u[0]*1.5,5.82,[u[1],-u[0]],.6,.22,.08,'#fff4d6',true)},3.75);
 {const[x,y]=[53.5,-61.6];pr.cyl(x,y,0,.16,13,'#8d9498',10,.1);for(let k=0;k<4;k++){const a=k*1.57+.4;pr.box(x+Math.cos(a)*.6,y+Math.sin(a)*.6,12.8,[Math.cos(a),Math.sin(a)],1.2,.08,.08,'#8d9498');bulbs.box(x+Math.cos(a)*1.2,y+Math.sin(a)*1.2,12.6,[Math.cos(a),Math.sin(a)],.3,.6,.5,'#fff4d6',true)}}
-along(ROAD.main,19,(x,y,u)=>{if(busy(x,y,1.2)||onRoad(x,y,3.6)||inside(x,y,FIELD)||inside(x,y,RED))return;pr.box(x,y,.42,u,1.8,.45,.08,'#8b5a34');for(const s of[-.7,.7])pr.box(x+u[0]*s,y+u[1]*s,0,u,.12,.4,.42,'#9b9b95')},5.9);
+along(ROAD.main,19,(x,y,u)=>{if(busy(x,y,1.2)||onRoad(x,y,3.6)||x<48&&y>-64&&y<14/* driveway of the Architecture college */||inside(x,y,FIELD)||inside(x,y,RED))return;pr.box(x,y,.42,u,1.8,.45,.08,'#8b5a34');for(const s of[-.7,.7])pr.box(x+u[0]*s,y+u[1]*s,0,u,.12,.4,.42,'#9b9b95')},5.9);
 {const x=-25,y=-47;pr.cyl(x,y,0,.8,.4,'#d8d4c8',16);pr.cyl(x,y,.4,.05,9,'#cfd3d6',8);for(const[c,h]of[['#ff8a1f',9.1],['#ffffff',8.6],['#14803a',8.1]])pr.box(x+.95,y,h-.1,[1,0],1.8,.02,.5,c)}
 const plainB=new THREE.MeshStandardMaterial({vertexColors:true,emissive:'#ffdf9e',emissiveIntensity:0});scene.add(bulbs.mesh(plainB,false));
 // vehicles
@@ -77,7 +77,7 @@ const fleet=new Fleet(scene,()=>Q);// every vehicle: see vehicles.js
 for(const[x,y,a,color]of BUSES)solids.push(...parkedWalls(fleet.add({kind:'bus',x,y,a,color,h:x<40?-.04:.05})));
 const cars=[],scoots=[];for(let k=0;k<11;k++){const x=-75.5+k*2.9*.79,y=-124-k*2.9*.61;if(Math.abs(k-5)>1)cars.push([x+1.2,y+2.6,Math.atan2(.79,.61)])}
 for(let k=0;k<26;k++)scoots.push([22.2+k*.17*.0+.9+k*.115,-126+k*.88,.2+rnd()*.15]);for(let k=0;k<20;k++)scoots.push([-24+k*.62,-37.5+k*.74,-.7+rnd()*.15]);
-cars.push(...CARS);scoots.push(...SCOOTS.filter(q=>!inside(q[0],q[1],LIST.find(b=>b.base).p)));const okV=l=>l.filter(v=>!busy(v[0],v[1],.8)&&!onRoad(v[0],v[1],2.6));const base=LIST.find(b=>b.base).p,tap=side('central',9).P(0,2.6,10.2),twos=[...okV(scoots),...SCOOTS.filter(q=>inside(q[0],q[1],base))].filter(v=>!trees.some(l=>l.some(t=>Math.hypot(t[0]-v[0],t[1]-v[1])<1.1))&&Math.hypot(v[0]-tap[0],v[1]-tap[1])>5.2);
+cars.push(...CARS);scoots.push(...SCOOTS.filter(q=>!inside(q[0],q[1],LIST.find(b=>b.base).p)));const okV=l=>l.filter(v=>!busy(v[0],v[1],.8)&&!onRoad(v[0],v[1],2.6));const base=LIST.find(b=>b.base).p,unparked=side('central',9).P(0,2.6,10.2)/* open place at the lane to the Polytechnic, nobody parks there */,twos=[...okV(scoots),...SCOOTS.filter(q=>inside(q[0],q[1],base))].filter(v=>!trees.some(l=>l.some(t=>Math.hypot(t[0]-v[0],t[1]-v[1])<1.1))&&Math.hypot(v[0]-unparked[0],v[1]-unparked[1])>5.2);
 // a parked car needs room for its whole body: no wall, tree or other car inside it
 const okCars=(()=>{const L=[];for(const v of okV(cars)){const c=Math.cos(v[2]),s=Math.sin(v[2]),at=(a,b)=>[v[0]+c*a-s*b,v[1]+s*a+c*b],loc=(x,y,w=v)=>{const X=x-w[0],Y=y-w[1],C=Math.cos(w[2]),S=Math.sin(w[2]);return[Math.abs(X*C+Y*S),Math.abs(Y*C-X*S)]},pts=[-2.2,-1.1,0,1.1,2.2].flatMap(a=>[-.9,0,.9].map(b=>at(a,b)));
   if(pts.some(q=>busy(q[0],q[1],.12))||trees.some(l=>l.some(t=>{const[a,b]=loc(t[0],t[1]);return a<2.6&&b<1.3}))||L.some(w=>pts.some(q=>{const[a,b]=loc(q[0],q[1],w);return a<2.25&&b<.95})))continue;L.push(v)}return L})();fleet.cars(okCars,solids);for(const v of twos)if(inside(v[0],v[1],base))v[4]=.14;/* the raised floor under the building */fleet.two(twos,solids);solids.push(...oldCar(scene,41.9,-73.6,-.13).walls);
@@ -90,7 +90,7 @@ const LL=len(lane),traffic=['rickshaw','hatch','rickshaw','ridden','suv','ricksh
 const paths=[ROAD.main,ROAD.two,archfront.LANE,places.WALK,[[-88,-108],[-74,-91],[-66,-82]],[[33,33.5],[50,32.5]],[[40,116],[31,143]]],folk=Array.from({length:52},(_,i)=>{const q=paths[i%12<5?0:i%12<8?1:i%12<9?2:i%12<10?3:i%12<11?4:5+(i%2)],T=len(q);return{k:i%10,a:'walk',q,T,d:rnd()*T,v:rnd()<.5?-1:1,o:(rnd()-.5)*(i%12===8?2.4:4.2),r:.92+rnd()*.25}});
 const still=[],put=(x,y,f,a='idle',k=rnd()*10|0,z=.05)=>still.push({k,a,x,y,f,z}),group=(x,y,n,r=.75)=>{for(let i=0;i<n;i++){const a=i/n*6.283+rnd()*.3;put(x+Math.cos(a)*r,y+Math.sin(a)*r,Math.atan2(-Math.cos(a),Math.sin(a)),i%2?'idle':'talk')}};
 put(-90.4,-106.6,2.4,'idle',10);put(-34.6,-148.6,2.5,'idle',10);put(32.6,185.6,-.2,'idle',10);
-for(const[x,y,n]of[[-59,-76,3],[...archfront.at(-13.7,12.4),4],[...archfront.at(-13.6,39),3],[33,24,3],[55.6,-22,3],[56.8,4,2],[60.6,14.5,3],[50.2,-52,3],[19.4,-104,3],[54.6,50,3],[33,128,3],[60,166,3],[75,170,4],[-6,-116,3],[-34,-58,3],[-54,-105,2]])if(!LIST.some(b=>!b.base&&inside(x,y,b.p)))group(x,y,n);
+for(const[x,y,n]of[[-59,-76,3],[...archfront.at(-5.2,22.6),4],[...archfront.at(-5.6,44.6),3],[33,24,3],[55.6,-22,3],[56.8,4,2],[60.6,14.5,3],[50.2,-52,3],[19.4,-104,3],[54.6,50,3],[33,128,3],[60,166,3],[75,170,4],[-6,-116,3],[-34,-58,3],[-54,-105,2]])if(!LIST.some(b=>!b.base&&inside(x,y,b.p)))group(x,y,n);
 {const q=n=>ROOMS.find(r=>r.id===n).c,[a,b]=q('admin');put(a-4.5,b+.1,0,'talk');put(a+1.6,b+.1,.2);put(a-1.5,b+2.4,3.14,'talk',0);put(a+4.5,b+2.4,3.14,'idle',7);const[l,m]=q('lib');put(l-10.3,m+2.6,1.4);put(l-1,m-4.4,2,'talk');const[u,v]=q('innov');put(u-3.2,v+1,1.5,'talk');put(u+3,v+2.4,-1.8,'idle',3)}
 const PP=await people,folkG=crowd(PP,dressWalkers([...folk,...still]));scene.add(folkG);for(const s of still)folkG.userData.set(s,s.x,s.z,-s.y,s.f+Math.PI);
 {const p=[];for(let i=0;i<900;i++){const a=rnd()*6.28,e=.08+rnd()*1.4;p.push(Math.cos(a)*Math.cos(e)*1800,Math.sin(e)*1800,Math.sin(a)*Math.cos(e)*1800)}const s=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(p,3)),new THREE.PointsMaterial({color:'#dfe8ff',size:1.6,sizeAttenuation:false,fog:false}));s.name='stars';s.visible=false;scene.add(s)}

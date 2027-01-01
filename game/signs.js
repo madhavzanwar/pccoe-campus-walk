@@ -31,7 +31,7 @@ export const POSTS=[
  {at:[-80,-107.5],road:'two',go:['it','foot','can','lib','gym']},
  {at:[-39.5,-148.5],road:'main',go:['it','foot','can','lib','gym']},
  {at:[-53,-76.5],road:'two',go:['g1','it','can','bad','gym']},
- {at:[-14,-31.5],road:'two',go:['can','foot','g1','bad','gym']},
+ {at:[-14.6,-38.9],road:'two',go:['can','foot','g1','bad','gym']},
  {at:[15.5,-93],road:'main',go:['g2','it','foot','can','lib']},
  {at:[27.5,-62.5],road:'main',go:['foot','can','lib','bad','g2']},
  {at:[43,-8],road:'main',go:['lib','can','bad','gym','g2']},
@@ -66,13 +66,16 @@ export async function build(ctx){
   const off1=attach(P,true),off2=attach(L,true);
   {const mech=side('mech',6),off=side('office',3),ac=side('academic',29),sp=side('sports',3),cs=side('hostel3',9),sb=side('sbp',2),ar=side('central',1);
     door(ac,.5,.8,.27,2.3,C.blue,'ACADEMIC BUILDING','Library, Physics lab, Computer lab');door(mech,.27,1.12,.45,2.2,C.blue,'MECHANICAL AND CIVIL','LRDC hall, Seminar hall, Battery lab, Workshop, Innovation centre',{bw:3.8,bh:.56});
-    door(off,.5,1.92,.3,2.4,C.blue,'ADMIN AND IT BUILDING','Admin office, IT lab 5309LA',{bh:.66});door(sp,.5,.3,3.2,2.02,'#146c74','BADMINTON HALL','',{bw:3,bh:.4});door(cs,.52,.3,.45,2.15,'#33689b','COMPUTER SCIENCE','Study hall',{bh:.44});door(sb,.5,.95,.45,2.2,C.orange,'MANAGEMENT INSTITUTE','Seminar hall 403');
+    door(off,.5,-7.42,.68,2.2,C.blue,'ADMIN AND IT BUILDING','Admin office, IT lab 5309LA',{bh:.66});door(sp,.5,.3,3.2,2.02,'#146c74','BADMINTON HALL','',{bw:3,bh:.4});door(cs,.52,.3,.45,2.15,'#33689b','COMPUTER SCIENCE','Study hall',{bh:.44});door(sb,.5,.95,.45,2.2,C.orange,'MANAGEMENT INSTITUTE','Seminar hall 403');
     // Architecture: the ground floor there is open, so the stairs to the studio get their own small glass lobby between two pillars
     const A=(a,b=0)=>ar.P(.25,a,b);box(A(0,-1.5),.1,ar.u,3.6,2.4,3.15,'#ece8dc');solids.push([A(-1.8,-.3),A(1.8,-.3)],[A(-1.8,-2.7),A(1.8,-2.7)],[A(-1.8,-.3),A(-1.8,-2.7)],[A(1.8,-.3),A(1.8,-2.7)]);door(ar,.25,-.27,.12,2.25,C.blue,'ARCHITECTURE STUDIO','Up the stairs',{bw:3,bh:.56});
-    zones.push([mech,.27,3.5,2.3,.45],[sb,.5,5,2.3,.45],[cs,.52,4.5,2.5,.45],[ac,.5,2.7,2.5,.27],[off,.5,9,5.8,.3],[off,.472,23.1,4.35,.15])}
+    zones.push([mech,.27,3.5,2.3,.45],[sb,.5,5,2.3,.45],[cs,.52,4.5,2.5,.45],[ac,.5,2.7,2.5,.27],...[[-5.9,-5.5,.15],[-6.2,-5.9,.3],[-6.5,-6.2,.45],[-7.5,-6.5,.6]].map(([o,d,h])=>[off,.5,2.2,d,h,o])/* steps below the IT building */)}
   off1();off2();onWall=false;labSigns();
   // poster of the Mechanical department, hung six times
   const poster=pic(1.5,2,150,g=>{g.fillStyle='#f0f0ec';g.fillRect(0,0,1.5,2);['PIMPRI CHINCHWAD','COLLEGE OF ENGINEERING'].forEach((t,i)=>word(g,t,.75,.17+i*.12,.09,'#8a1f1f','center'));word(g,'Department of Mechanical Engineering',.75,.43,.07,'#1c3f66','center',1.4,600);word(g,'OUR RECRUITERS',.75,.6,.08,'#1c3f66','center',1.4,600);for(let k=0;k<12;k++){g.fillStyle=['#33587d','#8a8f94','#a0382c','#2f6b4f'][k*5%4];g.fillRect(.17+(k%3)*.42,.75+(k/3|0)*.28,.32,.07+(k%2)*.05);g.fillStyle='#c4c8ca';g.fillRect(.2+(k%3)*.42,.9+(k/3|0)*.28,.25,.02)}});
+  // speed limit on the corner pillar at the lane to the Polytechnic (SEEN, photo sent by the owner, January 2027)
+  {const s=side('central',9),off=attach(P);show(pic(.56,.46,240,g=>{g.fillStyle='#17191b';g.fillRect(0,0,.56,.46);g.strokeStyle='#f2f2ee';g.lineWidth=.018;g.beginPath();g.arc(.28,.15,.1,0,7);g.stroke();word(g,'20',.28,.155,.12,'#f2f2ee','center',.2);word(g,'SPEED',.28,.315,.095,'#f2f2ee','center',.5);word(g,'LIMIT',.28,.405,.095,'#f2f2ee','center',.5)}),...s.P(0,0,.33),2.45,s.n);
+   off()}
   // boards on the canteen beams, seen from the road, and hanging boards inside
   for(const[i,f]of[[9,.3],[9,.72],[0,.25],[0,.72]]){const s=side('central',i),q=s.P(f,0,.3),off=attach(P);box(s.P(f,0,.24),3.24,s.u,3.7,.1,.66,'#f1f1ee',true);show(nameBoard('CANTEEN',i?'Walk in from here':'Under this building',3.6,.6,'#1f7a4a'),...q,3.57,s.n);off()}
   for(const[x,z,l,b]of[[3.4,17.6,[['Coffee, snacks',-Math.PI/2],['Food counter',0]],[['Way out',0]]],[18.6,14.4,[['Food counter',0],['Tables',0]],[['Coffee, Xerox',0],['Way out',0]]],[36,12.6,[['Food counter',0]],[['Coffee, Xerox',0],['Way out',0]]]]){const q=toMap(x,z),d=[.652,.758],v=[-d[1],d[0]];box(q,2.62,v,2.2,.07,.56,'#f1f1ee',true);for(const e of[-.9,.9])box([q[0]+v[0]*e,q[1]+v[1]*e],3.18,v,.03,.03,.72,'#6d7377');
@@ -84,7 +87,7 @@ export async function build(ctx){
   const lift=buildLift();
   function night(t){const v=[0,.45,.95,.3][t];boards.emissiveIntensity=[.12,.45,.8,.35][t];glow.color.setScalar([.8,.88,.95,.85][t]);pool.opacity=v*.5}
   let last=-1;const light=()=>{const t=ctx.time();if(t!==last){last=t;night(t)}};light();
-  ctx.floor=(x,y)=>{for(const[s,f,w,d,h]of zones){const q=s.P(f,0,0),dx=x-q[0],dy=y-q[1];if(Math.abs(dx*s.u[0]+dy*s.u[1])<w){const o=dx*s.n[0]+dy*s.n[1];if(o>0&&o<d)return h}}return 0};
+  ctx.floor=(x,y)=>{for(const[s,f,w,d,h,from=0]of zones){const q=s.P(f,0,0),dx=x-q[0],dy=y-q[1];if(Math.abs(dx*s.u[0]+dy*s.u[1])<w){const o=dx*s.n[0]+dy*s.n[1];if(o>from&&o<d)return h}}return 0};
   return{c:[0,0],range:1e5,update:light,posts:POSTS,lift};
 
   // ---- side road at the 3D printing lab: arrow boards on a brown post, two round signs on a black post (SEEN, campus video stills, 31 December 2026)

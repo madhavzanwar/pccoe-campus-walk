@@ -2,20 +2,18 @@
 // SEEN. Ground side (campus tour Qag5AIlTP3w 20:09; Maps photo Mar 2022): white slabs with windows between them, orange lines, a thick orange frame round the middle floors,
 // a band of blue glass on the top floor below a white shade and a blue cap, in the middle a blue slot with a blue tower in front (white sides), department names on the left half,
 // a white and orange stair tower above the roof at the Gate 2 end.
-// Street side (Street View, Mar 2026): the upper floors stand over a long porch. Blue blocks at both ends, three groups of dark glass with orange frames between them.
+// Street side (Street View, Mar 2026; Google Maps photos, Oct 2021 and Dec 2026): the upper floors stand over a long covered walk: office_porch.js. Blue-green blocks at both ends with a dark strip,
+// between them three groups of dark glass. Each band of glass stands in a deep white frame with a thin orange edge inside, its top row is darker, some panes are open.
 // Gate 1 end (tour 2:12 and 2:17): a big panel of upright grey slats in a blue frame, an orange strip beside it, the porch goes on below. Gate 2 end: a narrow panel of slats (Street View, Mar 2026).
-// Porch (tour 2:23, Maps photos): brown plank ceiling with round lights, white fluted columns (orange near the ends), striped square pillars, railing with red pots, rows of light and dark stone.
 // The top row of windows is lower than the others, with a wide white strip above it, and has an orange edge at the blue slot. The blue tower ends below the slab of that row (photos Oct 2020, Mar 2022).
 // Roof (Google Earth, Nov 2026): plain, no room and no tanks. The half to the ground is light, the half to the street is darker, with a low ridge between them.
-// GUESS: number of columns, words of the third name, windows of the Gate 1 end wall, exact height of the window rows on the ground side (up to 0.7 m).
+// GUESS: words of the third name, which panes are open, windows of the Gate 1 end wall, exact height of the window rows on the ground side (up to 0.7 m).
 import { C, GLASS } from '../build.js';
-import { rise } from '../land.js';
+import { DEEP, LOW, TEAL, inPorch, porch } from './office_porch.js';
 const BL = '#2b6ca3',
   OR = '#f39a22',
   WH = '#efefea',
   THIN = '#f0a437',
-  D = 3.6,
-  LOW = 3.85,
   SL = 21.8,
   TW = 26,
   TOP = 12.9,
@@ -34,10 +32,26 @@ export default {
     [-39.9, -146.2],
   ],
   o: { floors: 6, fh: 3.4, c: WH, cap: BL, roof: C.bright, band: [BL, 0.5], ownRoof: true },
+  noPlinth: [3],
+  // the walk below the street side is open at the front and at both ends
+  under: (x, y, h) => h < LOW - 0.4 && inPorch(x, y),
   per: {
-    0: { ...end, gap: [[12.4, 18.2, 4.2, 20.4]] },
-    2: { ...end, gap: [[4.25, 9.55, 0, 20.4]] },
-    3: { blank: true, band: null },
+    0: {
+      ...end,
+      gap: [
+        [18.28 - DEEP, 18.4, 0, LOW],
+        [8.8, 18.2, 4.2, 20.4],
+      ],
+    },
+    2: {
+      ...end,
+      gap: [
+        [-0.1, 4.25, -1, LOW],
+        [0.1, 4.25, 4.2, 20.4],
+        [4.25, 9.55, 0, 20.4],
+      ],
+    },
+    3: { blank: true, band: null, fl: { 0: { c: WH } }, gap: [[-1, 60, 0, LOW]] },
     1: {
       bay: 2.5,
       ww: 1.78,
@@ -88,7 +102,7 @@ export function more(kit) {
       'DEPT. OF COMPUTER APPLICATIONS (MCA)',
     ),
   );
-  kit.hang(3, 0.065, 5.3, D + 0.2, kit.words(1, 0.7, '#ffffff', '5'));
+  kit.hang(3, 0.065, 5.3, 0.2, kit.words(1, 0.7, '#ffffff', '5'));
   // ground side: blue tower with white sides in front of the slot, small windows with white frames
   {
     const e = kit.edge(1);
@@ -113,56 +127,82 @@ export function more(kit) {
   }
   const e = kit.edge(3),
     L = e.L,
-    m = L / 2,
     T = H + 0.9;
-  // street side: the upper floors stand D metres in front of the wall below
-  box(e, 5.9, L - 5.9, 0, D, LOW + 0.3, T, WH, false);
+  // street side, above the walk
+  box(e, 5.9, L - 5.9, -0.3, 0.02, LOW + 0.3, T, WH, false);
+  for (const [s, t, a, b] of [
+    [0, 6, 6, 6.45],
+    [L - 6, L, L - 6.45, L - 6],
+  ]) {
+    box(e, s, t, -0.3, 0.17, LOW + 0.3, T + 0.5, TEAL);
+    box(e, a, b, -0.3, 0.12, LOW + 0.3, T + 0.3, '#173f57');
+  }
+  box(e, 0, L, -0.3, 0.24, LOW, LOW + 0.32, '#4a2c20');
   for (const [s, t] of [
-    [0, 6],
-    [L - 6, L],
-  ])
-    box(e, s, t, 0, D + 0.15, LOW + 0.3, T + 0.5, BL, false);
-  box(e, 0, L, D - 0.2, D + 0.24, LOW, LOW + 0.32, '#4a2c20');
-  for (const [s, t] of [
-    [7.3, 17.3],
-    [18.3, L - 18.3],
-    [L - 17.3, L - 7.3],
+    [7.5, 17.2],
+    [18.4, L - 18.4],
+    [L - 17.2, L - 7.5],
   ])
     for (let f = 0; f < 5; f++) {
-      const y = LOW + 1.05 + f * 3.35,
-        z = y + 1.9;
-      pane(e, s, t, y, z, D + 0.05, GLASS.ribbon, '#2c3238', (f + (s | 0)) % 3 === 0);
-      for (const [a, b, h, k] of [
-        [s - 0.2, t + 0.2, y - 0.2, y],
-        [s - 0.2, t + 0.2, z, z + 0.2],
-        [s - 0.2, s, y, z],
-        [t, t + 0.2, y, z],
-      ])
-        box(e, a, b, D, D + 0.3, h, k, OR, b - a > 1);
+      const y = LOW + 0.98 + f * 3.35,
+        z = y + 2.2,
+        frame = (q, w, out, c) => {
+          for (const [a, b, h, k] of [
+            [s - q - w, t + q + w, y - q - w, y - q],
+            [s - q - w, t + q + w, z + q, z + q + w],
+            [s - q - w, s - q, y - q, z + q],
+            [t + q, t + q + w, y - q, z + q],
+          ])
+            box(e, a, b, 0, out, h, k, c);
+        };
+      pane(e, s, t, y, z, 0.05, GLASS.ribbon, '#2c3238', (f + (s | 0)) % 3 === 0);
+      frame(0, 0.1, 0.4, OR);
+      frame(0.1, 0.27, 0.46, WH);
+      // the darker top row of the glass, and the thin line between two bands
+      box(e, s, t, 0.04, 0.08, z - 0.45, z, '#3d4448');
+      if (f < 4) box(e, s - 0.3, t + 0.3, 0, 0.1, z + 0.5, z + 0.58, OR);
+      // panes that are open at the foot
+      const n = Math.round((t - s) / 1.05),
+        w = (t - s) / n;
+      for (const k of [(f * 3 + (s | 0)) % n, (f * 5 + 2 + (s | 0)) % n]) {
+        const [a, b] = [s + k * w + 0.06, s + (k + 1) * w - 0.06],
+          [h, j] = [z - 1.5, z - 0.5];
+        up(e.P(a, 0.09), e.P(b, 0.09), h, j, e.n, '#14191d');
+        G.kind = GLASS.plain;
+        G.quad(
+          [...e.P(a, 0.4), h + 0.06],
+          [...e.P(b, 0.4), h + 0.06],
+          [...e.P(b, 0.1), j],
+          [...e.P(a, 0.1), j],
+          [e.n[0], e.n[1], 0.3],
+          '#2c3238',
+        );
+        G.kind = 0;
+        up(e.P(a, 0.405), e.P(b, 0.405), h + 0.02, h + 0.07, e.n, '#2c3238');
+      }
     }
   // both ends: upright grey slats in a blue frame, an orange strip beside them. w = how far the panel goes along the end wall
   for (const [i, w] of [
-    [0, 6],
-    [2, 2.6],
+    [0, 9],
+    [2, 2.9],
   ]) {
     const g = kit.edge(i),
       q = i ? 1 : -1,
       x0 = i ? 0 : g.L,
       X = (a, b, o, q2, h, z, c) => box(g, Math.min(x0 + q * a, x0 + q * b), Math.max(x0 + q * a, x0 + q * b), o, q2, h, z, c);
-    X(-D, w + 0.6, 0.02, 0.3, LOW + 0.3, T + 0.4, BL);
-    const n = Math.round((D + w - 0.5) / 0.44);
+    X(0, w + 0.6, 0.02, 0.35, LOW + 0.3, T + 0.5, TEAL);
+    const n = Math.round((w - 0.5) / 0.44);
     for (let k = 0; k < n; k++)
       for (const [j, c] of [
         [0, '#d0d2d0'],
         [1, '#85898a'],
       ]) {
-        const a = x0 + q * (-D + 0.5 + (k + j * 0.5) * 0.44),
+        const a = x0 + q * (0.5 + (k + j * 0.5) * 0.44),
           b = a + q * 0.22;
-        up(g.P(a, 0.33), g.P(b, 0.33), LOW + 1.1, T - 0.2, g.n, c);
+        up(g.P(a, 0.38), g.P(b, 0.38), LOW + 1.1, T - 0.2, g.n, c);
       }
-    X(-D, w + 0.6, 0.02, 0.26, LOW, LOW + 0.32, '#4a2c20');
+    X(0, w + 0.6, 0.02, 0.26, LOW, LOW + 0.32, '#4a2c20');
     X(w + 0.6, w + 1.3, 0.02, 0.5, 0, T, OR);
-    if (!i) pane(g, x0 - w, x0 - 0.3, 0.9, 3.4, 0.05, GLASS.curtain, '#5b6468');
   }
   // stair tower at the Gate 2 end, white to the ground and orange on the other sides, with a railing on top
   {
@@ -192,99 +232,7 @@ export function more(kit) {
     ])
       box(g, a, a + 0.05, o, o + 0.05, h, h + 0.95, '#9aa3a8', false);
   }
-  // porch: ceiling of planks with round lights, dark glass and a low white wall behind
-  const Q = (s, t, o, q, h, n, c, k = h) =>
-    B.quad([...e.P(s, o), h], [...e.P(t, o), k], [...e.P(t, q), k], [...e.P(s, q), h], [0, 0, n], c);
-  // towards Gate 1 the ground is higher than the building: the stones and the feet of the columns go up with it
-  const lift = (s, h) => Math.max(h, rise(...e.P(s, 2.9)) - kit.b.y + 0.06);
-  for (let k = 0; k < 8; k++) Q(0, L, k * 0.425, k * 0.425 + 0.425, LOW, -1, k % 2 ? '#7d4a33' : '#70412c');
-  for (let k = 0; k < 9; k++)
-    for (const o of [0.9, 2.3]) {
-      const c = e.P(m + (k - 4) * 5.2, o);
-      B.flat(
-        [0, 1, 2, 3, 4, 5].map((i) => [c[0] + Math.cos(i * 1.047) * 0.17, c[1] + Math.sin(i * 1.047) * 0.17]),
-        LOW - 0.03,
-        '#ffffff',
-        [],
-        true,
-      );
-    }
-  for (const [s, t] of [
-    [1, m - 4],
-    [m + 4, L - 1],
-  ]) {
-    pane(e, s, t, 1, 3.3, 0.05, GLASS.curtain, '#5b6468');
-    box(e, s, t, 0, 1.35, 0, 0.34, '#8a4a38', false);
-    box(e, s, t, 1.35, 1.5, 0, 0.42, WH, false);
-    for (const h of [0.75, 1.1]) box(e, s, t, 1.4, 1.45, h, h + 0.05, '#eee6d2');
-    for (let d = s; d <= t + 0.1; d += (t - s) / 9) box(e, d - 0.03, d + 0.03, 1.39, 1.46, 0.42, 1.13, '#eee6d2', false);
-    // striped square pillars, red pots with palms between them
-    for (let k = 0; k < 7; k++) {
-      const x = s + 0.9 + (k * (t - s - 1.8)) / 6;
-      box(e, x - 0.4, x + 0.4, 0, 0.75, 0.34, LOW, WH, false);
-      for (let i = 0; i < 4; i++) up(e.P(x - 0.34 + i * 0.2, 0.765), e.P(x - 0.24 + i * 0.2, 0.765), 0.34, LOW, e.n, OR);
-      for (const d of [-1, 1])
-        for (let i = 0; i < 3; i++)
-          up(e.P(x + d * 0.415, 0.12 + i * 0.22), e.P(x + d * 0.415, 0.23 + i * 0.22), 0.34, LOW, [e.u[0] * d, e.u[1] * d], OR);
-      if (k < 6) {
-        const q = e.P(x + (t - s - 1.8) / 12, 1);
-        B.cyl(...q, 0.34, 0.2, 0.42, '#c2452c', 7, 0.28, false);
-        for (let i = 0; i < 6; i++) {
-          const a = i * 2.4 + k;
-          B.quad(
-            [...q, 0.7],
-            [q[0] + Math.cos(a - 0.18) * 0.36, q[1] + Math.sin(a - 0.18) * 0.36, 1.45 + i * 0.08],
-            [q[0] + Math.cos(a) * 0.62, q[1] + Math.sin(a) * 0.62, 1.2 + i * 0.07],
-            [q[0] + Math.cos(a + 0.18) * 0.36, q[1] + Math.sin(a + 0.18) * 0.36, 1.45 + i * 0.08],
-            [Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0.9],
-            i % 2 ? '#4f7f38' : '#3d6b2e',
-          );
-        }
-      }
-    }
-  }
-  // floor: rows of dark and light stone across the way. The middle is one low step up, where the door is
-  box(e, m - 9, m + 9, 0, 5.2, 0, 0.27, '#b9b2a4', false);
-  box(e, m - 9.35, m + 9.35, 0, 5.5, 0, 0.14, '#a39c8e', false);
-  box(e, 0, m - 9.35, 1.5, 4.3, 0, 0.115, '#8f8a80', false);
-  box(e, m + 9.35, L - 2.6, 1.5, 4.3, 0, 0.115, '#8f8a80', false);
-  for (let s = 0.3, k = 0; s < L - 3; s += 0.86, k++) {
-    const t = s + 0.84;
-    if ((s < m - 9 && t > m - 9.4) || (s < m + 9.4 && t > m + 9)) continue;
-    const up = s > m - 9 && t < m + 9,
-      h = up ? 0.3 : lift(s, 0.15),
-      h2 = up ? 0.3 : lift(t, 0.15);
-    // plain concrete where vehicles pass, stones only at the door (SEEN, campus video still, 31 December 2026)
-    if (!up) Q(s, t, 1.5, 4.3, h, 1, k % 5 ? '#a8a69e' : '#a19f97', h2);
-    else if (k % 3 === 0) Q(s, t, 1.5, 4.3, h, 1, '#55585c', h2);
-    else
-      for (let i = 0; i < 4; i++) Q(s, t, 1.5 + i * 0.7, 2.18 + i * 0.7, h, 1, (k * 7 + i * 5) % 3 ? '#b3b4b0' : '#c9b894', h2);
-  }
-  // round fluted columns with a scroll capital, blue foot. White with thin orange flutes and an orange ring near the ends (SEEN, campus video still, 31 December 2026)
-  for (let k = 0; k < 12; k++) {
-    const c = e.P(m + (k - 5.5) * 3.9, 3.1),
-      far = k < 3 || k > 8,
-      n = 20,
-      ring = (i) => {
-        const a = (i / n) * 6.2832;
-        return [c[0] + Math.cos(a) * 0.42, c[1] + Math.sin(a) * 0.42];
-      };
-    const z = k > 3 && k < 8 ? 0.29 : lift(m + (k - 5.5) * 3.9, 0.15) - 0.05;
-    B.cyl(...c, z, 0.56, 0.14, '#1f6d9c', 10, 0.56, false);
-    B.cyl(...c, z + 0.14, 0.56, 0.17, '#ffffff', 10, 0.5, false);
-    B.cyl(...c, z + 0.31, 0.5, 0.1, '#ffffff', 10, 0.42, false);
-    for (let i = 0; i < n; i++) {
-      const a = ((i + 0.5) / n) * 6.2832;
-      const [p, q] = [ring(i + (i % 2 ? 0.25 : -0.25)), ring(i + (i % 2 ? 0.75 : 1.25))];
-      up(p, q, 0.6, 3.4, [Math.cos(a), Math.sin(a)], i % 2 ? (far ? OR : '#bdb9ae') : '#ffffff');
-    }
-    if (far) B.cyl(...c, 0.62, 0.435, 0.2, OR, 14, 0.435, false);
-    B.box(...c, 3.66, e.u, 1.2, 1.1, 0.19, '#ffffff', true);
-    for (const d of [-0.42, 0.42]) B.box(c[0] + e.u[0] * d, c[1] + e.u[1] * d, 3.36, e.u, 0.3, 1, 0.3, '#ffffff', true);
-  }
-  // dark glass front behind the door
-  box(e, m - 3.5, m + 3.5, 0, 1.85, 0.3, 3.3, '#24333d');
-  for (let k = 0; k <= 6; k++) box(e, m - 3.54 + (k * 7) / 6, m - 3.46 + (k * 7) / 6, 1.85, 1.93, 0.3, 3.3, C.frame, false);
+  porch(kit);
   // roof: a low ridge along the middle, the half to the street is darker
   {
     const g = kit.edge(1),

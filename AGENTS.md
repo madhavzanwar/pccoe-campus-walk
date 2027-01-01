@@ -23,7 +23,7 @@ Run `npm install` once. It is only for these tools, the game does not need it.
 | `npm run walls` | A robot walks 312,000 steps: `wentInside` must be 0 | 1 to 2 min |
 | `npm run memory` | Memory of the browser processes, and the shapes and pictures that the game keeps | 40 s |
 | `npm run load` | Pictures per second, and load of the graphics card and the processor, while walking, standing, in a menu. `-- --game folder` measures another copy | 1 min |
-| `npm run live` | Serves http://localhost:8000 and reloads the page after changes | |
+| `npm run live` | Serves http://localhost:8000 and shows saved changes in the open page. Files with an error are not served, the page shows what is wrong. `-- --calm` when several agents save files | 1 s, and the reload |
 
 ## Work in this order
 1. Find the file with the table below or `npm run map`. Read the outline, then single functions. Do not print whole files: many have lines of more than 400 characters. When you search, cut long lines: `grep -n word game/x.js | cut -c1-200`.
@@ -37,8 +37,12 @@ Run `npm install` once. It is only for these tools, the game does not need it.
 |---|---|
 | One building | `game/bld/<id>.js`. Admin `office`, Computer Science `hostel3`, Girls hostel no. 2 `tower`, Architecture `central`, Management `sbp`, the others by name |
 | In front of, behind or below a building | `bld/boys_front.js`, `academic_back.js`, `boys_back.js`, `central_below.js`, `mech_back.js` (with `mech_walk`, `mech_shade`, `mech_workshop`) |
+| Covered walk with columns below the street side of the Admin and IT building | `bld/office_porch.js` |
+| Court, steps, yard and seats in front of the Architecture college | `archfront.js`, paving in `floor.js`, ground: `PLAZA` and `terrace()` in `land.js` |
+| Car park, driveway and covered channel of the Architecture college | `bld/central_below.js`, hedge and trees in `trees.js` |
 | Platform, railing and steps around the sports complex | `bld/sports_deck.js` |
 | Parking below the sports complex, underground parking | `parking.js` |
+| Right inside Gate 3: grating, shed, plant box, low wall | `drain_end.js`, paving in `floor.js`, palms in `trees.js`. The drain with the bikes: `places.js` |
 | 3D printing lab between Academic and Mechanical | `bld/util.js` |
 | Walls, windows, boxes (the drawing tools) | `build.js`, `kit.js`, `lay.js` |
 | Window, paint and ground shaders, sky, colours | `look.js` |

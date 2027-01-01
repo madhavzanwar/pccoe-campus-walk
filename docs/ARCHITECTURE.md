@@ -51,7 +51,7 @@ Plain JavaScript (ES modules) with Three.js 0.180. No build step: the folder `ga
 - All these functions exist twice, in JavaScript and in `GLSL`. Change both. `npm run check` compares them.
 - They are made of soft steps, `sm(from, to, x)`. A short distance from `from` to `to` is a wall, a long one is a slope. Each function returns at once outside its own box, so it must fade out before the edge of the box.
 - The walls you see at such a step are drawn in `floor.js`. They must stand where the step is.
-- `dip`, `eastOf` and `kerbOf` give the shape of the driveway beside the Architecture college. `terrace` uses them.
+- `dip`, `eastOf` and `kerbOf` give the shape of the driveway beside the Architecture college. `PLAZA` gives the raised court in front of it: `PLAZA.at(along, out)` is a place on the map. `terrace` uses them.
 - `underTerraces()` puts the open land under the paving. It follows `land` only, so it never comes through a terrace.
 - The GLSL copies of `drive`, `court` and `field` are `landDrive`, `landCourt` and `landLow`. The walls and rails that belong to them are in `fieldWall` in `floor.js`.
 - The level of each building is the ground at its door: `DOOR` in `campus.js`. Things that hang on a building but are built in another file go through `attach(batch)` or `attachMesh(mesh)` from `campus.js`, so they stay on its level.

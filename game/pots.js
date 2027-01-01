@@ -225,6 +225,12 @@ export function plant({ scene, solids }) {
     [-1.2, 4.3, 0.95],
   ])
     PALM.push([...K(s, o), k]);
+  // both sides of the lane between the Polytechnic and the Architecture college, behind the speed breaker (SEEN, photo sent by the owner, January 2027)
+  {
+    const P = (s, o) => [-23.6 + 0.644 * s + 0.765 * o, -29.8 + 0.765 * s - 0.644 * o];
+    for (let k = 0; k < 11; k++) PALM.push([...P(16.4 + k * 1.5, 0.55), 0.95 + ((k * 3) % 4) * 0.08]);
+    for (let k = 0; k < 7; k++) PALM.push([...P(18.2 + k * 2.6, 8.15), 1 + ((k * 3) % 4) * 0.07]);
+  }
   // the group in the yard between the institute, the sports complex and Architecture
   for (const [x, y, k] of [
     [0, 0, 1.3],
