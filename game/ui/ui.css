@@ -45,7 +45,7 @@ fieldset{border:0;margin:0 0 14px;padding:0}legend{font-weight:600;padding:0;mar
 .match :is(#tools,#side,#where,#door,#stick,#radar,#compass,#menu,#thumb,#prompts){display:none!important}
 #cap{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);background:var(--bg);border-radius:10px;padding:12px 18px;width:min(560px,calc(100% - 32px));font-size:1.05rem;text-align:center}
 #stick{position:absolute;left:18px;bottom:18px;width:116px;height:116px;border-radius:50%;border:3px solid var(--bg);background:rgba(22,32,46,.28);pointer-events:auto;touch-action:none;display:none}#stick i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:var(--bg)}
-#thumb{position:absolute;right:18px;bottom:18px;display:none;gap:10px;align-items:flex-end}#thumb button{width:64px;height:64px;border-radius:50%;padding:0;display:grid;place-content:center;justify-items:center;font-size:.72rem;touch-action:none}#thumb .on{background:var(--blue);color:#fff}
+#thumb{position:absolute;right:18px;bottom:18px;display:none;gap:10px;align-items:flex-end}#thumb button{width:64px;height:64px;border-radius:50%;padding:0;display:grid;place-content:center;justify-items:center;font-size:.72rem;touch-action:none}#thumb :is(.on,:active){background:var(--blue);color:#fff}
 @media(pointer:coarse){#stick{display:block}#thumb{display:flex}#cap,#prompts{bottom:150px}#prompts>#jobline{right:calc(90px + var(--sr))}}
 @media(max-width:1860px){#menu span{display:none}}@media(max-width:1200px){#compass{display:none}}
 .touring :is(#thumb,#stick){display:none}
