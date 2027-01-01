@@ -192,7 +192,7 @@ export function below({ b, B, G, scene, edge }) {
       [x + 0.75, CHANNEL],
     ]);
   }
-  // cars parked along that wall, nose to tail
+  // cars parked along that wall, nose to tail. None beside the corner of the college: the driveway is only 3.5 m wide there
   const cars = [
     ['hatch', -44.6, '#a9adb0'],
     ['hatch', -39.4, '#8f9396'],
@@ -202,7 +202,6 @@ export function below({ b, B, G, scene, edge }) {
     ['suv', -13.2, '#e9e9e6'],
     ['hatch', -8, '#d8dad8'],
     ['suv', -2.8, '#a9adb0'],
-    ['hatch', 2.4, '#5d1f1e'],
     ['suv', 7.6, '#e9e9e6'],
   ];
   for (const kind of ['hatch', 'suv']) {
@@ -212,7 +211,7 @@ export function below({ b, B, G, scene, edge }) {
       d = new THREE.Object3D(),
       iv = new Float32Array(list.length * 4);
     list.forEach(([, y, c], i) => {
-      const x = kerbOf(y) - 1.5,
+      const x = kerbOf(y) - 1.3, // close to the wall, so that a scooter gets past the corner of the college
         a = 1.3926;
       d.position.set(x, 0.03, -y);
       d.rotation.set(0, a, 0);

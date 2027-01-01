@@ -32,7 +32,7 @@
     'lane up to the sports hall': ['walk', C(45, 20), C(45, 2), C(45, -30)],
     'below the shade': ['walk', C(31.5, 2.6), C(31.5, 4.6), C(32.3, 6.6)],
     'driveway to the car park': ['walk', [33.8, -57], [31, -50], [32.6, -42], [31.2, -38]],
-    'driveway, ride': ['ride', [33.8, -57], [31, -50], [32.6, -42], [33.4, -30], [38.6, -5], [42.2, 8]],
+    'driveway, ride': ['ride', [33.8, -57], [31, -50], [32.6, -42], [33.4, -30], [38.9, -5], [39.9, -1.4], [41, 1], [41, 8]],
   };
   for (const [name, [mode, ...pts]] of Object.entries(WAYS)) {
     out.ways++;
