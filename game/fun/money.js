@@ -5,6 +5,7 @@
 //   spend(75,'Mess thali')                        true if paid; false (nothing taken) if there is not enough, with a short message
 //   lose(10,'Dog bite')                           takes up to what is there, gives back how much. Never below 0.
 //   eat(40)                                       energy up. bag.energy is 0 to 100, tired() is true below 20
+//   gain(40)                                      the energy that food of 40 really gives now. Every food button shows this
 //   drain(metres,dt,sec,{mode,chased,match})      energy used by moving and playing (fun/energy.js calls it every frame)
 // Every change is written in bag.log (newest first, 300 lines): {t:time, n:+/- coins, w:why, c:coins after}
 // bag.earned and bag.spent are totals that never get cut: earned - spent = coins, always.
@@ -57,7 +58,7 @@ const clamp=e=>Math.max(0,Math.min(100,e));
 let seen=Math.round(bag.energy);
 const set=e=>{if(!Number.isFinite(e))return;bag.energy=clamp(e);const r=Math.round(bag.energy);if(r!==seen){seen=r;keep()}};
 export const shown=()=>Math.round(bag.energy);
-export const full=()=>shown()>=100;
+export const full=()=>shown()>=100,gain=n=>Math.min(n,100-shown());
 export const eat=n=>{n=+n;if(!(n>0))return;bag.energy=clamp(bag.energy+n);seen=shown();keep()},tired=()=>bag.energy<ENERGY.low;
 let boost=0;export const coffeeBoost=()=>{boost=performance.now()+ENERGY.boost*1000},boosted=()=>performance.now()<boost;
 // walking speed: tired is 25% slower (and you cannot run), full of food is 10% faster, coffee 15% faster for a minute
