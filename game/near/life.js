@@ -9,7 +9,7 @@ import { BOUND, GATES } from '../campus.js';
 import { W, wide } from '../hood.js';
 import { dist } from '../lay.js';
 import { line } from '../street.js';
-import { KIND, material, parkRow } from '../vehicles.js';
+import { KIND, material, parkRow, parkedWalls } from '../vehicles.js';
 import * as front from './station_front.js';
 
 const { PI, cos, sin, hypot, abs, min, max } = Math;
@@ -171,13 +171,7 @@ export function build({ B, THREE, scene, solids, around, rnd }) {
         [r] = spots(l, q, side, 1, 1, CAR, 0, outs);
       if (!r) continue;
       (cars[kind] ||= []).push([...r.at, r.t, colour]);
-      const [x, y] = r.at,
-        u = [cos(r.t), sin(r.t)];
-      for (const k of [-0.75, 0.75])
-        solids.push([
-          [x - u[0] * 2 + u[1] * k, y - u[1] * 2 - u[0] * k],
-          [x + u[0] * 2 + u[1] * k, y + u[1] * 2 - u[0] * k],
-        ]);
+      solids.push(...parkedWalls({ kind, x: r.at[0], y: r.at[1], a: r.t }));
       break;
     }
 
