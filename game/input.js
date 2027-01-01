@@ -76,6 +76,9 @@ export function makeInput({ cv, me, knob, say, playing, match, tour }) {
     if (!playing() || TYPING.test(e.target?.tagName || '')) return;
     // with Cmd held, macOS sends no keyup for the other keys
     if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+    // Leave keyboard focus on HUD buttons until the player asks to move or return to the view.
+    if ((WASD[e.code] || e.code === 'Escape') && !box() && !needsMouse()
+      && !document.querySelector('#menu.open') && e.target.closest?.('#hud button')) cv.focus();
     key[e.code] = 1;
     if (/^(Arrow|Space)/.test(e.code) && e.target.tagName !== 'BUTTON') e.preventDefault();
     if (e.code === 'KeyL' && !e.repeat && !match()) lock();

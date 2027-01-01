@@ -30,7 +30,9 @@ This is a student project, not an official PCCOE product. Some places and detail
 | Look around | Drag with the mouse | Drag on the view |
 | Go faster | Hold Shift | Hold Fast |
 | Use a door or activity | E or the blue button | Tap the blue button |
-| Walk, scooter, drone | 1, 2, 3 or Tab | Tap the buttons |
+| Walk, scooter, drone | 1, 2, 3 | Tap the buttons |
+| Move between buttons | Tab / Shift+Tab | |
+| Return to the game from buttons | W, A, S, D or Esc (when no menu is open) | |
 | Drone up / down | Space / C | Up / Down buttons |
 | View your character | V | View button |
 | Lock or free the mouse | L | |
