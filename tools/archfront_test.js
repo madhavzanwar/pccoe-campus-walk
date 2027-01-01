@@ -28,6 +28,9 @@
     'court, canteen': ['walk', C(20, 5), C(33, 2.4), C(33, -2), C(30, -3)],
     'court, green ground': ['walk', C(19.75, 5), C(19.75, 7.3), C(19.75, 12)],
     'green ground, court': ['walk', C(19.75, 12), C(19.75, 8.6), C(19.75, 5)],
+    'green ground, yard, road': ['walk', C(-7.85, 14), C(-7.85, 7), [28, -60]],
+    'green ground, yard, road, ride': ['ride', C(-7.85, 14), C(-7.85, 7), [28, -60]],
+    'yard, green ground, ride': ['ride', C(-7.85, 5), C(-7.85, 14)],
     'court, walk, lane': ['walk', C(20, 4.6), C(28, 2.4), C(38, 2.4), C(45, 14)],
     'lane up to the sports hall': ['walk', C(45, 20), C(45, 2), C(45, -30)],
     'below the shade': ['walk', C(31.5, 2.6), C(31.5, 4.6), C(32.3, 6.6)],
@@ -43,7 +46,7 @@
   const WALLS = {
     'end wall': [C(-1.4, 2.9), C(3, 2.9)],
     'edge above the green ground': [C(10, 6), C(10, 11)],
-    'yard and green ground': [C(-8, 7), C(-8, 11)],
+    'yard and green ground': [C(-5, 7), C(-5, 11)],
     'seats and green ground': [C(28.2, 7.9), C(28.2, 11)],
     channel: [
       [37.2, -40.3],

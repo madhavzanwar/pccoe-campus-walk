@@ -121,12 +121,27 @@ export function build(ctx) {
       block([a, 7.3], [a, 9]);
     }
   }
-  // the yard ends at a low wall beside the green ground
-  for (let a = -0.05; a > -11.2; a -= 2.23) {
-    const b = a - 2.25;
-    wall([a, 8.56], [b, 8.56], 0.36, [YARD - 0.4, YARD - 0.4], [top(a, 9.4) + 0.2, top(b, 9.4) + 0.2]);
+  // the yard ends at a low wall beside the green ground. It has a gap with a short ramp, wide enough for a scooter:
+  // without it the corner of the green ground beside the main road is a dead end (the gap is a GUESS)
+  const GAP = [-6.74, -8.97];
+  for (const [s, t, n] of [
+    [-0.05, GAP[0], 3],
+    [GAP[1], -11.2, 1],
+  ]) {
+    for (let k = 0; k < n; k++) {
+      const a = s + ((t - s) * k) / n,
+        b = s + ((t - s) * (k + 1)) / n - (k < n - 1 ? 0.02 : 0);
+      wall([a, 8.56], [b, 8.56], 0.36, [YARD - 0.4, YARD - 0.4], [top(a, 9.4) + 0.2, top(b, 9.4) + 0.2]);
+    }
+    block([s, 8.56], [t, 8.56]);
   }
-  block([0, 8.56], [-11.2, 8.56]);
+  {
+    const [a, b] = GAP,
+      near = (al) => top(al, 8.3) + 0.045,
+      far = (al) => top(al, 8.9) + 0.045;
+    q4([C(a, 8.3), near(a)], [C(b, 8.3), near(b)], [C(b, 8.74), far(b)], [C(a, 8.74), far(a)], UP, STEP);
+    q4([C(a, 8.74), far(a)], [C(b, 8.74), far(b)], [C(b, 8.95), far(b)], [C(a, 8.95), far(a)], UP, STEP);
+  }
   // pale box with two lids, between the yard and the driveway
   {
     const h = YARD + 0.52;
