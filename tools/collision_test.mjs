@@ -1,7 +1,7 @@
 // Approach each face in map coordinates, with the same maximum step as game.js.
 import assert from 'node:assert/strict';
 import { Fleet, parkedWalls } from '../game/vehicles.js';
-import { collisions, seatAt, wallGrid } from '../game/collision.js';
+import { collisions, seatAt, climbTarget, wallGrid } from '../game/collision.js';
 import { Scene } from 'three';
 
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-6, `${actual} instead of ${expected}`);
@@ -144,3 +144,27 @@ assert.ok(nearby(0, 0).includes(dynamic));
   close(walker.y, -0.7);
 }
 console.log('Vehicle faces, seat heights, solid walls, scooter clearance, open floors and parking levels passed.');
+
+// Climbing needs a marked, reachable cap in front of the walker.
+const cap = [
+  [-3, 0],
+  [3, 0],
+];
+cap.topAt = () => 0.4;
+const caps = wallGrid([cap]);
+const find = (y, yaw = 0, floor = 0, ceiling = Infinity, clear = () => true) =>
+  climbTarget(caps, 0, y, yaw, floor, ceiling, clear);
+assert.ok(find(-0.76));
+assert.equal(find(-1), null);
+assert.equal(find(-0.76, Math.PI), null);
+assert.equal(find(-0.76, 0, -0.7), null);
+assert.equal(find(-0.76, 0, 0, 0.35), null);
+assert.equal(
+  find(-0.76, 0, 0, Infinity, () => false),
+  null,
+);
+assert.equal(find(-0.2), null);
+assert.equal(
+  climbTarget(wallGrid([wall]), 0, -0.76, 0, 0, Infinity, () => true),
+  null,
+);

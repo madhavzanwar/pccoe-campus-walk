@@ -60,3 +60,54 @@ export function makeJump() {
   };
   return jump;
 }
+
+// A short, controlled mantle instead of a second jump impulse. Lift clear
+// of the cap before moving across it, then settle both feet onto its top.
+const ease = (t) => {
+  t = Math.max(0, Math.min(1, t));
+  return t * t * (3 - 2 * t);
+};
+export function mantlePose(plan, t) {
+  const up = ease((t - 0.16) / 0.36),
+    across = ease((t - 0.52) / 0.32),
+    settle = ease((t - 0.84) / 0.16),
+    grip = ease(t / 0.16) * (1 - ease((t - 0.62) / 0.24));
+  return {
+    x: plan.x + (plan.tx - plan.x) * across,
+    y: plan.y + (plan.ty - plan.y) * across,
+    feet: plan.start + (plan.top + 0.08 - plan.start) * up - 0.08 * settle,
+    grip,
+    crouch: 0.28 * Math.sin(Math.PI * ease(t)),
+    lean: 0.66 * grip,
+    knee: 0.2 * Math.sin(Math.PI * ease((t - 0.28) / 0.56)),
+  };
+}
+export function makeClimb() {
+  let plan = null,
+    t = 0;
+  return {
+    get active() {
+      return plan != null;
+    },
+    get plan() {
+      return plan;
+    },
+    get pose() {
+      return plan && mantlePose(plan, t);
+    },
+    start(next) {
+      if (plan || !next) return false;
+      plan = next;
+      t = 0;
+      return true;
+    },
+    reset() {
+      plan = null;
+      t = 0;
+    },
+    advance(dt) {
+      t = Math.min(1, t + dt / 0.85);
+      return { ...mantlePose(plan, t), done: t >= 1 };
+    },
+  };
+}

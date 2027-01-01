@@ -68,9 +68,20 @@
     const height = () => rise(me.x, me.y) + G.ctx.hero.g.position.y - land(me.x, me.y);
     bag.got.jump = false;
     place(-0.38, 1);
+    G.setView(true);
     space();
-    tick(20);
-    check(G.jumpHeight === 0 && Math.abs(height() - 1.3) < 0.001 && depth() > 0.05 && depth() < 0.79, 'missed the seat');
+    check(G.climbing, 'facing a reachable seat should mantle');
+    tick(4);
+    check(G.climbing && depth() < 0, 'moved before the cap was clear');
+    space(); // cannot restart while climbing
+    tick(6);
+    check(G.climbing && G.ctx.hero.a[0].R?.w > 0, 'hands did not reach for the seat');
+    tick(12);
+    G.setView(false);
+    check(
+      !G.climbing && G.jumpHeight === 0 && Math.abs(height() - 1.3) < 0.001 && depth() > 0.05 && depth() < 0.79,
+      'missed the seat',
+    );
     key('KeyW', true);
     tick(5);
     key('KeyW', false);
@@ -79,19 +90,48 @@
     check(G.jumpHeight === 0 && G.ctx.hero.g.position.y === 0, 'did not land on road');
     place(1.15, -1);
     space();
+    check(!G.climbing, 'free climb should not scale the tall road face');
     tick(20);
     check(depth() >= 0.83 - 1e-6, 'climbed the tall road face with a free jump');
+
+    // A new obstruction after the climb begins must still stop the player.
+    place(-0.38, 1);
+    space();
+    check(G.climbing, 'could not begin obstruction test');
+    const a = G.ctx.FIELD[1],
+      b = G.ctx.FIELD[2],
+      L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const u = (b[0] - a[0]) / L,
+      v = (b[1] - a[1]) / L;
+    const barrier = [29, 31].map((s) => [a[0] + s * u + 0.25 * v, a[1] + s * v - 0.25 * u]);
+    G.ctx.solids.push(barrier);
+    try {
+      tick(26);
+      check(!G.climbing && depth() <= -0.2 + 1e-5, 'climbed through a new barrier');
+    } finally {
+      G.ctx.solids.splice(G.ctx.solids.indexOf(barrier), 1);
+    }
+    tick(12);
+    check(G.jumpHeight === 0, 'obstructed climb did not land');
+
+    // Exercise the same handler the phone button uses.
+    place(-0.38, 1);
+    document.querySelector('#thumb button[aria-label="Jump"]').click();
+    check(G.climbing, 'Jump button should start the same climb');
+    tick(22);
+    check(!G.climbing && depth() > 0.05 && depth() < 0.79, 'Jump button did not land on the seat');
 
     // The Polytechnic side has a rail. Even a Moon jump must stay on the grass side.
     bag.got.jump = true;
     const rail = edge(3, 35);
     rail.place(-0.38, 1);
     space();
+    check(!G.climbing, 'rail must not be climbable');
     tick(12);
     check(G.jumpHeight > 1 && rail.depth() <= -0.2 + 1e-6, 'jumped through the rail');
     tick(30);
     check(rail.depth() <= -0.2 + 1e-6, 'landed beyond the rail');
-    return 'Penalty aim, shot and exit, seat landing, drop, tall face and rail passed';
+    return 'Penalty aim, shot and exit, animated mantle, seat landing, drop, tall face and rail passed';
   } finally {
     Clock.prototype.getDelta = delta;
     G.R.render = render;

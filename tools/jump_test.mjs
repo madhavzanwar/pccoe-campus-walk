@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { makeJump } from '../game/jump.js';
+import { makeJump, makeClimb, mantlePose } from '../game/jump.js';
 import { PLAZA, rise } from '../game/land.js';
 
 function arc(fps, moon, change = 0, ceiling = Infinity) {
@@ -73,3 +73,26 @@ assert.ok(j.feet < 1.3 && j.feet > 1.28);
 for (let i = 0; i < 6; i++) j.update(0.05, 0.9, Infinity);
 assert.equal(j.height, 0);
 assert.ok(!j.active);
+
+// Mantling does not move horizontally before the feet have cleared the
+// cap, and it lands exactly on the top at every tested frame rate.
+const plan = { x: 0, y: 0, tx: 0.76, ty: 0, start: 3, top: 3.4 };
+for (const fps of [20, 30, 60, 120]) {
+  const c = makeClimb();
+  assert.ok(c.start(plan));
+  assert.equal(c.start(plan), false);
+  let old = c.pose,
+    p;
+  do {
+    p = c.advance(1 / fps);
+    assert.ok(p.x >= old.x && p.x <= plan.tx);
+    assert.ok(p.feet >= plan.start && p.feet <= plan.top + 0.081);
+    if (p.x > 0 && p.x < plan.tx) assert.ok(p.feet >= plan.top);
+    old = p;
+  } while (!p.done);
+  assert.equal(p.x, plan.tx);
+  assert.ok(Math.abs(p.feet - plan.top) < 1e-9);
+  c.reset();
+  assert.equal(c.pose, null);
+}
+assert.ok(mantlePose(plan, 0.4).grip > 0.9);

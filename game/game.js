@@ -3,7 +3,7 @@ import {keep,fresh} from './keep.js';import {slim,later} from './slim.js';
 import * as THREE from 'three';
 import {cells,swap,front} from './speed.js';
 import {makeReveal} from './reveal.js';import {perf} from './perf.js';import {makePost,makeMirror} from './post.js';import {makeFrames} from './frames.js';
-import {makeJump} from './jump.js';
+import {makeJump,makeClimb} from './jump.js';
 import {makeInput,glide,reduced} from './input.js';
 import {U,weather,ground,rooms,skyDome,loadEnv,grassPatch,loadPeople,crowd,rain,motes} from './look.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -16,7 +16,7 @@ import {buildGates} from './gates.js';
 import {buildTrees,busy,onRoad} from './trees.js';
 import {ROAD,BOUND,GATES,FIELD,RED,LIST,centre,buildCampus,TOUR,INSIDE,CAN} from './campus.js';
 import {loadAthletes,Squad,Athlete} from './athlete.js';
-import {collisions,wallGrid,seatAt,SEAT} from './collision.js';
+import {collisions,wallGrid,seatAt,climbTarget,SEAT} from './collision.js';
 import {bump} from './bump.js';
 import {dress,dressWalkers} from './uniform.js';
 import {campusSound} from './sound.js';
@@ -129,9 +129,10 @@ setQ(matchMedia('(pointer:coarse)').matches?2:0);
 // player
 const me={x:funGate.START[0],y:funGate.START[1],h:1.7,yaw:0,pitch:.02,v:0,mode:'walk'};let playing=false,stamps={};try{stamps=JSON.parse(localStorage.pccoeStamps||'{}')}catch{}
 const face=(x,y)=>{me.yaw=Math.atan2(-(x-me.x),(y-me.y));me.pitch=.03};face(funGate.START[2],funGate.START[3]);// a new player stands outside Gate 3
-const hop=makeJump();
+const hop=makeJump(),climb=makeClimb();let climbHeight=0;
+const resetJump=()=>{hop.reset();climb.reset();climbHeight=0};
 const input=makeInput({cv,me,jump,knob:$('stick'),say:(...a)=>say(...a),playing:()=>playing,match:()=>match,tour:()=>tour}),{key,stick}=input;// all controls: input.js
-const mode=m=>{if(tour)return stopTour();hop.reset();if(m!=='walk')leave();const air=me.mode==='fly';me.mode=m;me.v=0;for(const i of['walk','ride','fly'])$(i).setAttribute('aria-pressed',i===m);if(m==='fly'){if(me.h<8)me.h=32;me.pitch=-.35}else{me.h=1.7;me.pitch=.02;free(air)}bars.visible=m==='ride'};
+const mode=m=>{if(tour)return stopTour();resetJump();if(m!=='walk')leave();const air=me.mode==='fly';me.mode=m;me.v=0;for(const i of['walk','ride','fly'])$(i).setAttribute('aria-pressed',i===m);if(m==='fly'){if(me.h<8)me.h=32;me.pitch=-.35}else{me.h=1.7;me.pitch=.02;free(air)}bars.visible=m==='ride'};
 $('walk').onclick=()=>mode('walk');$('ride').onclick=()=>mode('ride');$('fly').onclick=()=>mode('fly');$('time').onclick=()=>setTime((T+1)%4);$('qual').onclick=()=>speed.set((Q+1)%3);
 let msgT;const say=(t,s=3)=>{const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>m.hidden=true,s*1000)};
 $('eat').onclick=()=>{stopTour();leave();mode('walk');me.x=CAN[0];me.y=CAN[1];face(1.8,-25.1);say('Welcome to the canteen. Look around!',3);cv.focus()};
@@ -171,7 +172,7 @@ const goal=LIST.filter(b=>b.id!=='util'),fw=new THREE.Vector3();let clock=new TH
 $('play').onclick=()=>{api.late=!done;playing=true;$('start').hidden=true;$('hud').hidden=false;cv.focus();clock.getDelta();say('Welcome! This is Gate 3. The guards look serious today. Walk to them.',5)};
 // guided flight over the campus
 let room=null,door=null;const rl=new THREE.PointLight('#fffaf2',0,40,1.2);scene.add(rl);
-const leave=()=>{hop.reset();if(match)endMatch();if(!room)return;talk.close();room.g.visible=false;[me.x,me.y]=room.out;me.yaw=Math.atan2(-room.n[0],room.n[1]);me.pitch=.02;rl.intensity=0;room=null},enter=q=>{hop.reset();talk.close();if(me.mode!=='walk')mode('walk');room=q;q.g.visible=true;[me.x,me.y]=q.start;me.yaw=0;me.pitch=0;me.h=1.7;rl.position.set(q.c[0],q.h-.5,-q.c[1]);rl.intensity=q.w*.55;say(q.name+'. '+q.note+'.',3)},openDoor=p=>ctx.lift?.(p)||enter(p),use=()=>{if(match)return;if(door?.label){const p=door;door=null;return startMatch(p)}if(room&&door==='out'){room=WAYS.find(q=>q.id===room.id&&Math.hypot(me.x-q.start[0],me.y-q.start[1])<2.2)||room;ctx.lift?.(room,1)||leave()}else if(!room&&door){if(done)openDoor(door);else{pend=door;say('Opening the door…',9);return}}door=null;$('door').hidden=true;cv.focus()};addEventListener('keydown',e=>{if(playing&&e.code==='KeyE'&&door)use()});
+const leave=()=>{resetJump();if(match)endMatch();if(!room)return;talk.close();room.g.visible=false;[me.x,me.y]=room.out;me.yaw=Math.atan2(-room.n[0],room.n[1]);me.pitch=.02;rl.intensity=0;room=null},enter=q=>{resetJump();talk.close();if(me.mode!=='walk')mode('walk');room=q;q.g.visible=true;[me.x,me.y]=q.start;me.yaw=0;me.pitch=0;me.h=1.7;rl.position.set(q.c[0],q.h-.5,-q.c[1]);rl.intensity=q.w*.55;say(q.name+'. '+q.note+'.',3)},openDoor=p=>ctx.lift?.(p)||enter(p),use=()=>{if(match)return;if(door?.label){const p=door;door=null;return startMatch(p)}if(room&&door==='out'){room=WAYS.find(q=>q.id===room.id&&Math.hypot(me.x-q.start[0],me.y-q.start[1])<2.2)||room;ctx.lift?.(room,1)||leave()}else if(!room&&door){if(done)openDoor(door);else{pend=door;say('Opening the door…',9);return}}door=null;$('door').hidden=true;cv.focus()};addEventListener('keydown',e=>{if(playing&&e.code==='KeyE'&&door)use()});
 // sports and other live places. Each module gives {room:'id'} or {c:[x,y],range}, a group `live`, update(dt,now) and play spots
 let match=null;const open=q=>!q.own||!done||mods.some(m=>m.room===q.id);await step(96,'Calling the players…');const ctx={roofs:[],fleet,near2,THREE,scene,M,R,cam,cv,me,key,stick,std,ui:$('game'),say,beep:(...a)=>beep(...a),get sfx(){return sfx},get hero(){return heroS},PP:await bodies,wood,TL,solids,blocks,light:rl,Fleet:typeof Fleet==='undefined'?null:Fleet,scootG:typeof scootG==='undefined'?null:scootG,carG:typeof carG==='undefined'?null:carG,lv:LV,LIST,ROOMS,FIELD,RED,ROAD,BOUND,side,rnd,inside,ccw,Batch,sign,C,quality:()=>Q,time:()=>T,endMatch:()=>endMatch()},mods=[];
 // Only what the start needs is built now: walls, gates, floors and talking. The rest comes after "Play" is on (see the end of this file).
@@ -204,15 +205,31 @@ function headroom(depth,base){
  }
  return hi;
 }
+// Test the whole path before starting. Only the usual seat-height exception
+// is available to hit(); buildings and every other solid remain barriers.
+function clearClimb(p){
+ const {x,y}=me,feet=p.top+.08;
+ try{
+  for(let i=1,n=Math.ceil(p.d/.05);i<=n;i++){
+   me.x=x+(p.tx-x)*i/n;me.y=y+(p.ty-y)*i/n;
+   if(hit(feet)||within(me.x,me.y,1.7)||within(me.x,me.y,1.7+feet-rise(me.x,me.y)))return false;
+   const top=seatAt(nearby,me.x,me.y);if(top!=null&&top>feet)return false;
+  }
+  return true;
+ }finally{me.x=x;me.y=y}
+}
 function jump(){
- if(!playing||me.mode!=='walk'||match||tour||talk.talking()||document.querySelector('dialog[open]')||document.body.classList.contains('photo'))return;
- const depth=room?0:ctx.low?.(me.x,me.y)||0,base=platform(),moon=talk.bag.got.jump===true;
- if(hop.start(walkFloor(depth,base),moon,headroom(depth,base))){
+ if(!playing||me.mode!=='walk'||match||tour||climb.active||hop.active||talk.talking()||document.querySelector('dialog[open]')||document.body.classList.contains('photo'))return;
+ const depth=room?0:ctx.low?.(me.x,me.y)||0,base=platform(),moon=talk.bag.got.jump===true,floor=walkFloor(depth,base),ceiling=headroom(depth,base);
+ if(!room&&!LV.under&&depth>=-.1&&climb.start(climbTarget(nearby,me.x,me.y,me.yaw,floor,ceiling,clearClimb))){
+  beep(185,0,.09,.035,'sine',270);return;
+ }
+ if(hop.start(floor,moon,ceiling)){
   if(moon&&ctx.moonSound)ctx.moonSound();else beep(310,0,.095,.045,'sine',530);
  }
 }
 let low=0,foot=0,onSeat=false;// parking depth, then the platform and jump above the ground
-const startMatch=p=>{if(tooTired(p))return;hop.reset();talk.close();match=p;for(const k in key)key[k]=0;heroS.g.visible=bike.visible=false;$('hud').classList.add('match');$('door').hidden=true;$('game').hidden=false;p.start();cv.focus()},endMatch=()=>{if(!match)return;const p=match;match=null;p.stop?.();$('hud').classList.remove('match');$('game').hidden=true;$('game').textContent='';door=null;me.pitch=0;cv.focus()};$('quit').onclick=endMatch;addEventListener('keydown',e=>{if(e.code==='Escape'&&match)endMatch()});
+const startMatch=p=>{if(tooTired(p))return;resetJump();talk.close();match=p;for(const k in key)key[k]=0;heroS.g.visible=bike.visible=false;$('hud').classList.add('match');$('door').hidden=true;$('game').hidden=false;p.start();cv.focus()},endMatch=()=>{if(!match)return;const p=match;match=null;p.stop?.();$('hud').classList.remove('match');$('game').hidden=true;$('game').textContent='';door=null;me.pitch=0;cv.focus()};$('quit').onclick=endMatch;addEventListener('keydown',e=>{if(e.code==='Escape'&&match)endMatch()});
 // the library and the badminton hall at night: the ceiling lamps are on, so the whole hall is evenly lit
 let litUp=0,was=null;const WARM=new THREE.Color('#f4f1ea'),BOUNCE=new THREE.Color('#d6cdbb'),indoors=()=>{const on=T===2&&(room?.id==='lib'||room?.id==='sport')?1:0;if(on===litUp)return;litUp=on;if(on){was=[hemi.color.clone(),hemi.groundColor.clone(),hemi.intensity];hemi.color.copy(WARM);hemi.groundColor.copy(BOUNCE);hemi.intensity=1.15}else{hemi.color.copy(was[0]);hemi.groundColor.copy(was[1]);hemi.intensity=times[T].h}};
 let deep=false;const live=dt=>{for(const m of mods){const on=m.always||!(deep&&!m.floorAt&&Math.hypot(cam.position.x-m.c?.[0],-cam.position.z-m.c?.[1])>40)&&(m.room?room?.id===m.room:!room&&Math.hypot(cam.position.x-m.c[0],-cam.position.z-m.c[1])<(m.range||140)&&cam.position.y<120);if(m.live)m.live.visible=on;if(on)m.update?.(dt,tt)}};
@@ -226,6 +243,12 @@ const avatar=dt=>{const on=playing&&third&&!tour&&!match&&me.mode!=='fly',ride=m
   if(ride){hero.f=head;hero.x=me.x-fx*.12;hero.y=me.y-fy*.12;hero.h=.27;hero.clip='sit';hero.mix=0;hero.rate=.4;hero.lean=.12;const S=new THREE.Vector3(-fy,0,-fx);for(const[s,k]of[['L',1],['R',-1]])hero[s]={w:1,p:new THREE.Vector3(me.x+fx*(GRIP[0]+.12-.08),GRIP[1]+.05+.02,-(me.y+fy*(GRIP[0]+.12-.08))).addScaledVector(S,GRIP[2]*k)};for(const[s,k]of[['LF',1],['RF',-1]])hero[s]={w:1,p:new THREE.Vector3(me.x+fx*(FOOT[0]+.12),FOOT[1]+.05,-(me.y+fy*(FOOT[0]+.12))).addScaledVector(S,FOOT[2]*k)};bike.position.set(me.x+fx*SEAT,.05,-(me.y+fy*SEAT));bike.rotation.y=head}
   else{hero.R=hero.L=hero.RF=hero.LF=null;hero.lean=0;hero.h=.05;hero.x=me.x;hero.y=me.y;hero.f=turn(hero.f,v>.4&&mvA!=null?mvA:head,dt*10);const run=v>4.2;hero.k2=(hero.k2||0)+(Math.min(1,v/1.5)-(hero.k2||0))*Math.min(1,dt*9);hero.clip='idle';hero.clip2=run?'fast':v>2?'jog':'walk';hero.mix=hero.k2;hero.rate=v>.3?v/{fast:5.84,jog:2.41,walk:1.01}[hero.clip2]:1}
   hero.crouch=Math.min(.12,hop.height*.35);
+  if(climb.active&&!ride){
+   const p=climb.plan,a=climb.pose,h=p.top-rise(me.x,me.y)-low-foot+.06;
+   hero.f=Math.atan2(p.ny,p.nx);hero.clip='idle';hero.mix=0;hero.lean=a.lean;hero.crouch=a.crouch;
+   for(const [side,k] of [['R',-1],['L',1]])hero[side]={w:a.grip,p:new THREE.Vector3(p.hx-p.ny*k*.20,h,-(p.hy+p.nx*k*.20))};
+   hero.LF={w:Math.min(1,a.knee/.12),p:new THREE.Vector3(me.x+p.nx*.13-p.ny*.13,.05+a.knee,-(me.y+p.ny*.13+p.nx*.13))};
+  }
   const cp=Math.cos(me.pitch);BACK.set(Math.sin(me.yaw)*cp,-Math.sin(me.pitch),Math.cos(me.yaw)*cp);SIDE.set(Math.cos(me.yaw),0,-Math.sin(me.yaw));EYE.set(me.x,ride?1.8:1.62+foot,-me.y);let d=0;const L=ride?4.2:room?2.3:3.1,g0=rise(me.x,me.y),flat=room||low<-.3;
   // is the camera q metres behind the eye in a wall, a building or the ground? The ground there can be higher than under you
   const bad=q=>{const w=Math.min(.42,q*.16)+(room?0:.2),e=room?q:q+.25,x=EYE.x+BACK.x*e+SIDE.x*w,z=EYE.z+BACK.z*e+SIDE.z*w,h=EYE.y+BACK.y*q-(flat?0:rise(x,-z)-g0);return h<.35||(room?Math.abs(x-room.c[0])>room.w/2-.2||Math.abs(-z-room.c[1])>room.d/2-.2||h>room.h-.15:within(x,-z,h)||within(EYE.x+BACK.x*q+SIDE.x*(w-.2),-EYE.z-BACK.z*q-SIDE.z*(w-.2),h))};
@@ -241,15 +264,29 @@ const sfx=campusSound({traffic}),{beep,ring}=sfx,noise=dt=>sfx.update(dt);$('snd
 // The shadow picture follows you in steps of whole dots of that picture. Any other step makes every shadow edge flicker when you walk or turn.
 const aX=new THREE.Vector3(),aY=new THREE.Vector3(),aP=new THREE.Vector3(),aim=(x,z)=>{const c=sun.shadow.camera,u=(c.right-c.left)/sun.shadow.mapSize.x*8;aX.set(0,1,0).cross(dir).normalize();aY.crossVectors(dir,aX);aP.set(x,land(x,-z),z);const a=Math.round(aP.dot(aX)/u)*u,b=Math.round(aP.dot(aY)/u)*u,d=aP.dot(dir);aP.set(0,0,0).addScaledVector(aX,a).addScaledVector(aY,b).addScaledVector(dir,d);sun.target.position.copy(aP);sun.position.copy(aP).addScaledVector(dir,200)};
 // Add the terrain under the eye. Smooth walking steps only: the jump already follows a smooth arc in world metres.
-let lift=0,liftX=0,liftY=0,liftR=0,soft=0;const barsAt=bars.position.clone(),barsV=new THREE.Vector3(),barsQ=new THREE.Quaternion(),stand=dt=>{const x=cam.position.x,y=-cam.position.z,own=playing&&!tour&&!match,px=own?me.x:x,py=own?me.y:y,r=!playing||tour||me.mode==='fly'&&!match||low<-.3?land(px,py):rise(px,py),way=Math.hypot(px-liftX,py-liftY);/* on a slope the eye follows at once. Only a step, steeper than 1 to 1, is made soft */if(way>4||hop.active||hop.landed||onSeat)soft=0;else if(Math.abs(r-liftR)>way*1.1+.02)soft+=liftR-r;soft*=Math.exp(-dt*12);lift=r+soft;liftX=px;liftY=py;liftR=r;cam.position.y+=lift;
+let lift=0,liftX=0,liftY=0,liftR=0,soft=0;const barsAt=bars.position.clone(),barsV=new THREE.Vector3(),barsQ=new THREE.Quaternion(),stand=dt=>{const x=cam.position.x,y=-cam.position.z,own=playing&&!tour&&!match,px=own?me.x:x,py=own?me.y:y,r=!playing||tour||me.mode==='fly'&&!match||low<-.3?land(px,py):rise(px,py),way=Math.hypot(px-liftX,py-liftY);/* on a slope the eye follows at once. Only a step, steeper than 1 to 1, is made soft */if(way>4||hop.active||climb.active||hop.landed||onSeat)soft=0;else if(Math.abs(r-liftR)>way*1.1+.02)soft+=liftR-r;soft*=Math.exp(-dt*12);lift=r+soft;liftX=px;liftY=py;liftR=r;cam.position.y+=lift;
  // the handlebar hangs on the camera, so the ground must not lift it a second time
  if(bars.visible){cam.updateMatrixWorld();barsV.set(0,-rise(x,y),0).applyQuaternion(barsQ.copy(cam.quaternion).invert());bars.position.copy(barsAt).add(barsV)}};
 let vx=0,vy=0,vz=0,turnV=0,steer=0,step2=0;// speeds that go softly up and down
 function tick(){const now=performance.now();if(!done&&drew)cost=Math.max(cost,now-drew);/* a slow graphics card shows its real cost only in the time to the next picture */drew=0;const dt=Math.min(.05,clock.getDelta());tt+=dt;wind.value=tt;U.t.value=tt;U.wet.value+=(wetTo-U.wet.value)*Math.min(1,dt*1.5);noise(dt);input.frame(dt);
  if(playing&&tour){tour.t+=dt;const k=TW[tour.i],a=1-Math.exp(-dt*1.15);cam.position.lerp(k.p,a);{const far=Math.hypot(k.p.x-cam.position.x,k.p.z-cam.position.z);if(far>16)cam.position.y+=(Math.max(k.p.y,46)-cam.position.y)*Math.min(1,dt*3.5)}tl.lerp(k.l,a*1.4);cam.lookAt(tl);me.x=cam.position.x;me.y=-cam.position.z;if((mt+=dt)>.2){$('pl').textContent=k.n;$('st').textContent=`Tour stop ${tour.i+1} of ${TW.length}`;const d=new THREE.Vector3();cam.getWorldDirection(d);me.yaw=Math.atan2(-d.x,-d.z);drawMap();mt=0}if(tour.t>7.5){if(tour.i<TW.length-1){tour.i++;tour.t=0;$('cap').textContent=TW[tour.i].txt}else stopTour()}}
  else if(match){vx=vy=vz=turnV=steer=0;match.update(dt,tt)}
- else if(playing){const{f,s,t,up:rising,fast}=input.read(),x0=me.x,y0=me.y,fromSeat=seat();
+ else if(playing){const{f,s,t,up:rising,fast}=input.read(),x0=me.x,y0=me.y,fromSeat=seat();let climbFrame=null;
   if(me.mode==='ride'){let go;[me.v,go]=glide(me.v,f*(fast?15:10),f?(f*me.v<-.1?2.4:1):1.6,dt);[steer]=glide(steer,Math.max(-1,Math.min(1,t-s)),12,dt);vx=vy=0;me.yaw+=steer*dt*1.5*Math.min(1,Math.max(f?.5:0,Math.abs(me.v)/3))*Math.sign(Math.abs(me.v)<.3&&f||me.v||1);/* with the gas on you can always turn, also when the wheel touches something */const was=me.v;BP.brake(dt);if(me.v!==was)go=me.v*dt;const n=Math.ceil(Math.abs(go)/.3)||1;for(let i=0;i<n;i++){if(move(-Math.sin(me.yaw)*go/n,Math.cos(me.yaw)*go/n))me.v*=Math.exp(-4.35*dt/n);if(!me.v)break}}
+  else if(climb.active){
+   const prev=climb.pose;vx=vy=vz=turnV=0;me.v=0;
+   if(Math.hypot(me.x-prev.x,me.y-prev.y)>.08){climb.reset();climbHeight=0}
+   else{
+    const a=climb.advance(dt),dx=a.x-me.x,dy=a.y-me.y,n=Math.ceil(Math.hypot(dx,dy)/.06)||1;
+    let blocked=false;
+    for(let i=0;i<n;i++){
+     const x=me.x+dx/n,y=me.y+dy/n;
+     if(within(x,y,1.7+Math.max(0,a.feet-rise(x,y)))||move(dx/n,dy/n,a.feet)||Math.hypot(me.x-x,me.y-y)>1e-5){blocked=true;break}
+    }
+    if(blocked){climb.reset();hop.fall(prev.feet)}
+    else{climbFrame=a;if(a.done){climb.reset();beep(135,0,.055,.025,'sine',100)}}
+   }
+  }
   else{const air=me.mode==='fly',sp=air?(fast?60:24):(fast&&running()?7.5:3.6)*pace(),q=air?Math.cos(me.pitch):1,k=air?4.5:f||s?13:17;let dx,dy,dz,dr;[turnV,dr]=glide(turnV,t*1.9,16,dt);me.yaw+=dr;if(!me.v)vx=vy=0;/* talk, doors and lifts stop you with me.v=0 */
    [vx,dx]=glide(vx,(-Math.sin(me.yaw)*f*q+Math.cos(me.yaw)*s)*sp,k,dt);[vy,dy]=glide(vy,(Math.cos(me.yaw)*f*q+Math.sin(me.yaw)*s)*sp,k,dt);if(!f&&!s&&Math.hypot(vx,vy)<.03)vx=vy=0;
    // Add the standing hop before subdivision so even Moon jump goes through move(), hit() and within().
@@ -265,11 +302,12 @@ function tick(){const now=performance.now();if(!done&&drew)cost=Math.max(cost,no
   low=room||me.mode==='fly'?0:ctx.low?.(me.x,me.y)||0;
   const walking=me.mode==='walk',top=seat(),base=walking?platform(top):0;
   onSeat=top!=null;
-  if(!hop.active&&fromSeat!=null&&!onSeat&&fromSeat>walkFloor(low,base))hop.fall(fromSeat);
+  if(!climbFrame&&!climb.active&&!hop.active&&fromSeat!=null&&!onSeat&&fromSeat>walkFloor(low,base))hop.fall(fromSeat);
   if(hop.active)hop.update(dt,walkFloor(low,base),headroom(low,base));else hop.update(dt);
-  foot=base+hop.height;
-  step2+=Math.min(me.v,real)*2.1*dt;const bob=walking&&!hop.active&&!reduced()?Math.sin(step2)*.035*Math.min(1,real/2):0;
-  cam.position.set(me.x,(me.mode==='ride'?1.55:me.h)+bob+foot,-me.y);cam.rotation.set(me.pitch,me.yaw,me.mode==='ride'&&!reduced()?steer*.03:0,'YXZ');avatar(dt);cam.position.y+=low-(reduced()?0:hop.dip);heroS.g.position.y=low+foot;if(bike.visible){bike.position.y+=low;bike.rotation.order='YZX';bike.rotation.z=ctx.tilt?.(me.x,me.y,me.yaw+Math.PI/2)||0}
+  climbHeight=climbFrame?Math.max(0,climbFrame.feet-walkFloor(low,base)):0;
+  foot=base+hop.height+climbHeight;
+  step2+=Math.min(me.v,real)*2.1*dt;const bob=walking&&!hop.active&&!climb.active&&!reduced()?Math.sin(step2)*.035*Math.min(1,real/2):0;
+  cam.position.set(me.x,(me.mode==='ride'?1.55:me.h)+bob+foot,-me.y);cam.rotation.set(me.pitch,me.yaw,me.mode==='ride'&&!reduced()?steer*.03:0,'YXZ');avatar(dt);cam.position.y+=low-(reduced()?0:hop.dip+(climb.pose?.crouch||0)*.45);heroS.g.position.y=low+foot;if(bike.visible){bike.position.y+=low;bike.rotation.order='YZX';bike.rotation.z=ctx.tilt?.(me.x,me.y,me.yaw+Math.PI/2)||0}
   if((mt+=dt)>.15){let bd=1e9,bb;for(const b of LIST){const d=inside(me.x,me.y,b.p)?0:dist(me.x,me.y,[...b.p,b.p[0]]);if(d<bd){bd=d;bb=b}}const n=goal.filter(b=>stamps[b.id]).length,d0=door,sp=me.mode==='fly'?null:spots.filter(p=>p.mod.room?room?.id===p.mod.room:!room).map(p=>[Math.hypot(p.x-me.x,p.y-me.y),p]).filter(q=>q[0]<q[1].r).sort((a,b)=>a[0]-b[0])[0];door=sp?sp[1]:room?(WAYS.some(q=>q.id===room.id&&Math.hypot(me.x-q.start[0],me.y-q.start[1])<2.2)?'out':null):me.mode==='fly'?null:WAYS.find(q=>open(q)&&!q.under===!(low<-.3)&&Math.hypot(q.out[0]-me.x,q.out[1]-me.y)<(q.r||5.5))||null;if(door!==d0){const D=$('door');D.hidden=!door;D.textContent='';if(door)for(const q of door.label?[door]:door==='out'?['out']:WAYS.filter(q=>open(q)&&q.at.join()===door.at.join())){const B=document.createElement('button');B.className='go';B.textContent=q.label?q.label+' (E)':q==='out'?room.exit||'Go outside (E)':(q===door?'Enter: ':'')+(q.pick||q.name)+(q===door?' (E)':'');B.onclick=()=>{door=q;use()};D.append(B)}}const gt=GATES.find(g=>Math.hypot(g[1]-me.x,g[2]-me.y)<18),lake=bd>3&&low>=-.3&&(TV.far(me.x,me.y)<12||[TV.GATE,TV.SIDE].some(p=>Math.hypot(p[0]-me.x,p[1]-me.y)<22));$('pl').textContent=TV.name(me.x,me.y)||(me.mode!=='fly'&&inside(me.x,me.y,LIST.find(b=>b.base).p)?'Canteen, under the Architecture college':low<-.3?'Underground parking':gt?gt[0]:lake?'Ganesh Talav':bd<30?bb.name:inside(me.x,me.y,FIELD)?'Green ground':inside(me.x,me.y,BOUND)?'PCCOE campus':'Outside campus');$('st').textContent=race?`${Math.ceil(race)} seconds to the bell`:`${bd<30&&!gt&&!lake&&!bb.sure?'Look is a guess. ':''}${n+(ctx.got||0)} of ${goal.length+(ctx.more||0)} stamps`;
    if(bd<9&&bb.id!=='util'&&!stamps[bb.id]&&me.mode!=='fly'){stamps[bb.id]=1;try{localStorage.pccoeStamps=JSON.stringify(stamps)}catch{}say(n+1===goal.length?'All building stamps collected!':'Stamp collected: '+bb.name)}
    if(room){$('pl').textContent=room.name;$('st').textContent='Inside. Walk back to the door to leave.'}
@@ -289,7 +327,7 @@ function tick(){const now=performance.now();if(!done&&drew)cost=Math.max(cost,no
 let onFrame=null,cost=0,drawn=0,drew=0;
 // how often a picture is drawn: see frames.js
 const frames=makeFrames({cam,state:()=>({playing,match})}),paced=now=>{if(frames.due(now)){tick();frames.after(now)}};
-const api={busy:true,jump,get jumpHeight(){return hop.height},ready,fleet,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,input,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},get comp(){return comp},dots,post,set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},set blur(v){look.blur=v&&!reduced()},frames,stop:()=>{speed.stop();frames.free()},get speed(){return speed}};
+const api={busy:true,jump,get jumpHeight(){return hop.height+climbHeight},get climbing(){return climb.active},ready,fleet,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,input,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},get comp(){return comp},dots,post,set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},set blur(v){look.blur=v&&!reduced()},frames,stop:()=>{speed.stop();frames.free()},get speed(){return speed}};
 Object.assign(api,{mine,bars});// your own scooter and its handlebar: fun/coins.js paints them gold
 const groundLast=()=>{const G=new Set([M.asphalt,M.paver,M.grass,M.soil]);scene.traverse(o=>{if(o.isMesh&&G.has(o.material))o.renderOrder=3})};groundLast();
 speed=perf(api);if(speed.soft){const s=$('slow'),msg='Your browser is not using the graphics card, so the game will be slow. In Chrome: Settings, System, turn on graphics acceleration, then restart Chrome.';if(s){s.textContent=msg;s.hidden=false}else{const p=document.createElement('p');p.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff4dc;color:#16202e;font-size:14px';p.textContent=msg;$('play').after(p)}}
