@@ -46,8 +46,9 @@ G.details.buildRooms(scene, M, solids);
 const { ROOMS } = G.details;
 const s3 = side('sbp', 3);
 solids.push([s3.P(0, 0.3, 0.9), s3.P(0, 7.6, 0.9)], [[5.6, -131.6], [6, -131.6]], [[35.5, 27.7], [38.5, 31.3]], [[41, 17.5], [42, 17.5]], [RED[7], RED[6]]);
+const { Fleet, parkedWalls } = await load('vehicles.js');
 for (const [x, y, u] of [[66, 143, [0.97, 0.24]], [26, 60, [0.6, 0.8]]])
-  solids.push([[x - u[0] * 4.4, y - u[1] * 4.4], [x + u[0] * 4.4, y + u[1] * 4.4]]);
+  solids.push(...parkedWalls({ kind: 'bus', x, y, a: atan2(u[1], u[0]) }));
 solids.push(...INSIDE);
 const railway = await load('railway.js');
 const blocks = [
@@ -68,7 +69,6 @@ const me = { x: 26, y: -205, h: 1.7, yaw: 0, pitch: 0, v: 0, mode: 'walk' };
 const TL = { load: () => new THREE.Texture(), loadAsync: async () => new THREE.Texture() };
 const left = [];
 const PP = await load('athlete.js').then((a) => a.loadAthletes(TL)).catch((e) => (left.push('people: ' + e.message), []));
-const { Fleet } = await load('vehicles.js');
 const ctx = {
   roofs: [], near2: [], THREE, scene, M, cam: new THREE.PerspectiveCamera(), cv: element(), me, key: {}, stick: {}, std, ui: element(),
   say() {}, beep() {}, PP, TL, wood: { wind: { value: 0 } }, solids, blocks, lv: LV, LIST, ROOMS, FIELD, RED, ROAD, BOUND, CAN, side, rnd, inside, ccw, Batch, C,

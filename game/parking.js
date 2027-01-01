@@ -3,6 +3,7 @@
 // Local axes: s = metres along the lane wall from its west corner, d = metres into the building, h = height.
 import * as THREE from 'three';
 import {Batch,C,ccw} from './build.js';
+import {parkedWalls} from './vehicles.js';
 import {LIST} from './campus.js';
 import {rise} from './land.js';
 import {side,ROOMS,UNIFORM} from './details.js';
@@ -46,13 +47,13 @@ const{scene,solids,M}=ctx,n0=solids.length,upOnly=new Set;let sd=5;const rnd=()=
 // ---------- who stands where
 const PIL=[];for(let i=1;i<NB;i++)for(const d of K.pil)if(O||!(i*PS>R0-.4&&i*PS<R1+.4&&d<RL))PIL.push([i*PS,d]);
 const walls=(q,shut=true)=>{for(let i=0;i<q.length-(shut?0:1);i++)solids.push([P(...q[i]),P(...q[(i+1)%q.length])])},rect=(a,b,c,d)=>walls([[a,c],[b,c],[b,d],[a,d]]);
-const TWO=[],CAR=[],EMPTY=[],cross=R1+3.3,X0={P,W,D,PS,R0,R1,RC,RL,S0,S1,SC,SL,IN,FL,TH,rnd,pick,PIL,TWO,CAR,EMPTY,rect,cross},row=(d,a,from,to)=>{let run=null;const end=()=>{if(run)rect(run[0]-.3,run[1]+.3,d-.85,d+.85);run=null};
-  for(let s=from+.39;s<to;s+=.78){if(PIL.some(p=>Math.abs(p[0]-s)<.62&&Math.abs(p[1]-d)<1.2)||s>S0-1&&s<S1+1&&d<SL+1.2||s>R0-1&&s<R1+1&&d<RL+3){if(run&&s-run[1]>1.3)end();continue}if(rnd()<.1){EMPTY.push([s,d,a]);if(run&&s-run[1]>.9)end();continue}if(run&&s-run[1]>1.7)end();run?run[1]=s:run=[s,s];TWO.push([s,d,a,rnd()<.8?'scooter':'motorbike'])}end()};
+const TWO=[],CAR=[],EMPTY=[],cross=R1+3.3,X0={P,W,D,PS,R0,R1,RC,RL,S0,S1,SC,SL,IN,FL,TH,rnd,pick,PIL,TWO,CAR,EMPTY,cross},row=(d,a,from,to)=>{
+  for(let s=from+.39;s<to;s+=.78){if(PIL.some(p=>Math.abs(p[0]-s)<.62&&Math.abs(p[1]-d)<1.2)||s>S0-1&&s<S1+1&&d<SL+1.2||s>R0-1&&s<R1+1&&d<RL+3)continue;if(rnd()<.1){EMPTY.push([s,d,a]);continue}TWO.push([s,d,a,rnd()<.8?'scooter':'motorbike'])}};
 const Z=K.plan?.(X0);if(!Z){row(1.35,-PI/2,R1+.9,W-.5);row(5.95,PI/2,cross,W-.6);row(8.05,-PI/2,cross,W-.6);row(12.95,PI/2,cross,W-.6);
 }
 // row E keeps one bay free for the student who rides in
 const BAY=Z?.BAY||[cross+7.41,15.05];if(!Z){row(15.05,-PI/2,cross,BAY[0]-.8);row(15.05,-PI/2,BAY[0]+.8,W-.6);row(19.45,PI/2,5,W-.5);
-if(S0>4.8){for(let d=1.1;d<7.6;d+=.92)TWO.push([1.4,d,PI,d>4&&d<5?'bicycle':'motorbike']);rect(.4,2.3,.6,7.8);for(let k=0;k<4;k++){const d=9.4+k*2.75;CAR.push([2.8,d,k%2?PI:0,['hatch','sedan','suv','hatch'][k]]);rect(.75,4.85,d-.85,d+.85)}}}
+if(S0>4.8){for(let d=1.1;d<7.6;d+=.92)TWO.push([1.4,d,PI,d>4&&d<5?'bicycle':'motorbike']);for(let k=0;k<4;k++){const d=9.4+k*2.75;CAR.push([2.8,d,k%2?PI:0,['hatch','sedan','suv','hatch'][k]])}}}
 // ---------- walls for the walker (they take the place of the plain building outline)
 if(O)for(const[s,d]of[...PIL,...POSTS])rect(s-.12,s+.12,d-.12,d+.12);else{const o=-.25,i=IN,ring=[];if(K.block){/* the real outline of the building, 25 cm further out */const q=ccw(LIST.find(b=>b.id===K.id).p).map(p=>L2(...p)),n=q.length,k=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[1]-a[1])/l,-(b[0]-a[0])/l]};q.forEach((p,j)=>{const e=k(q[(j+n-1)%n],p),f=k(p,q[(j+1)%n]),m=1+e[0]*f[0]+e[1]*f[1];ring.push([p[0]+(e[0]+f[0])/m*.25,p[1]+(e[1]+f[1])/m*.25])});const z=ring.reduce((m,p,j)=>Math.hypot(p[0]+.25,p[1]+.25)<Math.hypot(ring[m][0]+.25,ring[m][1]+.25)?j:m,0),a=ring[z],t=[...ring.slice(z+1),...ring.slice(0,z)];walls([...t,a],false);walls([[W-.05,t[0][1]],t[0]],false);rect(BL[0],BL[1],BL[2],BL[3])}else walls([[W-o,o],[W-o,D-o],[o,D-o],[o,o]],false);for(const[a,b]of[[o,Math.min(S0,R0)],...(XT?[[R1,XT.pa],[XT.pb,S0]]:[[Math.min(S1,R1),Math.max(S0,R0)]]),[Math.max(S1,R1),W-o]])walls([[a,o],[b,o]],false);
  if(XT){walls([[XT.pa,o],[XT.pb,o]],false);upOnly.add(solids.at(-1))}// stops you from the lane, not from below
@@ -60,7 +61,7 @@ if(O)for(const[s,d]of[...PIL,...POSTS])rect(s-.12,s+.12,d-.12,d+.12);else{const 
  walls([[i,i],[i,D-i],[W-i,D-i],[W-i,i]],false);for(const[a,b]of[[i,Math.min(S0,R0)],...(XT?[[R1,XT.pa],[XT.pb,S0]]:[[Math.min(S1,R1),Math.max(S0,R0)]]),[Math.max(S1,R1),W-i]])walls([[a,i],[b,i]],false);
  for(const s of[R0,R1])walls([[s,o],[s,RL]],false);for(const s of[R0-.2,R1+.2])walls([[s,i],[s,RL]],false);for(const s of[S0,S1])walls([[s,o],[s,SL]],false);for(const[s,d]of PIL)rect(s-.12,s+.12,d-.12,d+.12)}
 const PIL2=XT?XT.pil.map(s=>[s,XT.pilD]):[];if(XT){const k=solids.length;walls([[XT.pa,IN],[XT.pa,XT.dj],[XT.e0,XT.dj],[XT.e0,XT.d0],[XT.e1,XT.d0],[XT.e1,XT.dj],[XT.pb,XT.dj],[XT.pb,IN]],false);for(const[s,d]of PIL2)rect(s-.12,s+.12,d-.12,d+.12);
- for(const[d,a,from,to]of XT.rows){let run=null;const end=()=>{if(run)rect(run[0]-.3,run[1]+.3,d-.85,d+.85);run=null};for(let s=from+.3;s<=to-.3;s+=.8){if(rnd()<.15){end();continue}run?run[1]=s:run=[s,s];const t=rnd();TWO.push([s,d,a,t<.7?'scooter':t<.96?'motorbike':'bicycle'])}end()}
+ for(const[d,a,from,to]of XT.rows)for(let s=from+.3;s<=to-.3;s+=.8){if(rnd()<.15)continue;const t=rnd();TWO.push([s,d,a,t<.7?'scooter':t<.96?'motorbike':'bicycle'])}
  for(let i=k;i<solids.length;i++)solids[i].lv=1}// lv 1: only in your way below ground
 const block=ctx.blocks?.find(b=>b.p===LIST.find(q=>q.id===K.id).p);const LV=ctx.lv||{},me=ctx.me;let below=false,was=[me.x,me.y];
 if(block)block.under=(x,y,h)=>{const[s,d]=L2(x,y);return h<2.4&&(insideP(s,d)||!!LV.under&&inE(s,d))};
@@ -185,7 +186,10 @@ const inner=new THREE.Group();inner.name='parking';scene.add(inner);const mk=(l,
 const fan=O?null:(()=>{const g=new Batch();for(let k=0;k<6;k++){const a=k/6*2*PI,u=[Math.cos(a),Math.sin(a)],v=[-u[1],u[0]],q=(r,w,z)=>[u[0]*r+v[0]*w,u[1]*r+v[1]*w,z];for(const e of[1,-1])g.quad(q(.08,-.05,0),q(.5,-.12,.05),q(.5,.14,-.05),q(.08,.05,0),[0,0,e],'#7f878b')}g.cyl(0,0,-.05,.1,.1,'#33383b',12);const m=g.mesh(new THREE.MeshBasicMaterial({vertexColors:true,color:'#8a8d8c'}),false),h=new THREE.Group(),p=P(W-IN-.17,10.5);h.position.set(p[0],-.3,-p[1]);h.rotation.set(0,TH,PI/2);h.add(m);inner.add(h);return m})();
 // ---------- vehicles: the better models of vehicles.js when they are there, else the plain ones
 const wheels=new THREE.Group();// the scooter of the rider who comes from far outside is not part of the room
-const fleet=(list=>{const mapped=list.map(([s,d,a,k])=>[...P(s,d),a+TH,k]);if(ctx.Fleet){const f=new ctx.Fleet(scene,()=>Math.min(2,ctx.quality()+1));inner.add(f.g);for(const[x,y,a,k]of mapped){const two=/scooter|motor|bicycle/.test(k);f.add({kind:k,x:x+(rnd()-.5)*.08,y:y+(rnd()-.5)*.1,a:a+(rnd()-.5)*(two?.12:.03),h:FL,lean:two?-.12-rnd()*.04:0})}const own=K.near?new ctx.Fleet(wheels,()=>Math.min(2,ctx.quality()+1)):f,r=own.add({kind:'scooter',x:0,y:0,a:0,h:FL,color:'#2563EB',show:false});return{update:(c,h=false)=>{lens(c);f.update(c,h)},ride:c=>{if(own!==f){lens(c);own.update(c,false)}},place(x,y,h,a,t,v,on){r.show=on;r.x=x;r.y=y;r.h=h;r.a=a;r.lean=0;r.roll+=v/.225;f.place(r);r.m.multiply(tm.makeRotationZ(t))}}}
+// Only the extension lies under a second walkable surface. Leave the lane above it clear.
+const park=p=>{const walls=parkedWalls(p);if(inE(...L2(p.x,p.y)))for(const w of walls)w.lv=1;solids.push(...walls)};
+const fleet=(list=>{const mapped=list.map(([s,d,a,k])=>[...P(s,d),a+TH,k]);if(ctx.Fleet){const f=new ctx.Fleet(scene,()=>Math.min(2,ctx.quality()+1));inner.add(f.g);for(const[x,y,a,k]of mapped){const two=/scooter|motor|bicycle/.test(k);park(f.add({kind:k,x:x+(rnd()-.5)*.08,y:y+(rnd()-.5)*.1,a:a+(rnd()-.5)*(two?.12:.03),h:FL,lean:two?-.12-rnd()*.04:0}))}const own=K.near?new ctx.Fleet(wheels,()=>Math.min(2,ctx.quality()+1)):f,r=own.add({kind:'scooter',x:0,y:0,a:0,h:FL,color:'#2563EB',show:false});return{update:(c,h=false)=>{lens(c);f.update(c,h)},ride:c=>{if(own!==f){lens(c);own.update(c,false)}},place(x,y,h,a,t,v,on){r.show=on;r.x=x;r.y=y;r.h=h;r.a=a;r.lean=0;r.roll+=v/.225;f.place(r);r.m.multiply(tm.makeRotationZ(t))}}}
+  for(const[x,y,a,kind]of mapped)park({x,y,a,kind});
   const mat=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.38,metalness:.1,clearcoat:1,clearcoatRoughness:.06}),dm=new THREE.Object3D(),col=['#f2f2f0','#a3231f','#1d2b45','#33363a','#c9ccce','#2563EB'],mk=(g,l)=>{const m=new THREE.InstancedMesh(g,mat,l.length);l.forEach(([x,y,a,k],i)=>{dm.position.set(x,FL,-y);dm.rotation.set(/hatch|sedan|suv/.test(k)?0:-.12,a,0,'YXZ');dm.updateMatrix();m.setMatrixAt(i,dm.matrix);m.setColorAt(i,new THREE.Color(pick(col)))});m.computeBoundingSphere();inner.add(m);return m},isC=q=>/hatch|sedan|suv/.test(q[3]);if(ctx.scootG){mk(ctx.scootG,mapped.filter(q=>!isC(q)));mk(ctx.carG,mapped.filter(isC))}const r=ctx.scootG?mk(ctx.scootG,[[0,0,0,'']]):null;if(r)r.frustumCulled=false;return{update(){},ride(){},place(x,y,h,a,t,v,on){if(!r)return;r.visible=on;dm.position.set(x,h,-y);dm.rotation.set(0,a,0);dm.updateMatrix();dm.matrix.multiply(tm.makeRotationZ(t));r.setMatrixAt(0,dm.matrix);r.instanceMatrix.needsUpdate=true}}});
 const tm=new THREE.Matrix4(),cars=fleet([...TWO,...CAR]);
 // ---------- people
@@ -194,7 +198,7 @@ const near=EMPTY.filter(e=>e[1]>15&&e[0]>cross).concat(EMPTY),U=k=>UNIFORM[k%4],
 const HELM=[[cross-(Z?.15:.55),Z?13.4:13.2,0],[cross-(Z?.15:.5),Z?6.05:5.4,.3]],TK=Z?.talk||[W-5,17.6];// two students beside the ends of the rows
 const ppl=[{k:4,...m2(...GUARD),f:TH,h:FL+.0,clip:'sit',shirt:'#9db4cf',shorts:'#20283c',tone:.7,pitch:.1},{k:3,...m2(...HELM[0]),f:TH+PI*.62,h:FL,clip:'idle',...U(0)},{k:6,...m2(...HELM[1]),f:TH-PI*.55,h:FL,clip:'idle',...U(1)},{k:3,...m2(...TK),f:TH+.2,h:FL,clip:'talk',...U(1)},{k:6,...m2(TK[0]+.9,TK[1]+.2),f:TH+PI+.2,h:FL,clip:'idle',...U(0)},{k:4,...m2(SC,0),h:0,clip:'idle',clip2:'walk',...U(2)},{k:6,...m2(SC,0),h:0,clip:'idle',clip2:'walk',...U(1)},{k:3,...m2(SC,0),h:0,clip:'idle',clip2:'walk',...U(3)},{k:3,...m2(RC,0),h:0,clip:'sit',rate:.4,...U(0)}];
 const sq=new Squad(ctx.PP,ppl,{shadow:false}),[guard,h1,h2,t1,t2,w1,w2,w3,rider]=sq.a;live.add(sq.g);
-let gateStep=()=>0;const dyn=()=>{const q=[[1e4,1e4],[1e4,1e4]];solids.push(q);return q},still=a=>solids.push([[a.x-.05,a.y],[a.x+.05,a.y]]);[h1,h2,t1,t2].forEach(still);
+let gateStep=()=>0;const dyn=()=>{const q=[[1e4,1e4],[1e4,1e4]];q.moving=true;solids.push(q);return q},still=a=>solids.push([[a.x-.05,a.y],[a.x+.05,a.y]]);[h1,h2,t1,t2].forEach(still);
 // helmets: two in use, a few left on the seats
 const SEAT=Z?TWO.filter(t=>t[3]!=='bicycle'):TWO;
 const HG=(()=>{const g=new THREE.SphereGeometry(.15,18,12,0,2*PI,0,PI*.66).toNonIndexed(),n=g.attributes.position.count,c=new Float32Array(n*3);for(let i=0;i<n;i++){const p=g.attributes.position,y=(p.getY(i-i%3)+p.getY(i-i%3+1)+p.getY(i-i%3+2))/3,x=(p.getX(i-i%3)+p.getX(i-i%3+1)+p.getX(i-i%3+2))/3,v=x>.085&&y>-.05&&y<.075;c.set(v?[.02,.025,.03]:[1,1,1],i*3)}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g})(),hm=new THREE.InstancedMesh(HG,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.25,side:THREE.DoubleSide}),14),hq=new THREE.Object3D();
@@ -302,18 +306,18 @@ let CONCRETE=null;// the concrete picture is shared
 
 // ==== layout of the parking below the Computer Science building
 // rows run along the lane wall, two and two back to back with the pillars between them; cars stand along the back wall
-function csPlan({P,W,D,PS,R0,R1,RC,RL,SC,SL,IN,FL,rnd,pick,PIL,TWO,CAR,EMPTY,rect,cross}){
+function csPlan({P,W,D,PS,R0,R1,RC,RL,SC,SL,IN,FL,rnd,pick,PIL,TWO,CAR,EMPTY,cross}){
   const PI=Math.PI,G=.61,BAY=[cross+7.41,15.85],SPOT=[],L1=18.25,L2=11,L3=25.6;
   // long = true: row along the lane wall at depth c. false: row into the building at place c
-  const row=(long,c,a,from,to)=>{let run=null;const end=()=>{if(run)long?rect(run[0]-.3,run[1]+.3,c-.85,c+.85):rect(c-.85,c+.85,run[0]-.3,run[1]+.3);run=null};SPOT.push([long,c,a,from,to]);
-    for(let t=from;t<to;t+=G){const s=long?t:c,d=long?c:t;if(PIL.some(p=>Math.abs(p[long?0:1]-t)<.6&&Math.abs(p[long?1:0]-c)<1.15)||long&&c===BAY[1]&&Math.abs(t-BAY[0])<.8){end();continue}
-      if(rnd()<.3){EMPTY.push([s,d,a]);if(run&&t-run[1]>.9)end();continue}if(run&&t-run[1]>1.6)end();run?run[1]=t:run=[t,t];const k=rnd();TWO.push([s,d,a,k<.7?'scooter':k<.965?'motorbike':'bicycle'])}end()};
+  const row=(long,c,a,from,to)=>{SPOT.push([long,c,a,from,to]);
+    for(let t=from;t<to;t+=G){const s=long?t:c,d=long?c:t;if(PIL.some(p=>Math.abs(p[long?0:1]-t)<.6&&Math.abs(p[long?1:0]-c)<1.15)||long&&c===BAY[1]&&Math.abs(t-BAY[0])<.8)continue;
+      if(rnd()<.3){EMPTY.push([s,d,a]);continue}const k=rnd();TWO.push([s,d,a,k<.7?'scooter':k<.965?'motorbike':'bicycle'])}};
   row(true,1.35,-PI/2,R1+.95,10.6);row(true,1.35,-PI/2,21.4,26.7);
   for(const[d,a,to]of[[6.05,PI/2,26.7],[8.55,-PI/2,28.2],[13.35,PI/2,28.2],[15.85,-PI/2,28.2],[20.65,PI/2,26.5],[23.15,-PI/2,26.5]])row(true,d,a,cross+.35,to);
   row(false,1.35,PI,16.6,26.6);row(false,R1-.85,0,20.2,26.6);
   // bicycles along the outer side of the ramp wall
-  if(R0-.2-IN<2.4){for(let d=5.2;d<14.4;d+=1.95)TWO.push([(IN+R0-.2)/2,d,PI/2,'bicycle']);rect(IN,R0-.2,.3,14.9)}
-  const KIND=['hatch','sedan','suv','hatch','hatch','suv','sedan','','hatch','sedan','hatch','suv'];for(let i=0;i<12;i++){if(!KIND[i])continue;const s=(i>>1)*PS+(i%2?3.95:1.4),d=29.85;CAR.push([s,d,i%3?PI/2:-PI/2,KIND[i]]);rect(s-.85,s+.85,d-2.05,d+2.05)}
+  if(R0-.2-IN<2.4){for(let d=5.2;d<14.4;d+=1.95)TWO.push([(IN+R0-.2)/2,d,PI/2,'bicycle'])}
+  const KIND=['hatch','sedan','suv','hatch','hatch','suv','sedan','','hatch','sedan','hatch','suv'];for(let i=0;i<12;i++){if(!KIND[i])continue;const s=(i>>1)*PS+(i%2?3.95:1.4),d=29.85;CAR.push([s,d,i%3?PI/2:-PI/2,KIND[i]])}
   const B0=BAY[0],white='240,240,236';
   return{BAY,talk:[30.6,10.2],
    walk:[[[[36.5,-2.6],[31.6,-2.5],[SC+.2,-1.1],[SC,.3],[SC,SL-.2],[SC,6.3],[29.2,8.8],[27.2,10.9],[18,10.8],[17.6,10.2]],1.2,0],[[[19,-2.2],[27.4,-2.3],[SC-.2,-1.1],[SC-.1,.3],[SC-.1,SL-.2],[29.4,7],[29.3,16.6],[28,18.1],[22.5,18.2]],1.1,34],[[[37,-3.6],[31.5,-3.2],[SC,-1.2],[SC+.1,.3],[SC+.1,SL-.2],[29.5,7],[29.2,18.5],[28.1,21.5],[27.9,24.6],[25.3,26.2]],1.3,20]],

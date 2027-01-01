@@ -2,7 +2,7 @@
 // Seen in videos (docs/FACTS.md); the side gate and all sizes are a guess.
 import {ground,weather} from './look.js';
 import {lens} from './speed.js';
-import {Fleet,parkRow} from './vehicles.js';
+import {Fleet,parkRow,parkedWalls} from './vehicles.js';
 const{sin,cos,PI,abs,max,min,floor,round,hypot,sqrt}=Math;
 // ---- shapes for far away. Points that share a small box become one point, tiny faces go away by themselves.
 const coarse=(THREE,g,s)=>{const P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,C=g.attributes.color,X=g.index,cell=new Map(),reps=new Map(),sum=[],num=[],pt=[],v=new Uint32Array(P.count),n=[],u=[],c=[],m=[];
@@ -202,10 +202,9 @@ export const things=c=>{
  const fleet=new Fleet(c.live);
  {const X=y=>dc(y)-3.82,ex=y=>119.5+(y-241)*5.5/21-1.35;let n=0;
   // gaps where the fence is open and beside the lamps
-  for(const[a,b]of[[222,225.1],[226.9,229.6],[243.6,249.3],[255.2,259.1],[260.9,264.6]])parkRow(c.live,{from:[X(a),a],to:[X(b),b],gap:.98,face:PI,h:.045,skip:.1,kinds:{scooter:6,motorbike:5},seed:31+n++});
-  parkRow(c.live,{from:[ex(246),246],to:[ex(259.6),259.6],gap:.98,face:.26,h:.045,skip:.14,kinds:{scooter:6,motorbike:5},seed:77});
-  for(const[a,b,X1]of[[221.6,230,X],[243.2,249.6,X],[254.8,265,X],[245.6,260,ex]])for(const o of[-.45,.45])wallSeg([[X1(a)+o,a],[X1(b)+o,b]]);
-  [[244.3,'#f0f0ee','hatch'],[249.5,'#b9bdc0','suv'],[252.1,'#7d1f1b','hatch'],[257.3,'#f0f0ee','sedan']].forEach(([y,color,kind],i)=>{const x=113.3+(y-243)*.02+(rnd()-.5)*.2;fleet.add({kind,x,y,h:.045,a:(i%2?PI:0)+(rnd()-.5)*.05,color});for(const o of[-.55,.55])wallSeg([[x-1.8,y+o],[x+1.8,y+o]])})}
+  for(const[a,b]of[[222,225.1],[226.9,229.6],[243.6,249.3],[255.2,259.1],[260.9,264.6]])ctx.solids.push(...parkRow(c.live,{from:[X(a),a],to:[X(b),b],gap:.98,face:PI,h:.045,skip:.1,kinds:{scooter:6,motorbike:5},seed:31+n++}).walls);
+  ctx.solids.push(...parkRow(c.live,{from:[ex(246),246],to:[ex(259.6),259.6],gap:.98,face:.26,h:.045,skip:.14,kinds:{scooter:6,motorbike:5},seed:77}).walls);
+  [[244.3,'#f0f0ee','hatch'],[249.5,'#b9bdc0','suv'],[252.1,'#7d1f1b','hatch'],[257.3,'#f0f0ee','sedan']].forEach(([y,color,kind],i)=>{const x=113.3+(y-243)*.02+(rnd()-.5)*.2;ctx.solids.push(...parkedWalls(fleet.add({kind,x,y,h:.045,a:(i%2?PI:0)+(rnd()-.5)*.05,color})))})}
 
  // ---- put together
  const M=(l,m,s=true)=>{const q=add(new THREE.Mesh(mergeGeometries(l),m));q.castShadow=s;q.receiveShadow=true;return q};

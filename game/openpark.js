@@ -38,7 +38,7 @@ export async function build(ctx){const{scene,solids,M,sign}=ctx,B=new Batch(),A=
   // two wheelers: three rows
   let seed=5;const put=(from,to,gap,face,kinds,skip,h=FL)=>{const r=parkRow(scene,{from,to,gap,face,kinds,skip,seed:seed+=7,h});solids.push(...r.walls)};
   for(const[d,f]of ROWS)for(const[s0,s1]of[[1.35,5.1],[6.75,10.6],[12.25,16.1],[17.75,21.5]])put(P(s0,d),P(s1,d),.76,Math.atan2(n[1]*-f,n[0]*-f),{scooter:7,motorbike:4},.1);
-  for(const c of CAR)ctx.fleet.cars([c]);for(const c of CAR){const v=[Math.cos(c[2]),Math.sin(c[2])],w=[-v[1],v[0]],k=[[1.9,.7],[-1.9,.7],[-1.9,-.7],[1.9,-.7]].map(([x,y])=>[c[0]+v[0]*x+w[0]*y,c[1]+v[1]*x+w[1]*y]);k.forEach((p,i)=>solids.push([p,k[(i+1)%4]]))}
+  ctx.fleet.cars(CAR,solids);
   // cycles only, along the wall
   const i0=BOUND.findIndex(p=>Math.abs(p[0]-43.3)<.1&&Math.abs(p[1]+211.8)<.1),c0=BOUND[i0],c1=BOUND.find(p=>Math.abs(p[0]+38.2)<.1&&Math.abs(p[1]+153.6)<.1),cl=Math.hypot(c1[0]-c0[0],c1[1]-c0[1]),cu=[(c1[0]-c0[0])/cl,(c1[1]-c0[1])/cl],cn=[cu[1],-cu[0]],K=(s,o)=>[c0[0]+cu[0]*s+cn[0]*o,c0[1]+cu[1]*s+cn[1]*o],R=new Batch();
   for(const[s0,s1]of CYCLES){put(K(s0,1.15),K(s1,1.15),.58,Math.atan2(-cn[1],-cn[0]),{bicycle:1},.08,.05);

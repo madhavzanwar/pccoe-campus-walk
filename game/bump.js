@@ -3,9 +3,9 @@
 // Two safe rules do the work: the player may never come closer than touching, and may always move away. So nobody gets stuck.
 const FRONT=.9,BACK=.62,HALF=.34,BODY=.24; // scooter: nose, tail and half width from the rider; half width of a person
 const {hypot,sin,cos,min,max,abs,atan2,sqrt,PI,random}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x,turn=(a,b,k)=>a+atan2(sin(b-a),cos(b-a))*min(1,k);
-// g: {me, folk (walkers), still (standing), folkG, at(path,d), squads, solids, within, cam, room(), busy()}
+// g: {me, folk (walkers), still (standing), folkG, at(path,d), squads, nearby, within, cam, room(), busy()}
 export function bump(g){
-  const{me,folk,still,folkG,at,squads,solids,within,cam}=g,stand=still.filter(s=>s.x<600),near=[];let gx=1e9,gy=0,yaw0=me.yaw,dirn=1,jam=0,held=false;/* jam = seconds the rider pushes on without moving. After 1.8 s the scooter creeps sideways round the person, so it can never be boxed in *//* 1 = the rider wants to go forward, -1 = back */
+  const{me,folk,still,folkG,at,squads,nearby,within,cam}=g,stand=still.filter(s=>s.x<600),near=[];let gx=1e9,gy=0,yaw0=me.yaw,dirn=1,jam=0,held=false;/* jam = seconds the rider pushes on without moving. After 1.8 s the scooter creeps sideways round the person, so it can never be boxed in *//* 1 = the rider wants to go forward, -1 = back */
   for(const s of stand){s.m0=s.m=s.f+PI/2;s.bx=s.x;s.by=s.y}for(const p of[...folk,...stand]){p.st=0;p.t=0;p.ox=p.oy=0;p.gone=0;p.late=.75+random()*.45}
   const riding=()=>me.mode==='ride',off=()=>me.mode==='fly'||g.busy();
   const shown=o=>{for(;o;o=o.parent){if(!o.visible)return false;if(o.isScene)return true}return false};
@@ -14,9 +14,7 @@ export function bump(g){
     for(const q of squads)if(shown(q.g))for(const a of q.a)if(a.visible!==false)take(a)};
   // free space between the player at x,y and person p. Below 0 = inside each other
   const gap=(x,y,p,yaw=me.yaw)=>{const dx=p.x-x,dy=p.y-y;if(!riding())return hypot(dx,dy)-(p.clip==='sit'?.42:.52);const ux=-sin(yaw),uy=cos(yaw),t=clamp(dx*ux+dy*uy,-BACK,FRONT);return hypot(dx-ux*t,dy-uy*t)-HALF-BODY};
-  // walls sorted into squares of 4 m, with .6 m room round each. There are thousands of them, and every walker asks many times
-  let grid=new Map(),count=0,end;const cell=(x,y)=>Math.floor(x/4)*8192+Math.floor(y/4),none=[],sorted=()=>{grid=new Map();count=solids.length;end=solids.at(-1);for(const q of solids){const[a,b]=q,x1=max(a[0],b[0])+.6,y1=max(a[1],b[1])+.6;for(let x=Math.floor((min(a[0],b[0])-.6)/4)*4;x<=x1;x+=4)for(let y=Math.floor((min(a[1],b[1])-.6)/4)*4;y<=y1;y+=4){const k=cell(x,y),l=grid.get(k);l?l.push(q):grid.set(k,[q])}}};
-  const wall=(x,y,r)=>{if(count!==solids.length||end!==solids.at(-1))sorted();for(const[a,b]of grid.get(cell(x,y))||none){if(min(a[0],b[0])-r>x||max(a[0],b[0])+r<x||min(a[1],b[1])-r>y||max(a[1],b[1])+r<y)continue;const dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);if(hypot(x-a[0]-dx*t,y-a[1]-dy*t)<r)return true}return false};
+  const wall=(x,y,r)=>{for(const[a,b]of nearby(x,y)){if(min(a[0],b[0])-r>x||max(a[0],b[0])+r<x||min(a[1],b[1])-r>y||max(a[1],b[1])+r<y)continue;const dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);if(hypot(x-a[0]-dx*t,y-a[1]-dy*t)<r)return true}return false};
   const open=(x,y,r=.4)=>!within(x,y,1.7)&&!wall(x,y,r);
   // is x,y no worse than x0,y0 for every person?
   const fine=(x,y,x0,y0)=>{for(const p of near){const c=gap(x,y,p);if(c<-1e-4&&c<gap(x0,y0,p)-1e-6)return false}return true};

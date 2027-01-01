@@ -114,6 +114,17 @@ const BUS={xf:4.45,xr:-4.45,W:1.2,wf:2.75,wr:-2.45,R:.47,sill:.42,Lf:.42,Lr:.3,t
 const OLD={xf:1.8,xr:-1.74,W:.78,wf:1.13,wr:-1.1,R:.285,sill:.17,Lf:.6,Lr:.46,top:[[-1.74,.78],[-1.4,.83],[-.9,.81],[-.3,.775],[.5,.745],[.95,.715],[1.4,.64],[1.8,.5]],a:.86,b:.1,c:-.55,e:-1.32,H:1.17,wt:.52,rim:'steel',old:true};
 // where each drawing sits in the shared picture (pixels of 2048), v = pixels for one metre. Order: side, front, back
 const spot=(x,y,q,v,h=1.7)=>{const l=(q.xf-q.xr+.1)*v,w=(q.W*2+.1)*v;return{v,h,side:[x,y,l],front:[x,y+h*v,w],back:[x+w+6,y+h*v,w]}};
+// Body ends and half width in model metres. Include the mudguard, tail and grips on two-wheelers.
+export const SCOOTER={xf:.912,xr:-.93,W:.375};
+const sizes={bus:BUS,hatch:HATCH,sedan:SEDAN,suv:SUV,old:OLD,scooter:SCOOTER,rickshaw:{xf:1.245,xr:-1.33,W:.73},
+  motorbike:{xf:.965,xr:-.995,W:.38},bicycle:{xf:.86,xr:-.86,W:.31}};
+// Use the final pose, including the small random turn and offset in a row.
+export function parkedWalls({x,y,a,kind}){
+  const {xf,xr,W}=sizes[kind],c=Math.cos(a),s=Math.sin(a),at=(u,v)=>[x+c*u-s*v,y+s*u+c*v];
+  const p=[at(xf,W),at(xr,W),at(xr,-W),at(xf,-W)],walls=p.map((q,i)=>Object.assign([q,p[(i+1)%4]],{parked:true}));
+  walls[0].outline=p; // also check the inside when landing from drone mode
+  return walls
+}
 const ART={hatch:spot(0,0,HATCH,264),sedan:spot(1030,0,SEDAN,240),suv:spot(0,906,SUV,250,1.75),bus:spot(1030,826,BUS,112,3.1),old:spot(0,0,OLD,280,1.4)};
 const car=(d,q,art)=>{const g=new Shape();g.fa=art.face;const {xf,xr,W,wf,wr,R,sill,Lf,Lr,H}=q,N=art.size||2048,Ra=R+(q.arch||.05),T=curve(q.top),V=(b,x,y)=>[(b[0]+x*art.v)/N,1-(b[1]+(art.h-y)*art.v)/N];
   const uvs=(x,y,z,k)=>k===0?V(art.front,W+.05-z,y):k===2?V(art.back,z+W+.05,y):V(art.side,x-xr+.05,y),skinM={c:[1,1,1],r:1,m:.08,k:4};
@@ -259,8 +270,8 @@ export class Fleet{
   // o: kind,x,y (map metres),a = heading,h = ground height,color,dirt 0..1,lean, move (roll angle grows)
   add(o){const p=Object.assign({h:.05,dirt:.12+rnd()*.45,plate:rnd()*8|0,roll:rnd()*6,on:0,show:true,color:pick(COL[o.kind]||COL.car),lean:0,rad:o.kind==='bus'?5:/hatch|sedan|suv/.test(o.kind)?2.3:1.5},o);p.c=new THREE.Color(p.color);p.position={get x(){return p.x},get y(){return p.h},get z(){return -p.y}};/* the sound file asks for this */p.m=new THREE.Matrix4();this.place(p);const k=this.k[p.kind]||={l:[],lod:null};k.l.push(p);if(k.lod){k.lod.forEach(m=>{this.g.remove(m);m.dispose()});k.lod=null}return p}
   place(p){p.m.compose(Vp.set(p.x,p.h,-p.y),Qn.setFromEuler(E.set(p.lean,p.a,p.tip||0,'YXZ')),One)}
-  two(list){/* parked two wheelers from [x,y,angle,(kind)]. The angle is first set straight across the row they stand in, so none stands inside the next one */for(const v of list){let b=null,m=1.6;for(const w of list){const d=Math.hypot(w[0]-v[0],w[1]-v[1]);if(w!==v&&d<m){m=d;b=w}}if(b){const t=Math.atan2(b[1]-v[1],b[0]-v[0])+PI/2;v[2]=(Math.cos(t-v[2])<0?t+PI:t)}}for(const[x,y,a,kind,h=.05]of list){const k=kind||(rnd()<.62?'scooter':rnd()<.9?'motorbike':'bicycle');this.add({kind:k,x:x+(rnd()-.5)*.1,y:y+(rnd()-.5)*.1,a:a+(rnd()-.5)*.13,h,lean:-.11-rnd()*.05})}}
-  cars(list){for(const[x,y,a,kind]of list)this.add({kind:kind||pick(['hatch','hatch','hatch','sedan','suv','suv']),x,y,a:a+(rnd()<.35?PI:0)+(rnd()-.5)*.04})}
+  two(list,solids){/* parked two wheelers from [x,y,angle,(kind)]. The angle is first set straight across the row they stand in, so none stands inside the next one */for(const v of list){let b=null,m=1.6;for(const w of list){const d=Math.hypot(w[0]-v[0],w[1]-v[1]);if(w!==v&&d<m){m=d;b=w}}if(b){const t=Math.atan2(b[1]-v[1],b[0]-v[0])+PI/2;v[2]=(Math.cos(t-v[2])<0?t+PI:t)}}for(const[x,y,a,kind,h=.05]of list){const k=kind||(rnd()<.62?'scooter':rnd()<.9?'motorbike':'bicycle');const p=this.add({kind:k,x:x+(rnd()-.5)*.1,y:y+(rnd()-.5)*.1,a:a+(rnd()-.5)*.13,h,lean:-.11-rnd()*.05});solids.push(...parkedWalls(p))}}
+  cars(list,solids){for(const[x,y,a,kind]of list)solids.push(...parkedWalls(this.add({kind:kind||pick(['hatch','hatch','hatch','sedan','suv','suv']),x,y,a:a+(rnd()<.35?PI:0)+(rnd()-.5)*.04})))}
   build(k,name){k.lod=[0,1,2].map(d=>{const n=k.l.length,g=shape(name,d),m=new THREE.InstancedMesh(g,material(),n);m.setColorAt(0,lin.set('#fff'));const iv=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);iv.setUsage(THREE.DynamicDrawUsage);g.setAttribute('iv',iv);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=d<2;m.receiveShadow=true;m.name=name+d;m.count=0;m.visible=false;this.g.add(m);return m})}
   // every frame: choose which ones are on screen and which shape each one gets. Run lens(cam) before.
   update(cam,hide){if(!this.row&&ROWS.length){lens(cam);for(const f of ROWS)f.update(cam,!shown(f.g.parent))}this.g.visible=!hide;if(hide)return;const Q=this.q(),near=[15,9,3.4][Q],mid=[42,30,20][Q],end=[420,320,230][Q];
@@ -276,7 +287,7 @@ export function parkRow(parent,{from,to,n,gap=.72,face,h=.05,kinds={scooter:6,mo
   let f=ROWS.find(q=>q.g.parent===parent);if(!f){f=new Fleet(parent);f.row=true;ROWS.push(f)}
   const R=dice(seed*7919+4177),L=Math.hypot(to[0]-from[0],to[1]-from[1]),N=n??Math.floor(L/gap+1e-6)+1,a0=face??Math.atan2(to[1]-from[1],to[0]-from[0])+PI/2,ks=Object.entries(kinds),sum=ks.reduce((q,k)=>q+k[1],0),list=[],walls=[];
   for(let i=0;i<N;i++){const t=N>1?i/(N-1):.5;if(R()<skip)continue;let w=R()*sum,kind=ks[0][0];for(const[k,v]of ks){if(w<v){kind=k;break}w-=v}
-    const o=(R()-.5)*.16,a=a0+(R()-.5)*.12,x=lerp(from[0],to[0],t)+Math.cos(a0)*o,y=lerp(from[1],to[1],t)+Math.sin(a0)*o,cs=COL[kind];list.push(f.add({kind,x,y,a,h,lean:-.11-R()*.05,color:cs[R()*cs.length|0],plate:R()*8|0,roll:R()*6,dirt:.12+R()*.45}));walls.push([[x-Math.cos(a)*.6,y-Math.sin(a)*.6],[x+Math.cos(a)*.6,y+Math.sin(a)*.6]])}
+    const o=(R()-.5)*.16,a=a0+(R()-.5)*.12,x=lerp(from[0],to[0],t)+Math.cos(a0)*o,y=lerp(from[1],to[1],t)+Math.sin(a0)*o,cs=COL[kind];list.push(f.add({kind,x,y,a,h,lean:-.11-R()*.05,color:cs[R()*cs.length|0],plate:R()*8|0,roll:R()*6,dirt:.12+R()*.45}));walls.push(...parkedWalls(list.at(-1)))}
   return{list,walls,remove(){for(const k in f.k){const q=f.k[k];q.l=q.l.filter(p=>!list.includes(p))}}}}
 // one single copy that does not belong to a crowd (handlebars in front of your eyes)
 const single=(g,color,dirt=.05)=>{const m=new THREE.InstancedMesh(g,material(),1);m.setMatrixAt(0,new THREE.Matrix4());m.setColorAt(0,new THREE.Color(color));g.setAttribute('iv',new THREE.InstancedBufferAttribute(new Float32Array([2,dirt,0,0]),4));m.frustumCulled=false;return m};
@@ -318,4 +329,4 @@ export function oldCar(scene,x,y,a){const art={...ART.old,size:1024},old=new THR
   const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));lg.setAttribute('color',new THREE.Float32BufferAttribute(lc,3));lg.setIndex(li);lg.computeVertexNormals();const lm=new THREE.Mesh(lg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide}));lm.receiveShadow=true;near.add(lm);
   old.position.set(x,.02,-y);old.rotation.y=a;old.name='old blue car';scene.add(old);
   // walls round it for the walker
-  const ca=Math.cos(a),sa=Math.sin(a),at=(s,o)=>[x+ca*s-sa*o,y+sa*s+ca*o],w=[[1.45,.5],[1.45,-.5],[-1.4,-.5],[-1.4,.5]].map(p=>at(...p));return{mesh:old,walls:w.map((p,i)=>[p,w[(i+1)%4]])}}
+  return{mesh:old,walls:parkedWalls({x,y,a,kind:'old'})}}
