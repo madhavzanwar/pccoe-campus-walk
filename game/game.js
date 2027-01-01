@@ -3,6 +3,7 @@ import {keep,fresh} from './keep.js';import {slim,later} from './slim.js';
 import * as THREE from 'three';
 import {cells,swap,front} from './speed.js';
 import {makeReveal} from './reveal.js';import {perf} from './perf.js';import {makePost,makeMirror} from './post.js';import {makeFrames} from './frames.js';
+import {makeJump} from './jump.js';
 import {makeInput,glide,reduced} from './input.js';
 import {U,weather,ground,rooms,skyDome,loadEnv,grassPatch,loadPeople,crowd,rain,motes} from './look.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -128,8 +129,9 @@ setQ(matchMedia('(pointer:coarse)').matches?2:0);
 // player
 const me={x:funGate.START[0],y:funGate.START[1],h:1.7,yaw:0,pitch:.02,v:0,mode:'walk'};let playing=false,stamps={};try{stamps=JSON.parse(localStorage.pccoeStamps||'{}')}catch{}
 const face=(x,y)=>{me.yaw=Math.atan2(-(x-me.x),(y-me.y));me.pitch=.03};face(funGate.START[2],funGate.START[3]);// a new player stands outside Gate 3
-const input=makeInput({cv,me,knob:$('stick'),say:(...a)=>say(...a),playing:()=>playing,match:()=>match,tour:()=>tour}),{key,stick}=input;// all controls: input.js
-const mode=m=>{if(tour)return stopTour();if(m!=='walk')leave();const air=me.mode==='fly';me.mode=m;me.v=0;for(const i of['walk','ride','fly'])$(i).setAttribute('aria-pressed',i===m);if(m==='fly'){if(me.h<8)me.h=32;me.pitch=-.35}else{me.h=1.7;me.pitch=.02;free(air)}bars.visible=m==='ride'};
+const hop=makeJump();
+const input=makeInput({cv,me,jump,knob:$('stick'),say:(...a)=>say(...a),playing:()=>playing,match:()=>match,tour:()=>tour}),{key,stick}=input;// all controls: input.js
+const mode=m=>{if(tour)return stopTour();hop.reset();if(m!=='walk')leave();const air=me.mode==='fly';me.mode=m;me.v=0;for(const i of['walk','ride','fly'])$(i).setAttribute('aria-pressed',i===m);if(m==='fly'){if(me.h<8)me.h=32;me.pitch=-.35}else{me.h=1.7;me.pitch=.02;free(air)}bars.visible=m==='ride'};
 $('walk').onclick=()=>mode('walk');$('ride').onclick=()=>mode('ride');$('fly').onclick=()=>mode('fly');$('time').onclick=()=>setTime((T+1)%4);$('qual').onclick=()=>speed.set((Q+1)%3);
 let msgT;const say=(t,s=3)=>{const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>m.hidden=true,s*1000)};
 $('eat').onclick=()=>{stopTour();leave();mode('walk');me.x=CAN[0];me.y=CAN[1];face(1.8,-25.1);say('Welcome to the canteen. Look around!',3);cv.focus()};
@@ -169,7 +171,7 @@ const goal=LIST.filter(b=>b.id!=='util'),fw=new THREE.Vector3();let clock=new TH
 $('play').onclick=()=>{api.late=!done;playing=true;$('start').hidden=true;$('hud').hidden=false;cv.focus();clock.getDelta();say('Welcome! This is Gate 3. The guards look serious today. Walk to them.',5)};
 // guided flight over the campus
 let room=null,door=null;const rl=new THREE.PointLight('#fffaf2',0,40,1.2);scene.add(rl);
-const leave=()=>{if(match)endMatch();if(!room)return;talk.close();room.g.visible=false;[me.x,me.y]=room.out;me.yaw=Math.atan2(-room.n[0],room.n[1]);me.pitch=.02;rl.intensity=0;room=null},enter=q=>{talk.close();if(me.mode!=='walk')mode('walk');room=q;q.g.visible=true;[me.x,me.y]=q.start;me.yaw=0;me.pitch=0;me.h=1.7;rl.position.set(q.c[0],q.h-.5,-q.c[1]);rl.intensity=q.w*.55;say(q.name+'. '+q.note+'.',3)},openDoor=p=>ctx.lift?.(p)||enter(p),use=()=>{if(match)return;if(door?.label){const p=door;door=null;return startMatch(p)}if(room&&door==='out'){room=WAYS.find(q=>q.id===room.id&&Math.hypot(me.x-q.start[0],me.y-q.start[1])<2.2)||room;ctx.lift?.(room,1)||leave()}else if(!room&&door){if(done)openDoor(door);else{pend=door;say('Opening the door…',9);return}}door=null;$('door').hidden=true;cv.focus()};addEventListener('keydown',e=>{if(playing&&e.code==='KeyE'&&door)use()});
+const leave=()=>{hop.reset();if(match)endMatch();if(!room)return;talk.close();room.g.visible=false;[me.x,me.y]=room.out;me.yaw=Math.atan2(-room.n[0],room.n[1]);me.pitch=.02;rl.intensity=0;room=null},enter=q=>{hop.reset();talk.close();if(me.mode!=='walk')mode('walk');room=q;q.g.visible=true;[me.x,me.y]=q.start;me.yaw=0;me.pitch=0;me.h=1.7;rl.position.set(q.c[0],q.h-.5,-q.c[1]);rl.intensity=q.w*.55;say(q.name+'. '+q.note+'.',3)},openDoor=p=>ctx.lift?.(p)||enter(p),use=()=>{if(match)return;if(door?.label){const p=door;door=null;return startMatch(p)}if(room&&door==='out'){room=WAYS.find(q=>q.id===room.id&&Math.hypot(me.x-q.start[0],me.y-q.start[1])<2.2)||room;ctx.lift?.(room,1)||leave()}else if(!room&&door){if(done)openDoor(door);else{pend=door;say('Opening the door…',9);return}}door=null;$('door').hidden=true;cv.focus()};addEventListener('keydown',e=>{if(playing&&e.code==='KeyE'&&door)use()});
 // sports and other live places. Each module gives {room:'id'} or {c:[x,y],range}, a group `live`, update(dt,now) and play spots
 let match=null;const open=q=>!q.own||!done||mods.some(m=>m.room===q.id);await step(96,'Calling the players…');const ctx={roofs:[],fleet,near2,THREE,scene,M,R,cam,cv,me,key,stick,std,ui:$('game'),say,beep:(...a)=>beep(...a),get sfx(){return sfx},get hero(){return heroS},PP:await bodies,wood,TL,solids,blocks,light:rl,Fleet:typeof Fleet==='undefined'?null:Fleet,scootG:typeof scootG==='undefined'?null:scootG,carG:typeof carG==='undefined'?null:carG,lv:LV,LIST,ROOMS,FIELD,RED,ROAD,BOUND,side,rnd,inside,ccw,Batch,sign,C,quality:()=>Q,time:()=>T,endMatch:()=>endMatch()},mods=[];
 // Only what the start needs is built now: walls, gates, floors and talking. The rest comes after "Play" is on (see the end of this file).
@@ -183,8 +185,33 @@ ctx.canLamps=[0,1].map(()=>{const l=new THREE.PointLight('#fff1dc',0,13,1.5);sce
 for(const[m,n]of[[signs,'signs'],[places,'places'],[parking,'parking'],[talk,'talk'],[funGate,'gate'],[archfront,'archfront']])await add(m,n);
 // The files of these are asked for after "Play" is on, so the start does not wait for them
 const LATE=[['studio',()=>import('./studio.js')],['canteen',()=>canteen],['girlscanteen',()=>import('./girlscanteen.js')],['badminton',()=>import('./sports/badminton.js')],['tabletennis',()=>import('./sports/tabletennis.js')],['football',()=>football],['ground',()=>import('./sports/ground.js')],['second',()=>parking.second],['openpark',()=>import('./openpark.js')],['people',()=>import('./fun/people.js')],['coins',()=>import('./fun/coins.js')],['dogs',()=>import('./fun/dogs.js')],['mess',()=>import('./fun/mess.js')],['jobs',()=>import('./fun/jobs.js')],['jokes',()=>import('./fun/jokes.js')],['tasks',()=>import('./fun/tasks.js')],['date',()=>import('./fun/date.js')],['quiz',()=>import('./fun/quiz.js')],['railway',()=>railway],['talav',()=>import('./talav.js')]];
-let low=0;// every door into a room, and how deep the ground is under your feet
-const startMatch=p=>{if(tooTired(p))return;talk.close();match=p;for(const k in key)key[k]=0;heroS.g.visible=bike.visible=false;$('hud').classList.add('match');$('door').hidden=true;$('game').hidden=false;p.start();cv.focus()},endMatch=()=>{if(!match)return;const p=match;match=null;p.stop?.();$('hud').classList.remove('match');$('game').hidden=true;$('game').textContent='';door=null;me.pitch=0;cv.focus()};$('quit').onclick=endMatch;addEventListener('keydown',e=>{if(e.code==='Escape'&&match)endMatch()});
+// ctx.floor includes deckAt (sports platform and steps) and door platforms.
+// Match stand() on the parking ramps. Rooms have their own flat floor.
+const platform=()=>room?0:ctx.floor?.(me.x,me.y)||0;
+const walkFloor=(depth,base)=>room?0:(depth<-.3?land:rise)(me.x,me.y)+depth+base;
+function headroom(depth,base){
+ const {x,y}=me;
+ if(room)return Math.max(0,Math.min(.8,room.h-2));
+ // The old Moon jump limits below the drain cover, parking and canteen.
+ let hi=depth<-.1?.4:places.strip(x,y)?.6:inside(x,y,deck.p)?.8:Infinity;
+ // A low ceiling can cut the arc short. Never use this height to clear a wall.
+ const blocked=h=>within(x,y,1.7+base+h);
+ if(blocked(Math.min(hi,1.4))){
+  let lo=0;hi=Math.min(hi,1.4);
+  for(let i=0;i<8;i++){const m=(lo+hi)/2;if(blocked(m))hi=m;else lo=m}
+  return lo;
+ }
+ return hi;
+}
+function jump(){
+ if(!playing||me.mode!=='walk'||match||tour||talk.talking()||document.querySelector('dialog[open]')||document.body.classList.contains('photo'))return;
+ const depth=room?0:ctx.low?.(me.x,me.y)||0,base=platform(),moon=talk.bag.got.jump===true;
+ if(hop.start(walkFloor(depth,base),moon,headroom(depth,base))){
+  if(moon&&ctx.moonSound)ctx.moonSound();else beep(310,0,.095,.045,'sine',530);
+ }
+}
+let low=0,foot=0;// parking depth, then the platform and jump above the ground
+const startMatch=p=>{if(tooTired(p))return;hop.reset();talk.close();match=p;for(const k in key)key[k]=0;heroS.g.visible=bike.visible=false;$('hud').classList.add('match');$('door').hidden=true;$('game').hidden=false;p.start();cv.focus()},endMatch=()=>{if(!match)return;const p=match;match=null;p.stop?.();$('hud').classList.remove('match');$('game').hidden=true;$('game').textContent='';door=null;me.pitch=0;cv.focus()};$('quit').onclick=endMatch;addEventListener('keydown',e=>{if(e.code==='Escape'&&match)endMatch()});
 // the library and the badminton hall at night: the ceiling lamps are on, so the whole hall is evenly lit
 let litUp=0,was=null;const WARM=new THREE.Color('#f4f1ea'),BOUNCE=new THREE.Color('#d6cdbb'),indoors=()=>{const on=T===2&&(room?.id==='lib'||room?.id==='sport')?1:0;if(on===litUp)return;litUp=on;if(on){was=[hemi.color.clone(),hemi.groundColor.clone(),hemi.intensity];hemi.color.copy(WARM);hemi.groundColor.copy(BOUNCE);hemi.intensity=1.15}else{hemi.color.copy(was[0]);hemi.groundColor.copy(was[1]);hemi.intensity=times[T].h}};
 let deep=false;const live=dt=>{for(const m of mods){const on=m.always||!(deep&&!m.floorAt&&Math.hypot(cam.position.x-m.c?.[0],-cam.position.z-m.c?.[1])>40)&&(m.room?room?.id===m.room:!room&&Math.hypot(cam.position.x-m.c[0],-cam.position.z-m.c[1])<(m.range||140)&&cam.position.y<120);if(m.live)m.live.visible=on;if(on)m.update?.(dt,tt)}};
@@ -196,8 +223,9 @@ const setView=v=>{third=v;$('view').setAttribute('aria-pressed',v);$('view').tex
 let camD=9,real=0;/* metres from the eye to the camera behind you; how fast you really move, 0 in front of a wall */const EYE=new THREE.Vector3(),BACK=new THREE.Vector3(),SIDE=new THREE.Vector3(),turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*Math.min(1,k);
 const avatar=dt=>{const on=playing&&third&&!tour&&!match&&me.mode!=='fly',ride=me.mode==='ride';heroS.g.visible=on;bike.visible=on&&ride;bars.visible=!on&&ride&&playing&&!match&&!tour;if(!on){camD=9;return}const head=me.yaw+Math.PI/2,fx=Math.cos(head),fy=Math.sin(head),v=Math.min(Math.abs(me.v||0),real);
   if(ride){hero.f=head;hero.x=me.x-fx*.12;hero.y=me.y-fy*.12;hero.h=.27;hero.clip='sit';hero.mix=0;hero.rate=.4;hero.lean=.12;const S=new THREE.Vector3(-fy,0,-fx);for(const[s,k]of[['L',1],['R',-1]])hero[s]={w:1,p:new THREE.Vector3(me.x+fx*(GRIP[0]+.12-.08),GRIP[1]+.05+.02,-(me.y+fy*(GRIP[0]+.12-.08))).addScaledVector(S,GRIP[2]*k)};for(const[s,k]of[['LF',1],['RF',-1]])hero[s]={w:1,p:new THREE.Vector3(me.x+fx*(FOOT[0]+.12),FOOT[1]+.05,-(me.y+fy*(FOOT[0]+.12))).addScaledVector(S,FOOT[2]*k)};bike.position.set(me.x+fx*SEAT,.05,-(me.y+fy*SEAT));bike.rotation.y=head}
-  else{hero.R=hero.L=hero.RF=hero.LF=null;hero.lean=0;hero.h=.05+(!room&&ctx.floor?.(me.x,me.y)||0);hero.x=me.x;hero.y=me.y;hero.f=turn(hero.f,v>.4&&mvA!=null?mvA:head,dt*10);const run=v>4.2;hero.k2=(hero.k2||0)+(Math.min(1,v/1.5)-(hero.k2||0))*Math.min(1,dt*9);hero.clip='idle';hero.clip2=run?'fast':v>2?'jog':'walk';hero.mix=hero.k2;hero.rate=v>.3?v/{fast:5.84,jog:2.41,walk:1.01}[hero.clip2]:1}
-  const cp=Math.cos(me.pitch);BACK.set(Math.sin(me.yaw)*cp,-Math.sin(me.pitch),Math.cos(me.yaw)*cp);SIDE.set(Math.cos(me.yaw),0,-Math.sin(me.yaw));EYE.set(me.x,ride?1.8:1.62,-me.y);let d=0;const L=ride?4.2:room?2.3:3.1,g0=rise(me.x,me.y),flat=room||low<-.3;
+  else{hero.R=hero.L=hero.RF=hero.LF=null;hero.lean=0;hero.h=.05;hero.x=me.x;hero.y=me.y;hero.f=turn(hero.f,v>.4&&mvA!=null?mvA:head,dt*10);const run=v>4.2;hero.k2=(hero.k2||0)+(Math.min(1,v/1.5)-(hero.k2||0))*Math.min(1,dt*9);hero.clip='idle';hero.clip2=run?'fast':v>2?'jog':'walk';hero.mix=hero.k2;hero.rate=v>.3?v/{fast:5.84,jog:2.41,walk:1.01}[hero.clip2]:1}
+  hero.crouch=Math.min(.12,hop.height*.35);
+  const cp=Math.cos(me.pitch);BACK.set(Math.sin(me.yaw)*cp,-Math.sin(me.pitch),Math.cos(me.yaw)*cp);SIDE.set(Math.cos(me.yaw),0,-Math.sin(me.yaw));EYE.set(me.x,ride?1.8:1.62+foot,-me.y);let d=0;const L=ride?4.2:room?2.3:3.1,g0=rise(me.x,me.y),flat=room||low<-.3;
   // is the camera q metres behind the eye in a wall, a building or the ground? The ground there can be higher than under you
   const bad=q=>{const w=Math.min(.42,q*.16)+(room?0:.2),e=room?q:q+.25,x=EYE.x+BACK.x*e+SIDE.x*w,z=EYE.z+BACK.z*e+SIDE.z*w,h=EYE.y+BACK.y*q-(flat?0:rise(x,-z)-g0);return h<.35||(room?Math.abs(x-room.c[0])>room.w/2-.2||Math.abs(-z-room.c[1])>room.d/2-.2||h>room.h-.15:within(x,-z,h)||within(EYE.x+BACK.x*q+SIDE.x*(w-.2),-EYE.z-BACK.z*q-SIDE.z*(w-.2),h))};
   let far=L;if(!room)for(const s of solids){/* long solids are walls and fences of about 2 m */const[a,b]=s,bx=b[0]-a[0],by=b[1]-a[1];if(bx*bx+by*by<36||!(LV.under?s.lv:s.lv!==1))continue;const ex=BACK.x,ey=-BACK.z,D=ex*by-ey*bx;if(Math.abs(D)<1e-6)continue;const ax=a[0]-me.x,ay=a[1]-me.y,q=(ax*by-ay*bx)/D,u=(ax*ey-ay*ex)/D;if(q>0&&q<far+.3&&u>=0&&u<=1&&EYE.y+BACK.y*q<2.2)far=Math.max(0,q-.3)}
@@ -211,8 +239,8 @@ $('tour').onclick=()=>{if(tour)return stopTour();leave();tour={i:0,t:0};tl.copy(
 const sfx=campusSound({traffic}),{beep,ring}=sfx,noise=dt=>sfx.update(dt);$('snd').onclick=()=>{const on=sfx.toggle();$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'Sound: on':'Sound: off'};
 // The shadow picture follows you in steps of whole dots of that picture. Any other step makes every shadow edge flicker when you walk or turn.
 const aX=new THREE.Vector3(),aY=new THREE.Vector3(),aP=new THREE.Vector3(),aim=(x,z)=>{const c=sun.shadow.camera,u=(c.right-c.left)/sun.shadow.mapSize.x*8;aX.set(0,1,0).cross(dir).normalize();aY.crossVectors(dir,aX);aP.set(x,land(x,-z),z);const a=Math.round(aP.dot(aX)/u)*u,b=Math.round(aP.dot(aY)/u)*u,d=aP.dot(dir);aP.set(0,0,0).addScaledVector(aX,a).addScaledVector(aY,b).addScaledVector(dir,d);sun.target.position.copy(aP);sun.position.copy(aP).addScaledVector(dir,200)};
-// All rules and games count with a flat ground. Only for the picture the eye goes up by the height of the ground under you, softly on steps (land.js).
-let lift=0,liftX=0,liftY=0,liftR=0,soft=0;const barsAt=bars.position.clone(),barsV=new THREE.Vector3(),barsQ=new THREE.Quaternion(),stand=dt=>{const x=cam.position.x,y=-cam.position.z,own=playing&&!tour&&!match,px=own?me.x:x,py=own?me.y:y,r=!playing||tour||me.mode==='fly'&&!match||low<-.3?land(px,py):rise(px,py),way=Math.hypot(px-liftX,py-liftY);/* on a slope the eye follows at once. Only a step, steeper than 1 to 1, is made soft */if(way>4)soft=0;else if(Math.abs(r-liftR)>way*1.1+.02)soft+=liftR-r;soft*=Math.exp(-dt*12);lift=r+soft;liftX=px;liftY=py;liftR=r;cam.position.y+=lift;
+// Add the terrain under the eye. Smooth walking steps only: the jump already follows a smooth arc in world metres.
+let lift=0,liftX=0,liftY=0,liftR=0,soft=0;const barsAt=bars.position.clone(),barsV=new THREE.Vector3(),barsQ=new THREE.Quaternion(),stand=dt=>{const x=cam.position.x,y=-cam.position.z,own=playing&&!tour&&!match,px=own?me.x:x,py=own?me.y:y,r=!playing||tour||me.mode==='fly'&&!match||low<-.3?land(px,py):rise(px,py),way=Math.hypot(px-liftX,py-liftY);/* on a slope the eye follows at once. Only a step, steeper than 1 to 1, is made soft */if(way>4||hop.active||hop.landed)soft=0;else if(Math.abs(r-liftR)>way*1.1+.02)soft+=liftR-r;soft*=Math.exp(-dt*12);lift=r+soft;liftX=px;liftY=py;liftR=r;cam.position.y+=lift;
  // the handlebar hangs on the camera, so the ground must not lift it a second time
  if(bars.visible){cam.updateMatrixWorld();barsV.set(0,-rise(x,y),0).applyQuaternion(barsQ.copy(cam.quaternion).invert());bars.position.copy(barsAt).add(barsV)}};
 let vx=0,vy=0,vz=0,turnV=0,steer=0,step2=0;// speeds that go softly up and down
@@ -223,13 +251,20 @@ function tick(){const now=performance.now();if(!done&&drew)cost=Math.max(cost,no
   if(me.mode==='ride'){let go;[me.v,go]=glide(me.v,f*(fast?15:10),f?(f*me.v<-.1?2.4:1):1.6,dt);[steer]=glide(steer,Math.max(-1,Math.min(1,t-s)),12,dt);vx=vy=0;me.yaw+=steer*dt*1.5*Math.min(1,Math.max(f?.5:0,Math.abs(me.v)/3))*Math.sign(Math.abs(me.v)<.3&&f||me.v||1);/* with the gas on you can always turn, also when the wheel touches something */const was=me.v;BP.brake(dt);if(me.v!==was)go=me.v*dt;const n=Math.ceil(Math.abs(go)/.3)||1;for(let i=0;i<n;i++){if(move(-Math.sin(me.yaw)*go/n,Math.cos(me.yaw)*go/n))me.v*=Math.exp(-4.35*dt/n);if(!me.v)break}}
   else{const air=me.mode==='fly',sp=air?(fast?60:24):(fast&&running()?7.5:3.6)*pace(),q=air?Math.cos(me.pitch):1,k=air?4.5:f||s?13:17;let dx,dy,dz,dr;[turnV,dr]=glide(turnV,t*1.9,16,dt);me.yaw+=dr;if(!me.v)vx=vy=0;/* talk, doors and lifts stop you with me.v=0 */
    [vx,dx]=glide(vx,(-Math.sin(me.yaw)*f*q+Math.cos(me.yaw)*s)*sp,k,dt);[vy,dy]=glide(vy,(Math.cos(me.yaw)*f*q+Math.sin(me.yaw)*s)*sp,k,dt);if(!f&&!s&&Math.hypot(vx,vy)<.03)vx=vy=0;
+   // Add the standing hop before subdivision so even Moon jump goes through move(), hit() and within().
+   if(hop.active){const d=hop.stride(dt,f||s);dx-=Math.sin(me.yaw)*d;dy+=Math.cos(me.yaw)*d}
    const n=Math.ceil(Math.hypot(dx,dy)/.3)||1;for(let i=0;i<n;i++){const x=me.x,y=me.y,w=Math.hypot(dx,dy)/n;move(dx/n,dy/n);
     // the drone slides along a slanted wall
     if(air&&w>1e-3&&Math.hypot(me.x-x,me.y-y)<w*.2)for(const a of[.4,-.4,.8,-.8,1.2,-1.2]){const c=Math.cos(a),e=Math.sin(a);me.x=x;me.y=y;move((dx*c-dy*e)*c/n,(dx*e+dy*c)*c/n);if(Math.hypot(me.x-x,me.y-y)>w*c*.9)break}}
    if(air){[vz,dz]=glide(vz,Math.sin(me.pitch)*f*sp+rising*sp*.6,4.5,dt);const o=me.h;me.h=Math.max(2,Math.min(260,me.h+dz));if(within(me.x,me.y,me.h)){me.h=o;vz=0}}else vz=0;me.v=Math.hypot(vx,vy);if(me.v>.4)mvA=Math.atan2(vy,vx)}
   if(dt>0)real+=(Math.min(70,Math.hypot(me.x-x0,me.y-y0)/dt)-real)*(1-Math.exp(-dt*14));
   if(room){const q=room;me.x=Math.max(q.c[0]-q.w/2+.45,Math.min(q.c[0]+q.w/2-.45,me.x));me.y=Math.max(q.c[1]-q.d/2+.5,Math.min(q.c[1]+q.d/2-.45,me.y))}const R0=Math.hypot(me.x,me.y);if(!room&&R0>400&&!(me.y>150&&R0<820)){me.x*=400/R0;me.y*=400/R0}
-  step2+=Math.min(me.v,real)*2.1*dt;const bob=me.mode==='walk'&&!reduced()?Math.sin(step2)*.035*Math.min(1,real/2):0;cam.position.set(me.x,(me.mode==='ride'?1.55:me.h)+bob,-me.y);cam.rotation.set(me.pitch,me.yaw,me.mode==='ride'&&!reduced()?steer*.03:0,'YXZ');avatar(dt);low=room||me.mode==='fly'?0:ctx.low?.(me.x,me.y)||0;cam.position.y+=low;heroS.g.position.y=low;if(bike.visible){bike.position.y+=low;bike.rotation.order='YZX';bike.rotation.z=ctx.tilt?.(me.x,me.y,me.yaw+Math.PI/2)||0}
+  low=room||me.mode==='fly'?0:ctx.low?.(me.x,me.y)||0;
+  const walking=me.mode==='walk',base=walking?platform():0;
+  if(hop.active)hop.update(dt,walkFloor(low,base),headroom(low,base));else hop.update(dt);
+  foot=base+hop.height;
+  step2+=Math.min(me.v,real)*2.1*dt;const bob=walking&&!hop.active&&!reduced()?Math.sin(step2)*.035*Math.min(1,real/2):0;
+  cam.position.set(me.x,(me.mode==='ride'?1.55:me.h)+bob+foot,-me.y);cam.rotation.set(me.pitch,me.yaw,me.mode==='ride'&&!reduced()?steer*.03:0,'YXZ');avatar(dt);cam.position.y+=low-(reduced()?0:hop.dip);heroS.g.position.y=low+foot;if(bike.visible){bike.position.y+=low;bike.rotation.order='YZX';bike.rotation.z=ctx.tilt?.(me.x,me.y,me.yaw+Math.PI/2)||0}
   if((mt+=dt)>.15){let bd=1e9,bb;for(const b of LIST){const d=inside(me.x,me.y,b.p)?0:dist(me.x,me.y,[...b.p,b.p[0]]);if(d<bd){bd=d;bb=b}}const n=goal.filter(b=>stamps[b.id]).length,d0=door,sp=me.mode==='fly'?null:spots.filter(p=>p.mod.room?room?.id===p.mod.room:!room).map(p=>[Math.hypot(p.x-me.x,p.y-me.y),p]).filter(q=>q[0]<q[1].r).sort((a,b)=>a[0]-b[0])[0];door=sp?sp[1]:room?(WAYS.some(q=>q.id===room.id&&Math.hypot(me.x-q.start[0],me.y-q.start[1])<2.2)?'out':null):me.mode==='fly'?null:WAYS.find(q=>open(q)&&!q.under===!(low<-.3)&&Math.hypot(q.out[0]-me.x,q.out[1]-me.y)<(q.r||5.5))||null;if(door!==d0){const D=$('door');D.hidden=!door;D.textContent='';if(door)for(const q of door.label?[door]:door==='out'?['out']:WAYS.filter(q=>open(q)&&q.at.join()===door.at.join())){const B=document.createElement('button');B.className='go';B.textContent=q.label?q.label+' (E)':q==='out'?room.exit||'Go outside (E)':(q===door?'Enter: ':'')+(q.pick||q.name)+(q===door?' (E)':'');B.onclick=()=>{door=q;use()};D.append(B)}}const gt=GATES.find(g=>Math.hypot(g[1]-me.x,g[2]-me.y)<18),lake=bd>3&&low>=-.3&&(TV.far(me.x,me.y)<12||[TV.GATE,TV.SIDE].some(p=>Math.hypot(p[0]-me.x,p[1]-me.y)<22));$('pl').textContent=TV.name(me.x,me.y)||(me.mode!=='fly'&&inside(me.x,me.y,LIST.find(b=>b.base).p)?'Canteen, under the Architecture college':low<-.3?'Underground parking':gt?gt[0]:lake?'Ganesh Talav':bd<30?bb.name:inside(me.x,me.y,FIELD)?'Green ground':inside(me.x,me.y,BOUND)?'PCCOE campus':'Outside campus');$('st').textContent=race?`${Math.ceil(race)} seconds to the bell`:`${bd<30&&!gt&&!lake&&!bb.sure?'Look is a guess. ':''}${n+(ctx.got||0)} of ${goal.length+(ctx.more||0)} stamps`;
    if(bd<9&&bb.id!=='util'&&!stamps[bb.id]&&me.mode!=='fly'){stamps[bb.id]=1;try{localStorage.pccoeStamps=JSON.stringify(stamps)}catch{}say(n+1===goal.length?'All building stamps collected!':'Stamp collected: '+bb.name)}
    if(room){$('pl').textContent=room.name;$('st').textContent='Inside. Walk back to the door to leave.'}
@@ -249,7 +284,7 @@ function tick(){const now=performance.now();if(!done&&drew)cost=Math.max(cost,no
 let onFrame=null,cost=0,drawn=0,drew=0;
 // how often a picture is drawn: see frames.js
 const frames=makeFrames({cam,state:()=>({playing,match})}),paced=now=>{if(frames.due(now)){tick();frames.after(now)}};
-const api={busy:true,ready,fleet,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,input,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},get comp(){return comp},dots,post,set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},set blur(v){look.blur=v&&!reduced()},frames,stop:()=>{speed.stop();frames.free()},get speed(){return speed}};
+const api={busy:true,jump,get jumpHeight(){return hop.height},ready,fleet,sfx,tick,bump:BP,squads,setView,mods,spots,startMatch,endMatch,get match(){return match},key,input,ctx,ROOMS,enter,leave,get room(){return room},move,within,near,free,me,cam,setTime,setQ,mode,go,LIST,R,scene,snap:f=>{onFrame=f},get comp(){return comp},dots,post,set sharp(v){sharp=v;size()},get sharp(){return R.getPixelRatio()},set blur(v){look.blur=v&&!reduced()},frames,stop:()=>{speed.stop();frames.free()},get speed(){return speed}};
 Object.assign(api,{mine,bars});// your own scooter and its handlebar: fun/coins.js paints them gold
 const groundLast=()=>{const G=new Set([M.asphalt,M.paver,M.grass,M.soil]);scene.traverse(o=>{if(o.isMesh&&G.has(o.material))o.renderOrder=3})};groundLast();
 speed=perf(api);if(speed.soft){const s=$('slow'),msg='Your browser is not using the graphics card, so the game will be slow. In Chrome: Settings, System, turn on graphics acceleration, then restart Chrome.';if(s){s.textContent=msg;s.hidden=false}else{const p=document.createElement('p');p.style.cssText='margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff4dc;color:#16202e;font-size:14px';p.textContent=msg;$('play').after(p)}}

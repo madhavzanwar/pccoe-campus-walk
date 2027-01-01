@@ -8,9 +8,9 @@ import {earn,left,done,spend,canPay,shown,PRICE,REWARD,START,FOOD_ENERGY as E,EN
 import {energy} from './energy.js';
 import {DATE} from './date.js';
 import {Squad} from '../athlete.js';
-import {DRAIN,strip,BENCHES} from '../places.js';
+import {DRAIN,BENCHES} from '../places.js';
 import {WAYS as TALAV,inLake} from '../talav_plan.js';
-const {hypot,sin,cos,atan2,min,max,sqrt,PI}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),BACK=600,REACH=1.1;
+const {hypot,sin,cos,atan2,min,max,PI}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),BACK=600,REACH=1.1;
 const on=k=>bag.got[k]===true;
 const GOODS=[DATE,
  {k:'confetti',n:'Confetti',c:60,y:'Press G to throw it. The sweeper bhaiya is already angry.'},
@@ -18,7 +18,7 @@ const GOODS=[DATE,
  {k:'horn',n:'Surprise horn',c:PRICE.funnyHorn,star:true,y:'Ride the scooter and press H to hear the surprise!'},
  {k:'glasses',n:'Cool sunglasses',c:120,y:'Now even the 8 am lecture looks cool. Press V to see yourself.'},
  {k:'heads',n:'Big head mode',c:200,y:'Everybody near you now has a big head. Same as after one good test.'},
- {k:'jump',n:'Moon jump',c:250,y:'Walk and press Space. Gravity is out of syllabus.'},
+ {k:'jump',n:'Moon jump',c:250,y:'Jump higher with Space or the Jump button. Gravity is out of syllabus.'},
  {k:'gold',n:'Golden scooter',c:500,y:'Your scooter is gold now. The mileage is still bad.'}];
 const POOR=['Even the canteen does not give udhaar.','Try again after your pocket money comes.','UPI is down. It is always down.','Your balance is like your attendance: too low.'];
 const BOARDS=[// road, metres along it, side, words
@@ -81,7 +81,7 @@ export async function build(ctx){const{scene,solids,blocks,me,ROAD,ROOMS,CAN,FIE
   for(const c of C){const s=left('coin'+c.i,1).seconds;if(s){c.off=s;c.t=1}}
   // ---------- counter and shop
   const num=el('span'),att=el('small'),juice=el('s'),eNum=el('b'),bar=el('div',{id:'energy'},el('i',{className:'bolt'}),el('span',{},'Energy'),eNum,el('u',{},juice)),btn=el('button',{type:'button',onclick:()=>shop()},el('i'),num,att,bar),keys=el('div');btn.id='coins';keys.id='funkeys';$('where').after(btn);$('hud').append(keys);let touch=matchMedia('(pointer:coarse)').matches;
-  let had='';const show=()=>{num.textContent=bag.coins;att.replaceChildren(el('span',{},'Attendance '),el('b',{},bag.att+'%'));const en=shown();eNum.textContent=en;juice.style.width=en+'%';bar.className=en<ENERGY.low?'low':en<=50?'mid':'';att.className=bag.att<60?'bad':bag.att<75?'mid':'';btn.setAttribute('aria-label',`${bag.coins} coins, attendance ${bag.att} percent, energy ${en}. Open the wallet`);btn.title='Wallet (C)';const k=[touch,on('horn'),on('jump'),on('confetti')].join();if(k===had)return;had=k;/* new buttons only when something changed, so no tap gets lost */keys.replaceChildren(...(touch?[['horn','Horn',horn],['jump','Jump',jump],['confetti','Party',confetti]]:[]).filter(q=>on(q[0])).map(q=>el('button',{type:'button','aria-label':q[1],onclick:q[2]},q[1])))};onBag(show);
+  let had='';const show=()=>{num.textContent=bag.coins;att.replaceChildren(el('span',{},'Attendance '),el('b',{},bag.att+'%'));const en=shown();eNum.textContent=en;juice.style.width=en+'%';bar.className=en<ENERGY.low?'low':en<=50?'mid':'';att.className=bag.att<60?'bad':bag.att<75?'mid':'';btn.setAttribute('aria-label',`${bag.coins} coins, attendance ${bag.att} percent, energy ${en}. Open the wallet`);btn.title='Wallet (C)';const k=[touch,on('horn'),on('confetti')].join();if(k===had)return;had=k;/* new buttons only when something changed, so no tap gets lost */keys.replaceChildren(...(touch?[['horn','Horn',horn],['confetti','Party',confetti]]:[]).filter(q=>on(q[0])).map(q=>el('button',{type:'button','aria-label':q[1],onclick:q[2]},q[1])))};onBag(show);
   addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){touch=true;show()}},true);
   const wal=el('dialog',{id:'wallet','aria-label':'Wallet'}),TABS=['Shop','History','How to earn','Prices'];let tab=0,note='';document.body.append(wal);
   wal.addEventListener('keydown',e=>e.stopPropagation());wal.addEventListener('close',()=>ctx.cv.focus());
@@ -100,16 +100,15 @@ export async function build(ctx){const{scene,solids,blocks,me,ROAD,ROOMS,CAN,FIE
   addEventListener('money',e=>{const{n,w}=e.detail,i=btn.querySelectorAll('em').length,m=el('em',{},`${n>0?'+':''}${n} ${w}`);m.style.top=i*22+10+'px';if(n<0)m.style.color='#ff9a9a';btn.append(m);setTimeout(()=>m.remove(),2200);btn.classList.remove('got');void btn.offsetWidth;btn.classList.add('got')});
   let sfx=null;const play=(k,g,x)=>ctx.sfx?.play(k,{g,bus:'ui',j:0,...x});
   const ready=()=>$('start').hidden&&!G().match&&!talking()&&!wal.open&&!document.body.classList.contains('photo');
-  addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!G()||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||'')||!ready())return;if(e.code==='KeyC'&&me.mode!=='fly'){e.preventDefault();shop()}else if(e.code==='KeyH')horn();else if(e.code==='KeyG')confetti();else if(e.code==='Space'&&e.target?.tagName!=='BUTTON')jump()});
+  addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!G()||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||'')||!ready())return;if(e.code==='KeyC'&&me.mode!=='fly'){e.preventDefault();shop()}else if(e.code==='KeyH')horn();else if(e.code==='KeyG')confetti()});
   // ---------- things from the shop
   // the funny horn is a voice clip: read once, only for a player who has it, then kept as one of ctx.sfx's sounds (so the sound switch and volume work)
   let clip=null,secs=0;function loadHorn(){const a=ctx.sfx?.ac;if(!a||clip)return;clip=fetch(new URL('../sounds/hato.mp3',import.meta.url)).then(r=>{if(!r.ok)throw Error('horn '+r.status);return r.arrayBuffer()}).then(b=>a.decodeAudioData(b)).then(d=>{const x=d.getChannelData(0);secs=d.duration;ctx.sfx.add('funny horn',()=>x)}).catch(()=>{setTimeout(()=>{clip=null},30000)/* called every frame: without the wait it would ask the server all the time */})}
   let hornT=0,now=0;function horn(){if(!on('horn')||me.mode!=='ride'||now<hornT)return;loadHorn();const t=secs||1.1;hornT=now+t+.1;/* not again before it has ended */play('funny horn',.8);const f=()=>[me.x-sin(me.yaw)*1.6,me.y+cos(me.yaw)*1.6,1.35];bubble(f,'Jaldi wahan se hato!',t,'horn')}
-  // moon jump: only the picture goes up. me.h stays as it is, so walls and doors work as always
-  let J=0,Jv=0;const roof=()=>G().room?.8:strip(me.x,me.y)?.6:ctx.low?.(me.x,me.y)<-.1?.4:inside(me.x,me.y,ctx.LIST.find(b=>b.base).p)?.8:1.4;
-  function jump(){if(!on('jump')||me.mode!=='walk'||J>0||Jv)return;Jv=sqrt(2*3.4*roof());play('coin ting',.12,{rate:.5})}
+  // The walking controller handles both jumps. Keep the shop sound for Moon jump.
+  ctx.moonSound=()=>play('coin ting',.12,{rate:.5});
   const P=130,cf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.05,.032),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),P),bits=[];let cT=0;cf.frustumCulled=false;cf.visible=false;cf.name='confetti';scene.add(cf);for(let i=0;i<P;i++)cf.setColorAt(i,col.set(['#ff3b5c','#ffc21a','#22b8ff','#39d353','#b45cff','#ff8a1f'][i%6]));
-  function confetti(){if(!on('confetti')||me.mode==='fly'||cT>2.4)return;cT=3.2;cf.visible=true;play('confetti pop',.5);const fx=-sin(me.yaw),fy=cos(me.yaw),z=1.25+J+(G().room?0:ctx.low?.(me.x,me.y)||0);for(let i=0;i<P;i++){const a=Math.random()*6.283,r=Math.random()*1.5,f=1.2+Math.random()*2;bits[i]=[me.x+fx*.7,me.y+fy*.7,z,cos(a)*r+fx*f,sin(a)*r+fy*f,2.4+Math.random()*2.6,Math.random()*6,3+Math.random()*9,z-1.2]}}
+  function confetti(){if(!on('confetti')||me.mode==='fly'||cT>2.4)return;cT=3.2;cf.visible=true;play('confetti pop',.5);const fx=-sin(me.yaw),fy=cos(me.yaw),z=1.25+ctx.hero.g.position.y;for(let i=0;i<P;i++){const a=Math.random()*6.283,r=Math.random()*1.5,f=1.2+Math.random()*2;bits[i]=[me.x+fx*.7,me.y+fy*.7,z,cos(a)*r+fx*f,sin(a)*r+fy*f,2.4+Math.random()*2.6,Math.random()*6,3+Math.random()*9,z-1.2]}}
   const fall=dt=>{if(cT<=0)return;cT-=dt;cf.visible=cT>0;const k=Math.exp(-1.7*dt);bits.forEach((b,i)=>{b[3]*=k;b[4]*=k;b[5]=max(-1.1,b[5]*k-3.6*dt);if(b[2]>b[8]){b[0]+=b[3]*dt;b[1]+=b[4]*dt;b[2]+=b[5]*dt;b[6]+=b[7]*dt}o.position.set(b[0],max(b[8],b[2]),-b[1]);o.rotation.set(b[6],b[6]*.7+i,0);o.scale.setScalar(min(1,cT*2));o.updateMatrix();cf.setMatrixAt(i,o.matrix)});cf.instanceMatrix.needsUpdate=true;o.rotation.set(0,0,0);o.scale.setScalar(1)};
   // big heads: after a group has worked out its bones, the head bone grows round its own joint
   {const old=Squad.prototype.update,j=V();Squad.prototype.update=function(dt){old.call(this,dt);if(!on('heads'))return;for(const s of this.set||[]){const h=s.p.b.Head,n=s.p.d.nb;for(const a of s.l){if(hypot(a.x-me.x,a.y-me.y)>30)continue;const e=a.M[h].elements;j.copy(s.p.J[h]).applyMatrix4(a.M[h]);for(let c=0;c<4;c++)for(let r=0;r<3;r++){const q=c*4+r,w=j.getComponent(r);e[q]=e[q]*1.6-(c===3?w*.6:0);s.tx[(a.i*n+h)*12+r*4+c]=a.visible?e[q]:0}}}}}
@@ -122,7 +121,7 @@ export async function build(ctx){const{scene,solids,blocks,me,ROAD,ROOMS,CAN,FIE
   const fit=(a,sq)=>{kit=a.kit;const H=kit.b.Head,M0=kit.d.names.map(()=>new THREE.Matrix4());sq.clip(a,'idle',0,M0,1);back=M0[H].clone().invert();const A=kit.g.attributes,v=[];for(let i=0;i<A.position.count;i++){let w=0;for(let k=0;k<4;k++)if(A.bi.getComponent(i,k)===H)w+=A.bw.getComponent(i,k);if(w>.6)v.push(V(A.position.getX(i),A.position.getY(i),A.position.getZ(i)).multiplyScalar(kit.d.ps).applyMatrix4(M0[H]))}
     const top=max(...v.map(q=>q.y)),U=v.filter(q=>q.y>top-.1),mid=k=>(min(...U.map(q=>q[k]))+max(...U.map(q=>q[k])))/2,x=mid('x'),nose=v.filter(q=>Math.abs(q.x-x)<.025&&q.y>top-.2&&q.y<top-.08).reduce((a,b)=>a.z>b.z?a:b);
     hat.position.set(x,top-.035,mid('z'));hat.rotation.set(-.1,0,.12);specs.position.set(x,nose.y+.036,nose.z-.014)};
-  const dressMe=()=>{const p=G()?.ui?.hero?.person;if(!p?.sq)return;const a=p.a;if(a.kit!==kit)fit(a,p.sq);if(wear.parent!==p.g)p.g.add(wear);const helmet=bag.helmet&&me.mode==='ride';hat.visible=on('hat')&&!helmet;specs.visible=on('glasses')&&!helmet;wear.matrix.multiplyMatrices(a.W,a.M[kit.b.Head]).multiply(back);p.g.position.y=(G().room||me.mode==='fly'?0:ctx.low?.(me.x,me.y)||0)+J;p.g.updateMatrixWorld(true)};
+  const dressMe=()=>{const p=G()?.ui?.hero?.person;if(!p?.sq)return;const a=p.a;if(a.kit!==kit)fit(a,p.sq);if(wear.parent!==p.g)p.g.add(wear);const helmet=bag.helmet&&me.mode==='ride';hat.visible=on('hat')&&!helmet;specs.visible=on('glasses')&&!helmet;wear.matrix.multiplyMatrices(a.W,a.M[kit.b.Head]).multiply(back);p.g.updateMatrixWorld(true)};
   let gold=null;const paint=()=>{const g=G();if(!g.mine||gold===on('gold'))return;gold=on('gold');const c=gold?'#ffae00':g.mine.color;g.mine.c.set(c);g.bars.traverse(m=>{if(m.isInstancedMesh){m.setColorAt(0,col.set(c));m.instanceColor.needsUpdate=true}})};
   const got=c=>{const first=!bag.once.road;bag.once.road=1;if(!earn(c.v,c.v>REWARD.coin?'Attendance coin':'Coin on the road',{key:'coin'+c.i,max:1}))return;play('coin ting',c.v>REWARD.coin?.8:.5,{rate:c.v>REWARD.coin?1.25:1});if(c.v>REWARD.coin)ctx.say(`Attendance coin! +${c.v}. Your HOD is proud.`,3);else if(first)ctx.say(touch?'Your first road coin! Tap the coin counter to open your wallet.':'Your first road coin! Press C to open your wallet.',4)};
   let aT=0,ax=me.x,ay=me.y;const told={};const tell=(k,t)=>{if(now<(told[k]||0))return;told[k]=now+60;ctx.say(t,4)};
@@ -130,9 +129,8 @@ export async function build(ctx){const{scene,solids,blocks,me,ROAD,ROOMS,CAN,FIE
     const study=g.room?STUDY.includes(g.room.id):BENCHES.some(b=>hypot(b.p[0]-me.x,b.p[1]-me.y)<2.4);if(study)aT=max(0,aT)+dt/UP;else if(!g.room&&v>.4)aT=min(0,aT)-dt/DOWN;else return;if(Math.abs(aT)<1)return;
     const was=bag.att;bag.att=max(min(LOW,was),min(100,was+(aT>0?1:-1)));aT=0;if(bag.att===was)return;keep();if(was<75&&bag.att>=75)tell('ok','Attendance 75%. You are now legally a student.');else if(was>=60&&bag.att<60)tell('low','Attendance below 60%. The HOD wants to meet your parents.')};
   show();const stamina=energy(ctx);
-  return{always:true,c:[0,0],test:{C,attend,boards,shop,jump,confetti,horn,clear,hat,specs,get J(){return J}},update(dt){now+=dt;const g=G();if(!g)return;const f=ctx.sfx;if(f&&sfx!==f){sfx=f;f.add('coin ting',ting);f.add('confetti pop',pop)}
+  return{always:true,c:[0,0],test:{C,attend,boards,shop,jump:()=>G().jump(),confetti,horn,clear,hat,specs,get J(){return G().jumpHeight}},update(dt){now+=dt;const g=G();if(!g)return;const f=ctx.sfx;if(f&&sfx!==f){sfx=f;f.add('coin ting',ting);f.add('confetti pop',pop)}
     if(!hooked&&g.ui?.hero?.person){hooked=true;const was=scene.onBeforeRender;scene.onBeforeRender=function(...q){was?.apply(this,q);dressMe()}}paint();if(on('horn'))loadHorn();
     coins.visible=!g.match;const can=$('start').hidden&&me.mode!=='fly'&&!g.match&&!$('hud').classList.contains('touring')&&!(!g.room&&ctx.low?.(me.x,me.y)<-1),X=cam.position.x,Y=-cam.position.z;
     let n=0;C.forEach((c,i)=>{if(c.off>0){c.off-=dt;c.t+=dt}else if(can&&hypot(c.x-me.x,c.y-me.y)<REACH){c.off=BACK;c.t=0;got(c)}if(hypot(c.x-X,c.y-Y)>80&&!(c.off>0))return;const u=c.off>0?min(1,c.t/.4):0;if(u>=1)return;o.position.set(c.x,1+.05*sin(now*2+i)+u*.9,-c.y);o.rotation.y=now*1.6+i+u*9;o.scale.setScalar(max(1e-4,1-u*u));o.updateMatrix();coins.setMatrixAt(n,o.matrix);coins.setColorAt(n,col.set(c.v>REWARD.coin?'#1f7bff':'#ffb514'));n++});coins.count=n;coins.instanceMatrix.needsUpdate=coins.instanceColor.needsUpdate=true;o.rotation.set(0,0,0);o.scale.setScalar(1);
-    if(Jv||J>0){if(me.mode!=='walk'||g.match)J=Jv=0;else{Jv-=3.4*dt;J=max(0,min(roof(),J+Jv*dt));if(J&&g.within(me.x,me.y,1.7+J))J=0;if(!J&&Jv<0)Jv=0;cam.position.y+=J*($('view').getAttribute('aria-pressed')==='true'?.35:1)}}
     fall(dt);attend(dt,g);stamina.update(dt,g)}}}

@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { makeJump } from '../game/jump.js';
+import { PLAZA, rise } from '../game/land.js';
+
+function arc(fps, moon, change = 0, ceiling = Infinity) {
+  const j = makeJump(),
+    floor = 5,
+    dt = 1 / fps;
+  assert.ok(j.start(floor, moon, ceiling));
+  let peak = 0,
+    distance = 0,
+    t = 0;
+  while (j.active) {
+    assert.ok(t < 3);
+    distance += j.stride(dt, false);
+    t += dt;
+    const step = t >= 0.3 ? change : 0;
+    j.update(dt, floor + step, ceiling);
+    if (j.active) {
+      const g = moon ? 3.4 : 9.81;
+      const z = Math.sqrt(2 * g * Math.min(ceiling, moon ? 1.4 : 0.5)) * t - (g * t * t) / 2;
+      assert.ok(Math.abs(j.height + step - z) < 1e-10);
+      assert.equal(j.start(floor, moon, ceiling), false);
+      peak = Math.max(peak, j.height + step);
+    }
+  }
+  assert.equal(j.height, 0);
+  assert.equal(j.stride(dt, false), 0);
+  return { peak, t, distance };
+}
+
+for (const fps of [20, 30, 60, 120]) {
+  const flat = arc(fps, false);
+  assert.ok(Math.abs(flat.peak - 0.5) < 0.004);
+  assert.ok(Math.abs(flat.distance - 1) < 0.11);
+  assert.ok(arc(fps, false, 0.45).t < flat.t);
+  assert.ok(arc(fps, false, -0.45).t > flat.t);
+  assert.ok(Math.abs(arc(fps, true).peak - 1.4) < 0.002);
+  assert.ok(arc(fps, true, 0, 0.4).peak <= 0.4);
+}
+
+// Across the steps between the Architecture court and the grass, in both directions.
+for (const direction of [-1, 1]) {
+  const j = makeJump(),
+    floor = (t) => rise(...PLAZA.at(PLAZA.grass[0], 8 + direction * (t * 2 - 0.6)));
+  assert.ok(j.start(floor(0), false, Infinity));
+  for (let i = 1; i <= 60; i++) {
+    const t = i / 60;
+    j.update(1 / 60, floor(t), Infinity);
+    if (j.active) assert.ok(Math.abs(floor(t) + j.height - floor(0) - Math.sqrt(9.81) * t + 4.905 * t * t) < 1e-10);
+    if (i === 15) assert.ok(j.active);
+  }
+  assert.ok(!j.active);
+}
+const j = makeJump();
+assert.ok(j.start(0, true, Infinity));
+assert.equal(j.stride(0.05, true), 0);
+assert.equal(j.stride(0.05, false), 0);
+for (let i = 0; i < 10; i++) j.update(0.05, 0, Infinity);
+j.update(0.05, 0, 0.4);
+assert.equal(j.height, 0.4);
+j.reset();
+assert.equal(j.height, 0);
+assert.ok(!j.active);
+assert.equal(j.start(0, false, 0), false);

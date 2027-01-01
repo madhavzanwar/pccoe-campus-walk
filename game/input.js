@@ -29,8 +29,8 @@ const live = (x, y, dead) => {
   return [x * k, y * k];
 };
 
-// o: {cv canvas, me, knob the #stick element, say, playing(), match(), tour()}
-export function makeInput({ cv, me, knob, say, playing, match, tour }) {
+// o: {cv canvas, me, knob the #stick element, say, playing(), match(), tour(), jump()}
+export function makeInput({ cv, me, knob, say, playing, match, tour, jump }) {
   const key = {},
     stick = { x: 0, y: 0 },
     pad = { x: 0, y: 0, lx: 0, ly: 0, up: 0, run: 0 },
@@ -78,6 +78,7 @@ export function makeInput({ cv, me, knob, say, playing, match, tour }) {
     if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
     key[e.code] = 1;
     if (/^(Arrow|Space)/.test(e.code) && e.target.tagName !== 'BUTTON') e.preventDefault();
+    if (e.code === 'Space' && !e.repeat && e.target?.tagName !== 'BUTTON') jump?.();
     if (e.code === 'KeyL' && !e.repeat && !match()) lock();
   });
   addEventListener('keyup', (e) => {
