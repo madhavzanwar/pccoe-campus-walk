@@ -21,7 +21,7 @@
 #fbox{width:min(330px,calc(100% - 82px - var(--sl) - var(--sr)))}
 #hud #task{top:114px;left:10px;right:76px;transform:none;width:fit-content;max-width:none;margin:0 auto}
 #start{flex-direction:column;justify-content:flex-start;overflow:auto;gap:10px;--p:10px;padding-top:max(13dvh,var(--st))}#dress{order:-1;flex:none}#card{flex:none;margin-top:auto}#card,#dress{width:100%;overflow:visible;align-self:stretch;max-height:none}
-#card{position:sticky;bottom:calc(-1*max(var(--p),var(--sb)));z-index:1;border:1px solid var(--line)}#card>p:not(.cred,#slow){display:none}#card small{margin-bottom:10px}#card h1{font-size:1.7rem}#card details{margin-top:4px}#card p.cred{margin-top:0}#card>label{display:none}#play{min-height:54px}
+#card{border:1px solid var(--line)}#card>p:not(.cred,#slow){display:none}#card small{margin-bottom:10px}#card h1{font-size:1.7rem}#card details{margin-top:4px}#card p.cred{margin-top:0}#card>label{display:none}#play{min-height:54px}
 .dress{grid-template-columns:38% 1fr;gap:14px;height:auto}.stage{min-height:0;height:330px;position:sticky;top:0}.stage canvas{height:100%}}
 /* narrow phone */
 @media(max-width:350px) and (min-height:481px){#thumb{gap:6px}#thumb button{width:54px;height:54px}#radar{width:80px;height:80px}#info{left:96px}#where{padding:7px 9px;column-gap:6px}#menu{bottom:min(330px,calc(100% - 274px))}#hud #coins{gap:3px}#hud #coins>:is(span,small,div){padding-right:6px}#hud #coins>:is(small,div){padding-left:6px}}
