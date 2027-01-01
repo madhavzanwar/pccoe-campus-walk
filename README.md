@@ -2,7 +2,7 @@
 
 A 3D version of the PCCOE campus in Nigdi, Pune, that you can walk around in your browser.
 
-**[Play now](https://pccoewalk.pages.dev/)** on a computer or phone. Nothing to install.
+**[Play now](https://walk.pccoe.in/)** on a computer or phone. Nothing to install. If that link does not open, use https://pccoewalk.pages.dev/
 
 This is a student project, not an official PCCOE product. Some places and details are guesses. [docs/FACTS.md](docs/FACTS.md) says which ones.
 

@@ -3,7 +3,7 @@
 New to Git or GitHub? No problem. Simple English, Hindi, Hinglish or Marathi are all fine.
 
 ## 1. Play and find something
-[Play the game](https://pccoewalk.pages.dev/). Find a bug, a wrong place, or think of something funny. Small changes are very welcome. For a big change, open an [issue](https://github.com/madhavzanwar/pccoe-campus-walk/issues) first so two people do not do the same work.
+[Play the game](https://walk.pccoe.in/). Find a bug, a wrong place, or think of something funny. Small changes are very welcome. For a big change, open an [issue](https://github.com/madhavzanwar/pccoe-campus-walk/issues) first so two people do not do the same work.
 
 ## 2. Get the code
 You need [Git](https://git-scm.com/) and [Python 3](https://www.python.org/).
