@@ -64,7 +64,7 @@ import * as THREE from 'three';
 import {teacherHead} from './heads.js';
 import {Squad,local} from '../athlete.js';
 import {ask,bubble,hush,talking,bag} from './talk.js';
-import {spend,eat,full,PRICE,FOOD_ENERGY} from './money.js';
+import {spend,eat,full,gain,PRICE,FOOD_ENERGY} from './money.js';
 import {WALK} from '../places.js';
 const {hypot,atan2,sin,cos,min,max,abs,PI}=Math,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=(x,a,b)=>x<a?a:x>b?b:x;
 const turn=(a,b,k)=>a+atan2(sin(b-a),cos(b-a))*min(1,k),diff=(a,b)=>atan2(sin(b-a),cos(b-a));
@@ -191,7 +191,7 @@ function messman(ctx){const{scene,PP,me,solids}=ctx,r=ctx.ROOMS.find(q=>q.id==='
   // money first, food only when the money was taken, and only once in one visit
   const pay=()=>{if(paid)return;if(full()){ctx.say('You are full. Keep your coins for later.',3);line(MESS_TALK.full,4);follow();return}
     if(!spend(PRICE.thali,'Mess thali')){reply(MESS_TALK.poor);return}paid=true;eat(FOOD_ENERGY.thali);st='done';ts=0;plan=0;line(MESS_TALK.paid,5);ctx.messMeal?.();dispatchEvent(new CustomEvent('campus',{detail:'thali'}))};
-  const question=()=>{st='ask';const T=MESS_TALK,l=[{t:`${T.pay.replace('$',PRICE.thali)} (+${FOOD_ENERGY.thali} energy)`,go:pay}];if(bag.id)l.push({t:T.idCard[0],go:()=>reply(T.idCard[1])});l.push({t:T.leave,go(){follow();line(T.left,3.5)}});ask({name:T.name,text:T.text,options:l})};
+  const question=()=>{st='ask';const T=MESS_TALK,l=[{t:`${T.pay.replace('$',PRICE.thali)} (+${gain(FOOD_ENERGY.thali)} energy)`,go:pay}];if(bag.id)l.push({t:T.idCard[0],go:()=>reply(T.idCard[1])});l.push({t:T.leave,go(){follow();line(T.left,3.5)}});ask({name:T.name,text:T.text,options:l})};
   // the legs fit the speed. Walking and jogging change over at the same point of the step
   const legs_=(v,dt)=>{const c=a.kit.d.clips,was_=fast?'jog':'walk';fast=v>(fast?2:2.5);const to=fast?'jog':'walk';if(to!==was_&&c[to]&&c[was_])a.t*=c[to][2]/c[was_][2];
     a.clip='idle';a.clip2=to;a.mix=max(min(1,abs(v)/.8),.3*min(1,abs(yr)/2));a.rate=abs(v)>.05?v/(fast?2.41:1.01):1};

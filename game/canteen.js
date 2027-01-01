@@ -9,7 +9,8 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {Squad,local,ease,clamp} from './athlete.js';
 import {dress} from './uniform.js';
 import {fewer} from './look.js';
-import {spend,eat,PRICE,FOOD_ENERGY,full,coffeeBoost} from './fun/money.js';
+import {spend,eat,PRICE,FOOD_ENERGY,full,gain,coffeeBoost} from './fun/money.js';
+import {onBag} from './fun/talk.js';
 const O=[-8.6,-25],AX=[.652,.758],AZ=[.758,-.652],F=.135,PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const toMap=(x,z)=>[O[0]+AX[0]*x+AZ[0]*z,O[1]+AX[1]*x+AZ[1]*z];
 const heading=(dx,dz)=>Math.atan2(AX[1]*dx+AZ[1]*dz,AX[0]*dx+AZ[0]*dz);
@@ -379,7 +380,7 @@ const shown={get visible(){return live.visible},set visible(v){if(v===live.visib
 // the energy each one gives is in money.js (FOOD_ENERGY, by price name)
 const FOOD={coffee:['Coffee','coffee'],tea:['Tea','tea'],maggi:['Maggi','maggi','maggi'],pasta:['Pasta','pasta'],puff:['Veg puff','puff'],chips:['Chips','chips'],cold:['Cold drink','coldDrink'],water:['Water','water'],
   meal:['Meal','meal'],samosa:['Samosa','samosa'],vada:['Vada pav','vadaPav'],sandwich:['Sandwich','sandwich']};
-const shop=(x,z,label,items)=>{const [mx,my]=toMap(x,z);return{x:mx,y:my,r:2,label,
+const shop=(x,z,label,items)=>{const [mx,my]=toMap(x,z);let off;return{x:mx,y:my,r:2,label,
  start(){
   const panel=document.createElement('section');
   panel.setAttribute('aria-label',label);
@@ -387,12 +388,14 @@ const shop=(x,z,label,items)=>{const [mx,my]=toMap(x,z);return{x:mx,y:my,r:2,lab
   const title=document.createElement('h2');title.textContent=label;title.style.marginTop='0';panel.append(title);
   const note=document.createElement('p');note.textContent='Paid with your game coins, not real money. The menu is a guess.';panel.append(note);
   const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Choose something.';
-  for(const id of items){const[name,key,extra]=FOOD[id],cost=PRICE[key],food=FOOD_ENERGY[key],button=document.createElement('button');button.textContent=`${name}, ${cost} coins, +${food} energy${id==='coffee'?' and speed':''}`;button.style.margin='4px';
+  const words=[];/* written again when the energy changes */
+  for(const id of items){const[name,key,extra]=FOOD[id],cost=PRICE[key],food=FOOD_ENERGY[key],button=document.createElement('button');words.push(()=>{button.textContent=`${name}, ${cost} coins, +${gain(food)} energy${id==='coffee'?' and speed':''}`});button.style.margin='4px';
    // the second click of a double click does not pay again; nothing is given when spend() says no
    button.onclick=e=>{if(e.detail>1)return;if(full()){status.textContent='You are full. Keep your coins for later.';return}if(!dispatchEvent(new CustomEvent('ordering',{cancelable:true,detail:{id}}))){status.textContent=window.__g?.outOf||'Sold out.';return}if(!spend(cost,name)){status.textContent=`Not enough coins for ${name}.`;return}eat(food);if(id==='coffee')coffeeBoost();status.textContent=`${name}: paid ${cost} coins. Enjoy!`;ctx.say(`${name}, ${cost} coins. Enjoy!`,3);dispatchEvent(new CustomEvent('ordered',{detail:{label,name}}));for(const ev of[id==='coffee'?'coffee':label==='Food counter'?'food':null,extra])if(ev)dispatchEvent(new CustomEvent('campus',{detail:ev}))};panel.append(button)}
+  const write=()=>words.forEach(f=>f());write();off=onBag(write);
   if(innerHeight<481){/* phone held sideways: wider and tighter, so all buttons show */panel.style.width='min(600px,calc(100% - 32px))';panel.style.padding='8px 16px';for(const q of[title,note,status])q.style.margin='4px 0'}
   panel.append(status);const close=document.createElement('button');close.textContent='Back to campus';close.onclick=()=>ctx.endMatch();panel.append(close);ctx.ui.append(panel);panel.querySelector('button').focus();
- },update(){},stop(){ctx.cv.focus()}}};
+ },update(){},stop(){off?.();ctx.cv.focus()}}};
 ctx.foodShop=(x,y,label,items)=>Object.assign(shop(0,0,label,items),{x,y});// the hostel canteen (girlscanteen.js) sells the same food
 const play=[shop(7.2,17.4+KZ,'Coffee shop',['coffee','tea','maggi','pasta','puff']),shop(9.25,17.2,'Vending machine',['chips','cold','water']),shop(46.7,12.8,'Food counter',['meal','samosa','vada','sandwich'])];
 return{c:toMap(26,15),range:62,live:shown,update,play,test:{WK,ST,HOLD,act,step,poseW,walkS,statS,toMap,atC,LP}}

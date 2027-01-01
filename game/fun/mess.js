@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {Squad,local} from '../athlete.js';
 import {Batch} from '../build.js';
 import {ask,bubble,talking} from './talk.js';
-import {spend,eat,full,PRICE,FOOD_ENERGY as E} from './money.js';
+import {spend,eat,full,gain,PRICE,FOOD_ENERGY as E} from './money.js';
 const {PI,hypot,atan2,min,sin,random,abs}=Math;
 const CHAI=['Chai done. Now I can study. Maybe.','Cutting chai, full energy!','One more cup and the assignment writes itself.'],
  THALI=['Pet full, attendance empty. Nap time?','Dal, chawal, bhaji, chapati. Life is sorted.','Mess food again, and still one more chapati!'],
@@ -65,8 +65,8 @@ const H={thali:new THREE.Mesh(thaliG,M.paint),chai:new THREE.Mesh(cupG,M.paint),
 let busy=0,armed=true,open=false;ctx.messMeal=()=>{busy=3;for(const k in H)H[k].visible=k==='thali'};/* the man who asks for the mess card sells a thali too (people.js) */// open: the menu is shown and nothing was chosen yet
 const ahead=()=>[me.x-sin(me.yaw)*1.6,me.y+Math.cos(me.yaw)*1.6,1.75];
 function buy(kind,price,name,food,lines,ev){if(busy>0)return;if(full()){ctx.say('You are full. Keep your coins for later.',3);return}if(!spend(price,name))return;busy=3;eat(food);for(const k in H)H[k].visible=k===kind;const l=pick(lines);bubble(ahead,l,4,'messbuy');if(ev)dispatchEvent(new CustomEvent('campus',{detail:ev}))}
-const biscuits={t:`Biscuits, ${PRICE.parleg} coins, +${E.parleg} energy`,go:()=>buy('biscuit',PRICE.parleg,'Biscuits',E.parleg,BISC)},chai={t:`Chai, ${PRICE.chai} coins, +${E.chai} energy`,go:()=>buy('chai',PRICE.chai,'Chai',E.chai,CHAI,'chai')};
-const offer=(eve,who)=>{ask({name:who,text:eve?'Chai time! What will you take?':'Dal, rice, bhaji and hot chapati. Hungry?',options:[...(eve?[chai,biscuits]:[{t:`Mess thali, ${PRICE.thali} coins, +${E.thali} energy`,go:()=>buy('thali',PRICE.thali,'Mess thali',E.thali,THALI,'thali')}]),{t:'Not now',go(){}}].map(o=>({t:o.t,go(){open=false;o.go()}}))});open=true};
+const biscuits=()=>({t:`Biscuits, ${PRICE.parleg} coins, +${gain(E.parleg)} energy`,go:()=>buy('biscuit',PRICE.parleg,'Biscuits',E.parleg,BISC)}),chai=()=>({t:`Chai, ${PRICE.chai} coins, +${gain(E.chai)} energy`,go:()=>buy('chai',PRICE.chai,'Chai',E.chai,CHAI,'chai')});
+const offer=(eve,who)=>{ask({name:who,text:eve?'Chai time! What will you take?':'Dal, rice, bhaji and hot chapati. Hungry?',options:[...(eve?[chai(),biscuits()]:[{t:`Mess thali, ${PRICE.thali} coins, +${gain(E.thali)} energy`,go:()=>buy('thali',PRICE.thali,'Mess thali',E.thali,THALI,'thali')}]),{t:'Not now',go(){}}].map(o=>({t:o.t,go(){open=false;o.go()}}))});open=true};
 
 // ---------- every frame ----------
 let t=0,acc=0,say=4;

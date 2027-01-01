@@ -28,7 +28,7 @@ ok(!into,'walked into a table');me.x=X;me.y=Y+1.8;me.yaw=0;G.key.KeyW=true;for(l
 const heard={};const hear=e=>heard[e.detail]=(heard[e.detail]||0)+1;addEventListener('campus',hear);let bought=0,items=0;
 M.earn(1000,'test money');
 for(const s of mod.play){[me.x,me.y]=[s.x,s.y];for(let i=0;i<12;i++)await frame(.05);ok(button('#door',s.label),'no button for '+s.label);
-  G.startMatch(s);const names=[...document.querySelectorAll('#game button')].map(b=>b.textContent).filter(t=>t.includes('coins'));
+  G.startMatch(s);const names=[...document.querySelectorAll('#game button')].map(b=>b.textContent).filter(t=>t.includes('coins')).map(t=>t.split(', +')[0]/* the energy on a button changes after a meal */);
   for(const t of names){items++;const cost=+t.match(/(\d+) coins/)[1],b=button('#game',t),c=bag.coins,n=bag.log.length;bag.energy=20;b.dispatchEvent(new MouseEvent('click',{detail:1,bubbles:true}));b.dispatchEvent(new MouseEvent('click',{detail:2,bubbles:true}));
     /* the chips joke: sold out now and then, nothing taken, ask again */if(bag.coins===c&&bag.log.length===n)b.click();/* a job can pay a reward at the same moment, so only the money going out is counted */const paid=bag.log.slice(0,bag.log.length-n).filter(l=>l.n<0);if(ok(paid.length===1&&paid[0].n===-cost,'paid wrong for '+t)&&ok(bag.energy>20,'no energy from '+t))bought++}
   const all=bag.coins;M.lose(all,'test');for(const t of names){bag.energy=20;const n=bag.log.length;button('#game',t).click();ok(bag.coins===0&&bag.energy===20&&bag.log.length===n,'poor but got '+t)}M.earn(all,'test money');
