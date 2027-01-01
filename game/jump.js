@@ -10,6 +10,17 @@ export function makeJump() {
     height: 0,
     landed: false,
     dip: 0,
+    get feet() {
+      return feet;
+    },
+    // Walk off the far edge without a second push or an instant drop to the road.
+    fall(from) {
+      jump.reset();
+      feet = from;
+      speed = 0;
+      gravity = 9.81;
+      jump.active = true;
+    },
     reset() {
       jump.active = jump.landed = false;
       jump.height = jump.dip = forward = 0;

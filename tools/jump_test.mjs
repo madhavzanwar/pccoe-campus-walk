@@ -63,3 +63,13 @@ j.reset();
 assert.equal(j.height, 0);
 assert.ok(!j.active);
 assert.equal(j.start(0, false, 0), false);
+
+// A step off a seat starts at rest and cannot be turned into a second jump.
+j.fall(1.3);
+assert.equal(j.stride(0.05, false), 0);
+assert.equal(j.start(0, true, Infinity), false);
+j.update(0.05, 0.9, Infinity);
+assert.ok(j.feet < 1.3 && j.feet > 1.28);
+for (let i = 0; i < 6; i++) j.update(0.05, 0.9, Infinity);
+assert.equal(j.height, 0);
+assert.ok(!j.active);

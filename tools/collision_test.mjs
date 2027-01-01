@@ -1,7 +1,7 @@
 // Approach each face in map coordinates, with the same maximum step as game.js.
 import assert from 'node:assert/strict';
 import { Fleet, parkedWalls } from '../game/vehicles.js';
-import { collisions, wallGrid } from '../game/collision.js';
+import { collisions, seatAt, wallGrid } from '../game/collision.js';
 import { Scene } from 'three';
 
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-6, `${actual} instead of ${expected}`);
@@ -110,4 +110,37 @@ assert.ok(nearby(3.9, 2).includes(segments[1]));
 dynamic[0] = [0, 0];
 dynamic[1] = [1, 0];
 assert.ok(nearby(0, 0).includes(dynamic));
-console.log('Vehicle faces, scooter clearance, open floors and parking levels passed.');
+
+// Height is opt-in. A seat next to a fence, gate or building must not open a way through it.
+{
+  const seat = Object.assign(
+    [
+      [-3, 0],
+      [3, 0],
+    ],
+    { topAt: (x) => 2.4 + x * 0.1 },
+  );
+  const grid = wallGrid([seat]);
+  const walker = { mode: 'walk', x: 0, y: -0.3, yaw: 0 };
+  const touch = collisions(walker, [], grid, { under: false });
+  assert.ok(touch(2.39));
+  assert.equal(seatAt(grid, walker.x, walker.y), null);
+  walker.y = -0.3;
+  assert.ok(!touch(2.4));
+  close(seatAt(grid, walker.x, walker.y), 2.4);
+  walker.x = 1;
+  assert.ok(touch(2.4));
+  walker.mode = 'ride';
+  walker.y = -0.3;
+  assert.ok(touch(9));
+  Object.assign(walker, { mode: 'walk', x: 0, y: -0.3 });
+  const fence = [
+    [-3, 0],
+    [3, 0],
+  ];
+  assert.ok(collisions(walker, [], wallGrid([seat, fence]), { under: false })(9));
+  close(walker.y, -0.45);
+  assert.ok(collisions(walker, [block], grid, { under: false })(9));
+  close(walker.y, -0.7);
+}
+console.log('Vehicle faces, seat heights, solid walls, scooter clearance, open floors and parking levels passed.');

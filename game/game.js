@@ -16,7 +16,7 @@ import {buildGates} from './gates.js';
 import {buildTrees,busy,onRoad} from './trees.js';
 import {ROAD,BOUND,GATES,FIELD,RED,LIST,centre,buildCampus,TOUR,INSIDE,CAN} from './campus.js';
 import {loadAthletes,Squad,Athlete} from './athlete.js';
-import {collisions,wallGrid,SEAT} from './collision.js';
+import {collisions,wallGrid,seatAt,SEAT} from './collision.js';
 import {bump} from './bump.js';
 import {dress,dressWalkers} from './uniform.js';
 import {campusSound} from './sound.js';
@@ -143,11 +143,11 @@ const LV={under:false};// under the gap by Gate 3 there are two floors (parking.
 const nearby=wallGrid(solids),hit=collisions(me,blocks,nearby,LV);
 const near=(x,y)=>{let m=[1e9];for(const q of[ROAD.main,ROAD.two,ROAD.sports])for(let i=0;i<q.length-1;i++){const p=seg(x,y,q[i],q[i+1]),d=Math.hypot(p[0]-x,p[1]-y);if(d<m[0])m=[d,p]}return m[1]};
 const deck=LIST.find(b=>b.base),within=(x,y,h)=>blocks.some(b=>h<b.h&&!(b.under&&me.mode!=='fly'&&b.under(x,y,h))&&!(me.mode==='fly'&&b.air?.(x,y,h))&&!(LV.under&&me.mode!=='fly'&&b.below?.(x,y))&&Math.abs(x-b.c[0])<b.r&&Math.abs(y-b.c[1])<b.r&&inside(x,y,b.p))||h>deck.base-.6&&h<deck.h+1.2&&inside(x,y,deck.p);
-const move=(dx,dy)=>{
+const move=(dx,dy,feet=-Infinity)=>{
  const x=me.x,y=me.y,air=me.mode==='fly',h=air?me.h:1.7;
  me.x+=dx;me.y+=dy;
  let bad=false;
- if(!air)for(let i=0;i<4&&hit();i++){
+ if(!air)for(let i=0;i<4&&hit(feet);i++){
   bad=true;
   // Two parked vehicles can be closer together than the length of the scooter.
   if(i===3){me.x=x;me.y=y}
@@ -187,7 +187,8 @@ for(const[m,n]of[[signs,'signs'],[places,'places'],[parking,'parking'],[talk,'ta
 const LATE=[['studio',()=>import('./studio.js')],['canteen',()=>canteen],['girlscanteen',()=>import('./girlscanteen.js')],['badminton',()=>import('./sports/badminton.js')],['tabletennis',()=>import('./sports/tabletennis.js')],['football',()=>football],['ground',()=>import('./sports/ground.js')],['second',()=>parking.second],['openpark',()=>import('./openpark.js')],['people',()=>import('./fun/people.js')],['coins',()=>import('./fun/coins.js')],['dogs',()=>import('./fun/dogs.js')],['mess',()=>import('./fun/mess.js')],['jobs',()=>import('./fun/jobs.js')],['jokes',()=>import('./fun/jokes.js')],['tasks',()=>import('./fun/tasks.js')],['date',()=>import('./fun/date.js')],['quiz',()=>import('./fun/quiz.js')],['railway',()=>railway],['talav',()=>import('./talav.js')]];
 // ctx.floor includes deckAt (sports platform and steps) and door platforms.
 // Match stand() on the parking ramps. Rooms have their own flat floor.
-const platform=()=>room?0:ctx.floor?.(me.x,me.y)||0;
+const seat=()=>room||me.mode!=='walk'||LV.under?null:seatAt(nearby,me.x,me.y);
+const platform=(top=seat())=>room?0:top==null?ctx.floor?.(me.x,me.y)||0:top-rise(me.x,me.y);
 const walkFloor=(depth,base)=>room?0:(depth<-.3?land:rise)(me.x,me.y)+depth+base;
 function headroom(depth,base){
  const {x,y}=me;
@@ -210,7 +211,7 @@ function jump(){
   if(moon&&ctx.moonSound)ctx.moonSound();else beep(310,0,.095,.045,'sine',530);
  }
 }
-let low=0,foot=0;// parking depth, then the platform and jump above the ground
+let low=0,foot=0,onSeat=false;// parking depth, then the platform and jump above the ground
 const startMatch=p=>{if(tooTired(p))return;hop.reset();talk.close();match=p;for(const k in key)key[k]=0;heroS.g.visible=bike.visible=false;$('hud').classList.add('match');$('door').hidden=true;$('game').hidden=false;p.start();cv.focus()},endMatch=()=>{if(!match)return;const p=match;match=null;p.stop?.();$('hud').classList.remove('match');$('game').hidden=true;$('game').textContent='';door=null;me.pitch=0;cv.focus()};$('quit').onclick=endMatch;addEventListener('keydown',e=>{if(e.code==='Escape'&&match)endMatch()});
 // the library and the badminton hall at night: the ceiling lamps are on, so the whole hall is evenly lit
 let litUp=0,was=null;const WARM=new THREE.Color('#f4f1ea'),BOUNCE=new THREE.Color('#d6cdbb'),indoors=()=>{const on=T===2&&(room?.id==='lib'||room?.id==='sport')?1:0;if(on===litUp)return;litUp=on;if(on){was=[hemi.color.clone(),hemi.groundColor.clone(),hemi.intensity];hemi.color.copy(WARM);hemi.groundColor.copy(BOUNCE);hemi.intensity=1.15}else{hemi.color.copy(was[0]);hemi.groundColor.copy(was[1]);hemi.intensity=times[T].h}};
@@ -240,27 +241,31 @@ const sfx=campusSound({traffic}),{beep,ring}=sfx,noise=dt=>sfx.update(dt);$('snd
 // The shadow picture follows you in steps of whole dots of that picture. Any other step makes every shadow edge flicker when you walk or turn.
 const aX=new THREE.Vector3(),aY=new THREE.Vector3(),aP=new THREE.Vector3(),aim=(x,z)=>{const c=sun.shadow.camera,u=(c.right-c.left)/sun.shadow.mapSize.x*8;aX.set(0,1,0).cross(dir).normalize();aY.crossVectors(dir,aX);aP.set(x,land(x,-z),z);const a=Math.round(aP.dot(aX)/u)*u,b=Math.round(aP.dot(aY)/u)*u,d=aP.dot(dir);aP.set(0,0,0).addScaledVector(aX,a).addScaledVector(aY,b).addScaledVector(dir,d);sun.target.position.copy(aP);sun.position.copy(aP).addScaledVector(dir,200)};
 // Add the terrain under the eye. Smooth walking steps only: the jump already follows a smooth arc in world metres.
-let lift=0,liftX=0,liftY=0,liftR=0,soft=0;const barsAt=bars.position.clone(),barsV=new THREE.Vector3(),barsQ=new THREE.Quaternion(),stand=dt=>{const x=cam.position.x,y=-cam.position.z,own=playing&&!tour&&!match,px=own?me.x:x,py=own?me.y:y,r=!playing||tour||me.mode==='fly'&&!match||low<-.3?land(px,py):rise(px,py),way=Math.hypot(px-liftX,py-liftY);/* on a slope the eye follows at once. Only a step, steeper than 1 to 1, is made soft */if(way>4||hop.active||hop.landed)soft=0;else if(Math.abs(r-liftR)>way*1.1+.02)soft+=liftR-r;soft*=Math.exp(-dt*12);lift=r+soft;liftX=px;liftY=py;liftR=r;cam.position.y+=lift;
+let lift=0,liftX=0,liftY=0,liftR=0,soft=0;const barsAt=bars.position.clone(),barsV=new THREE.Vector3(),barsQ=new THREE.Quaternion(),stand=dt=>{const x=cam.position.x,y=-cam.position.z,own=playing&&!tour&&!match,px=own?me.x:x,py=own?me.y:y,r=!playing||tour||me.mode==='fly'&&!match||low<-.3?land(px,py):rise(px,py),way=Math.hypot(px-liftX,py-liftY);/* on a slope the eye follows at once. Only a step, steeper than 1 to 1, is made soft */if(way>4||hop.active||hop.landed||onSeat)soft=0;else if(Math.abs(r-liftR)>way*1.1+.02)soft+=liftR-r;soft*=Math.exp(-dt*12);lift=r+soft;liftX=px;liftY=py;liftR=r;cam.position.y+=lift;
  // the handlebar hangs on the camera, so the ground must not lift it a second time
  if(bars.visible){cam.updateMatrixWorld();barsV.set(0,-rise(x,y),0).applyQuaternion(barsQ.copy(cam.quaternion).invert());bars.position.copy(barsAt).add(barsV)}};
 let vx=0,vy=0,vz=0,turnV=0,steer=0,step2=0;// speeds that go softly up and down
 function tick(){const now=performance.now();if(!done&&drew)cost=Math.max(cost,now-drew);/* a slow graphics card shows its real cost only in the time to the next picture */drew=0;const dt=Math.min(.05,clock.getDelta());tt+=dt;wind.value=tt;U.t.value=tt;U.wet.value+=(wetTo-U.wet.value)*Math.min(1,dt*1.5);noise(dt);input.frame(dt);
  if(playing&&tour){tour.t+=dt;const k=TW[tour.i],a=1-Math.exp(-dt*1.15);cam.position.lerp(k.p,a);{const far=Math.hypot(k.p.x-cam.position.x,k.p.z-cam.position.z);if(far>16)cam.position.y+=(Math.max(k.p.y,46)-cam.position.y)*Math.min(1,dt*3.5)}tl.lerp(k.l,a*1.4);cam.lookAt(tl);me.x=cam.position.x;me.y=-cam.position.z;if((mt+=dt)>.2){$('pl').textContent=k.n;$('st').textContent=`Tour stop ${tour.i+1} of ${TW.length}`;const d=new THREE.Vector3();cam.getWorldDirection(d);me.yaw=Math.atan2(-d.x,-d.z);drawMap();mt=0}if(tour.t>7.5){if(tour.i<TW.length-1){tour.i++;tour.t=0;$('cap').textContent=TW[tour.i].txt}else stopTour()}}
  else if(match){vx=vy=vz=turnV=steer=0;match.update(dt,tt)}
- else if(playing){const{f,s,t,up:rising,fast}=input.read(),x0=me.x,y0=me.y;
+ else if(playing){const{f,s,t,up:rising,fast}=input.read(),x0=me.x,y0=me.y,fromSeat=seat();
   if(me.mode==='ride'){let go;[me.v,go]=glide(me.v,f*(fast?15:10),f?(f*me.v<-.1?2.4:1):1.6,dt);[steer]=glide(steer,Math.max(-1,Math.min(1,t-s)),12,dt);vx=vy=0;me.yaw+=steer*dt*1.5*Math.min(1,Math.max(f?.5:0,Math.abs(me.v)/3))*Math.sign(Math.abs(me.v)<.3&&f||me.v||1);/* with the gas on you can always turn, also when the wheel touches something */const was=me.v;BP.brake(dt);if(me.v!==was)go=me.v*dt;const n=Math.ceil(Math.abs(go)/.3)||1;for(let i=0;i<n;i++){if(move(-Math.sin(me.yaw)*go/n,Math.cos(me.yaw)*go/n))me.v*=Math.exp(-4.35*dt/n);if(!me.v)break}}
   else{const air=me.mode==='fly',sp=air?(fast?60:24):(fast&&running()?7.5:3.6)*pace(),q=air?Math.cos(me.pitch):1,k=air?4.5:f||s?13:17;let dx,dy,dz,dr;[turnV,dr]=glide(turnV,t*1.9,16,dt);me.yaw+=dr;if(!me.v)vx=vy=0;/* talk, doors and lifts stop you with me.v=0 */
    [vx,dx]=glide(vx,(-Math.sin(me.yaw)*f*q+Math.cos(me.yaw)*s)*sp,k,dt);[vy,dy]=glide(vy,(Math.cos(me.yaw)*f*q+Math.sin(me.yaw)*s)*sp,k,dt);if(!f&&!s&&Math.hypot(vx,vy)<.03)vx=vy=0;
    // Add the standing hop before subdivision so even Moon jump goes through move(), hit() and within().
    if(hop.active){const d=hop.stride(dt,f||s);dx-=Math.sin(me.yaw)*d;dy+=Math.cos(me.yaw)*d}
-   const n=Math.ceil(Math.hypot(dx,dy)/.3)||1;for(let i=0;i<n;i++){const x=me.x,y=me.y,w=Math.hypot(dx,dy)/n;move(dx/n,dy/n);
+   // Allow a small change in the slope of a seat we are already walking along.
+   const feet=Math.max(hop.active?hop.feet:-Infinity,fromSeat==null?-Infinity:fromSeat+.04);
+   const n=Math.ceil(Math.hypot(dx,dy)/.3)||1;for(let i=0;i<n;i++){const x=me.x,y=me.y,w=Math.hypot(dx,dy)/n;move(dx/n,dy/n,feet);
     // the drone slides along a slanted wall
     if(air&&w>1e-3&&Math.hypot(me.x-x,me.y-y)<w*.2)for(const a of[.4,-.4,.8,-.8,1.2,-1.2]){const c=Math.cos(a),e=Math.sin(a);me.x=x;me.y=y;move((dx*c-dy*e)*c/n,(dx*e+dy*c)*c/n);if(Math.hypot(me.x-x,me.y-y)>w*c*.9)break}}
    if(air){[vz,dz]=glide(vz,Math.sin(me.pitch)*f*sp+rising*sp*.6,4.5,dt);const o=me.h;me.h=Math.max(2,Math.min(260,me.h+dz));if(within(me.x,me.y,me.h)){me.h=o;vz=0}}else vz=0;me.v=Math.hypot(vx,vy);if(me.v>.4)mvA=Math.atan2(vy,vx)}
   if(dt>0)real+=(Math.min(70,Math.hypot(me.x-x0,me.y-y0)/dt)-real)*(1-Math.exp(-dt*14));
   if(room){const q=room;me.x=Math.max(q.c[0]-q.w/2+.45,Math.min(q.c[0]+q.w/2-.45,me.x));me.y=Math.max(q.c[1]-q.d/2+.5,Math.min(q.c[1]+q.d/2-.45,me.y))}const R0=Math.hypot(me.x,me.y);if(!room&&R0>400&&!(me.y>150&&R0<820)){me.x*=400/R0;me.y*=400/R0}
   low=room||me.mode==='fly'?0:ctx.low?.(me.x,me.y)||0;
-  const walking=me.mode==='walk',base=walking?platform():0;
+  const walking=me.mode==='walk',top=seat(),base=walking?platform(top):0;
+  onSeat=top!=null;
+  if(!hop.active&&fromSeat!=null&&!onSeat&&fromSeat>walkFloor(low,base))hop.fall(fromSeat);
   if(hop.active)hop.update(dt,walkFloor(low,base),headroom(low,base));else hop.update(dt);
   foot=base+hop.height;
   step2+=Math.min(me.v,real)*2.1*dt;const bob=walking&&!hop.active&&!reduced()?Math.sin(step2)*.035*Math.min(1,real/2):0;

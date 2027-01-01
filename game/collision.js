@@ -45,6 +45,17 @@ export function wallGrid(solids) {
   };
 }
 
+// Use the same footprint as push(). Touching a wall from the side is not standing on it.
+export function seatAt(nearby, x, y) {
+  let top = null;
+  for (const s of nearby(x, y)) {
+    if (!s.topAt) continue;
+    const p = seg(x, y, s[0], s[1]);
+    if (Math.hypot(x - p[0], y - p[1]) < R - 1e-6) top = Math.max(top ?? -Infinity, s.topAt(x, y));
+  }
+  return top;
+}
+
 export function collisions(me, blocks, nearby, level) {
   let fx, fy, ride;
   // Move the whole player by the correction at a contact, keeping the slide along the wall.
@@ -75,7 +86,7 @@ export function collisions(me, blocks, nearby, level) {
     }
     return hit;
   }
-  return function hit() {
+  return function hit(feet = -Infinity) {
     ride = me.mode === 'ride';
     fx = ride ? -Math.sin(me.yaw) : 0;
     fy = ride ? Math.cos(me.yaw) : 0;
@@ -96,6 +107,8 @@ export function collisions(me, blocks, nearby, level) {
         me.y > Math.max(a[1], b[1]) + reach
       )
         continue;
+      // Never bypass the building loop or an unmarked solid, even during Moon jump.
+      if (s.topAt && me.mode === 'walk' && feet >= s.topAt(me.x, me.y)) continue;
       // Ignore the back faces of a parked box. Otherwise a nearby corner can shove the player sideways.
       if (s.parked && (b[0] - a[0]) * (me.y - a[1]) > (b[1] - a[1]) * (me.x - a[0])) continue;
       touched = push(a, b) || touched;
