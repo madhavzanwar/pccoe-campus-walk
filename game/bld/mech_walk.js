@@ -3,6 +3,7 @@
 //  raw concrete wall. GUESS: all metres and the places of the gaps in the rows.
 import * as THREE from 'three';
 import { Batch } from '../build.js';
+import { INSIDE } from '../campus.js';
 import { parkRow } from '../vehicles.js';
 
 const GRATE = [5.2, 7.2],
@@ -275,7 +276,7 @@ export function walk(k) {
           kinds: KINDS,
           seed: 610 + row * 10 + i,
         });
-      for (const w of walls) block(...w);
+      INSIDE.push(...walls);
     }
   });
 

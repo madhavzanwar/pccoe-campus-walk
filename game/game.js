@@ -15,12 +15,13 @@ import {buildGates} from './gates.js';
 import {buildTrees,busy,onRoad} from './trees.js';
 import {ROAD,BOUND,GATES,FIELD,RED,LIST,centre,buildCampus,TOUR,INSIDE,CAN} from './campus.js';
 import {loadAthletes,Squad,Athlete} from './athlete.js';
+import {collisions,wallGrid,SEAT} from './collision.js';
 import {bump} from './bump.js';
 import {dress,dressWalkers} from './uniform.js';
 import {campusSound} from './sound.js';
 import * as football from './sports/football.js';
 import * as canteen from './canteen.js';
-import {Fleet,oldCar,cockpit,GRIP,FOOT} from './vehicles.js';
+import {Fleet,parkedWalls,oldCar,cockpit,GRIP,FOOT} from './vehicles.js';
 import * as railway from './railway.js';
 import * as places from './places.js';import * as archfront from './archfront.js';
 import * as signs from './signs.js';
@@ -54,7 +55,7 @@ await step(45,'Laying roads and grounds…');
 reseed(1002);buildGates({scene,pr,solids});reseed(1003);buildHouses({scene,std,M,around});buildNear({scene,mats:M,solids,around});
 const BUSES=[];// gazebo, buses, generator, conifer, net fence, pond
 {for(let k=0;k<6;k++)pr.cyl(59+Math.cos(k*1.047)*1.8,33.8+Math.sin(k*1.047)*1.8,0,.07,2.5,'#e8e2d2',8);pr.cyl(59,33.8,2.5,2.6,1.4,'#a93a28',6,.05,false);
- const bus=(x,y,u,c)=>{BUSES.push([x,y,Math.atan2(u[1],u[0]),c]);solids.push([[x-u[0]*4.4,y-u[1]*4.4],[x+u[0]*4.4,y+u[1]*4.4]])};bus(66,143,[.97,.24],'#e0ab1a');bus(26,60,[.6,.8],'#e9e9e4');
+ const bus=(x,y,u,c)=>BUSES.push([x,y,Math.atan2(u[1],u[0]),c]);bus(66,143,[.97,.24],'#e0ab1a');bus(26,60,[.6,.8],'#e9e9e4');
  pr.box(37,29.5,.1,[.645,.764],4,1.8,1.9,C.orange);pr.box(37,29.5,2,[.645,.764],3.4,1.4,.3,'#8d9498');pr.box(37,29.5,3.1,[.645,.764],6,3.4,.15,'#146c74');for(const s of[-2.7,2.7])pr.cyl(37+.645*s,29.5+.764*s,0,.07,3.1,'#e8e2d2',8);solids.push([[35.5,27.7],[38.5,31.3]]);
  pr.cyl(41.5,17.5,0,1.5,.5,'#a9a79f',18);pr.cyl(41.5,17.5,0,.2,3,C.trunk,8);for(let k=0;k<9;k++)pr.cyl(41.5,17.5,1.6+k*1.35,2.1-k*.21,2.1,['#2f5a2c','#386a33'][k%2],11,.1,false);solids.push([[41,17.5],[42,17.5]]);
 }
@@ -73,14 +74,13 @@ along(ROAD.main,19,(x,y,u)=>{if(busy(x,y,1.2)||onRoad(x,y,3.6)||x<48&&y>-64&&y<1
 const plainB=new THREE.MeshStandardMaterial({vertexColors:true,emissive:'#ffdf9e',emissiveIntensity:0});scene.add(bulbs.mesh(plainB,false));
 // vehicles
 const fleet=new Fleet(scene,()=>Q);// every vehicle: see vehicles.js
-for(const[x,y,a,color]of BUSES)fleet.add({kind:'bus',x,y,a,color,h:x<40?-.04:.05});
+for(const[x,y,a,color]of BUSES)solids.push(...parkedWalls(fleet.add({kind:'bus',x,y,a,color,h:x<40?-.04:.05})));
 const cars=[],scoots=[];for(let k=0;k<11;k++){const x=-75.5+k*2.9*.79,y=-124-k*2.9*.61;if(Math.abs(k-5)>1)cars.push([x+1.2,y+2.6,Math.atan2(.79,.61)])}
 for(let k=0;k<26;k++)scoots.push([22.2+k*.17*.0+.9+k*.115,-126+k*.88,.2+rnd()*.15]);for(let k=0;k<20;k++)scoots.push([-24+k*.62,-37.5+k*.74,-.7+rnd()*.15]);
 cars.push(...CARS);scoots.push(...SCOOTS.filter(q=>!inside(q[0],q[1],LIST.find(b=>b.base).p)));const okV=l=>l.filter(v=>!busy(v[0],v[1],.8)&&!onRoad(v[0],v[1],2.6));const base=LIST.find(b=>b.base).p,unparked=side('central',9).P(0,2.6,10.2)/* open place at the lane to the Polytechnic, nobody parks there */,twos=[...okV(scoots),...SCOOTS.filter(q=>inside(q[0],q[1],base))].filter(v=>!trees.some(l=>l.some(t=>Math.hypot(t[0]-v[0],t[1]-v[1])<1.1))&&Math.hypot(v[0]-unparked[0],v[1]-unparked[1])>5.2);
 // a parked car needs room for its whole body: no wall, tree or other car inside it
 const okCars=(()=>{const L=[];for(const v of okV(cars)){const c=Math.cos(v[2]),s=Math.sin(v[2]),at=(a,b)=>[v[0]+c*a-s*b,v[1]+s*a+c*b],loc=(x,y,w=v)=>{const X=x-w[0],Y=y-w[1],C=Math.cos(w[2]),S=Math.sin(w[2]);return[Math.abs(X*C+Y*S),Math.abs(Y*C-X*S)]},pts=[-2.2,-1.1,0,1.1,2.2].flatMap(a=>[-.9,0,.9].map(b=>at(a,b)));
-  if(pts.some(q=>busy(q[0],q[1],.12))||trees.some(l=>l.some(t=>{const[a,b]=loc(t[0],t[1]);return a<2.6&&b<1.3}))||L.some(w=>pts.some(q=>{const[a,b]=loc(q[0],q[1],w);return a<2.25&&b<.95})))continue;L.push(v)}return L})();fleet.cars(okCars);for(const v of twos)if(inside(v[0],v[1],base))v[4]=.14;/* the raised floor under the building */fleet.two(twos);twos.forEach(v=>solids.push([[v[0]-Math.cos(v[2])*.5,v[1]-Math.sin(v[2])*.5],[v[0]+Math.cos(v[2])*.5,v[1]+Math.sin(v[2])*.5]]));solids.push(...oldCar(scene,41.9,-73.6,-.13).walls);
-okCars.forEach(v=>solids.push([[v[0]-Math.cos(v[2])*1.6,v[1]-Math.sin(v[2])*1.6],[v[0]+Math.cos(v[2])*1.6,v[1]+Math.sin(v[2])*1.6]]));
+  if(pts.some(q=>busy(q[0],q[1],.12))||trees.some(l=>l.some(t=>{const[a,b]=loc(t[0],t[1]);return a<2.6&&b<1.3}))||L.some(w=>pts.some(q=>{const[a,b]=loc(q[0],q[1],w);return a<2.25&&b<.95})))continue;L.push(v)}return L})();fleet.cars(okCars,solids);for(const v of twos)if(inside(v[0],v[1],base))v[4]=.14;/* the raised floor under the building */fleet.two(twos,solids);solids.push(...oldCar(scene,41.9,-73.6,-.13).walls);
 addDetails({scene,pr,ln,solids,M,RED});{const s=side('sbp',3);solids.push([s.P(0,.3,.9),s.P(0,7.6,.9)])}/* tin shed at the south end */solids.push([[5.6,-131.6],[6,-131.6]]);/* porch column of the Computer Science building */buildRooms(scene,M,solids);
 scene.add(gr.mesh(M.grass,false),pv.mesh(M.paver,false),as.mesh(M.asphalt,false),so.mesh(M.soil,false),ln.mesh(M.line,false),pr.mesh(M.paint));
 // traffic on the road outside
@@ -135,14 +135,30 @@ let msgT;const say=(t,s=3)=>{const m=$('msg');m.textContent=t;m.hidden=false;cle
 $('eat').onclick=()=>{stopTour();leave();mode('walk');me.x=CAN[0];me.y=CAN[1];face(1.8,-25.1);say('Welcome to the canteen. Look around!',3);cv.focus()};
 const bars=cockpit('#a3231f');bars.visible=false;cam.add(bars);scene.add(cam);
 // keep the player out of walls
-const push=(a,b,r)=>{const p=seg(me.x,me.y,a,b),dx=me.x-p[0],dy=me.y-p[1],d=Math.hypot(dx,dy);if(d<r&&d>1e-6){me.x=p[0]+dx/d*r;me.y=p[1]+dy/d*r;return true}};
 solids.push(...INSIDE);const blocks=[...LIST.filter(b=>!b.base).map(b=>[b.p,b.h+1.2+Math.max(0,b.y-Math.min(...b.p.map(q=>land(...q))))]),...around.b.map(b=>[b.slice(0,-1),17]),...railway.BLOCKS].map(([p,h])=>({p,h,c:centre(p),r:Math.max(...p.map(q=>Math.hypot(q[0]-centre(p)[0],q[1]-centre(p)[1])))+2}));
 for(const k of blocks){const q=LIST.find(b=>b.p===k.p);if(q?.under&&!k.under)k.under=q.under}// open floors below: boys hostel, workshop of Mechanical
 const LV={under:false};// under the gap by Gate 3 there are two floors (parking.js); solids: lv 1 = only below, 2 = both, none = only above
-const hit=()=>{let h=false;for(const b of blocks)if(!b.under&&!(LV.under&&b.below)&&Math.hypot(me.x-b.c[0],me.y-b.c[1])<b.r)for(let i=0;i<b.p.length;i++)h=push(b.p[i],b.p[(i+1)%b.p.length],.7)||h;for(const s of solids)if((LV.under?s.lv:s.lv!==1)&&Math.abs(s[0][0]-me.x)+Math.abs(s[0][1]-me.y)<Math.hypot(s[1][0]-s[0][0],s[1][1]-s[0][1])*1.5+4)h=push(s[0],s[1],.45)||h;return h};
+const nearby=wallGrid(solids),hit=collisions(me,blocks,nearby,LV);
 const near=(x,y)=>{let m=[1e9];for(const q of[ROAD.main,ROAD.two,ROAD.sports])for(let i=0;i<q.length-1;i++){const p=seg(x,y,q[i],q[i+1]),d=Math.hypot(p[0]-x,p[1]-y);if(d<m[0])m=[d,p]}return m[1]};
-const deck=LIST.find(b=>b.base),within=(x,y,h)=>blocks.some(b=>h<b.h&&!(b.under&&me.mode!=='fly'&&b.under(x,y,h))&&!(me.mode==='fly'&&b.air?.(x,y,h))&&!(LV.under&&me.mode!=='fly'&&b.below?.(x,y))&&Math.abs(x-b.c[0])<b.r&&Math.abs(y-b.c[1])<b.r&&inside(x,y,b.p))||h>deck.base-.6&&h<deck.h+1.2&&inside(x,y,deck.p),move=(dx,dy)=>{const x=me.x,y=me.y,h=me.mode==='fly'?me.h:1.7;me.x+=dx;me.y+=dy;let bad=false;if(me.mode!=='fly')for(let i=0;i<3&&hit();i++)bad=true;if(within(me.x,me.y,h)){me.x=x+dx;me.y=y;if(within(me.x,me.y,h)){me.x=x;me.y=y+dy;if(within(me.x,me.y,h)){me.x=x;me.y=y}}bad=true}const by=BP.block(x,y);return ctx.stop?.(x,y)||by||bad};
-function free(air){if(blocks.some(b=>inside(me.x,me.y,b.p)&&(air||!(b.under?.(me.x,me.y,1.7)||LV.under&&b.below?.(me.x,me.y)))))[me.x,me.y]=near(me.x,me.y)}
+const deck=LIST.find(b=>b.base),within=(x,y,h)=>blocks.some(b=>h<b.h&&!(b.under&&me.mode!=='fly'&&b.under(x,y,h))&&!(me.mode==='fly'&&b.air?.(x,y,h))&&!(LV.under&&me.mode!=='fly'&&b.below?.(x,y))&&Math.abs(x-b.c[0])<b.r&&Math.abs(y-b.c[1])<b.r&&inside(x,y,b.p))||h>deck.base-.6&&h<deck.h+1.2&&inside(x,y,deck.p);
+const move=(dx,dy)=>{
+ const x=me.x,y=me.y,air=me.mode==='fly',h=air?me.h:1.7;
+ me.x+=dx;me.y+=dy;
+ let bad=false;
+ if(!air)for(let i=0;i<4&&hit();i++){
+  bad=true;
+  // Two parked vehicles can be closer together than the length of the scooter.
+  if(i===3){me.x=x;me.y=y}
+ }
+ if(within(me.x,me.y,h)){
+  // Ground contacts already slide along the wall. An unchecked axis retry can cross another solid.
+  me.x=x;me.y=y;bad=true;
+  if(air){if(!within(x+dx,y,h))me.x+=dx;else if(!within(x,y+dy,h))me.y+=dy}
+ }
+ const by=BP.block(x,y);
+ return ctx.stop?.(x,y)||by||bad
+};
+function free(air){if(solids.some(s=>s.outline&&(LV.under?s.lv:s.lv!==1)&&inside(me.x,me.y,s.outline))||blocks.some(b=>inside(me.x,me.y,b.p)&&(air||!(b.under?.(me.x,me.y,1.7)||LV.under&&b.below?.(me.x,me.y)))))[me.x,me.y]=near(me.x,me.y)}
 const go=b=>{stopTour();leave();const c=centre(b.p),p=near(...c);me.x=p[0];me.y=p[1];face(...c);if(me.mode==='fly'){me.h=30;me.pitch=-.3}else me.pitch=.18};
 // small map
 const mp=$('map'),mc=mp.getContext('2d'),mx=x=>(x+118)*1.22+6,my=y=>(212-y)*.935,poly=q=>{mc.beginPath();q.forEach((p,i)=>mc[i?'lineTo':'moveTo'](mx(p[0]),my(p[1])));mc.closePath()},drawMap=()=>{mc.fillStyle='#F5F5F0';mc.fillRect(0,0,296,400);poly(BOUND);mc.fillStyle='#e2dfd2';mc.fill();poly(FIELD);mc.fillStyle='#8dbb6d';mc.fill();poly(RED);mc.fillStyle='#a9c98a';mc.fill();mc.strokeStyle='#777';mc.lineWidth=4;for(const q of Object.values(ROAD)){mc.beginPath();q.forEach((p,i)=>mc[i?'lineTo':'moveTo'](mx(p[0]),my(p[1])));mc.stroke()}for(const b of LIST){poly(b.p);mc.fillStyle=stamps[b.id]?'#2563EB':'#f0a62a';mc.fill()}mc.save();mc.translate(mx(me.x),my(me.y));mc.rotate(-me.yaw);mc.fillStyle='#d11f1f';mc.beginPath();mc.moveTo(0,-13);mc.lineTo(9,10);mc.lineTo(0,5);mc.lineTo(-9,10);mc.fill();mc.restore()};
@@ -172,14 +188,14 @@ const startMatch=p=>{if(tooTired(p))return;talk.close();match=p;for(const k in k
 // the library and the badminton hall at night: the ceiling lamps are on, so the whole hall is evenly lit
 let litUp=0,was=null;const WARM=new THREE.Color('#f4f1ea'),BOUNCE=new THREE.Color('#d6cdbb'),indoors=()=>{const on=T===2&&(room?.id==='lib'||room?.id==='sport')?1:0;if(on===litUp)return;litUp=on;if(on){was=[hemi.color.clone(),hemi.groundColor.clone(),hemi.intensity];hemi.color.copy(WARM);hemi.groundColor.copy(BOUNCE);hemi.intensity=1.15}else{hemi.color.copy(was[0]);hemi.groundColor.copy(was[1]);hemi.intensity=times[T].h}};
 let deep=false;const live=dt=>{for(const m of mods){const on=m.always||!(deep&&!m.floorAt&&Math.hypot(cam.position.x-m.c?.[0],-cam.position.z-m.c?.[1])>40)&&(m.room?room?.id===m.room:!room&&Math.hypot(cam.position.x-m.c[0],-cam.position.z-m.c[1])<(m.range||140)&&cam.position.y<120);if(m.live)m.live.visible=on;if(on)m.update?.(dt,tt)}};
-const squads=Squad.all;let cull=()=>{};const BP=bump({me,folk,still,folkG,at,solids,within,cam,squads,room:()=>room,busy:()=>!playing||!!match||!!tour||LV.under});// people in the way: see bump.js
+const squads=Squad.all;let cull=()=>{};const BP=bump({me,folk,still,folkG,at,nearby,within,cam,squads,room:()=>room,busy:()=>!playing||!!match||!!tour||LV.under});// people in the way: see bump.js
 // your own character seen from behind (key V), on foot and on the scooter
 let third=false,mvA=null;const hero=new Athlete({k:4,...UNIFORM[0],tone:.55,clip:'idle',clip2:'walk'}),heroS=new Squad(ctx.PP,[hero]);if(squads.includes(heroS))squads.splice(squads.indexOf(heroS),1);/* nobody steps aside for himself, see bump.js */heroS.g.visible=false;scene.add(heroS.g);
 const BIKE='#a3231f',bike=new THREE.Object3D(),mine=fleet.add({kind:'scooter',x:0,y:0,a:0,color:BIKE,dirt:.06,plate:5,roll:0,on:1,full:true,show:false});bike.visible=false;
 const setView=v=>{third=v;$('view').setAttribute('aria-pressed',v);$('view').textContent=v?'View: behind':'View: eyes'};$('view').onclick=()=>{setView(!third);cv.focus()};addEventListener('keydown',e=>{if(playing&&e.code==='KeyV'&&!match)setView(!third)});
 let camD=9,real=0;/* metres from the eye to the camera behind you; how fast you really move, 0 in front of a wall */const EYE=new THREE.Vector3(),BACK=new THREE.Vector3(),SIDE=new THREE.Vector3(),turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*Math.min(1,k);
 const avatar=dt=>{const on=playing&&third&&!tour&&!match&&me.mode!=='fly',ride=me.mode==='ride';heroS.g.visible=on;bike.visible=on&&ride;bars.visible=!on&&ride&&playing&&!match&&!tour;if(!on){camD=9;return}const head=me.yaw+Math.PI/2,fx=Math.cos(head),fy=Math.sin(head),v=Math.min(Math.abs(me.v||0),real);
-  if(ride){hero.f=head;hero.x=me.x-fx*.12;hero.y=me.y-fy*.12;hero.h=.27;hero.clip='sit';hero.mix=0;hero.rate=.4;hero.lean=.12;const S=new THREE.Vector3(-fy,0,-fx);for(const[s,k]of[['L',1],['R',-1]])hero[s]={w:1,p:new THREE.Vector3(me.x+fx*(GRIP[0]+.12-.08),GRIP[1]+.05+.02,-(me.y+fy*(GRIP[0]+.12-.08))).addScaledVector(S,GRIP[2]*k)};for(const[s,k]of[['LF',1],['RF',-1]])hero[s]={w:1,p:new THREE.Vector3(me.x+fx*(FOOT[0]+.12),FOOT[1]+.05,-(me.y+fy*(FOOT[0]+.12))).addScaledVector(S,FOOT[2]*k)};bike.position.set(me.x+fx*.12,.05,-(me.y+fy*.12));bike.rotation.y=head}
+  if(ride){hero.f=head;hero.x=me.x-fx*.12;hero.y=me.y-fy*.12;hero.h=.27;hero.clip='sit';hero.mix=0;hero.rate=.4;hero.lean=.12;const S=new THREE.Vector3(-fy,0,-fx);for(const[s,k]of[['L',1],['R',-1]])hero[s]={w:1,p:new THREE.Vector3(me.x+fx*(GRIP[0]+.12-.08),GRIP[1]+.05+.02,-(me.y+fy*(GRIP[0]+.12-.08))).addScaledVector(S,GRIP[2]*k)};for(const[s,k]of[['LF',1],['RF',-1]])hero[s]={w:1,p:new THREE.Vector3(me.x+fx*(FOOT[0]+.12),FOOT[1]+.05,-(me.y+fy*(FOOT[0]+.12))).addScaledVector(S,FOOT[2]*k)};bike.position.set(me.x+fx*SEAT,.05,-(me.y+fy*SEAT));bike.rotation.y=head}
   else{hero.R=hero.L=hero.RF=hero.LF=null;hero.lean=0;hero.h=.05+(!room&&ctx.floor?.(me.x,me.y)||0);hero.x=me.x;hero.y=me.y;hero.f=turn(hero.f,v>.4&&mvA!=null?mvA:head,dt*10);const run=v>4.2;hero.k2=(hero.k2||0)+(Math.min(1,v/1.5)-(hero.k2||0))*Math.min(1,dt*9);hero.clip='idle';hero.clip2=run?'fast':v>2?'jog':'walk';hero.mix=hero.k2;hero.rate=v>.3?v/{fast:5.84,jog:2.41,walk:1.01}[hero.clip2]:1}
   const cp=Math.cos(me.pitch);BACK.set(Math.sin(me.yaw)*cp,-Math.sin(me.pitch),Math.cos(me.yaw)*cp);SIDE.set(Math.cos(me.yaw),0,-Math.sin(me.yaw));EYE.set(me.x,ride?1.8:1.62,-me.y);let d=0;const L=ride?4.2:room?2.3:3.1,g0=rise(me.x,me.y),flat=room||low<-.3;
   // is the camera q metres behind the eye in a wall, a building or the ground? The ground there can be higher than under you

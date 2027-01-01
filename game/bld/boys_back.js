@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { INSIDE } from '../campus.js';
 import { Batch } from '../build.js';
 import { rise } from '../land.js';
-import { KIND, material, parkRow } from '../vehicles.js';
+import { KIND, material, parkRow, parkedWalls } from '../vehicles.js';
 
 const W = '#f4f4f0',
   BROWN = '#ae9f93',
@@ -134,7 +134,7 @@ export function back({ b, B, G, add, scene }, e) {
       m.setMatrixAt(i, d.matrix);
       m.setColorAt(i, new THREE.Color(c));
       iv.set([(i * 3) % 8, 0.25 + 0.05 * (i % 4), i * 1.1, 0], i * 4);
-      for (const k of [-0.6, 0.6]) INSIDE.push([P(s + k, o - 1.8), P(s + k, o + 1.8)]);
+      INSIDE.push(...parkedWalls({ kind: 'hatch', x: q[0], y: q[1], a: d.rotation.y }));
     });
     shape.setAttribute('iv', new THREE.InstancedBufferAttribute(iv, 4));
     m.castShadow = m.receiveShadow = true;

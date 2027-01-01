@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { GLASS } from '../build.js';
 import { DRIVE_END, eastOf, kerbOf, rise } from '../land.js';
-import { KIND, material, parkRow } from '../vehicles.js';
+import { KIND, material, parkRow, parkedWalls } from '../vehicles.js';
 
 const CREAM = '#ecdfb8',
   DARK = '#55534e',
@@ -220,11 +220,7 @@ export function below({ b, B, G, scene, edge }) {
       m.setMatrixAt(i, d.matrix);
       m.setColorAt(i, new THREE.Color(c));
       iv.set([(i * 3) % 8, 0.25 + 0.05 * (i % 4), i * 1.1, 0], i * 4);
-      for (const k of [-0.75, 0.75])
-        BLOCKS.push([
-          [x + k - 0.35, y - 2],
-          [x + k + 0.35, y + 2],
-        ]);
+      BLOCKS.push(...parkedWalls({ kind, x, y, a }));
     });
     g.setAttribute('iv', new THREE.InstancedBufferAttribute(iv, 4));
     m.castShadow = m.receiveShadow = true;
