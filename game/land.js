@@ -290,6 +290,15 @@ float landRise(vec3 wp){return landLow(wp.x,-wp.z,landCourt(wp.x,-wp.z,landDrive
   );
   C.common += '\n#ifndef LAND_RISE\n#define LAND_RISE' + GLSL + '#endif\n';
 }
+// Bodies and carried gear are rigid relative to their root. Sampling the
+// ground under each vertex would stretch arms, clothes and bags over a step.
+export function fixedGround(shader, expression) {
+  const project = THREE.ShaderChunk.project_vertex.replace(
+    'float landUp=landRise((modelMatrix*mvPosition).xyz);',
+    `float landUp=${expression};`,
+  );
+  shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', project);
+}
 // Height of the ground under the middle of a thing. It is worked out again only when the thing has moved: most never do, and they are asked several times for each picture
 export const lift = (o, x, y) => {
   let k = lifted.get(o);

@@ -235,7 +235,7 @@ let litUp=0,was=null;const WARM=new THREE.Color('#f4f1ea'),BOUNCE=new THREE.Colo
 let deep=false;const live=dt=>{for(const m of mods){const on=m.always||!(deep&&!m.floorAt&&Math.hypot(cam.position.x-m.c?.[0],-cam.position.z-m.c?.[1])>40)&&(m.room?room?.id===m.room:!room&&Math.hypot(cam.position.x-m.c[0],-cam.position.z-m.c[1])<(m.range||140)&&cam.position.y<120);if(m.live)m.live.visible=on;if(on)m.update?.(dt,tt)}};
 const squads=Squad.all;let cull=()=>{};const BP=bump({me,folk,still,folkG,at,nearby,within,cam,squads,room:()=>room,busy:()=>!playing||!!match||!!tour||LV.under});// people in the way: see bump.js
 // your own character seen from behind (key V), on foot and on the scooter
-let third=false,mvA=null;const hero=new Athlete({k:4,...UNIFORM[0],tone:.55,clip:'idle',clip2:'walk'}),heroS=new Squad(ctx.PP,[hero]);if(squads.includes(heroS))squads.splice(squads.indexOf(heroS),1);/* nobody steps aside for himself, see bump.js */heroS.g.visible=false;scene.add(heroS.g);
+let third=false,mvA=null;const hero=new Athlete({k:4,...UNIFORM[0],tone:.55,clip:'idle',clip2:'walk'}),heroS=new Squad(ctx.PP,[hero],{rigidGround:true});if(squads.includes(heroS))squads.splice(squads.indexOf(heroS),1);/* nobody steps aside for himself, see bump.js */heroS.g.visible=false;scene.add(heroS.g);
 const BIKE='#a3231f',bike=new THREE.Object3D(),mine=fleet.add({kind:'scooter',x:0,y:0,a:0,color:BIKE,dirt:.06,plate:5,roll:0,on:1,full:true,show:false});bike.visible=false;
 const setView=v=>{third=v;$('view').setAttribute('aria-pressed',v);$('view').textContent=v?'View: behind':'View: eyes'};$('view').onclick=()=>{setView(!third);cv.focus()};addEventListener('keydown',e=>{if(playing&&e.code==='KeyV'&&!match)setView(!third)});
 let camD=9,real=0;/* metres from the eye to the camera behind you; how fast you really move, 0 in front of a wall */const EYE=new THREE.Vector3(),BACK=new THREE.Vector3(),SIDE=new THREE.Vector3(),turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*Math.min(1,k);
@@ -244,10 +244,17 @@ const avatar=dt=>{const on=playing&&third&&!tour&&!match&&me.mode!=='fly',ride=m
   else{hero.R=hero.L=hero.RF=hero.LF=null;hero.lean=0;hero.h=.05;hero.x=me.x;hero.y=me.y;hero.f=turn(hero.f,v>.4&&mvA!=null?mvA:head,dt*10);const run=v>4.2;hero.k2=(hero.k2||0)+(Math.min(1,v/1.5)-(hero.k2||0))*Math.min(1,dt*9);hero.clip='idle';hero.clip2=run?'fast':v>2?'jog':'walk';hero.mix=hero.k2;hero.rate=v>.3?v/{fast:5.84,jog:2.41,walk:1.01}[hero.clip2]:1}
   hero.crouch=Math.min(.12,hop.height*.35);
   if(climb.active&&!ride){
-   const p=climb.plan,a=climb.pose,h=p.top-rise(me.x,me.y)-low-foot+.06;
-   hero.f=Math.atan2(p.ny,p.nx);hero.clip='idle';hero.mix=0;hero.lean=a.lean;hero.crouch=a.crouch;
-   for(const [side,k] of [['R',-1],['L',1]])hero[side]={w:a.grip,p:new THREE.Vector3(p.hx-p.ny*k*.20,h,-(p.hy+p.nx*k*.20))};
-   hero.LF={w:Math.min(1,a.knee/.12),p:new THREE.Vector3(me.x+p.nx*.13-p.ny*.13,.05+a.knee,-(me.y+p.ny*.13+p.nx*.13))};
+   const p=climb.plan,a=climb.pose,ground=rise(me.x,me.y)+low+foot;
+   hero.f=Math.atan2(p.ny,p.nx);hero.clip='idle';hero.mix=hero.k2=0;hero.rate=0;hero.lean=a.lean;hero.crouch=a.crouch;
+   // Anchor the hands to the stone rather than the character's moving body.
+   for(const [side,k] of [['R',-1],['L',1]])hero[side]={w:a.grip,p:new THREE.Vector3(p.hx-p.ny*k*.20,p.top-ground+.07,-(p.hy+p.nx*k*.20)),pole:new THREE.Vector3(-p.ny*k,-.35,-p.nx*k)};
+   const ax=p.x+(p.tx-p.x)*a.approach,ay=p.y+(p.ty-p.y)*a.approach;
+   // First plant the left shoe on the cap. The right shoe stays on the
+   // grass until the push, then follows onto the cap as the body rises.
+   for(const [side,k,t,w] of [['LF',1,a.lead,a.leadWeight],['RF',-1,a.trail,a.trailWeight]]){
+    const tx=p.tx-p.nx*(k>0?-.055:.10),ty=p.ty-p.ny*(k>0?-.055:.10);
+    hero[side]={w,p:new THREE.Vector3(ax+(tx-ax)*t-p.ny*k*.13,p.start+(p.top-p.start)*t-ground+.06+.12*Math.sin(Math.PI*t),-(ay+(ty-ay)*t+p.nx*k*.13))};
+   }
   }
   const cp=Math.cos(me.pitch);BACK.set(Math.sin(me.yaw)*cp,-Math.sin(me.pitch),Math.cos(me.yaw)*cp);SIDE.set(Math.cos(me.yaw),0,-Math.sin(me.yaw));EYE.set(me.x,ride?1.8:1.62+foot,-me.y);let d=0;const L=ride?4.2:room?2.3:3.1,g0=rise(me.x,me.y),flat=room||low<-.3;
   // is the camera q metres behind the eye in a wall, a building or the ground? The ground there can be higher than under you

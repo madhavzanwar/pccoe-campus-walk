@@ -74,8 +74,45 @@
     tick(4);
     check(G.climbing && depth() < 0, 'moved before the cap was clear');
     space(); // cannot restart while climbing
-    tick(6);
+    tick(4);
     check(G.climbing && G.ctx.hero.a[0].R?.w > 0, 'hands did not reach for the seat');
+    // The player we see is the dressed Person, not the plain actor hidden by heroSwap.
+    const dressed = G.ui?.hero;
+    check(dressed?.sync && dressed.person, 'dressed avatar not initialized');
+    dressed.sync();
+    const actual = dressed.person.a,
+      plain = G.ctx.hero.a[0];
+    check(
+      dressed.person.g.visible &&
+        actual.R === plain.R &&
+        actual.L === plain.L &&
+        actual.LF === plain.LF &&
+        actual.RF === plain.RF &&
+        actual.t === plain.t &&
+        actual.lean === plain.lean &&
+        actual.crouch === plain.crouch,
+      'visible avatar ignored the mantle pose',
+    );
+    const gripError = () => ['R', 'L'].map((s) => actual.joint(s + ' Hand').distanceTo(actual[s].p));
+    console.log('Mantle hand position error (metres)', gripError());
+    check(
+      gripError().every((d) => d < 0.12),
+      'hands cannot reach seat',
+    );
+    const look = { ...G.ctx.look };
+    try {
+      dressed.set({ ...look, k: 6 });
+      check(
+        gripError().every((d) => d < 0.14),
+        'female avatar hands cannot reach seat',
+      );
+      check(Math.abs(dressed.person.ground.value - rise(me.x, me.y)) < 1e-8, 'bag not grounded at avatar root');
+    } finally {
+      dressed.set(look);
+    }
+    tick(2);
+    dressed.sync();
+    check(actual.LF?.w > 0.9 && actual.RF?.w > 0.9, 'feet missing from dressed pose');
     tick(12);
     G.setView(false);
     check(

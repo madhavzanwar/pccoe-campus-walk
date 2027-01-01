@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { makeJump, makeClimb, mantlePose } from '../game/jump.js';
-import { PLAZA, rise } from '../game/land.js';
+import { PLAZA, rise, fixedGround } from '../game/land.js';
 
 function arc(fps, moon, change = 0, ceiling = Infinity) {
   const j = makeJump(),
@@ -74,8 +74,8 @@ for (let i = 0; i < 6; i++) j.update(0.05, 0.9, Infinity);
 assert.equal(j.height, 0);
 assert.ok(!j.active);
 
-// Mantling does not move horizontally before the feet have cleared the
-// cap, and it lands exactly on the top at every tested frame rate.
+// Approach stops short of the cap until the feet have cleared it.
+// Land exactly on the top at every tested frame rate.
 const plan = { x: 0, y: 0, tx: 0.76, ty: 0, start: 3, top: 3.4 };
 for (const fps of [20, 30, 60, 120]) {
   const c = makeClimb();
@@ -87,7 +87,7 @@ for (const fps of [20, 30, 60, 120]) {
     p = c.advance(1 / fps);
     assert.ok(p.x >= old.x && p.x <= plan.tx);
     assert.ok(p.feet >= plan.start && p.feet <= plan.top + 0.081);
-    if (p.x > 0 && p.x < plan.tx) assert.ok(p.feet >= plan.top);
+    if (p.x > plan.tx - 0.48 + 1e-8 && p.x < plan.tx) assert.ok(p.feet >= plan.top);
     old = p;
   } while (!p.done);
   assert.equal(p.x, plan.tx);
@@ -96,3 +96,13 @@ for (const fps of [20, 30, 60, 120]) {
   assert.equal(c.pose, null);
 }
 assert.ok(mantlePose(plan, 0.4).grip > 0.9);
+
+assert.ok(mantlePose(plan, 0.23).crouch > 0.4);
+assert.ok(mantlePose(plan, 0.42).lead > 0.99 && mantlePose(plan, 0.42).trail === 0);
+assert.ok(mantlePose(plan, 0.8).trail > 0.99);
+
+// Rendered player and held gear use a single terrain level at the root.
+const s = { vertexShader: '#include <project_vertex>' };
+fixedGround(s, 'uTestGround');
+assert.ok(s.vertexShader.includes('float landUp=uTestGround;'));
+assert.ok(!s.vertexShader.includes('landRise((modelMatrix*mvPosition).xyz)'));
