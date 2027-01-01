@@ -3,7 +3,7 @@
 //  Also SEEN: letters on the top band (Maps photo Apr 2026), wall 8 (Maps photo Jan 2023), open blue frame at the top of wall 1, walls 7 and 5 (college photo sites, no date), roof of light metal sheets (Google Earth, Nov 2026).
 // GUESS: walls 2, 3, 4 and 6, the number of piers on wall 0, what stands on the flat part of the roof.
 import { C, GLASS } from '../build.js';
-import { below } from './central_below.js';
+import { below, POST } from './central_below.js';
 const BLUE = '#3f7dbd',
   ORANGE = '#f39a26',
   CREAM = '#ecdfb8',
@@ -115,6 +115,7 @@ export default {
     [20.9, -50],
   ],
   o: { floors: 6, fh: FH, c: CREAM, roof: C.bright, cap: BLUE, ownRoof: true },
+  posts: POST,
   noPlinth: [2, 3, 4, 5, 6, 7, 8], // open gaps of the car park
   per: Object.fromEntries(Object.keys(FACE).map((i) => [i, none])),
 };
@@ -184,7 +185,7 @@ function face({ B, G }, { L, u, n, P }, f) {
   }
   for (const [s, t, c] of f.s || []) bar(s, t, UP + 0.05, TOP - 0.5, c === BLUE ? D + 0.11 : f.out ? 0.6 : 0.63, c);
   bar(0, L, TOP - 0.5, TOP + 0.9, D + 0.15, BLUE);
-  bar(0, L, 3.2, UP + 0.05, 0.205, BLUE);
+  bar(0, L, 2.75, UP + 0.05, 0.205, BLUE);
   return { Q, bar };
 }
 // signs, porches and everything that is only on this building. kit: see kit.js
@@ -220,7 +221,7 @@ export function more(kit) {
     }
     // a red heart between the two words on the beam
     const s = 34.36,
-      H = (x, h) => [...P(s + x, 0.235), 3.56 + h];
+      H = (x, h) => [...P(s + x, 0.235), 3.34 + h];
     for (const k of [-1, 1]) B.quad(H(0, -0.25), H(k * 0.29, 0.06), H(k * 0.15, 0.24), H(0, 0.12), [...E(9).n, 0], '#d8232a');
   }
   kit.hang(
@@ -230,7 +231,7 @@ export function more(kit) {
     0.74,
     kit.words(18.4, 0.95, '#ffffff', 'PCET’s S. B. PATIL COLLEGE OF ARCHITECTURE & DESIGN'),
   );
-  kit.hang(9, 35 / 38.7, 3.58, 0.24, kit.words(4.6, 0.62, '#ffffff', 'WE        PCCOE'));
+  kit.hang(9, 35 / 38.7, 3.36, 0.24, kit.words(4.6, 0.62, '#ffffff', 'WE        PCCOE'));
   kit.hang(1, 0.5, 7.55, 0.58, kit.words(7.1, 1.1, '#a92a1f', 'PCET’s', 'S. B. PATIL COLLEGE OF ARCHITECTURE & DESIGN'));
   // the slabs run round the orange corner between walls 9 and 0
   for (let k = 0; k < 6; k++)

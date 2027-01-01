@@ -274,7 +274,7 @@ export function back(kit) {
     for (let k = 0; k < n; k++, piece++) {
       const P = (t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t],
         [c, d] = [P(k / n), P((k + 1) / n)],
-        foot = (v) => at(E(sOf(...v), 0.13), 0.05),
+        foot = (v) => at(E(sOf(...v), 0.58), 0.05),
         t = (piece % 3) / 3;
       show('ground', [at(c, 0.05), at(d, 0.05), foot(d), foot(c)], [0, 0, 1], t, t + 1 / 3);
     }
@@ -428,7 +428,7 @@ export function back(kit) {
       [66, 80, 0.8, 1.52, -0.42],
       [82.4, 85.3, 1.16, 0.7, quarter],
       [87, 96.4, 1.02, 0.98, -0.8],
-    ].map(([s, t, o, gap, a]) => ({ from: E(s, o), to: E(t, o), gap, face: ALONG + a }));
+    ].map(([s, t, o, gap, a]) => ({ from: E(s, o + 0.45), to: E(t, o + 0.45), gap, face: ALONG + a })); // 0.45: the foot of the campus wall
   // in the three wide yards: [wall, from, to]. They stand along one side, the other side is the way
   for (const [i, s, t] of [
     [2, 0.9, 8.6],

@@ -927,15 +927,17 @@ export function buildGates({ scene, pr, solids }) {
         pr.quad(Q(s, -0.25, 1.1), Q(t, -0.25, 1.1), Q(t, 0.25, 1.1), Q(s, 0.25, 1.1), UP, '#b9b3a7');
         continue;
       }
-      if (i === 1) {
-        const F = 1.2,
-          up = (q) => rise(...Q(q, 0.1, 0)) - rise(...Q(q, F, 0)) + 0.09,
+      // behind the Academic building the ground inside is lower than outside: a narrow foot on the inner side
+      if (i === 1 || i === 8) {
+        const F = i === 8 ? -0.6 : 1.2,
+          O = Math.sign(F) * 0.1,
+          up = (q) => rise(...Q(q, O, 0)) - rise(...Q(q, F, 0)) + 0.09,
           a = up(s),
           b = up(t);
         if (a > 0.12 || b > 0.12) {
-          pr.quad(Q(s, F, LOW), Q(t, F, LOW), Q(t, F, b), Q(s, F, a), N, '#a39c8f');
-          pr.quad(Q(s, F, a), Q(t, F, b), Q(t, 0.1, 0.09), Q(s, 0.1, 0.09), UP, '#b5afa2');
-          if (!k) pr.quad(Q(s, 0.1, 0), Q(s, F, 0), Q(s, F, a), Q(s, 0.1, 0.09), [-u[0], -u[1], 0], '#a39c8f');
+          pr.quad(Q(s, F, LOW), Q(t, F, LOW), Q(t, F, b), Q(s, F, a), F > 0 ? N : M, '#a39c8f');
+          pr.quad(Q(s, F, a), Q(t, F, b), Q(t, O, 0.09), Q(s, O, 0.09), UP, '#b5afa2');
+          if (!k) pr.quad(Q(s, O, 0), Q(s, F, 0), Q(s, F, a), Q(s, O, 0.09), [-u[0], -u[1], 0], '#a39c8f');
         }
       }
       f(0.12, LOW, 2 - LOW, N, c);
@@ -948,6 +950,6 @@ export function buildGates({ scene, pr, solids }) {
     }
     for (const s of [from, to])
       pr.box(...Q(s, 0).slice(0, 2), LOW, u, 0.3, 0.34, (stone ? 1.2 : 2.14) - LOW, stone ? '#b9b3a7' : c);
-    for (const o of i === 1 ? [0, 0.8] : [0]) solids.push([Q(from, o).slice(0, 2), Q(to, o).slice(0, 2)]);
+    for (const o of i === 1 ? [0, 0.8] : i === 8 ? [0, -0.45] : [0]) solids.push([Q(from, o).slice(0, 2), Q(to, o).slice(0, 2)]);
   });
 }

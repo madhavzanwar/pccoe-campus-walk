@@ -19,6 +19,8 @@ import { dist, along } from './lay.js';
 import { cells, front } from './speed.js';
 import { W, plantHood, wide } from './hood.js';
 import { PALMS, BUSHES, ROOMS, side } from './details.js';
+import { DRIVE_END, kerbOf, PLAZA } from './land.js';
+const HEDGE = [-46.5, 12];
 import * as places from './places.js';
 import * as signs from './signs.js';
 import * as railway from './railway.js';
@@ -798,6 +800,15 @@ reflectedLight.directSpecular*=.35;`,
       pr.cyl(x, y, 0, 1, 0.55, '#a9a79f', 14);
       pr.cyl(x, y, 0.55, 0.85, 0.03, '#5d4632', 14);
     };
+  // feet painted white, red and white (SEEN, photo from the main road, January 2027)
+  const painted = (x, y) => {
+    for (const [h, l, c] of [
+      [0, 0.3, '#e9e6dc'],
+      [0.3, 0.28, '#8f3a34'],
+      [0.58, 0.28, '#e9e6dc'],
+    ])
+      pr.cyl(x, y, h, 0.2 - h * 0.05, l, c, 9, 0.2 - (h + l) * 0.05, false);
+  };
   // Main road: beside the green ground the crowns touch, elsewhere there is more room. In the north, west of the sports ground, high trees and palms.
   const byField = (x, y) => dist(x, y, [FIELD[1], FIELD[2]]) < 9,
     rooms = ROOMS.map((q) => side(q.at[0], q.at[1]).P(q.at[2], 0, q.at[3]));
@@ -825,7 +836,8 @@ reflectedLight.directSpecular*=.35;`,
           const k =
             y > 161 || (s > 0 && y > 66 && y < 97) ? 2 : s > 0 && y > 85 ? (rnd() < 0.35 ? 2 : 1) : s < 0 && rnd() < 0.3 ? 1 : 0;
           if (k < 2) planter(x, y);
-          plant(k, x, y, k === 2 ? 1.25 : near ? 0.78 : 1);
+          // lower at the yard of the Architecture college: from above, its steps are seen over them (Google Maps photo, January 2027)
+          plant(k, x, y, k === 2 ? 1.25 : near ? (y > -77 ? 0.6 : 0.78) : 1);
         },
         s,
       ); // low beside the green ground, so that you see the Mechanical building over them
@@ -839,21 +851,23 @@ reflectedLight.directSpecular*=.35;`,
         5.4,
         (x, y) => {
           if (
-            y < (o > 0 ? -45 : -60) || // left of the road is the mouth of the driveway
+            y < (o > 0 ? -47 : -60) || // left of the road is the mouth of the driveway
             y > 41 ||
             onRoad(x, y, 3.6) ||
             LIST.some((b) => inside(x, y, b.p) || dist(x, y, [...b.p, b.p[0]]) < 1.6) ||
             rooms.some((q) => Math.hypot(q[0] - x, q[1] - y) < 4) ||
             lamps.some((q) => Math.hypot(q[0] - x, q[1] - y) < 1.2) ||
             [
-              [36, -47, 2.4],
               [42, -55, 2.6],
               [29.5, -67, 5],
               [49.4, 8.6, 5],
             ].some((q) => Math.hypot(q[0] - x, q[1] - y) < q[2])
           )
             return;
+          // between the covered channel of the Architecture college and the road they stand close to the kerb (SEEN, photo from the road, January 2027)
+          if (o > 0 && y < DRIVE_END) x = kerbOf(y) + 1.85;
           plant(0, x, y, o > 0 ? 0.68 : 0.62);
+          painted(x, y);
         },
         o,
       );
@@ -889,7 +903,8 @@ reflectedLight.directSpecular*=.35;`,
     EDGE,
     5.6,
     (x, y) => {
-      if (EDGE.some((e) => Math.hypot(e[0] - x, e[1] - y) < 5) || busy(x, y, 0.8) || onRoad(x, y, 3.2)) return;
+      if (EDGE.some((e) => Math.hypot(e[0] - x, e[1] - y) < 5) || busy(x, y, 0.8) || onRoad(x, y, 3.2) || signs.hides(x, y))
+        return;
       planter(x, y);
       plant(0, x, y, 0.8);
     },
@@ -917,18 +932,12 @@ reflectedLight.directSpecular*=.35;`,
     );
   for (const s of [5.2, 10, 14.8, 19.6, 26.5, 31.2, 35.9, 40.6])
     plant(2, FIELD[0][0] + 0.782 * s + 0.47, FIELD[0][1] - 0.623 * s + 0.59, 0.8);
-  /* on the terrace, clear of the stairs */ along(
-    [
-      [-80, -119],
-      [-42, -149.6],
-    ],
-    6,
-    (x, y, u) => {
-      [x, y] = aside(x, y, u);
-      if (!busy(x, y, 1.5) && !onRoad(x, y, 3)) plant(2, x, y, 1.05);
-    },
-    -0.9,
-  );
+  // the dense middle of the hedge at the Architecture college, and the soil it grows in
+  for (let y = HEDGE[0]; y < HEDGE[1]; y += 2)
+    pr.box(kerbOf(y + 1) + 1.34, y + 1, 0, [0.1772, 0.9842], 2.04, 0.34, 0.48, '#2f5524');
+  trees[1].push([...PLAZA.at(28.9, 7.4), 0.8]);
+  // in front of the IT building, along the street wall between the parked cars (SEEN, Google Maps photos, Oct 2021 and Dec 2026)
+  for (const s of [2.6, 6.4, 12.65, 21.5, 31.95, 39.8, 47.2]) plant(2, ...side('office', 3).P(0, s, 6.4 - 0.0439 * s), 1.05);
   for (const s of [-1, 1])
     for (let k = 1; k < 5; k++) plant(2, -38.2 + 0.62 * k * 5.5 + s * 0.78 * 5.6, -153.6 + 0.78 * k * 5.5 - s * 0.62 * 5.6, 1);
   for (const [x, y] of PALMS) plant(2, x, y, 0.62);
@@ -941,7 +950,20 @@ reflectedLight.directSpecular*=.35;`,
     [0, 60.6, -62.6, 0.62],
   ])
     plant(k, x, y, s);
-  for (let s = 24; s < 63; s += 4.2) plant(2, ...places.DRAIN.W(s, 7.15), 1.1);
+  for (let s = 24; s < 63; s += 4.2) {
+    const q = places.DRAIN.W(s, 7.15);
+    plant(2, ...q, 1.1);
+    // their feet: bare, red, white (SEEN, Google Maps photo sent by the owner, January 2027)
+    trees[2].at(-1)[5] = true; // not stretched, so that the paint fits
+    const k = trees[2].at(-1)[2],
+      r = (h) => (h < 0.5 ? 0.34 - 0.14 * h : 0.27) * k + 0.012;
+    for (const [h, t, c] of [
+      [0, 0.42, '#85796a'],
+      [0.42, 0.86, '#94402f'],
+      [0.86, 1.26, '#d5cfc2'],
+    ])
+      pr.cyl(...q, h * k, r(h), (t - h) * k, c, 10, r(t), false);
+  }
   // at the corner of the IT building, seen from Gate 1
   plant(0, -78, -110.3, 0.7);
   trees[2] = trees[2].filter(
@@ -1142,7 +1164,16 @@ reflectedLight.directSpecular*=.35;`,
   for (let i = 0; i < 14; i++) {
     const x = 20 + rnd() * 34,
       y = 126 + rnd() * 30;
-    if (!busy(x, y, 2) && !onRoad(x, y, 4) && !inside(x, y, RED) && !inside(x, y, HOSTEL_BACK))
+    if (
+      dist(x, y, [
+        [40, 116],
+        [31, 143],
+      ]) > 2.6 /* footpath, see paths in game.js */ &&
+      !busy(x, y, 2) &&
+      !onRoad(x, y, 4) &&
+      !inside(x, y, RED) &&
+      !inside(x, y, HOSTEL_BACK)
+    )
       plant(rnd() < 0.4 ? 2 : 0, x, y, 0.9);
   }
   const palms = trees[2].length;
@@ -1228,11 +1259,12 @@ reflectedLight.directSpecular*=.35;`,
   ];
   K.forEach(([crown, m, tn, tf, size, at], k) => {
     const slim = k === 0 || k === 5,
-      list = trees[k].map(([x, y, s, a, low = 1]) => {
+      list = trees[k].map(([x, y, s, a, low = 1, even]) => {
         dm.position.set(x, 0, -y);
         dm.rotation.set(0, a ?? rnd() * 6.28, 0);
         if (k === 4 || k === 6) dm.scale.set(s, s, s);
         else dm.scale.set(s * (0.92 + rnd() * 0.25), s * low * (0.88 + rnd() * (slim ? 0.24 : 0.3)), s * (0.92 + rnd() * 0.25));
+        if (even) dm.scale.set(s, s, s);
         dm.updateMatrix();
         return {
           m: dm.matrix.clone(),
@@ -1279,6 +1311,8 @@ reflectedLight.directSpecular*=.35;`,
   // round clipped bushes, red leaved plants, pink flowers
   {
     const all = [...BUSHES];
+    // the clipped hedge behind those trees
+    for (let y = HEDGE[0]; y < HEDGE[1]; y += 0.95) all.push([kerbOf(y) + 1.34, y, 0.15, 'g']);
     for (const s of [4.7, -4.7]) {
       let i = 0;
       along(
@@ -1287,6 +1321,7 @@ reflectedLight.directSpecular*=.35;`,
         (x, y) => {
           if (
             i++ % 2 ||
+            (s > 0 && y > -64 && y < DRIVE_END) ||
             (s < 0 && (y > 40 || (y < -51 && y > -64))) || // sports ground, side road at the 3D printing lab
             trees[0].some((t) => Math.hypot(t[0] - x, t[1] - y) < 1.9) ||
             busy(x, y, 1.2) ||

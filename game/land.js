@@ -74,23 +74,29 @@ const drive = (x, y, h) => {
     east = mix(road, mix(h, YARD_Y, sm(0, 6, n)), sm(-0.15, 0.15, D));
   return mix(h, mix(mix(west, road, sm(mix(-3.95, -7, sm(23, 27, s)), -3.7, o)), east, sm(4.3, 4.55, o)), sm(104, 118, y));
 };
-// Around and below the sports complex the ground is level and low, so one drives straight in under the hall (the owner says so). It slopes down from the Academic building and from the main road. The height is a GUESS.
-// e, t = metres along the hall from its south-west corner to the east and to the north, w = metres inside the campus wall
-// The lane between the hall and the Academic building goes down from the main road to the open parking below the hall (SEEN, campus video stills, 31 December 2026). At the side gate of the Academic building steps lead up from it.
+// Around and below the sports complex the ground is level and low, so one drives straight in under the hall (the owner says so). It slopes down from the main road. The height is a GUESS.
+// e, t = metres along the hall from its south-west corner to the east and to the north, w = metres inside the campus wall, k = metres along that wall from its south end
+// The lane between the hall and the Academic building goes down from the main road to the open parking below the hall (SEEN, campus video stills, 31 December 2026). The study hall behind the side gate of the Academic building is on the same level, without steps (the owner says so).
+// Behind the Academic building the parking starts on that level and rises evenly to the south (the owner says so). How far it rises and where it ends is a GUESS.
 // Below the hall the ground is level, its walls in the west and in the north hold the higher ground.
 export const COURT_Y = -0.1;
 const court = (x, y, h) => {
-  if (x < 50 || x > 108 || y < 10 || y > 90) return h;
+  if (x < 50 || x > 108 || y < -46 || y > 90) return h;
   const X = x - 61.85,
     Y = y - 45.18,
     e = 0.99 * X - 0.1418 * Y,
     t = 0.1418 * X + 0.99 * Y,
     w = 102.2 - x + (y > 39.4 ? 0.0433 : 0.148) * (y - 39.4),
     west = mix(sm(-8.5, 4, e), sm(-0.35, -0.1, e), mix(sm(-3.5, 0.5, t), sm(-0.1, 0.15, t), sm(-3, 1.5, e))),
-    gate = mix(sm(-12.3, -11.9, t), sm(-9.3, -6.6, t), 1 - sm(2.3, 2.5, Math.abs(e - 16.23))),
-    south = mix(mix(sm(-13.5, -8.5, t), gate, sm(5, 8, e)), sm(-22, -9, t), sm(35, 38, e)),
+    k = 0.9892 * y + 0.1465 * x + 53.9,
+    // the edge lies inside the building, behind the room at the side gate
+    edge = mix(-12.8, -15.6, sm(9, 13, e)),
+    lane = mix(sm(-13.5, -8.5, t), sm(edge, edge + 0.4, t), sm(5, 8, e)),
+    back = sm(24, 98, k) * (1 - sm(17, 21, w)),
+    south = Math.max(lane, back),
+    foot = mix(0.12, 1, sm(39.5, 39.7, y)),
     north = mix(1 - sm(22.4, 22.65, t), 1 - sm(8, 22, t), sm(36, 36.4, e));
-  return mix(h, COURT_Y, west * south * north * sm(1, 1.3, w));
+  return mix(h, COURT_Y, west * south * north * sm(foot, foot * 1.1 + 0.2, w));
 };
 const field = (x, y, h) => {
   if (x < 38 || x > 114 || y < 60 || y > 190) return h;
@@ -133,24 +139,35 @@ export const eastOf = (y) =>
   0.1812 * Math.max(0, Math.min(13.8, y - 0.1)) -
   1.1833 * Math.max(0, Math.min(6, y - 13.9));
 // The driveway below that wall: SEEN in a photo of May 2024. It goes down from the main road, and the car park under the college lies at its level
-const DIP = 1.15;
+const DIP = 1.55;
 export const dip = (y) => DIP * sm(-54, -36, y);
 // the driveway ends at a low wall across it. North of that wall the ground stays on the level of the college
 export const DRIVE_END = 13.3;
 export const kerbOf = (y) => 33.8 + 0.18 * (y + 51.2); // x of the low wall between driveway and main road
 // the grey concrete of the driveway and its mouth at the main road (SEEN, same photo), x from west to east for each y
 export const DRIVE = [
-  [21.6, -62.4],
-  [28, -61.6],
+  [26.6, -57.6],
+  [28.4, -61.5],
   [34, -50.6],
   [34.2, -47.4],
   ...[-40, -30, -20, -10, 0, DRIVE_END - 0.1].map((y) => [kerbOf(y) - 0.32, y]),
   ...[DRIVE_END - 0.1, 6, 0.1, -8, -16.2, -21, -27.4, -32, -39.5, -45, -50, -51.4].map((y) => [eastOf(y) + 0.4, y]),
-  // round the steps at the corner
-  [23.7, -51.4],
-  [23.7, -55.8],
-  [21.6, -55.8],
+  // along the yellow yard
+  [24.6, -53.1],
 ];
+// The raised concrete court in front of the Architecture college (SEEN, Google Maps photo sent by the owner, January 2027; sizes measured in it).
+// along = metres from the south corner of the college towards the Polytechnic, out = metres in front of its wall.
+export const PLAZA = {
+  at: (along, out) => [20.9 - 0.763 * along - 0.646 * out, -50 + 0.646 * along - 0.763 * out],
+  // its end above the yellow yard, the edge above the green ground, the end at the seats
+  from: 0.3,
+  out: 8.7,
+  to: 27.2,
+  // nine steps down to the yard, four steps down to the green ground: middle and half of the width
+  yard: [6.9, 1.1],
+  grass: [19.75, 1.35],
+};
+const line = (a, b, v) => Math.max(0, Math.min(1, (v - a) / (b - a)));
 // x east, y north. The same sums as in GLSL below: change both
 export function terrace(x, y) {
   if (x < -112 || x > 64 || y < -140 || y > 62) return 0;
@@ -163,10 +180,25 @@ export function terrace(x, y) {
     q = -((x + 62.2) * 0.7573 - (y + 96.4) * 0.653),
     wall = (x + 109.4) * 0.755 - (y + 100.7) * 0.655;
   const road = 0.9 * sm(5, 62, s) * (1 - sm(-95, -68, y)) * sm(-48, -16, se) * (1 - sm(44, 60, x));
-  const east = x - eastOf(y),
-    slope = 0.35 + 2.4 * (1 - sm(1.6, 2.1, Math.abs(y + 53.6)));
+  const al = 0.646 * (y + 50) - 0.763 * (x - 20.9),
+    out = -0.646 * (x - 20.9) - 0.763 * (y + 50);
+  // metres into the low side: the yard in front of the court, or the driveway beside the college
+  const east = y < -50 ? 0.3 - al : x - eastOf(y),
+    steps = y < -50 ? 1 - sm(1.2, 1.5, Math.abs(out - 6.9)) : 0,
+    edge = line(0.2, 0.35 + 2.35 * steps, east),
+    fall = Math.min(mix(edge * edge * (3 - 2 * edge), edge, steps), y < -50 ? line(0.05, 0.3, 8.7 - out) : 1);
+  // the green ground beside the court is lower than the court and rises away from it
+  const cut = 1 - sm(1.4, 1.6, Math.abs(al - 19.75)),
+    grass =
+      0.62 *
+      Math.max(line(8.65 - 1.35 * cut, 8.85 - 0.15 * cut, out), y < -50 ? edge * line(8.1, 8.35, out) : 0) *
+      (1 - sm(12, 36, out)) *
+      (1 - sm(-0.1, 0.2, q)) *
+      sm(-0.35, -0.2, se);
+  // the lane between the college and the Polytechnic climbs up to the corner of the college
+  const lane = 0.45 * sm(0, 17, out) * (1 - sm(17, 50, out)) * sm(27.5, 36, al) * (1 - sm(60, 72, al));
   const end = sm(DRIVE_END, DRIVE_END + 0.15 + 6 * sm(0, 1, x - kerbOf(y)), y);
-  const green = 0.9 * mix(1 - sm(0.2, slope, east), 1 - sm(0.3, 5.5, x - 35 - 0.23 * (y + 20)), end) * (1 - sm(22, 45, y));
+  const green = mix(0.9 * (1 - fall) - grass, 0.9 - 0.9 * sm(0.3, 5.5, x - 35 - 0.23 * (y + 20)), end) * (1 - sm(22, 45, y));
   const a = 2.4 * (1 - sm(1.6, 2.1, Math.abs(s - 8))),
     b = 2.4 * Math.max(1 - sm(1.6, 2.1, Math.abs(u - 22.2)), sm(41, 42.5, u));
   const drive = dip(y) * sm(0.2, 0.35, east) * (1 - sm(-0.35, 0, x - kerbOf(y))) * (1 - end);
@@ -174,10 +206,12 @@ export function terrace(x, y) {
   const k = sm(72, 84, s),
     w = mix(0.2, 1.2, k) + 4 * sm(69, 73, s) * (1 - sm(82, 86, s)) + 2.5 * sm(41, 42.5, u) * (1 - sm(3, 6, s)),
     e = mix(0.35, 6.5, k);
-  return mix(
-    low,
-    (0.7 * sm(-33.5, -23.6, s) + 0.2 * sm(8.4, 16.8, s)) * (1 - sm(130, 175, s)) * sm(-0.6, -0.2, wall),
-    sm(e, e + w, q),
+  return (
+    mix(
+      low,
+      (0.7 * sm(-33.5, -23.6, s) + 0.2 * sm(8.4, 16.8, s)) * (1 - sm(130, 175, s)) * sm(-0.6, -0.2, wall),
+      sm(e, e + w, q),
+    ) - lane
   );
 }
 export const GLSL = `
@@ -189,28 +223,33 @@ float landField(float x,float y){if(x>1000.)return 0.;
  if(y<170.||y>350.||x<-40.||x>140.)return h;
  float d=${SIDES.reduce((o, [a, b, c]) => `max(${o},${a.toFixed(3)}*x+${b.toFixed(3)}*y+${c.toFixed(1)})`, '-999.')};
  return mix(${LAKE_Y.toFixed(2)},h,smoothstep(.5,20.,d));}
+float landLine(float a,float b,float v){return clamp((v-a)/(b-a),0.,1.);}
 float landTerrace(float x,float y){if(x<-112.||x>64.||y<-140.||y>62.)return 0.;
  float X=x+26.8,Y=y+124.6,s=X*.6407+Y*.7677,se=-X*.7677+Y*.6407,sw=X*.6231+Y*.7822,u=-X*.7822+Y*.6231,q=-((x+62.2)*.7573-(y+96.4)*.653),wl=(x+109.4)*.755-(y+100.7)*.655;
  float road=.9*smoothstep(5.,62.,s)*(1.-smoothstep(-95.,-68.,y))*smoothstep(-48.,-16.,se)*(1.-smoothstep(44.,60.,x));
- float ea=x-(20.9+.067*max(-20.,min(0.,y+50.))+0.8667*max(0.,min(10.5,y-(-50.)))+0.0667*max(0.,min(7.5,y-(-39.5)))-1.1522*max(0.,min(4.6,y-(-32.)))+0.875*max(0.,min(6.4,y-(-27.4)))-1.1458*max(0.,min(4.8,y-(-21.)))+0.8773*max(0.,min(16.3,y-(-16.2)))-0.1812*max(0.,min(13.8,y-(0.1)))-1.1833*max(0.,min(6.,y-(13.9)))),sl=.35+2.4*(1.-smoothstep(1.6,2.1,abs(y+53.6))),kx=x-(33.8+.18*(y+51.2)),en=smoothstep(${DRIVE_END},${DRIVE_END}+.15+6.*smoothstep(0.,1.,kx),y);
- float green=.9*mix(1.-smoothstep(.2,sl,ea),1.-smoothstep(.3,5.5,x-35.-.23*(y+20.)),en)*(1.-smoothstep(22.,45.,y));
+ float ea=x-(20.9+.067*max(-20.,min(0.,y+50.))+0.8667*max(0.,min(10.5,y-(-50.)))+0.0667*max(0.,min(7.5,y-(-39.5)))-1.1522*max(0.,min(4.6,y-(-32.)))+0.875*max(0.,min(6.4,y-(-27.4)))-1.1458*max(0.,min(4.8,y-(-21.)))+0.8773*max(0.,min(16.3,y-(-16.2)))-0.1812*max(0.,min(13.8,y-(0.1)))-1.1833*max(0.,min(6.,y-(13.9)))),kx=x-(33.8+.18*(y+51.2)),en=smoothstep(${DRIVE_END},${DRIVE_END}+.15+6.*smoothstep(0.,1.,kx),y);
+ float al=.646*(y+50.)-.763*(x-20.9),ou=-.646*(x-20.9)-.763*(y+50.),st=0.;if(y<-50.){ea=.3-al;st=1.-smoothstep(1.2,1.5,abs(ou-6.9));}
+ float fe=landLine(.2,.35+2.35*st,ea),fa=min(mix(fe*fe*(3.-2.*fe),fe,st),y<-50.?landLine(.05,.3,8.7-ou):1.),cu=1.-smoothstep(1.4,1.6,abs(al-19.75)),gr=.62*max(landLine(8.65-1.35*cu,8.85-.15*cu,ou),y<-50.?fe*landLine(8.1,8.35,ou):0.)*(1.-smoothstep(12.,36.,ou))*(1.-smoothstep(-.1,.2,q))*smoothstep(-.35,-.2,se);
+ float la=.45*smoothstep(0.,17.,ou)*(1.-smoothstep(17.,50.,ou))*smoothstep(27.5,36.,al)*(1.-smoothstep(60.,72.,al));
+ float green=mix(.9*(1.-fa)-gr,.9-.9*smoothstep(.3,5.5,x-35.-.23*(y+20.)),en)*(1.-smoothstep(22.,45.,y));
  float a=2.4*(1.-smoothstep(1.6,2.1,abs(s-8.))),b=2.4*max(1.-smoothstep(1.6,2.1,abs(u-22.2)),smoothstep(41.,42.5,u));
  float dv=${DIP}*smoothstep(-54.,-36.,y)*(1.-en)*smoothstep(.2,.35,ea)*(1.-smoothstep(-.35,0.,kx));
  float low=max(road,green*smoothstep(-.35-a,-.2,se)*smoothstep(-.35-b,-.2,sw))-dv;
  float k=smoothstep(72.,84.,s),w=mix(.2,1.2,k)+4.*smoothstep(69.,73.,s)*(1.-smoothstep(82.,86.,s))+2.5*smoothstep(41.,42.5,u)*(1.-smoothstep(3.,6.,s)),e=mix(.35,6.5,k);
- return mix(low,(.7*smoothstep(-33.5,-23.6,s)+.2*smoothstep(8.4,16.8,s))*(1.-smoothstep(130.,175.,s))*smoothstep(-.6,-.2,wl),smoothstep(e,e+w,q));}
+ return mix(low,(.7*smoothstep(-33.5,-23.6,s)+.2*smoothstep(8.4,16.8,s))*(1.-smoothstep(130.,175.,s))*smoothstep(-.6,-.2,wl),smoothstep(e,e+w,q))-la;}
 float landDrive(float x,float y,float h){if(x<10.||x>114.||y<104.||y>206.)return h;
  float X=x-28.6,Y=y-188.1,s=.316*X-.949*Y,o=.949*X+.316*Y,n=.2141*X-.9768*Y,D=y-.2633*x-161.9,road=mix(h,${LOW_Y.toFixed(2)},smoothstep(11.,32.,s)),
  west=mix(h,${LOW_Y.toFixed(2)},smoothstep(10.,19.,x)*(1.-smoothstep(170.,177.6,y))),
  east=mix(road,mix(h,${YARD_Y.toFixed(2)},smoothstep(0.,6.,n)),smoothstep(-.15,.15,D));
  return mix(h,mix(mix(west,road,smoothstep(mix(-3.95,-7.,smoothstep(23.,27.,s)),-3.7,o)),east,smoothstep(4.3,4.55,o)),smoothstep(104.,118.,y));}
-float landCourt(float x,float y,float h){if(x<50.||x>108.||y<10.||y>90.)return h;
+float landCourt(float x,float y,float h){if(x<50.||x>108.||y<-46.||y>90.)return h;
  float X=x-61.85,Y=y-45.18,e=.99*X-.1418*Y,t=.1418*X+.99*Y,w=102.2-x+(y>39.4?.0433:.148)*(y-39.4),
  west=mix(smoothstep(-8.5,4.,e),smoothstep(-.35,-.1,e),mix(smoothstep(-3.5,.5,t),smoothstep(-.1,.15,t),smoothstep(-3.,1.5,e))),
- gate=mix(smoothstep(-12.3,-11.9,t),smoothstep(-9.3,-6.6,t),1.-smoothstep(2.3,2.5,abs(e-16.23))),
- south=mix(mix(smoothstep(-13.5,-8.5,t),gate,smoothstep(5.,8.,e)),smoothstep(-22.,-9.,t),smoothstep(35.,38.,e)),
+ k=.9892*y+.1465*x+53.9,edge=mix(-12.8,-15.6,smoothstep(9.,13.,e)),
+ lane=mix(smoothstep(-13.5,-8.5,t),smoothstep(edge,edge+.4,t),smoothstep(5.,8.,e)),
+ back=smoothstep(24.,98.,k)*(1.-smoothstep(17.,21.,w)),south=max(lane,back),foot=mix(.12,1.,smoothstep(39.5,39.7,y)),
  north=mix(1.-smoothstep(22.4,22.65,t),1.-smoothstep(8.,22.,t),smoothstep(36.,36.4,e));
- return mix(h,${COURT_Y.toFixed(2)},west*south*north*smoothstep(1.,1.3,w));}
+ return mix(h,${COURT_Y.toFixed(2)},west*south*north*smoothstep(foot,foot*1.1+.2,w));}
 float landLow(float x,float y,float h){if(x<38.||x>114.||y<60.||y>190.)return h;
  float a=.94923*x+.31466*y-88.572,b=.97484*x+.22282*y-77.07,r=smoothstep(78.,83.,y),w=9.*(1.-smoothstep(3.1,3.4,abs(y-.2286*(x-45.)-151.)));
  float m=smoothstep(mix(-5.,-.35,r),mix(4.,-.1,r),a)*smoothstep(-.35,-.1+w,b)*smoothstep(-6.5,0.,.16583*x+.98615*y-83.869)*smoothstep(-4.,5.,102.6+.0497*(y-144.8)-x)*smoothstep(-13.5,-13.2,148.55+.2633*x-y)*mix(smoothstep(.15,.4,.957*x+.29*y-87.62),1.,smoothstep(-.1,.3,148.55+.2633*x-y));
@@ -323,10 +362,10 @@ export function underTerraces(m) {
       i,
       p.getY(i) -
         up(0, 0) +
-        (x < 12 || x > 114 || y < -56 || y > 192 || (x < 38 && y > 28 && y < 100)
-          ? 0
-          : x > eastOf(y) - 17 && x < eastOf(y) + 0.6 && y > -50 && y < DRIVE_END
-            ? -3
+        (x > -6 && x < eastOf(y) + 0.6 && y > -50 && y < DRIVE_END
+          ? -3 // car park of the Architecture college, lower than the land. The court and the lane around it are paved
+          : x < 12 || x > 114 || y < -56 || y > 192 || (x < 38 && y > 28 && y < 100)
+            ? 0
             : Math.min(0, up(0, 0), up(1, 0), up(-1, 0), up(0, 1), up(0, -1))),
     );
   }
