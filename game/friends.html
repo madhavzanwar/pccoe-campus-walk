@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e7efdf">
+<title>Social map · PCCOE Campus Walk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="social/map.css">
+</head>
+<body>
+<main>
+<section id="map" aria-label="PCCOE campus map">
+<canvas tabindex="0" aria-label="Drag to pan, pinch to zoom or use arrow keys and plus or minus"></canvas>
+<div id="markers"></div>
+<div id="top">
+<button data-icon="back" id="back" aria-label="Back to Campus Walk"></button>
+<button id="search"><i data-icon="search"></i>Search PCCOE</button>
+<button data-icon="layers" id="layers" aria-label="Map layers"></button>
+</div>
+<nav id="views" aria-label="Map view">
+<button id="friends" aria-pressed="true">Friends</button>
+<button id="public" aria-pressed="false">Public</button>
+</nav>
+<div id="tools">
+<button data-icon="focus" id="fit" aria-label="Fit friends on map"></button>
+<button data-icon="navigate" id="locate" aria-label="Find my position privately"></button>
+</div>
+<a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
+<output id="notice" aria-live="polite" hidden></output>
+</section>
+<section id="panel">
+<button id="collapse" aria-label="Collapse friends panel" aria-expanded="true"><span></span></button>
+<header><h1>Friends</h1><span id="count"></span><button id="invite"><i data-icon="add"></i>Invite</button><button id="heat" aria-pressed="true" hidden>Heatmap</button></header>
+<div id="list"></div>
+<button id="sharing" role="switch" aria-checked="false"><i id="statusIcon"></i><span class="copy"><strong>Share my location</strong><small id="hint">Only you can see your location</small></span><span id="switch"></span></button>
+<button id="checkin" hidden></button>
+</section>
+</main>
+<dialog aria-labelledby="heading"><header><h2 id="heading"></h2><button data-icon="close" id="close" aria-label="Close"></button></header><div id="body"></div></dialog>
+<script type="module" src="./social/app.js"></script>
+</body></html>

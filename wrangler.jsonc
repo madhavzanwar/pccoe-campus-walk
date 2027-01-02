@@ -1,6 +1,10 @@
 {
-  // Cloudflare settings: puts the folder "game" online as it is, there is nothing to build
   "name": "pccoe-campus-walk",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./game" }
+  "main": "./worker/index.js",
+  "assets": { "directory": "./game", "run_worker_first": ["/api/campus"] },
+  "durable_objects": {
+    "bindings": [{ "name": "CAMPUS", "class_name": "CampusBoard" }]
+  },
+  "migrations": [{ "tag": "campus-board-v1", "new_sqlite_classes": ["CampusBoard"] }]
 }
