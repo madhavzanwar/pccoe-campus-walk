@@ -16,7 +16,7 @@ export const VLOGGER=[
  'Bhai log, viva mein kya bola? I said "good question sir" and left.',
  'Breaking news guys: hot water has come! Oh. It has gone.'];
 export const VLOG_NEAR=['Guys look, a real viewer! Say hi!','Guys, a special guest! Our budget is zero, so come free!','Look guys, it is a fan! ...You are a fan, right?'];
-export const VLOG_TALK={name:'Campus vlogger',text:'You are LIVE, bro! Three people are watching. Say something for the channel!',
+export const VLOG_TALK={name:'Campus vlogger',text:'You are LIVE, bro! My audience is growing faster than my attendance. Say something for the channel!',
  options:[['Say hi','"Hi"? Beautiful. My old school bench sent a heart. Now we are viral in one full house!'],
   ['Do a dance','Guys, WHAT a dance! The wifi stopped just to watch. Wait, I will also do my step!'],
   ['Run away','Guys, the guest is running! Very natural acting. This will be the thumbnail!']],
