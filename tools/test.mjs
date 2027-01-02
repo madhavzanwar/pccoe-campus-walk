@@ -12,6 +12,7 @@ const TESTS = [
   ['frames_test'],
   ['collision_test'],
   ['jump_test'],
+  ['penalty_test'],
   ['perf_test'],
   ['money_test'],
   ['balance'],
