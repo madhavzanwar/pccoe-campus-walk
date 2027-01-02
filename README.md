@@ -139,6 +139,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 Friends and first-timers are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md), report a bug or idea in [issues](https://github.com/madhavzanwar/pccoe-campus-walk/issues), or chat in [discussions](https://github.com/madhavzanwar/pccoe-campus-walk/discussions).
 
 ## Credits
+Penalty kicks, ball flight, goal frame contacts and keeper decisions come from [Twelve Yards](https://github.com/YogitB/twelve-yards) by Yogit Bharane (MIT, text in game/sports/licenses/twelve-yards-MIT.txt).
+
 Table tennis rules and ball flight: PingPong-3D by ibra-kdbra (MIT, text in game/sports/licenses/pingpong-MIT.txt).
 Map data: OpenStreetMap contributors (ODbL). Some houses: Overture Maps Foundation, from Google Open Buildings and Microsoft ML Buildings (ODbL). Height of the land: NASA SRTM (public domain) and Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Skies and surfaces: Poly Haven and ambientCG (CC0). Road, paving and wall paint: made by `tools/make_textures.py`. People and their movements: Microsoft Rocketbox (MIT, text in `docs/licenses/rocketbox-MIT.txt`). Soft shadows: n8ao (CC0). 3D engine: Three.js (MIT). Font: Inter by The Inter Project Authors (SIL Open Font License 1.1), loaded from Google Fonts.
 Playing with a friend: PeerJS 1.5.5 (MIT) and its small parts, texts in `game/net/vendor/peerjs-LICENSES.txt`. The two browsers find each other through the free public PeerJS server (the address is one line in `game/net/room.js`).

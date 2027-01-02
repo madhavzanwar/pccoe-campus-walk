@@ -26,19 +26,47 @@ forget();was=ph().length;shoot3(2);m.cancel();eq('cancel photos',ph().length,was
 m.startPhoto();me.yaw+=3;m.snap();if(m.state()?.i!==0)bad.push('bad photo counted');m.cancel();shoot3(3);eq('photos again within 10 min',ph().length,was+1);
 // ---- penalty shootout
 const sp=m.penalty.spot,pens=()=>bag.log.filter(l=>/Penalty/.test(l.w));forget();
-const kick=(n,a,p)=>{for(let i=0;i<n;i++){m.shoot(a,p);tick(90)}};
-was=pens().length;G.startMatch(sp);tick(3);kick(3,.8,.6);G.endMatch();tick(3);eq('stopped shootout pays',pens().length,was);if(G.match)bad.push('still in the match');
-let goals=0,all=0,n=0;for(let k=0;k<8;k++){forget();const before=pens().length,c=bag.coins;G.startMatch(sp);tick(3);kick(5,k%2?.74:-.74,.65);const s=m.pen(),g=s.goals;goals+=g;all+=g===5;n+=5;if(g){eq('shootout pay',pens()[0]?.n,g*R.penaltyGoal+(g===5?R.penaltyAll:0));eq('shootout once',pens().length,before+1)}G.endMatch();tick(2)}
+// Start through the real spot, including the first dynamic import. The game clock is fake here.
+const startPen=async()=>{
+  G.startMatch(sp);
+  for(let i=0;i<500&&!m.pen();i++)await new Promise(resolve=>setTimeout(resolve,10));
+  if(m.pen()?.ph!=='aim')throw Error('shootout did not start');
+  tick(3);
+};
+const space=type=>dispatchEvent(new KeyboardEvent(type,{code:'Space',cancelable:true}));
+const kick=(x,y,p=.65,roll)=>{
+  const s=m.pen(),rng=Math.random;
+  eq('ready to kick',s.ph,'aim');
+  Object.assign(s,{x,y});space('keydown');clock+=930*p;
+  // Pin the error and keeper read only for the exact contact and payout checks.
+  try{if(roll!=null)Math.random=()=>roll;space('keyup')}finally{Math.random=rng}
+  eq('run-up',s.ph,'run');
+  const result=s.shot.result;tick(90);
+  return result;
+};
+const round=(x,y,p=.65)=>{for(let i=0;i<5;i++)kick(x,y,p)};
+was=pens().length;await startPen();for(let i=0;i<3;i++)kick(1.4,1.6);G.endMatch();tick(3);eq('stopped shootout pays',pens().length,was);if(G.match)bad.push('still in the match');
+let goals=0,all=0,n=0;for(let k=0;k<8;k++){forget();const before=pens().length;await startPen();round(k%2?1.45:-1.45,1.7,.73);const s=m.pen(),g=s.goals;eq('round complete',s.ph,'over');goals+=g;all+=g===5;n+=5;if(g){eq('shootout pay',pens()[0]?.n,g*R.penaltyGoal+(g===5?R.penaltyAll:0));eq('shootout once',pens().length,before+1)}G.endMatch();tick(2)}
 log.push(`good aim: ${goals}/${n} goals, ${all} times 5 of 5 out of 8`);
-forget();G.startMatch(sp);tick(2);kick(5,.74,.65);G.endMatch();const b4=pens().length;G.startMatch(sp);tick(2);kick(5,-.74,.65);G.endMatch();eq('shootout again within 10 min',pens().length,b4);
-let wide=0;forget();G.startMatch(sp);tick(2);kick(5,1,.65);wide=m.pen().goals;eq('wide shots score',wide,0);G.endMatch();forget();G.startMatch(sp);tick(2);kick(5,0,1);eq('shots over the bar score',m.pen().goals,0);G.endMatch();
-// the running match is out of the way while you shoot, and the ball is on the screen above the panel. Space is taken on key down
-{forget();const fm=G.mods.find(m=>m.goals);G.startMatch(sp);tick(3);if(fm.play.some(o=>o.visible))bad.push('match players in the way');const fr=m.penalty.fr,b=fr.to(29.5-7.5,0),v=new G.ctx.THREE.Vector3(b[0],.16,-b[1]);G.cam.updateMatrixWorld();v.project(G.cam);const y=(1-v.y)/2*G.ctx.cv.clientHeight,top=document.getElementById('pen').getBoundingClientRect().top;log.push(`ball ${y|0} px, panel from ${top|0}`);if(y>top)bad.push('ball under the panel');
-dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));eq('quick Space tap aims',m.pen().ph,'power');G.endMatch();tick(3);if(fm.play.some(o=>!o.visible))bad.push('match players not back')}
+forget();const b4=pens().length;
+for(let k=0;k<2;k++){
+  await startPen();for(let i=0;i<5;i++)kick(i%2?1.45:-1.45,1.7,.73,.1);
+  eq('perfect round',m.pen().goals,5);G.endMatch();
+  eq('perfect pay',pens()[0]?.n,5*R.penaltyGoal+R.penaltyAll);
+  eq('shootout once within 10 min',pens().length,b4+1);
+}
+forget();await startPen();round(2.16,1);eq('wide shots score',m.pen().goals,0);G.endMatch();
+forget();await startPen();round(0,2.45);eq('shots over the bar score',m.pen().goals,0);G.endMatch();
+// The running match is out of the way while you shoot, and the ball is above the panel.
+{forget();const fm=G.mods.find(m=>m.goals);await startPen();if(fm.play.some(o=>o.visible))bad.push('match players in the way');const fr=m.penalty.fr,b=fr.to(29.5-7.5,0),v=new G.ctx.THREE.Vector3(b[0],.16,-b[1]);G.cam.updateMatrixWorld();v.project(G.cam);const y=(1-v.y)/2*G.ctx.cv.clientHeight,top=document.getElementById('pen').getBoundingClientRect().top;log.push(`ball ${y|0} px, panel from ${top|0}`);if(y>top)bad.push('ball under the panel');
+space('keydown');space('keyup');eq('quick Space tap starts run-up',m.pen().ph,'run');G.endMatch();tick(3);if(fm.play.some(o=>!o.visible))bad.push('match players not back')}
 // one task at a time
 m.startCards();if(m.begin)0;const c0=m.state()?.id;m.startPhoto();eq('one task at a time',m.state()?.id,c0);G.startMatch(sp);await 0;tick(2);if(G.match)bad.push('shootout started during a task');document.getElementById('bell').click();tick(3);if(m.state())bad.push('task not cancelled by the race');document.getElementById('bell').click();
-// the frame of the goal: a ball on a post or the bar is no goal, and it never goes through it
-forget();G.startMatch(sp);tick(2);for(const[a,p]of[[.89,.6],[-.89,.3],[0,.91],[.3,.91]]){m.shoot(a,p);const s=m.pen();if(!s.post||s.goal||s.saved)bad.push('no post at '+[a,p]);tick(90)}G.endMatch();
+// A shot on the frame must not count as a goal.
+forget();await startPen();
+for(const [x,y,part] of [[1.8,1,'post'],[-1.8,1,'post'],[1.55,2.18,'bar'],[-1.55,2.18,'bar']])
+  eq('frame at '+[x,y],kick(x,y,.65,.5),part);
+eq('frame shots score',m.pen().goals,0);G.endMatch();
 // a faint on the way ends the ride and keeps the faint message
 G.mode('walk');[me.x,me.y]=[31,-184];m.startRide();tick(5);bag.energy=0;tick(40);if(m.state())bad.push('ride goes on after a faint');if(!/faint/i.test(document.getElementById('msg').textContent))bad.push('faint message lost: '+document.getElementById('msg').textContent);bag.energy=100;
 // a picture saved in photo mode counts; a delivery cannot start during a task

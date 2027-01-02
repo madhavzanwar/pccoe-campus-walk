@@ -32,13 +32,19 @@
     Object.assign(me, { x: p.x, y: p.y, v: 0 });
     G.startMatch(p);
     const penalty = p.mod.test.pen;
+    // The first visit imports the shootout. The game loop is stopped here.
+    for (let i = 0; i < 500 && !penalty(); i++) await new Promise((resolve) => setTimeout(resolve, 10));
+    check(penalty()?.ph === 'aim', 'shootout did not start');
+    key('Space', true);
     tick(3);
-    check(penalty().ph === 'aim', 'shootout did not start');
-    space();
-    check(penalty().ph === 'power', 'Space should lock aim');
-    tick(6);
-    space();
-    check(penalty().ph === 'fly', 'Space should shoot');
+    check(penalty().ph === 'aim' && G.jumpHeight === 0, 'jumped or kicked while charging');
+    key('Space', false);
+    check(penalty().ph === 'run', 'releasing Space should start the run-up');
+    for (let i = 0; i < 30 && penalty().ph === 'run'; i++) {
+      tick();
+      check(G.jumpHeight === 0, 'jumped during the run-up');
+    }
+    check(penalty().ph === 'fly', 'the kick should put the ball in flight');
     tick(3);
     check(G.jumpHeight === 0, 'jumped while shooting');
     G.endMatch();
