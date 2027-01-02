@@ -37,11 +37,12 @@ const SH=[84.3,-214.8],sn=[-.426,-.905],su=[.905,-.426],S=(s,o)=>[SH[0]+su[0]*s-
 // no trees in front of the store, at the corner beside Gate 3 and in front of the gate (used by trees.js)
 export const clear=(x,y)=>Math.hypot(x-TALK[0],y-TALK[1])<4||Math.hypot(x-56.6,y+213.6)<7.5||Math.hypot(x-START[0],y-START[1])<7;
 
-const css=`#idcard{position:fixed;left:50%;top:18%;z-index:40;width:min(330px,86vw);transform:translateX(-50%) rotate(-4deg);background:#fdfcf4;color:#16202e;border-radius:14px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.45);font:600 14px/1.35 Inter,system-ui,sans-serif;pointer-events:none}
+const css=`#idcard{position:fixed;left:50%;top:calc(max(22%,9.6rem) + 6rem)/* below #msg, two lines of it */;z-index:40;width:min(330px,86vw);transform:translateX(-50%) rotate(-4deg);background:#fdfcf4;color:#16202e;border-radius:14px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.45);font:600 14px/1.35 Inter,system-ui,sans-serif;pointer-events:none}
 #idcard h3{margin:0 0 10px;font-size:15px;text-align:center}#idcard .r{display:flex;gap:12px}#idcard .f{flex:none;width:84px;height:100px;border-radius:6px;overflow:hidden;background:#9fc0d8}#idcard .f i{display:block;width:100%;height:100%;filter:blur(5px);background:radial-gradient(ellipse 22px 27px at 58% 44%,#b98058 98%,#0000),radial-gradient(ellipse 27px 28px at 57% 33%,#1d1512 98%,#0000),radial-gradient(ellipse 44px 34px at 55% 100%,#7c94bd 98%,#0000)}
 #idcard b{display:block;font-size:18px;overflow-wrap:anywhere}#idcard em{display:block;margin-top:10px;text-align:center;font:800 21px/1.1 Inter,system-ui,sans-serif;color:#d11f1f;transform:rotate(-3deg)}
-@media(max-width:820px) and (min-height:481px){#idcard{top:300px;left:calc(50% - 30px);width:min(300px,76vw)}}
-@media(max-height:480px) and (min-width:700px){#idcard{top:120px;left:calc(50% + 110px);width:280px}}
+@media(min-height:481px){body:has(#task:not([hidden])) #idcard{top:calc(236px + 6rem)}}
+@media(max-width:820px) and (min-height:481px){#idcard{top:300px;left:calc(50% - 30px);width:min(300px,76vw)}body:has(#task:not([hidden])) #idcard{top:clamp(410px,calc(100% - 252px),430px)}}
+@media(max-height:480px){#idcard{top:min(120px,calc(100% - 252px));left:calc(50% + 110px);width:280px}body:has(#idcard) #hud #msg{left:10px;right:calc(50% + 96px);transform:none;width:auto;max-width:none}}
 #visor{position:fixed;left:-6%;right:-6%;top:0;height:9vh;z-index:1;pointer-events:none;background:radial-gradient(ellipse 58% 100% at 50% 100%,rgba(20,22,26,0) 88%,rgba(20,22,26,.55) 91%,#121418 97%)}`;
 
 export async function build(ctx){

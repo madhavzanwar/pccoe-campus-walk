@@ -78,7 +78,7 @@ export function makeInput({ cv, me, knob, say, playing, match, tour, jump }) {
     if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
     key[e.code] = 1;
     if (/^(Arrow|Space)/.test(e.code) && e.target.tagName !== 'BUTTON') e.preventDefault();
-    if (e.code === 'Space' && !e.repeat && e.target?.tagName !== 'BUTTON') jump?.();
+    if (e.code === 'Space' && !e.repeat && !match() && e.target?.tagName !== 'BUTTON') jump?.();
     if (e.code === 'KeyL' && !e.repeat && !match()) lock();
   });
   addEventListener('keyup', (e) => {

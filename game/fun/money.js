@@ -7,6 +7,7 @@
 //   eat(40)                                       energy up. bag.energy is 0 to 100, tired() is true below 20
 //   drain(metres,dt,sec,{mode,chased,match})      energy used by moving and playing (fun/energy.js calls it every frame)
 // Every change is written in bag.log (newest first, 300 lines): {t:time, n:+/- coins, w:why, c:coins after}
+// lines() is the same list for reading: road coins one after another are one entry, k says how many. bag.log stays as it is
 // bag.earned and bag.spent are totals that never get cut: earned - spent = coins, always.
 import {bag,keep} from './talk.js';
 export const START=150;
@@ -49,6 +50,8 @@ export function left(key,max=10){const now=Math.floor(Date.now()/1e3),l=(recent[
 export const noMore=(key,max)=>{const m=left(key,max).minutes;return`No more coins for this now. Again in ${m} minute${m===1?'':'s'}.`};
 // asked before offering coins that are paid once
 export const done=key=>!!bag.once[key];
+// the newest of a group comes first, so its time and its coins after are right for the whole group
+export const ROAD_COIN='Coin on the road',lines=()=>{const l=[];for(const q of bag.log){const p=l.at(-1);if(p&&q.w===ROAD_COIN&&p.w===ROAD_COIN){p.n+=q.n;p.k++}else l.push({...q,k:1})}return l};
 export const canPay=n=>bag.coins>=whole(n);
 export function spend(n,why){n=whole(n);if(!n)return true;if(bag.coins<n){window.__g?.ctx?.say(`${why} costs ${n} coins. You have ${bag.coins}. Earn some first.`,3.5);return false}bag.coins-=n;note(-n,why);return true}
 export function lose(n,why){n=Math.min(whole(n),bag.coins);if(n){bag.coins-=n;note(-n,why)}return n}

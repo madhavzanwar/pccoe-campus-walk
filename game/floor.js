@@ -8,7 +8,7 @@ import { Batch, ccw, inside } from './build.js';
 import { ROAD, BOUND, GATES, FIELD, RED, LIST, HOSTEL_YARD, HOSTEL_BACK } from './campus.js';
 import { dist, ribbon, along } from './lay.js';
 import { wide } from './hood.js';
-import { rise, bend, FIELD_Y, WALK_UP, terrace as step, DRIVE, DRIVE_END, eastOf, kerbOf, PLAZA } from './land.js';
+import { land, rise, bend, FIELD_Y, WALK_UP, terrace as step, DRIVE, DRIVE_END, eastOf, kerbOf, PLAZA } from './land.js';
 import { weather } from './look.js';
 import * as parking from './parking.js';
 import * as places from './places.js';
@@ -293,7 +293,10 @@ function terrace(solids, so) {
   const I = 0.05,
     O = 0.72,
     wall = (f, s, t) => {
-      const n = Math.ceil((t - s) / 4);
+      const n = Math.ceil((t - s) / 4),
+        tops = [],
+        start = f.P(s);
+
       for (let k = 0; k < n; k++) {
         const a = f.P(s + ((t - s) * k) / n, O),
           b = f.P(s + ((t - s) * (k + 1)) / n, O);
@@ -302,6 +305,8 @@ function terrace(solids, so) {
           [H, K] = [c, d].map((e) => Math.min(SEAT, step(...f.P(e, -1)) + 0.3)),
           back = [-f.n[0], -f.n[1]],
           P = (e, o, h) => [...f.P(e, o), h];
+        tops[k] = H + 0.1;
+        tops[k + 1] = K + 0.1;
         face(a, b, low(a), low(b), H, K, f.n);
         face(f.P(c, I + 0.05), f.P(d, I + 0.05), H - 0.35, K - 0.35, H, K, back);
         quad([P(c, I, H + 0.1), P(d, I, K + 0.1), P(d, O + 0.07, K + 0.1), P(c, O + 0.07, H + 0.1)], UP, GREY);
@@ -313,7 +318,15 @@ function terrace(solids, so) {
         ])
           if (w) face(f.P(e, I), f.P(e, O + 0.07), v, v, v + 0.1, v + 0.1, [f.u[0] * w, f.u[1] * w], GREY, false);
       }
-      solids.push([f.P(s, 0.38), f.P(t, 0.38)]);
+      // Only the bare seat caps support feet. Use the same varying heights as the stone above.
+      const seat = [f.P(s, 0.38), f.P(t, 0.38)];
+      seat.topAt = (x, y) => {
+        const along = (x - start[0]) * f.u[0] + (y - start[1]) * f.u[1],
+          u = Math.max(0, Math.min(n, (along * n) / (t - s))),
+          i = Math.min(n - 1, Math.floor(u));
+        return land(x, y) + tops[i] + (tops[i + 1] - tops[i]) * (u - i);
+      };
+      solids.push(seat);
     };
   const pipe = (a, b, r = 0.024) => {
     const d = [0, 1, 2].map((i) => b[i] - a[i]),
@@ -420,7 +433,11 @@ function terrace(solids, so) {
     face(q(i, A + 0.08), q(i + 1, A + 0.08), SEAT, SEAT, h, h, m, GREY, false);
     face(q(i, A - 0.68), q(i + 1, A - 0.68), SEAT, SEAT, h, h, w, GREY, false);
     flat(c, q(i, A - 0.6), q(i + 1, A - 0.6), c, TOP + 0.03, i % 3 ? '#8d7558' : '#957d60');
-    if (i % 2) solids.push([q(i - 1, A - 0.3), q(i + 1, A - 0.3)]);
+    if (i % 2) {
+      const seat = [q(i - 1, A - 0.3), q(i + 1, A - 0.3)];
+      seat.topAt = (x, y) => land(x, y) + h;
+      solids.push(seat);
+    }
   }
   const [g, m] = STAIRS;
   wall(SE, k + off - 0.2, g[1] - 0.5);

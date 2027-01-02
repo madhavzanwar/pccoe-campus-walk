@@ -45,6 +45,57 @@ export function wallGrid(solids) {
   };
 }
 
+// Use the same footprint as push(). Touching a wall from the side is not standing on it.
+export function seatAt(nearby, x, y) {
+  let top = null;
+  for (const s of nearby(x, y)) {
+    if (!s.topAt) continue;
+    const p = seg(x, y, s[0], s[1]);
+    if (Math.hypot(x - p[0], y - p[1]) < R - 1e-6) top = Math.max(top ?? -Infinity, s.topAt(x, y));
+  }
+  return top;
+}
+
+// A mantle is deliberate: face a marked cap within arm's reach, not a
+// wall discovered by the camera or a building's visual mesh. Aim for the
+// middle of the cap so the feet really have a landing surface.
+export function climbTarget(nearby, x, y, yaw, floor, ceiling, clear) {
+  if (seatAt(nearby, x, y) != null) return null;
+  const fx = -Math.sin(yaw),
+    fy = Math.cos(yaw);
+  let best = null;
+  for (const s of nearby(x, y)) {
+    if (!s.topAt || s.lv === 1) continue;
+    const [a, b] = s,
+      q = seg(x, y, a, b),
+      dx = q[0] - x,
+      dy = q[1] - y,
+      d = Math.hypot(dx, dy);
+    if (d < R - 0.015 || d > 0.86 || (dx * fx + dy * fy) / d < 0.78) continue;
+    const top = s.topAt(...q),
+      h = top - floor;
+    if (h < 0.12 || h > 0.85 || h + 0.1 > ceiling || seatAt(nearby, ...q) > top + 0.015) continue;
+    // The hands reach the near lip, the feet finish on the centre.
+    const nx = dx / d,
+      ny = dy / d,
+      plan = {
+        x,
+        y,
+        tx: q[0],
+        ty: q[1],
+        start: floor,
+        top,
+        nx,
+        ny,
+        hx: q[0] - nx * 0.25,
+        hy: q[1] - ny * 0.25,
+        d,
+      };
+    if ((!best || d < best.d) && clear(plan)) best = plan;
+  }
+  return best;
+}
+
 export function collisions(me, blocks, nearby, level) {
   let fx, fy, ride;
   // Move the whole player by the correction at a contact, keeping the slide along the wall.
@@ -75,7 +126,7 @@ export function collisions(me, blocks, nearby, level) {
     }
     return hit;
   }
-  return function hit() {
+  return function hit(feet = -Infinity) {
     ride = me.mode === 'ride';
     fx = ride ? -Math.sin(me.yaw) : 0;
     fy = ride ? Math.cos(me.yaw) : 0;
@@ -96,6 +147,8 @@ export function collisions(me, blocks, nearby, level) {
         me.y > Math.max(a[1], b[1]) + reach
       )
         continue;
+      // Never bypass the building loop or an unmarked solid, even during Moon jump.
+      if (s.topAt && me.mode === 'walk' && feet >= s.topAt(me.x, me.y)) continue;
       // Ignore the back faces of a parked box. Otherwise a nearby corner can shove the player sideways.
       if (s.parked && (b[0] - a[0]) * (me.y - a[1]) > (b[1] - a[1]) * (me.x - a[0])) continue;
       touched = push(a, b) || touched;
