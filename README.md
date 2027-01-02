@@ -107,6 +107,16 @@ With a fork, press **Sync fork** on your GitHub page first.
 ### Play with a friend on localhost
 Open http://localhost:8000 in two browser windows. Choose **Play with a friend** and make a room in one window, then type the room code in the other.
 
+### Try the social map
+Open **Campus map → Social** or visit `/friends.html`. Sharing is off by default. You can browse without giving location access. The map uses your device's position on the real campus, separate from your character in the game.
+
+- **Friends** lets you invite up to six people by link. Anyone with the link can join while the host keeps the map open. If you share, the group gets your display name and approximate campus area.
+- **Public** shows voluntary check-ins at common areas. You can add to the count anonymously or choose a display name and a preset activity. Anyone can see public check-ins. Names and locations are unverified.
+
+Your browser converts coordinates to a campus area locally. Sharing lasts up to 15 minutes and stops when you switch views, hide the tab or leave the map. A public check-in also ends if you move to another area. If the connection drops, a public entry expires within 75 seconds.
+
+For Public, run `npx wrangler dev` from the repository root and open the local URL it prints. The Worker serves `/api/campus` using the `CAMPUS` Durable Object in `wrangler.jsonc`. Check-ins live in memory and can disappear if the instance restarts. A static server alone supports the map and Friends.
+
 ### If it does not work
 | What you see | What to do |
 |---|---|

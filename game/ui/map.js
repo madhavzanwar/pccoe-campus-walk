@@ -28,11 +28,20 @@ export function places(G){const room=i=>G.ROOMS.find(r=>r.id===i),shut=r=>r.own&
 const front=(G,b)=>{G.go(b);const m=G.me,s=[m.x,m.y],p=b.p;for(const[L,d]of[...(/^(long|boys)$/.test(b.id)?[[25,16],[25,13],[25,10],[25,7]]:[]),[8,16],[8,13],[8,10],[8,7]]){let best=null;for(let i=0;i<p.length;i++){if(b.id==='boys'&&i)continue;/* the boys hostel door side */const A=p[i],D=p[(i+1)%p.length],l=Math.hypot(D[0]-A[0],D[1]-A[1]);if(l<L)continue;let n=[(D[1]-A[1])/l,-(D[0]-A[0])/l];for(const f of[.5,.3,.7]){const q=[A[0]+(D[0]-A[0])*f,A[1]+(D[1]-A[1])*f];if(inside(q[0]+n[0],q[1]+n[1],p))n=[-n[0],-n[1]];const x=q[0]+n[0]*d,y=q[1]+n[1]*d,w=Math.hypot(x-s[0],y-s[1]);if(best&&w>=best[0]||!inside(x,y,BOUND)||LIST.some(k=>inside(x,y,k.p))||G.ctx.solids.some(k=>away(x,y,k)<1.3))continue;let ok=true;for(let e=.8;e<=d+1&&ok;e+=.8)ok=!G.within(q[0]+n[0]*e,q[1]+n[1]*e,1.7);if(ok)best=[w,x,y,n]}}if(best){m.x=best[1];m.y=best[2];m.yaw=Math.atan2(best[3][0],-best[3][1]);m.pitch=.14;return}}};
 // shops outside the campus: names on the map only
 const SHOPS=[['Shop lane',-128,-64],['Cafes',90,-216],['Food mall',115,-184]];
+// Load the social map only on request. Keep the walk and the player's map selection intact.
+function socialMap(){
+  const frame=el('iframe',{src:'./friends.html',title:'Campus social map'});
+  const panel=el('dialog.social-map',{'aria-label':'Campus social map'},frame);
+  const back=e=>{if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data==='close-social-map')panel.close()};
+  window.addEventListener('message',back);
+  panel.onclose=()=>{window.removeEventListener('message',back);panel.remove()};
+  document.body.append(panel);panel.showModal();
+}
 // the big map inside a panel. target = job to show, done = close the panel
 export function bigMap(G,target,done){const cv=el('canvas.bigmap',{tabIndex:0,'aria-label':'Campus map. Drag to move, scroll to zoom, or use the list of places.'}),card=el('div.pick',{role:'status'}),P=places(G);let v=null,sel=null,raf=0;
   const all=[...P.map(p=>({...p,sym:1})),...GOAL.map(b=>{const c=centre(b.p);return{id:b.id,name:b.name,x:c[0],y:c[1],b,go(){G.mode('walk');G.mode('walk');front(G,b)}}})];
   const choose=(p,pan)=>{sel=p;if(pan&&v){v.x=p.x;v.y=p.y;v.s=Math.max(v.s,v.min*2)}card.replaceChildren(el('div',{},el('b',{},p.name),el('span',{},p.text&&p.text!==p.name?p.text:p.b?(stamps()[p.id]?'Stamp collected':'No stamp yet'):'')),el('button.go',{onclick(){p.go();done()}},'Go there'));list.value=p.id+(p.sym?'*':'');draw()};
-  const list=el('select',{'aria-label':'Choose a place',onchange(){const p=all.find(q=>q.id+(q.sym?'*':'')===list.value);if(p)choose(p,true)}},el('option',{value:''},'Choose a place…'),all.map(p=>el('option',{value:p.id+(p.sym?'*':'')},p.name)));
+  const list=el('select',{'aria-label':'Choose a place',onchange(){const p=all.find(q=>q.id+(q.sym?'*':'')===list.value);if(p)choose(p,true)}},el('option',{value:''},'Places…'),all.map(p=>el('option',{value:p.id+(p.sym?'*':'')},p.name)));
   const zoom=(k,x,y)=>{if(!v)return;const w=cv.clientWidth,h=cv.clientHeight;x??=w/2;y??=h/2;const wx=v.x+(x-w/2)/v.s,wy=v.y-(y-h/2)/v.s;v.s=Math.max(v.min,Math.min(v.min*9,v.s*k));v.x=wx-(x-w/2)/v.s;v.y=wy+(y-h/2)/v.s;draw()};
   const paint=()=>{raf=0;const d=fit(cv),w=cv.width,h=cv.height;if(!w||!h)return;if(!v){const s=Math.min(cv.clientWidth/290,cv.clientHeight/500);v={x:4,y:24,s,min:s};if(s<.8){const m=spot(G);v.s=1.25;v.x=target?(m.x+target.x)/2:m.x;v.y=target?(m.y+target.y)/2:m.y}}v.x=Math.max(-170,Math.min(170,v.x));v.y=Math.max(-250,Math.min(760,v.y));
     const c=cv.getContext('2d'),S=v.s*d,X=x=>w/2+(x-v.x)*S,Y=y=>h/2-(y-v.y)*S;c.setTransform(1,0,0,1,0,0);c.fillStyle='#dcdccf';c.fillRect(0,0,w,h);c.save();c.translate(w/2,h/2);c.scale(S,S);c.translate(-v.x,v.y);base(c,stamps());if(sel?.b){c.strokeStyle='#16202e';c.lineWidth=2.5/v.s*1.2;c.stroke(path(sel.b.p))}c.restore();
@@ -50,4 +59,4 @@ export function bigMap(G,target,done){const cv=el('canvas.bigmap',{tabIndex:0,'a
   cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(k&&v){v.x+=k[0]*50/v.s;v.y+=k[1]*50/v.s;e.preventDefault();draw()}if(e.key==='+'||e.key==='=')zoom(1.3);if(e.key==='-')zoom(.77)});
   // a taller line under the map must not throw away what you were looking at
   let sw=0,sh=0;new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(w!==sw||Math.abs(h-sh)>120)v=null;sw=w;sh=h;draw()}).observe(cv);card.append(el('span',{},'Tap a building or a symbol, then press Go there.'));
-  return[el('div.mapbar',{},list,el('button.sq',{'aria-label':'Zoom out',onclick:()=>zoom(.7)},icon('minus')),el('button.sq',{'aria-label':'Zoom in',onclick:()=>zoom(1.4)},icon('plus'))),cv,card]}
+  return[el('div.mapbar',{},list,el('button',{type:'button',onclick:socialMap,'aria-label':'Social map, friends and public check-ins'},'Social'),el('button.sq',{'aria-label':'Zoom out',onclick:()=>zoom(.7)},icon('minus')),el('button.sq',{'aria-label':'Zoom in',onclick:()=>zoom(1.4)},icon('plus'))),cv,card]}

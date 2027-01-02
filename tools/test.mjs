@@ -6,6 +6,7 @@ import path from 'node:path';
 
 const TESTS = [
   ['check'],
+  ['social_test'],
   ['preload', '--check'],
   ['build_check'],
   ['quiz_test'],

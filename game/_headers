@@ -17,3 +17,8 @@
 /*.bin
   ! Cache-Control
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/friends
+  Content-Security-Policy: frame-ancestors 'self'
+/friends.html
+  Content-Security-Policy: frame-ancestors 'self'
