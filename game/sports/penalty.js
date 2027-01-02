@@ -34,12 +34,12 @@ export function shootout(ctx,f,reward){
   const {cam,scene,ui,say}=ctx,fr=f.fr,vec=()=>new THREE.Vector3(),look=vec();
   const place=(x,y,z,v)=>{const [X,Y]=fr.to(x,y);return v.set(X,H+z,-Y)};
   const ball=f.play[1].clone(),pivot=new THREE.Group(),axis=new THREE.Vector3(cos(fr.a),0,-sin(fr.a));
-  const keeper=new Squad(ctx.PP,[{k:0,h:0,f:fr.a+PI,clip:'crouch',clip2:'idle',mix:.45,shirt:'#d7e32f',shorts:'#17181b',tone:.55}]);
+  const keeper=new Squad(ctx.PP,[{k:0,h:0,f:fr.a+PI,shirt:'#d7e32f',shorts:'#17181b',tone:.55}]);
   pivot.add(keeper.g);
   const mark=new THREE.Mesh(new THREE.RingGeometry(.095,.135,24),new THREE.MeshBasicMaterial({color:'#ffdc39',depthTest:false,transparent:true,toneMapped:false}));
   mark.renderOrder=100;
   const group=new THREE.Group();group.add(pivot,ball,mark);group.visible=false;scene.add(group);
-  const foot={w:0,p:vec()},plant={w:0,p:vec()},gloves=[{w:0,p:vec()},{w:0,p:vec()}];
+  const foot={w:0,p:vec()},plant={w:0,p:vec()};
   const text=el('span'),marks=el('span.marks'),dot=el('i.dot'),net=el('div.net',{},dot),pad=el('div.pad',{'aria-label':'Drag to aim'},net);
   const line=el('i'),tip=el('div'),go=el('button',{type:'button'},'Hold to shoot'),result=el('div.result',{role:'status'});
   const controls=el('div.controls',{},pad,el('div.kick',{},tip,el('div.meter',{},line),go));
@@ -155,22 +155,90 @@ export function shootout(ctx,f,reward){
     place(SPOT-.21-.76*(1-swing)+.56*follow,-.06*line*follow,.105+.36*(1-swing)+.47*follow,foot.p);
     a.RF=foot;a.LF=plant;player.update(dt);
   }
+  // Pose the keeper about the pelvis. In this frame x points to the
+  // shooter's right, y is height and z points back towards the ball.
+  const right=new THREE.Vector3(sin(fr.a),0,cos(fr.a)),a=keeper.a[0];
+  const limb=()=>({p:vec(),w:1}),hand=()=>({...limb(),aim:vec(),face:axis.clone().negate()});
+  Object.assign(a,{h:-.895,clip:'idle',clip2:null,t:0,rate:0,R:hand(),L:hand(),RF:limb(),LF:limb()});
+  const mitts=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,7),new THREE.MeshStandardMaterial({roughness:.78}),4);
+  const glove=new THREE.Object3D(),up=vec().set(0,1,0);
+  for(let i=0;i<4;i++)mitts.setColorAt(i,new THREE.Color(i%2?'#133649':'#f9fcf9'));
+  mitts.frustumCulled=false;pivot.add(mitts);
+  const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+  let beat=0;
   function dive(dt,t){
-    const plan=s.shot?.plan,w=clamp((t+RUN)/.55);
-    const {x,y,d}=plan?handsAt(plan,t):{x:0,y:1.12,d:0};
-    const a=keeper.a[0],side=plan?.side||0,low=y<1;
-    const land=side?clamp((t-s.shot.time)/.36):0;
-    const angle=side*d*mix(low?1.27:.78,1.48,land);
+    beat+=dt;
+    const shot=s.shot,plan=shot?.plan,side=plan?.side||0,save=shot?.result==='save';
+    const time=shot?.time||0,after=t-time;
+    // Set, plant and drive. A slow shot leaves time for a short adjustment
+    // step before take-off. A committed guess still starts before the strike.
+    const push=plan?min(time-.14,max(plan.reaction,time-(plan.early?.53:.38))):0;
+    const set=smooth((t+RUN)/.52),load=set*(1-smooth((t-push)/.12));
+    const fly=plan?clamp((t-push)/(time-push)):0,reach=smooth(fly*1.12);
+    const read=plan?handsAt(plan,time):{x:0,y:1.12};
+    const x=save?shot.at.x:read.x,y=save?shot.at.y:read.y;
+    const high=smooth((y-.38)/1.3),wide=side?smooth(abs(x)/.92):0;
+    // Keep the knees soft for central blocks. For a dive, follow the
+    // leading hand down onto the hip, tuck a knee and push off the turf.
+    const fallTime=.18+.22*high,fall=clamp(after/fallTime);
+    const down=smooth(fall),brace=smooth((after-.45)/.28);
+    const kneel=smooth((after-.60)/.37),rise=smooth((after-.89)/.34);
+    const back=smooth((after-1.05)/.48),recover=1-back;
+    const angle=side*wide*mix(mix(1.28,.68,high)*smooth(fly),1.42,down)*(1-kneel);
+    const stride=clamp((after-1.05)/.48);
+    const sway=sin(beat*3.4)*.055*(1-set*recover);
+    const preload=(plan?.lean||0)*.64*set-side*.043*load;
+    const run=mix(preload,x*mix(.29,.54,wide),smooth(fly));
+    const hip=sway+(run+side*wide*.22*down)*recover;
+    const base=.805+.016*cos(beat*6.8)-load*.105;
+    const airborne=mix(.39+.62*high,.34+.69*high,wide);
+    const top=mix(base,airborne,smooth(fly))+.09*high*sin(fly*PI);
+    const floor=mix(mix(.44,.71,high),.285,wide);
+    const height=mix(mix(mix(top,floor,fall*fall),.52+.14*high*(1-wide),kneel),base,rise)
+      -.04*wide*sin(PI*stride*2)**2-.04*sin(PI*clamp((after-fallTime)/.14));
     pivot.quaternion.setFromAxisAngle(axis,angle);
-    place(HL-.35,-x*w+sin(angle)*1.04,mix(max(0,y-1.12*cos(angle))*.68,.17,land),pivot.position);
-    a.mix=clamp(.45+d*(low?-.43:.55));a.crouch=low&&!side?d*.22:0;
-    // Athlete targets are in the keeper's local space, before the pivot.
-    for(const [i,g] of gloves.entries()){
-      g.w=(.48+.52*d)*(1-land*.45);
-      place(HL-.5,-x*w+(i?-1:1)*(.23-.12*d),mix(y,.28,land),g.p);
-      g.p.sub(pivot.position).applyAxisAngle(axis,-angle);
+    place(HL-.105,-hip,height,pivot.position);
+    a.lean=.19+.15*load+(.2*wide*brace+.76*(1-wide)*(1-high)*reach)*(1-rise)-.16*high*reach*(1-down);
+    a.twist=-side*.21*reach*(1-rise);a.look=clamp((s.x-hip)*.14,-.28,.28)*(1-down);
+    a.pitch=.08-.32*high*reach*(1-down);
+    // Convert contact targets to the unrotated rig before its two-bone IK.
+    const local=(p,l,h,z)=>{p.copy(right).multiplyScalar(l).addScaledVector(axis,-z);p.y=h;return p.applyAxisAngle(axis,-angle)};
+    let i=0;
+    for(const n of ['R','L']){
+      const sign=n==='R'?-1:1,lead=sign===side,arm=a[n],leg=a[n+'F'];
+      const step=clamp(stride*1.65-(lead?.65:0)),lift=sin(PI*step)*wide;
+      const tuck=lead?.24:0,trail=side*wide;
+      const kick=smooth((fly-(lead?.04:.22))/(lead?.96:.78));
+      const planted=sign*.32+preload*smooth((t+RUN)/.36);
+      const legX=hip-trail*(.74-tuck)+sign*mix(.29,.12,wide)*cos(angle);
+      const legY=max(.11,height-.76*cos(angle)+tuck*wide+.12*high);
+      const folded=hip+sign*.26-trail*(lead?.04:.45)*(1-rise);
+      const footX=mix(mix(mix(planted,legX,kick),folded,brace),sign*.32,smooth(step));
+      const footY=mix(mix(.11,legY,kick),.11,down)+.095*lift;
+      local(leg.p,footX-hip,footY-height,mix(.04,lead?.33:-.16,wide*kick*(1-rise)));
+      // Both hands attack a central shot. On a stretch the far hand
+      // trails, then braces on the grass while the keeper gets up.
+      const readyX=hip+sign*(.41+.08*load),readyY=height+.23+.035*sin(beat*4+sign);
+      const spread=wide*(lead?0:.29);
+      const handX=x+sign*.09-side*spread-side*wide*.063;
+      const handY=max(.16,y-(high-.5)*.1-spread*.58);
+      const stretch=reach*(1-down),support=down*(1-rise);
+      const groundX=hip+side*wide*(lead?.8:.44)+sign*.21*(1-wide);
+      const groundY=mix(.62,lead?.115:.27,wide)+.14*kneel;
+      const gx=readyX+(handX-readyX)*stretch+(groundX-readyX)*support;
+      const gy=readyY+(handY-readyY)*stretch+(groundY-readyY)*support;
+      local(arm.p,gx-hip,gy-height,.37-.12*stretch+.055*support);
+      local(arm.aim,sign*.24+side*wide*stretch,mix(.36,high*1.55-.72,stretch)-support*.46,.62-.49*stretch).normalize();
     }
-    [a.R,a.L]=gloves;keeper.update(dt);
+    keeper.update(dt);
+    for(const arm of [a.R,a.L]){
+      const wrist=a.joint(arm===a.R?'R Hand':'L Hand',glove.position);
+      glove.quaternion.setFromUnitVectors(up,arm.aim);
+      glove.scale.set(.052,.044,.05);glove.updateMatrix();mitts.setMatrixAt(i+1,glove.matrix);
+      wrist.addScaledVector(arm.aim,.087);
+      glove.scale.set(.072,.107,.056);glove.updateMatrix();mitts.setMatrixAt(i,glove.matrix);i+=2;
+    }
+    mitts.instanceMatrix.needsUpdate=true;
   }
   function flight(dt,t){
     const {path,at,time,result:k}=s.shot;
@@ -188,13 +256,14 @@ export function shootout(ctx,f,reward){
     ball.rotation.x-=dt*18;
   }
   function camera(t){
-    const push=clamp((t+RUN)/(RUN+.48)),end=s.ph==='over'?1:s.ph==='wait'?clamp(s.t*2):0;
+    const push=clamp((t+RUN)/(RUN+.48)),end=s.ph==='over'?1:s.ph==='wait'?smooth(s.t*2):0;
+    const focus=s.shot?smooth(t/s.shot.time)*(1-end):0;
     const goal=s.shot?.result==='goal',save=s.shot?.result==='save';
     const pan=(s.shot?.at.x||0)*end;
     const portrait=cam.aspect<.85,k=portrait?max(1.18,.52/cam.aspect):1;
-    cam.fov=(portrait?57:46)-push*4;
-    place(SPOT-6.6*k+push*3.9+end*(portrait?1:goal?3.6:save?2.6:1.4),-(portrait?.02:1.25)*(1-push)-pan*.4,2.27+push*.34-end*.62,cam.position);
-    place(HL-2*(1-push),-pan*.68,.5+end*(save?.32:.55),look);cam.lookAt(look);
+    cam.fov=(portrait?57:46)-push*4-focus*(portrait?3:7);
+    place(SPOT-6.6*k+push*3.9+focus*(portrait?.6:1.6)+end*(portrait?1:goal?3.6:save?2.6:1.4),-(portrait?.02:1.25)*(1-push)-pan*.4,2.27+push*.34-end*.62,cam.position);
+    place(HL-2*(1-push),-pan*.68,.5+focus*.42+end*(save?.32:.55),look);cam.lookAt(look);
     // Reserve room for the controls below the player's feet.
     const h=ctx.cv.clientHeight,width=ctx.cv.clientWidth;
     const shift=h*((portrait?.09:h<490?.22:.16)*(1-clamp(t*2.5))+end*.035);
@@ -203,7 +272,9 @@ export function shootout(ctx,f,reward){
   function update(dt){
     if(!s)return;
     if(s.ph==='over'){camera(2);return}
-    s.t+=dt;
+    // Hold the last part of the flight a little longer. Only the playback
+    // clock changes, so gloves and ball still reach the same contact frame.
+    s.t+=s.ph==='fly'&&s.t>s.shot.time-.21?dt*.68:dt;
     if(s.ph==='aim'){
       for(const k of keys){const [x,y]=arrows[k];aim(s.x+x*dt*1.85,s.y+y*dt*1.48)}
       if(held!=null){
